@@ -1,5 +1,24 @@
 # LetsRandomize Operations Log
 
+## 2026-09-12 - List Review and Number CTR Gate
+
+Decision:
+
+- Reverted only the List page meta description to the exact pre-`9a709ff` value: `Free list randomizer for names, tasks, students, and entries. Shuffle a full list into random order or pick random items.` The August 21 release changed both title and description, so it was not a clean description-only test; its observed List query-cluster result also missed the documented success condition. The title, H1, body, tool controls, schema claims, URL, and Sam Parker author remain unchanged.
+- The global gate is clear, so started the Number test by changing only `/tools/random-number-generator/`'s meta description to the 2026-08-02 plan candidate. Decimal mode, tool controls (including count, sorting, unique numbers, and presets), title, H1, body, author, and unrelated pages were not changed.
+
+Complete GSC data and comparison windows:
+
+- Fresh Search Analytics API pull completed `2026-09-12T09:33:16Z`; complete data was available through `2026-09-10`. It used `dataState: all` for `sc-domain:letsrandomize.org`.
+- Global gate: `2026-09-04` through `2026-09-10` recorded 469 clicks versus 422 for `2026-08-28` through `2026-09-03` (+11.1%). The rolling seven-day global stop-loss is clear; no three-consecutive-observation-day >15% decline occurred.
+- List recorded baseline: `2026-08-07` through `2026-08-20` (before the August 21 release) had 36 clicks / 7,195 impressions / 0.50% CTR / position 9.07 for `list randomizer`, `random list generator`, and `random order generator` on the List URL. The equal 14 complete post-release days, `2026-08-22` through `2026-09-04`, had 58 / 10,758 / 0.54% / 8.33: CTR improved 7.8% relative and position improved 0.74, which is below the required >=20% CTR improvement.
+- The latest comparable six complete days reinforce the failure: `2026-09-05` through `2026-09-10` was 28 / 5,558 / 0.50% / 7.72 versus 34 / 5,074 / 0.67% / 7.97 for `2026-08-30` through `2026-09-04` (-24.8% relative CTR; position improved 0.25). The full List page stayed within its page stop-loss: 159 clicks / position 7.62 versus 195 / 7.98 (-18.5% clicks and 0.37-position improvement). Controls did not indicate a new List-specific ranking collapse: Memory improved from 1 to 3 clicks and position 14.44 to 11.55; Chimp improved from 0 to 2 clicks and 11.77 to 9.63, although both are low-volume.
+- Number baseline is preserved for the September 26 review. The `custom-range`, `no-repeat`, `multiple-number`, `raffle`, and `lottery` query family will be measured as a group; the KD 100 `random number generator` head term is not a sole success metric.
+
+Next review:
+
+- Reassess the Number description after 14 complete post-change GSC days, on `2026-09-26`. Keep or revert it from its grouped-query CTR and position evidence, while retaining the protected List rollback unless a later clean single-variable gate is documented.
+
 ## 2026-08-02 - Targeted Generator Utility Expansion
 
 Reason:
