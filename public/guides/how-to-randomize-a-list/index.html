@@ -25,6 +25,7 @@
     <meta name="twitter:description" content="Learn how to randomize a list for names, tasks, winners, students, and presentation order without duplicates or missing entries.">
     <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
     <link rel="stylesheet" href="/assets/css/style.css?v=20260724">
+    <style>@media(max-width:600px){.guide-layout{width:auto;max-width:100%;margin-left:0;margin-right:0;padding-left:16px;padding-right:16px}pre{max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}}</style>
     <script type="application/ld+json">[
   {
     "@context": "https://schema.org",
@@ -61,7 +62,7 @@
       "url": "https://letsrandomize.org/"
     },
     "datePublished": "2026-06-02",
-    "dateModified": "2026-07-20",
+    "dateModified": "2026-09-23",
     "mainEntityOfPage": "https://letsrandomize.org/guides/how-to-randomize-a-list/",
     "citation": [
       "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues"
@@ -133,7 +134,7 @@
 
         <h1>How to randomize a list</h1>
         <p>Randomizing a list sounds simple, but mistakes happen when items are duplicated, pasted on the same line, or edited after the shuffle. A clean process gives you a fair order and a result you can trust.</p>
-        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-07-20">Jul 20, 2026</time></p>
+        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-09-23">Sep 23, 2026</time></p>
 
         <div class="guide-callout">
             <strong>Quick answer:</strong> Paste one item per line into the list randomizer, remove duplicates if needed, click randomize once, and save the result before making changes.
@@ -154,6 +155,20 @@
 
 <h2>Can I paste names from Excel, Google Sheets, or a CSV file?</h2>
 <p>Yes, but the cleanest input is one item per line. If you paste from a spreadsheet column, each row usually becomes one line. If you paste comma-separated text, check the preview first because the tool is designed around line breaks rather than hidden spreadsheet columns.</p>
+
+<h2>How do I randomize a list in Excel 365?</h2>
+<p>If the names are in <code>A2:A20</code>, enter this formula in an empty cell:</p>
+<pre><code>=SORTBY(A2:A20, RANDARRAY(ROWS(A2:A20)))</code></pre>
+<p>This dynamic-array method requires Microsoft 365 or a current Excel version that supports <code>SORTBY</code> and <code>RANDARRAY</code>. <code>RANDARRAY</code> creates one random value per row and <code>SORTBY</code> returns the names as a spilled random-order result. The formula is volatile: editing or recalculating the workbook can produce a new order.</p>
+
+<h2>How do I keep an Excel or Google Sheets random order from changing?</h2>
+<p>After the formula returns the order you want, copy the result and paste it back as values only. Keep the original list in a separate column until you have checked that no name is missing. In older Excel versions, add <code>=RAND()</code> beside each row, fill the formula down, and sort the complete table by that helper column.</p>
+
+<h2>How do I randomize a list in Google Sheets?</h2>
+<p>Add <code>=RAND()</code> in the column beside the first item, fill it down for every row, select the full range, and sort by the random-number column. Copy the final order and paste values only if it must stop changing. For a simple one-time order, the browser tool avoids spreadsheet recalculation.</p>
+
+<h2>How should I prepare a CSV list?</h2>
+<p>Open the CSV in a spreadsheet and copy only the column that contains the items you want to randomize. Do not paste an entire multi-column row into the tool unless the combined row is meant to be one entry. Save the original CSV separately before removing duplicates or blank rows.</p>
 
 <h2>How do I save or share the randomized order?</h2>
 <p>Copy the result as soon as it appears. For classrooms, meetings, and casual drawings, paste the result where everyone can see it. For recurring groups, save each result so you can notice if the same person keeps landing first or last across multiple sessions.</p>

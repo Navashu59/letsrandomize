@@ -1,0 +1,23 @@
+{
+  "date": "2026-09-23",
+  "model": "deepseek-chat",
+  "usage": {"prompt_tokens": 396, "completion_tokens": 1134, "total_tokens": 1530},
+  "accepted": [
+    "Keep operational, spreadsheet, algorithm, duplicate-handling, and balanced-team intent on distinct URLs.",
+    "Make duplicate removal explicit and optional; never silently collapse entries.",
+    "Warn that spreadsheet random formulas recalculate and explain how to freeze values.",
+    "Describe tier balancing as dependent on declared skill inputs, not guaranteed outcomes.",
+    "Publish reproducible test environment, method, results, and limitations.",
+    "Verify implementation, formulas, examples, matching rules, and claims before release."
+  ],
+  "rejected": [
+    "Add spreadsheet workflow depth and JavaScript/Python examples directly to the protected List tool page. These belong to their owned guides and would broaden an already long high-traffic page."
+  ],
+  "risk_controls": [
+    "Default to keeping duplicates.",
+    "Use exact case-sensitive matching after trimming only.",
+    "Do not imply identity verification or cross-session fairness.",
+    "Do not describe a tiered workflow as automatic tool functionality.",
+    "Do not present the distribution run as certification."
+  ]
+}

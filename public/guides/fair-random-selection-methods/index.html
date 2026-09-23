@@ -26,8 +26,9 @@
 <meta name="twitter:description" content="Run a clearer random draw: clean the list, pick one or more entries, document the result, and understand practical limits.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260724">
+<style>pre{max-width:100%;overflow-x:auto}pre code{white-space:pre-wrap;overflow-wrap:anywhere}</style>
 <script type="application/ld+json">
-[{"@context":"https://schema.org", "@type":"SoftwareApplication", "name":"Fair Random Selection Tool", "url":"https://letsrandomize.org/guides/fair-random-selection-methods/", "description":"Interactive tool to perform everyday random selection from a list.", "applicationCategory":"UtilityApplication", "operatingSystem":"Any", "offers":{"@type":"Offer", "price":"0", "priceCurrency":"USD"}, "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-01"}, {"@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[{"@type":"ListItem", "position":1, "name":"Home", "item":"https://letsrandomize.org/"}, {"@type":"ListItem", "position":2, "name":"Guides", "item":"https://letsrandomize.org/guides/"}, {"@type":"ListItem", "position":3, "name":"Fair Random Selection Methods", "item":"https://letsrandomize.org/guides/fair-random-selection-methods/"}]}, {"@context":"https://schema.org", "@type":"FAQPage", "mainEntity":[{"@type":"Question", "name":"What makes a random selection method fair?", "acceptedAnswer":{"@type":"Answer", "text":"A fair everyday method starts with a complete eligible list, uses a random process that no participant controls, and records the result before manual changes are made."}}, {"@type":"Question", "name":"Can I use this tool to pick a contest winner?", "acceptedAnswer":{"@type":"Answer", "text":"You can use it for casual drawings and low-risk selections. For legal, regulated, sponsored, or high-value contests, use the required official process and keep independent records."}}, {"@type":"Question", "name":"Does this page provide an audit trail?", "acceptedAnswer":{"@type":"Answer", "text":"No. The page shows the result and basic process notes for everyday transparency, but it does not store a certified audit trail or prove that the entry list was complete."}}, {"@type":"Question", "name":"What's the difference between 'Pick One' and 'Draw Multiple'?", "acceptedAnswer":{"@type":"Answer", "text":"'Pick One' selects a single item from your list. 'Draw Multiple' selects several items at once, with the option to draw without replacement (unique winners) or with replacement (winners can be repeated)."}}]}, {"@context":"https://schema.org", "@type":"Article", "headline":"Fair Random Selection Methods: Run a Clear Random Draw", "description":"A guide to everyday fair random selection methods with an interactive tool, practical documentation tips, and limits.", "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-01", "publisher":{"@type":"Organization", "name":"LetsRandomize", "logo":{"@type":"ImageObject", "url":"https://letsrandomize.org/og-image.png"}},"citation":["https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues"]}]
+[{"@context":"https://schema.org", "@type":"SoftwareApplication", "name":"Fair Random Selection Tool", "url":"https://letsrandomize.org/guides/fair-random-selection-methods/", "description":"Interactive tool to perform everyday random selection from a list.", "applicationCategory":"UtilityApplication", "operatingSystem":"Any", "offers":{"@type":"Offer", "price":"0", "priceCurrency":"USD"}, "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-23"}, {"@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[{"@type":"ListItem", "position":1, "name":"Home", "item":"https://letsrandomize.org/"}, {"@type":"ListItem", "position":2, "name":"Guides", "item":"https://letsrandomize.org/guides/"}, {"@type":"ListItem", "position":3, "name":"Fair Random Selection Methods", "item":"https://letsrandomize.org/guides/fair-random-selection-methods/"}]}, {"@context":"https://schema.org", "@type":"FAQPage", "mainEntity":[{"@type":"Question", "name":"What makes a random selection method fair?", "acceptedAnswer":{"@type":"Answer", "text":"A fair everyday method starts with a complete eligible list, uses a random process that no participant controls, and records the result before manual changes are made."}}, {"@type":"Question", "name":"Can I use this tool to pick a contest winner?", "acceptedAnswer":{"@type":"Answer", "text":"You can use it for casual drawings and low-risk selections. For legal, regulated, sponsored, or high-value contests, use the required official process and keep independent records."}}, {"@type":"Question", "name":"Does this page provide an audit trail?", "acceptedAnswer":{"@type":"Answer", "text":"No. The page shows the result and basic process notes for everyday transparency, but it does not store a certified audit trail or prove that the entry list was complete."}}, {"@type":"Question", "name":"What's the difference between 'Pick One' and 'Draw Multiple'?", "acceptedAnswer":{"@type":"Answer", "text":"'Pick One' selects a single item from your list. 'Draw Multiple' selects several items at once, with the option to draw without replacement (unique winners) or with replacement (winners can be repeated)."}}]}, {"@context":"https://schema.org", "@type":"Article", "headline":"Fair Random Selection Methods: Run a Clear Random Draw", "description":"A guide to everyday fair random selection methods with an interactive tool, practical documentation tips, and limits.", "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-23", "publisher":{"@type":"Organization", "name":"LetsRandomize", "logo":{"@type":"ImageObject", "url":"https://letsrandomize.org/og-image.png"}},"citation":["https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues","https://docs.python.org/3/library/random.html#random.shuffle"]}]
 </script>
 <style>.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}.eeat-byline .author{font-weight:500;color:#444}.eeat-byline .sep{color:#ccc}</style>
 </head>
@@ -51,7 +52,7 @@
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>Fair Random Selection Methods</nav>
     <h1>Fair Random Selection Methods</h1>
-    <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-09-01">Updated Sep 1, 2026</time></div>
+    <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-09-23">Updated Sep 23, 2026</time></div>
     <p>Use a clearer random selection process for casual drawings, classroom picks, meeting turns, and low-risk decisions. Start with a clean entry list, choose whether duplicates are allowed, and keep a record of the result.</p>
   </div>
 </section>
@@ -153,8 +154,31 @@ Contestant E</textarea>
     </div>
 
     <div class="content-section mt-4" style="border:1px solid #e5e7eb;border-radius:8px;padding:16px;background:#fff;">
+      <h2 style="font-size:1.2rem;margin-top:0;">What does a Fisher-Yates shuffle look like in code?</h2>
+      <p>This short JavaScript example shows the swap pattern. Production code also needs an appropriate random-integer function; the LetsRandomize implementation uses browser cryptographic randomness when available.</p>
+      <pre><code>function shuffle(items, randomInt) {
+  const result = items.slice();
+  for (let i = result.length - 1; i &gt; 0; i -= 1) {
+    const j = randomInt(i + 1);
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}</code></pre>
+      <p>Python includes an in-place implementation for ordinary simulations and list shuffling:</p>
+      <pre><code>import random
+items = ["A", "B", "C", "D"]
+random.shuffle(items)</code></pre>
+      <p>These examples explain the algorithm; they are not certifications for regulated drawings or security-sensitive work.</p>
+    </div>
+
+    <div class="content-section mt-4" style="border:1px solid #e5e7eb;border-radius:8px;padding:16px;background:#fff;">
+      <h2 style="font-size:1.2rem;margin-top:0;">Can I review a reproducible shuffle test?</h2>
+      <p>Yes. The <a href="/methodology/list-shuffle-distribution-test/">100,000-run list shuffle distribution test</a> publishes the tested list size, expected frequency, observed position counts, environment, code path, and limitations. It is designed to catch implementation regressions and make the method inspectable.</p>
+    </div>
+
+    <div class="content-section mt-4" style="border:1px solid #e5e7eb;border-radius:8px;padding:16px;background:#fff;">
       <h2 style="font-size:1.2rem;margin-top:0;">Sources and limits</h2>
-      <p>The random source note is based on the browser Web Crypto API documentation for <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues" rel="noopener">crypto.getRandomValues()</a>. LetsRandomize is suitable for everyday random selection, not certified randomness, gambling, legal drawings, or independently audited selection processes.</p>
+      <p>The random source note is based on the browser Web Crypto API documentation for <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues" rel="noopener">crypto.getRandomValues()</a>. Python behavior should be checked against the <a href="https://docs.python.org/3/library/random.html#random.shuffle" rel="noopener">Python <code>random.shuffle()</code> documentation</a>. LetsRandomize is suitable for everyday random selection, not certified randomness, gambling, legal drawings, or independently audited selection processes.</p>
     </div>
 
     <div class="content-section mt-4">
@@ -193,7 +217,7 @@ Contestant E</textarea>
     </div>
 
     <div class="author-byline mt-5">
-      <p><strong>Reviewed by Sam Parker</strong> - Published on February 14, 2026 - Last updated September 1, 2026.</p>
+      <p><strong>Reviewed by Sam Parker</strong> - Published on February 14, 2026 - Last updated September 23, 2026.</p>
     </div>
 
   </div>

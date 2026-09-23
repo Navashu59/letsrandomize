@@ -4,6 +4,8 @@
   "scripts": {
     "audit:content": "node scripts/content-quality-audit.js public planning/content-quality.json",
     "audit:generator-data": "node scripts/generator-data-audit.js",
-    "check": "npm run audit:content && npm run audit:generator-data"
+    "test:distribution": "node scripts/randomization-distribution-test.js",
+    "test:engine": "node scripts/random-engine-unit-test.js",
+    "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine"
   }
 }

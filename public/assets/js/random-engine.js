@@ -36,6 +36,14 @@ const RandomEngine = (function() {
     if (min > max) { let t = min; min = max; max = t; }
     if (min === max) return min;
     const range = max - min + 1;
+    if (hasCrypto && range <= 4294967296) {
+      const limit = Math.floor(4294967296 / range) * range;
+      let value;
+      do {
+        value = secureRandom32();
+      } while (value >= limit);
+      return min + (value % range);
+    }
     return min + Math.floor(secureRandomFloat() * range);
   }
 

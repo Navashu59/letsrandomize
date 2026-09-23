@@ -1,5 +1,17 @@
 # LetsRandomize Operations Log
 
+## 2026-09-23 - List/order AI evidence and exact-duplicate release
+
+- Recorded current GSC baseline, query-to-URL ownership, and five live Google AI Mode citation questions.
+- Protected the List URL, title, description, H1, author, canonical, and primary flow; this is not a snippet CTR experiment.
+- Added an off-by-default exact-duplicate control with count disclosure and analytics dimensions.
+- Replaced cryptographic integer scaling with rejection sampling, then ran a reproducible 100,000-shuffle position-distribution test.
+- Moved missing detail to intent-owned guides: modern spreadsheet workflows, algorithm/code evidence, and skill-tier team balancing.
+- Published standalone Editorial Policy and distribution-test pages; updated Methodology, About, sitemap, and `llms.txt`.
+- Used a real DeepSeek API review; accepted factual/risk findings and rejected its recommendation to add more technical depth to the protected List tool.
+- All content, generator-data, JSON-LD, sitemap, desktop/mobile Playwright, duplicate interaction, and responsive-overflow checks passed.
+- Full execution and 14/28-day gates: `docs/LIST_ORDER_AI_EVIDENCE_EXECUTION_2026-09-23.md`.
+
 ## 2026-09-12 - List Review and Number CTR Gate
 
 Decision:
@@ -18,6 +30,84 @@ Complete GSC data and comparison windows:
 Next review:
 
 - Reassess the Number description after 14 complete post-change GSC days, on `2026-09-26`. Keep or revert it from its grouped-query CTR and position evidence, while retaining the protected List rollback unless a later clean single-variable gate is documented.
+
+## 2026-08-29 - Team Safety Review and List CTR Gate (Hold)
+
+Decision:
+
+- Keep the Team page as deployed. The planned 2026-08-15 Team utility experiment never deployed because its earlier gate failed, so there is no 14-day utility-test variant to revert. The live Team page retains no manual drag-and-drop adjustment control.
+- Do not start the planned List meta-description test. No List metadata was changed in this review, and the plan candidate was not applied.
+
+Exact complete-data windows:
+
+- Team pre-change baseline: `2026-06-07` through `2026-07-03` (27 days, before the 2026-07-04 Team deepening).
+- Current Team safety review: `2026-08-14` through `2026-08-27` (14 complete GSC days; `2026-08-28` and later excluded).
+- Current rolling global check: `2026-08-21` through `2026-08-27`, compared with `2026-08-14` through `2026-08-20`.
+- List page guardrail comparison: `2026-07-16` through `2026-07-29` versus `2026-08-14` through `2026-08-27` (two equal 14-day complete-day windows).
+
+Stop-loss evidence:
+
+- Global: the latest rolling seven-day GSC total was 487 clicks, versus 406 in the prior seven days (+20.0%). No reviewed rolling window was more than 15% below its comparable window, so the three-consecutive-observation-day global stop-loss did not trigger.
+- Team: the current 14-day level remains materially below the original pre-change baseline (15 versus 156 clicks; 1,276 versus 7,141 impressions; position 20.58 versus 11.97). However, the current rolling Team week recovered from 3 clicks / position 26.05 to 12 / 16.71, rather than declining. The unchanged controls also declined in the 14-day review: Memory Test held at 10 clicks but moved from position 7.50 to 13.56; Chimp Test moved from 19 to 1 click and position 9.95 to 17.37. With no newly deployed Team utility variant, a current Team rebound, and matching control deterioration, the page stop-loss is not a clean attribution case and no rollback is warranted.
+- GA4 Organic Search corroborates the long-running Team weakness but the recent partial recovery: Team was 182 sessions, 72 engaged sessions, and 205 views in the pre-change baseline versus 23, 9, and 36 in the review window; the latest seven days rose to 13 sessions from 10 in the prior seven days. List rose from 332 to 457 Organic Search sessions in the same latest/prior seven-day comparison.
+- List page guardrail itself is clear: clicks moved from 700 to 575 (-17.9%), while average position moved from 6.68 to 8.06 (+1.38). Neither exceeds the documented page stop-loss threshold (>20% click decline or >2-position worsening), and the global rule is clear.
+
+List test hold and SERP record:
+
+- The intended one-variable List experiment cannot start cleanly because commit `9a709ff` deployed a title and description change on `2026-08-21`. Only six complete post-release GSC days (`2026-08-22` through `2026-08-27`) are available. Replacing the description before that observation window closes would introduce another variable on a protected high-traffic URL and would not comply with the phased plan.
+- Google production-result check on `2026-08-30` for the focused List query showed the current snippet: title `List Randomizer - Shuffle Names Into Random Order`; text `Paste names, tasks, entries, or rows and shuffle the whole list into random order. Copy the result or pick a random subset instantly.` Google is displaying the August 21 description, not the plan candidate.
+- Preserve the existing title, H1, controls, body, URL, schema claims, and Sam Parker author. Reassess only after the in-flight August 21 snippet release has 14 complete GSC days; if a later clean gate passes, change only the plan's candidate meta description.
+
+Verification and release status:
+
+- `npm run check` passed on `2026-08-30`: content audit covered 72 indexable pages with no failures or warnings, and generator-data audit passed.
+- Focused production browser checks passed for List and Team: expected title/description/H1 and Sam Parker bylines were present, List controls rendered, Team had no manual-adjustment control, and neither page logged console warnings or errors.
+- No application file, commit, push, or deployment was created in this hold review.
+
+## 2026-08-15 - Team Utility Experiment Gate (Failed)
+
+Decision:
+
+- Do not make a Team-page change. The generated-team manual-adjustment, new export, description, event, deployment, and 14/28-day experiment measurement work are all blocked by the page stop-loss rule.
+
+Complete-data gate evidence:
+
+- GSC used two equal 14-day, complete-day windows: baseline `2026-07-16` through `2026-07-29`; post-change baseline `2026-07-30` through `2026-08-12`. The Team page fell from 118 clicks, 5,021 impressions, 2.35% CTR, and position 9.49 to 6 clicks, 1,190 impressions, 0.50% CTR, and position 23.71. This is a 94.9% click decline and a 14.22-position worsening.
+- The target query `random team generator` declined from 161 impressions at position 22.57 to 56 impressions at position 62.54. No reportable `random group generator` or classroom query row was available in either equal window; GSC query suppression applies to low-volume terms.
+- The current rolling seven complete GSC days (`2026-08-06` through `2026-08-12`) had 314 organic clicks, versus 277 in the preceding seven complete days (`2026-07-30` through `2026-08-05`), a 13.4% increase. The global stop-loss therefore did not trigger.
+- Controls were mixed rather than showing a matching sitewide decline: `/tools/memory-test/` changed from 18 clicks / position 7.57 to 11 / 7.80, while `/tools/chimp-test/` changed from 32 / 7.85 to 1 / 19.00. Together with the positive sitewide rolling result, they do not provide a consistent control explanation for the Team-page loss.
+- GA4 Organic Search landing sessions corroborated the Team decline: 163 sessions, 60 engaged sessions, 200 views, and 345.0s average session duration in the baseline window versus 22, 7, 27, and 111.0s in the post-change window.
+
+Research and live check:
+
+- Logged-in Semrush US desktop research on `2026-08-15` showed `random team generator` at 18.1K volume / 60% KD and `random group generator` at 33.1K volume / 60% KD. The demand is real, but it is not permission to change a page under stop-loss.
+- Production check confirmed the current URL, title `Random Team Generator & Group Maker for Class or Work`, and H1 remain live. No drag-and-drop adjustment feature was present. The current repository and production page were left untouched.
+
+Scope record:
+
+- Changed files: `docs/OPERATIONS_LOG.md` only.
+- No application commit, push, deployment, or new experiment measurement dates were created because the gate failed.
+- Reassess only after the Team page has a stable recovery window; do not bypass this result with a title, H1, long-form-content, URL, author, or major-page change.
+
+## 2026-08-03 - Team / Classroom / Random Order 30-Day Review
+
+Result:
+
+- In an equal 27-day complete-data comparison, `/tools/random-team-generator/` improved from 156 to 222 clicks, 7,141 to 9,608 impressions, 2.18% to 2.31% CTR, position 11.97 to 9.43, and 270 to 334 visible queries.
+- `/guides/random-order-generator/` grew from 56 to 957 impressions, 0 to 13 clicks, position 40.30 to 19.34, and 21 to 94 visible queries.
+- `/guides/random-team-generator-for-classroom/` remained unmeasured at 5 post-change impressions and no clicks.
+- List Randomizer passed its guardrail strongly. Random Number Generator impressions and query breadth contracted, but clicks, CTR, position, and GA4 organic sessions improved, so its guardrail did not trip.
+
+Decision:
+
+- Continue observing. Preserve the July 4 wording; do not expand classroom support content or start a CTR test during the documented sitewide ranking-volatility period.
+- Require stable complete days plus page-one-adjacent query evidence before a team/group expansion or order-guide snippet test.
+- Full review: `docs/TEAM_ORDER_30_DAY_REVIEW_2026-08-03.md`.
+
+SOP:
+
+- Supported: use equal windows, query breadth, GA4 corroboration, and protected controls to distinguish an adjacent-cluster result from a later sitewide shock.
+- Supported: do not turn support-page discovery alone into permission for more pages; require distinct query-family demand or landing traffic.
 
 ## 2026-08-02 - Targeted Generator Utility Expansion
 
@@ -662,3 +752,12 @@ Deployment:
 - Commit `ef3bc03` (`fix: repair password generator trust cues`) was pushed to `main`.
 - GitHub Actions deployment [30827009348](https://github.com/Navashu59/letsrandomize/actions/runs/30827009348) completed successfully and published Cloudflare Pages production deployment `https://c82a7464.letsrandomize.pages.dev`.
 - Confirmed `https://letsrandomize.org/tools/random-password-generator/` serves the repaired production page after propagation.
+
+## 2026-09-11 - List Randomizer SERP and AI Citation Research
+
+- Completed a focused SERP/GEO recovery study for `/tools/list-randomizer/` using GSC, GA4 context, MopTools/Semrush, Google AI Mode citation checks, current page review, and DeepSeek review.
+- Key fact: `/tools/list-randomizer/` retained almost the same recent impressions versus the July peak window, but CTR moved from 1.68% to 0.99% and average position moved from 6.3 to 7.7.
+- MopTools/Semrush showed the page still carries 68.98% of estimated organic traffic, so broad page edits remain high risk.
+- Google AI Mode cited LetsRandomize for `randomizer`, `random order generator`, `how to randomize a list`, `shuffle list`, and `put names in random order`, but not as a visible main citation for `list randomizer` or `random list generator`.
+- Decision: no code or page change in this pass. The page is already long and covers most SERP gaps; the current issue is head-query ranking and SERP/AI presentation, not missing content volume.
+- Next action is gated: only run a one-variable CTR or AI-citable-block test if the strict recovery gate re-triggers. Full ops record: `/Users/bluepha/seo-revenue-system/ops/sites/letsrandomize/list_randomizer_serp_ai_citation_research_2026-09-11.md`.

@@ -80,6 +80,10 @@
           <input type="number" id="pick-count" value="3" min="1">
         </div>
       </div>
+      <div class="checkbox-group mb-3">
+        <label class="checkbox-label"><input type="checkbox" id="remove-duplicates"> Remove exact duplicate entries</label>
+        <p style="margin:0.35rem 0 0;font-size:0.82rem;color:#6b7280;">Off by default. Matching is case-sensitive after spaces at the start and end are removed.</p>
+      </div>
 
       <button class="btn btn-primary btn-block" id="generate-btn">Randomize List</button>
       <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
@@ -91,6 +95,7 @@
       </div>
 
       <div class="result-display" id="result-display" style="display:none;">
+        <div id="input-summary" style="margin-bottom:0.75rem;font-size:0.85rem;color:#4b5563;"></div>
         <div id="result-content" class="result-list"></div>
         <div class="result-actions">
           <button class="btn btn-primary" id="again-btn" style="font-size:0.95rem;padding:8px 20px;">&#8635; Shuffle Again</button>
@@ -430,12 +435,19 @@
   var resultContent = document.getElementById('result-content');
   var sessionCount = 0;
   var sessionCounter = document.getElementById('session-counter');
+  var inputSummary = document.getElementById('input-summary');
 
   generateBtn.addEventListener('click', function() {
     App.animateGenerate(this);
     var raw = document.getElementById('list-input').value.trim();
     if (!raw) { App.showToast('Enter some items first.'); return; }
     var items = raw.split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+    var originalCount = items.length;
+    var removeDuplicates = document.getElementById('remove-duplicates').checked;
+    if (removeDuplicates) {
+      items = items.filter(function(item, index, list) { return list.indexOf(item) === index; });
+    }
+    var removedCount = originalCount - items.length;
     if (items.length < 2) { App.showToast('Add at least 2 items.'); return; }
 
     var mode = modeSelect.value;
@@ -453,6 +465,9 @@
     }).join('');
 
     resultDisplay.style.display = 'block';
+    inputSummary.textContent = removeDuplicates
+      ? originalCount + ' non-empty entries entered; ' + removedCount + ' exact duplicate' + (removedCount === 1 ? '' : 's') + ' removed; ' + items.length + ' used.'
+      : items.length + ' non-empty entries used; duplicates kept.';
     App.flashResult(resultDisplay);
     App.addToHistory(result.slice(0, 5).join(', ') + (result.length > 5 ? '...' : ''));
 
@@ -462,6 +477,8 @@
     }
     App.trackToolUse('list_randomizer', {
       mode: mode,
+      duplicate_mode: removeDuplicates ? 'remove_exact' : 'keep',
+      duplicates_removed_bucket: removedCount === 0 ? '0' : (removedCount === 1 ? '1' : (removedCount <= 5 ? '2_5' : '6_plus')),
       list_size_bucket: App.getListSizeBucket(items.length),
       result_size_bucket: App.getListSizeBucket(result.length)
     });
