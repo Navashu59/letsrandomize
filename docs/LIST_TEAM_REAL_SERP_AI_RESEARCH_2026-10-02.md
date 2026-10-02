@@ -4,7 +4,7 @@ Date: 2026-10-02
 
 ## Scope and source hierarchy
 
-This record uses first-party GSC data to select the work, then live Google US/English SERPs and Google AI Mode to test the content and product gap. Semrush/MopTools was opened for keyword corroboration, but its Keyword Overview content did not render in the available browser because of its browser-compatibility warning. It is therefore not treated as evidence in this decision.
+This record uses first-party GSC data to select the work, Semrush/MopTools to estimate US desktop demand and difficulty, then live Google US/English SERPs and Google AI Mode to test the content and product gap. GSC remains the primary signal for an existing URL's actual opportunity; third-party volume and difficulty are planning signals, not a substitute for it.
 
 Google AI citations are variable by account, locale, and time. They are a dated content-structure observation, not a ranking guarantee.
 
@@ -30,6 +30,22 @@ High-opportunity query ownership is clear. The List tool, not a support article,
 | random team generator | `/tools/random-team-generator/` | 316 | 1 | 0.3% | 19.7 |
 
 No new List support page is justified: it would compete with the tool URL that already owns the head and operational queries.
+
+## Semrush/MopTools market context
+
+The US desktop snapshot on 2026-10-02 confirms that the broad terms are competitive rather than absent-demand opportunities.
+
+| Query or cluster | US monthly volume | KD | Decision use |
+| --- | ---: | ---: | --- |
+| `list randomizer` | 14.8K | 72 (Hard) | Defend the existing tool rather than create a competing page. |
+| `random list generator` | 8.1K | 78 | Same operational intent; keep it mapped to the List tool. |
+| `randomize list` | 2.4K | 50 | Retain in the tool's natural copy; do not make a near-duplicate URL. |
+| `how to randomize a list in excel` | 1.3K | 25 | Keep the answer on the existing spreadsheet guide, linked from the tool. |
+| `how do I randomize a list in excel` | 720 | 21 | Same guide and answer unit; no second page. |
+| `how to randomize a list in google sheets` | 140 | 14 | Keep the Sheets variant in that guide. |
+| `random team generator` | 18.1K | 53 (Difficult) | Improve factual completeness of the existing tool; do not create a generic clone. |
+
+For `random team generator`, Semrush reports a 68.7K-volume variation set, but prominent variants such as NBA, NFL, and MLB team generators have a different intent from splitting a supplied participant list. They are explicitly excluded from the site's target set.
 
 ## Live Google SERP observations
 
