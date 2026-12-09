@@ -24,6 +24,14 @@
 <meta property="og:url" content="https://letsrandomize.org/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260724">
+<style>
+  .task-card, .resource-card { display:flex; flex-direction:column; align-items:flex-start; padding:1.25rem; border:1px solid #e5e7eb; }
+  .task-card h3, .resource-card h3 { font-size:0.95rem; font-weight:600; margin-bottom:0.25rem; color:#111827; }
+  .task-card p, .resource-card p { font-size:0.8rem; color:#6b7280; line-height:1.4; }
+  .task-card a { color:#047857; text-decoration:underline; text-underline-offset:2px; }
+  .resource-card { text-decoration:none; color:inherit; }
+  .resource-card:hover { border-color:#10b981; }
+</style>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -73,6 +81,35 @@
   </div>
 </section>
 
+<!-- Task chooser -->
+<section class="page-section">
+  <div class="container">
+    <h2 class="section-title text-center">Choose a tool for your task</h2>
+    <div class="tools-grid">
+      <div class="card task-card">
+        <div class="tool-card-icon">&#128256;</div>
+        <h3>Shuffle a list into a new order</h3>
+        <p>Keep every name or item, but change its position. Use <a href="/tools/list-randomizer/">Shuffle All in the List Randomizer</a>.</p>
+      </div>
+      <div class="card task-card">
+        <div class="tool-card-icon">&#127919;</div>
+        <h3>Pick one or several entries</h3>
+        <p>Select a random subset from your own list with <a href="/tools/list-randomizer/">Pick N Items</a>. For a visible one-at-a-time draw, use the <a href="/tools/spin-the-wheel/">spinning wheel</a>.</p>
+      </div>
+      <div class="card task-card">
+        <div class="tool-card-icon">&#129309;</div>
+        <h3>Split names into teams</h3>
+        <p><a href="/tools/random-team-generator/">Assign your existing names</a> to random groups with sizes that differ by at most one person. Skill levels are not considered.</p>
+      </div>
+      <div class="card task-card">
+        <div class="tool-card-icon">&#128100;</div>
+        <h3>Generate new names or numbers</h3>
+        <p>Create <a href="/tools/random-name-generator/">names from built-in name sets</a>, or use the <a href="/tools/random-number-generator/">number generator</a> for values in a chosen range.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Categories -->
 <section class="page-section">
   <div class="container">
@@ -86,56 +123,66 @@
       <button class="category-tag" data-category="fun">Fun</button>
     </div>
 
-    <h2 class="section-title text-center">Popular Randomizing Tools</h2>
+    <div class="filterable-group">
+    <h2 class="section-title text-center">Randomizers and generators</h2>
 
     <div class="tools-grid">
       <a href="/tools/list-randomizer/" class="card tool-card" data-category="lists">
         <div class="tool-card-icon">&#128256;</div>
         <h3>List Randomizer</h3>
-        <p>Paste names, tasks, or items and shuffle the full list into a random order.</p>
+        <p>Paste your own entries to shuffle the full list or pick a random subset.</p>
       </a>
-      <a href="/guides/random-order-generator/" class="card tool-card" data-category="lists">
-        <div class="tool-card-icon">&#128203;</div>
-        <h3>Random Order Generator</h3>
-        <p>Learn when to shuffle a full list, pick one result, or split names into teams.</p>
-      </a>
-      <!-- 1 -->
       <a href="/tools/random-name-generator/" class="card tool-card" data-category="names">
         <div class="tool-card-icon">&#128100;</div>
         <h3>Random Name Generator</h3>
-        <p>Generate random first names, last names, or full names with nationality options.</p>
+        <p>Generate first names, last names, or full names from US/UK, Japanese, or Spanish name sets.</p>
       </a>
-      <!-- 2 -->
       <a href="/tools/random-team-generator/" class="card tool-card" data-category="games">
         <div class="tool-card-icon">&#129309;</div>
         <h3>Random Team Generator</h3>
-        <p>Split players into random fair teams instantly. Great for sports and games.</p>
+        <p>Randomly assign names to teams with even group sizes. Team skill is not balanced.</p>
       </a>
-      <!-- 3 -->
       <a href="/tools/random-password-generator/" class="card tool-card" data-category="developer">
         <div class="tool-card-icon">&#128274;</div>
         <h3>Random Password Generator</h3>
-        <p>Create strong, secure passwords with custom length and character options.</p>
+        <p>Choose a length and character types, then copy a generated result into your password manager.</p>
       </a>
-      <!-- 4 -->
       <a href="/tools/random-word-generator/" class="card tool-card" data-category="names">
         <div class="tool-card-icon">&#128218;</div>
         <h3>Random Word Generator</h3>
         <p>Random English words filtered by type: nouns, verbs, or adjectives.</p>
       </a>
-      <!-- 5 -->
       <a href="/tools/random-number-generator/" class="card tool-card" data-category="numbers">
         <div class="tool-card-icon">&#127922;</div>
         <h3>Random Number Generator</h3>
-        <p>Generate random numbers in any range with sorting and uniqueness options.</p>
+        <p>Choose a number range, generate one or more results, and optionally avoid repeats in a batch.</p>
       </a>
-      <!-- 6 -->
-      <!-- 7 -->
       <a href="/tools/spin-the-wheel/" class="card tool-card" data-category="games">
         <div class="tool-card-icon">&#127905;</div>
         <h3>Spin the Wheel</h3>
         <p>Custom spinning wheel picker with animated results and confetti.</p>
       </a>
+      <a href="/tools/random-letter-generator/" class="card tool-card" data-category="fun">
+        <div class="tool-card-icon">&#9991;</div>
+        <h3>Random Letter Generator</h3>
+        <p>Generate random letters A-Z with case and vowel/consonant options.</p>
+      </a>
+      <a href="/tools/yes-or-no-generator/" class="card tool-card" data-category="fun">
+        <div class="tool-card-icon">&#129300;</div>
+        <h3>Yes or No Generator</h3>
+        <p>Quick decision maker with coin-flip animation and Magic 8-Ball mode.</p>
+      </a>
+      <a href="/tools/random-color-generator/" class="card tool-card" data-category="developer">
+        <div class="tool-card-icon">&#127912;</div>
+        <h3>Random Color Generator</h3>
+        <p>Generate random hex colors, palettes, and themes with visual preview.</p>
+      </a>
+    </div>
+    </div>
+
+    <div class="filterable-group" style="margin-top:2.5rem;">
+    <h2 class="section-title text-center">Skill and speed tests</h2>
+    <div class="tools-grid">
       <a href="/tools/reaction-time-test/" class="card tool-card" data-category="games">
         <div class="tool-card-icon">&#9889;</div>
         <h3>Reaction Time Test</h3>
@@ -171,37 +218,10 @@
         <h3>Chimp Test</h3>
         <p>Are you smarter than a chimpanzee? Remember number positions.</p>
       </a>
-      <!-- 8 -->
-      <a href="/tools/random-letter-generator/" class="card tool-card" data-category="fun">
-        <div class="tool-card-icon">&#9991;</div>
-        <h3>Random Letter Generator</h3>
-        <p>Generate random letters A-Z with case and vowel/consonant options.</p>
-      </a>
-      <!-- 9 -->
-      <a href="/tools/yes-or-no-generator/" class="card tool-card" data-category="fun">
-        <div class="tool-card-icon">&#129300;</div>
-        <h3>Yes or No Generator</h3>
-        <p>Quick decision maker with coin-flip animation and Magic 8-Ball mode.</p>
-      </a>
-      <!-- 10 -->
-      <a href="/tools/random-color-generator/" class="card tool-card" data-category="developer">
-        <div class="tool-card-icon">&#127912;</div>
-        <h3>Random Color Generator</h3>
-        <p>Generate random hex colors, palettes, and themes with visual preview.</p>
-      </a>
-      <!-- 11 -->
-      <a href="/tools/random-name-generator/" class="card tool-card" data-category="names">
-        <div class="tool-card-icon">&#127757;</div>
-        <h3>International Names</h3>
-        <p>Random names from different cultures: Japanese, Spanish, British, and more.</p>
-      </a>
-      <!-- 12 -->
-      <a href="/tools/random-number-generator/" class="card tool-card" data-category="numbers">
-        <div class="tool-card-icon">&#127919;</div>
-        <h3>Lottery Number Picker</h3>
-        <p>Generate unique random numbers for simple ranges, games, and lottery-style picks.</p>
-      </a>
     </div>
+    </div>
+
+    <p id="tool-filter-empty" class="text-center" hidden>No matching tools. Try another search or category.</p>
   </div>
 </section>
 
@@ -214,7 +234,7 @@
   <div class="container" style="max-width:800px;">
     <h2 class="section-title text-center">Why LetsRandomize?</h2>
     <p style="text-align:center;color:#6b7280;line-height:1.8;">
-      LetsRandomize is a free collection of list randomizers, team generators, pickers, and number tools maintained by Sam Parker. Tools process your entries in the browser for the current session and use the browser Web Crypto API when available. No sign-up required. Just fast random results for everyday decisions, classes, games, and meetings.
+      LetsRandomize is a free collection of list randomizers, team generators, pickers, and number tools maintained by Sam Parker. Generators run in your browser and use the Web Crypto API when available. Some tools may keep recent results in your browser's local storage until you clear them. No sign-up is required.
     </p>
     <p style="text-align:center;color:#6b7280;line-height:1.8;">
       For transparency, read how the tools handle user input and randomness in the <a href="/methodology/">randomization methodology</a>, or contact the site through the <a href="/contact/">contact page</a>.
@@ -224,34 +244,47 @@
 
 <section class="page-section">
   <div class="container">
-    <h2 class="section-title text-center">Guides for common list and team randomizing jobs</h2>
+    <h2 class="section-title text-center">Explore tool categories</h2>
     <div class="tools-grid">
-      <a href="/decision-tools/" class="card tool-card">
+      <a href="/decision-tools/" class="card resource-card">
         <div class="tool-card-icon">&#127922;</div>
         <h3>Decision Tools</h3>
         <p>Find the right picker for lists, teams, wheels, drawings, cards, dice, and yes-or-no decisions.</p>
       </a>
-      <a href="/generators/" class="card tool-card">
+      <a href="/generators/" class="card resource-card">
         <div class="tool-card-icon">&#128161;</div>
         <h3>Random Generators</h3>
         <p>Browse generators for names, words, letters, colors, countries, emojis, questions, and ideas.</p>
       </a>
-      <a href="/guides/how-to-create-balanced-teams/" class="card tool-card">
+    </div>
+  </div>
+</section>
+
+<section class="page-section">
+  <div class="container">
+    <h2 class="section-title text-center">Guides to choosing and using randomizers</h2>
+    <div class="tools-grid">
+      <a href="/guides/random-order-generator/" class="card resource-card">
+        <div class="tool-card-icon">&#128203;</div>
+        <h3>Random Order Generator Guide</h3>
+        <p>Compare shuffling a full list, picking entries, and splitting names into teams.</p>
+      </a>
+      <a href="/guides/how-to-create-balanced-teams/" class="card resource-card">
         <div class="tool-card-icon">&#129309;</div>
         <h3>How to Create Balanced Teams</h3>
         <p>Use this when a simple random split is not enough and you need fairer groups for class, PE, or pickup games.</p>
       </a>
-      <a href="/guides/how-random-number-generators-work/" class="card tool-card">
+      <a href="/guides/how-random-number-generators-work/" class="card resource-card">
         <div class="tool-card-icon">&#127922;</div>
         <h3>How Random Number Generators Work</h3>
         <p>Read this if you want to understand why random number tools feel fair and how browser-based randomness works.</p>
       </a>
-      <a href="/guides/random-name-generators-for-writers/" class="card tool-card">
+      <a href="/guides/random-name-generators-for-writers/" class="card resource-card">
         <div class="tool-card-icon">&#128221;</div>
         <h3>Random Name Generators for Writers</h3>
         <p>Helpful when you need character names, pen names, or quick naming ideas for stories and writing prompts.</p>
       </a>
-      <a href="/guides/random-generators-for-teachers/" class="card tool-card">
+      <a href="/guides/random-generators-for-teachers/" class="card resource-card">
         <div class="tool-card-icon">&#127979;</div>
         <h3>Random Generators for Teachers</h3>
         <p>See practical classroom uses for random teams, wheels, name pickers, and list shuffles.</p>
@@ -305,5 +338,34 @@
 
 <script src="/assets/js/random-engine.js?v=20260724"></script>
 <script src="/assets/js/app.js?v=20260724"></script>
+<script>
+  (function() {
+    var groups = document.querySelectorAll('.filterable-group');
+    var empty = document.getElementById('tool-filter-empty');
+    function updateGroups() {
+      var query = document.getElementById('tool-search').value.toLowerCase().trim();
+      var active = document.querySelector('.category-tag.active');
+      var category = active ? active.getAttribute('data-category') : 'all';
+      var visible = 0;
+      groups.forEach(function(group) {
+        var cards = group.querySelectorAll('.tool-card');
+        cards.forEach(function(card) {
+          var matchesQuery = (card.textContent || '').toLowerCase().indexOf(query) !== -1;
+          var matchesCategory = category === 'all' || card.getAttribute('data-category') === category;
+          card.style.display = matchesQuery && matchesCategory ? '' : 'none';
+        });
+        var hasVisibleCard = Array.prototype.some.call(cards, function(card) { return card.style.display !== 'none'; });
+        group.hidden = !hasVisibleCard;
+        if (hasVisibleCard) visible++;
+      });
+      empty.hidden = visible > 0;
+    }
+    document.getElementById('tool-search').addEventListener('input', updateGroups);
+    document.querySelectorAll('.category-tag').forEach(function(tag) {
+      tag.addEventListener('click', updateGroups);
+    });
+    updateGroups();
+  })();
+</script>
 </body>
 </html>
