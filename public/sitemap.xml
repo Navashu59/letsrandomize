@@ -85,25 +85,13 @@
     <priority>0.8</priority>
   </url>
   <url>
-    <loc>https://letsrandomize.org/guides/how-to-use-random-name-generator/</loc>
-    <lastmod>2026-07-24</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
     <loc>https://letsrandomize.org/guides/human-benchmark-tests/</loc>
-    <lastmod>2026-06-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://letsrandomize.org/guides/chimp-test-scores/</loc>
-    <lastmod>2026-06-07</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://letsrandomize.org/guides/list-shuffler-vs-list-randomizer/</loc>
     <lastmod>2026-06-07</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -123,18 +111,6 @@
   <url>
     <loc>https://letsrandomize.org/guides/random-order-generator/</loc>
     <lastmod>2026-07-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://letsrandomize.org/guides/random-picker-vs-list-randomizer/</loc>
-    <lastmod>2026-07-20</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://letsrandomize.org/guides/random-group-generator/</loc>
-    <lastmod>2026-06-02</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -164,13 +140,7 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/guides/strong-password-best-practices/</loc>
-    <lastmod>2026-06-02</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.8</priority>
-  </url>
-  <url>
-    <loc>https://letsrandomize.org/guides/team-randomizer/</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -212,7 +182,7 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/tools/coin-flip-simulator/</loc>
-    <lastmod>2026-07-20</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -230,7 +200,7 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/tools/list-randomizer/</loc>
-    <lastmod>2026-08-21</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -260,7 +230,7 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/tools/random-animal-generator/</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -314,7 +284,7 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/tools/random-name-generator/</loc>
-    <lastmod>2026-07-20</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -356,13 +326,13 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/tools/random-sentence-generator/</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://letsrandomize.org/tools/random-team-generator/</loc>
-    <lastmod>2026-09-01</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -392,7 +362,7 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/tools/truth-or-dare-generator/</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -404,7 +374,7 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/tools/would-you-rather-generator/</loc>
-    <lastmod>2026-08-02</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -422,7 +392,7 @@
   </url>
   <url>
     <loc>https://letsrandomize.org/use-cases/classroom-randomizer/</loc>
-    <lastmod>2026-06-02</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>

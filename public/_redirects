@@ -21,9 +21,7 @@ https://www.letsrandomize.org/* https://letsrandomize.org/:splat 301
 /guides/classroom-engagement-techniques/ /guides/random-generators-for-teachers/ 301
 /guides/digital-tools-for-teachers/ /guides/random-generators-for-teachers/ 301
 /guides/forming-student-groups/ /guides/how-to-create-balanced-teams/ 301
-/guides/creative-writing-prompts/ /tools/random-sentence-generator/ 301
 /guides/brainstorming-techniques/ /tools/random-word-generator/ 301
-/guides/seo-content-ideation/ /tools/random-adjective-generator/ 301
 /guides/random-decision-maker/ /tools/random-decision-maker/ 301
 /guides/online-random-number-generator/ /tools/random-number-generator/ 301
 /guides/virtual-coin-flip-tool/ /tools/coin-flip-simulator/ 301
@@ -66,3 +64,8 @@ https://www.letsrandomize.org/* https://letsrandomize.org/:splat 301
 /tools/spin-the-wheel /tools/spin-the-wheel/ 301
 /tools/typing-speed-test /tools/typing-speed-test/ 301
 /tools/yes-or-no-generator /tools/yes-or-no-generator/ 301
+/guides/how-to-use-random-name-generator/ /tools/random-name-generator/ 301
+/guides/list-shuffler-vs-list-randomizer/ /tools/list-randomizer/ 301
+/guides/random-picker-vs-list-randomizer/ /tools/list-randomizer/ 301
+/guides/random-group-generator/ /tools/random-team-generator/ 301
+/guides/team-randomizer/ /tools/random-team-generator/ 301

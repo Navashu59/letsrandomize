@@ -22,9 +22,7 @@ These tools are intended for everyday randomization and learning. They are not a
 - [Decision Tools](https://letsrandomize.org/decision-tools/): Hub for list shuffles, team splits, wheels, drawings, dice, cards, and quick choices
 - [How to Randomize a List](https://letsrandomize.org/guides/how-to-randomize-a-list/): Clean and shuffle names from a class, meeting, spreadsheet, or CSV without losing items
 - [Random Order Generator](https://letsrandomize.org/guides/random-order-generator/): Shuffle names, tasks, speakers, chores, raffles, or classroom turns and copy the result
-- [Random Picker vs List Randomizer](https://letsrandomize.org/guides/random-picker-vs-list-randomizer/): Choose between one random pick, a full copied order, a wheel draw, or random teams
 - [Random Name Order Generator](https://letsrandomize.org/guides/random-name-order-generator/): Put existing names in random order for turns, presentations, chores, or meetings
-- [List Shuffler vs List Randomizer](https://letsrandomize.org/guides/list-shuffler-vs-list-randomizer/): Choose between a full list shuffle, a picker, or a team generator
 - [Fair Random Selection Methods](https://letsrandomize.org/guides/fair-random-selection-methods/): Run a clearer casual random draw, document the result, and understand selection limits
 - [How to Create Balanced Teams](https://letsrandomize.org/guides/how-to-create-balanced-teams/): Pick a random, seeded, or skill-balanced team method
 - [Random Team Generator for Classroom](https://letsrandomize.org/guides/random-team-generator-for-classroom/): Create classroom groups while handling absent students, repeat pairings, and constraints
