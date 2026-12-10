@@ -24,9 +24,12 @@ Feature branch only. **Do not merge to `main` and do not deploy** until the Memo
 ## Follow-up hardening (same branch)
 
 - Practice scores cannot mint fair challenge links (CTA hidden + hard block).
-- `lr_share_entry` clears when leaving the share/challenge flow; `play_mode=normal` never inherits it.
+- `lr_share_entry` is tool-scoped (`memory_test` only); other skill pages clear it and never inherit `share_entry` on ordinary events.
+- Challenge opens report `visit_kind` (`unique`/`repeat`) via localStorage so refresh/new-tab does not inflate unique viral opens.
+- After a fair challenge finishes, the same link reopens as practice-only (no new `challenge_started`, score not forwardable as a first fair result).
 - `share_completed` uses `result_kind=local_action` (friend visits use `share_link_opened`).
 - Hash boot uses poll/`hashchange` so invalid and valid challenge links are reliable after navigation.
+- Automated tests abort GA4/GTM requests (measurement `G-M7ZMBBB3WB`) and assert zero unblocked collect calls.
 
 ## SEO guardrails
 

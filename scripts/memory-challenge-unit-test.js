@@ -2,8 +2,9 @@
 'use strict';
 
 /**
- * Deterministic checks for Memory Test challenge codec + seeded sequences.
- * Mirrors public/assets/js/lr-share.js helpers (no DOM).
+ * Deterministic checks for Memory Test challenge codec + seeded sequences +
+ * share attribution / visit_kind / completed-challenge fairness policy.
+ * Mirrors public/assets/js/lr-share.js + lr-analytics.js helpers (no DOM).
  */
 
 function mulberry32(seed) {
@@ -120,18 +121,86 @@ assert(isEligibleForChallengeLink({ seed: 1, mode: 'rematch_prep', eligibleForCh
 assert(isEligibleForChallengeLink({ seed: 1, mode: 'practice', eligibleForChallenge: false }) === false, 'practice blocked');
 assert(isEligibleForChallengeLink({ seed: 1, mode: 'practice', eligibleForChallenge: true }) === false, 'practice mode wins');
 
-// share_entry attribution lifecycle (mirrors lr-share / lr-analytics policy)
-function shouldAttachShareEntry(playMode, hasEntry) {
+// share_entry: Memory Test challenge-context only (mirrors lr-analytics.js)
+var SHARE_CONTEXT_PLAY_MODES = { challenge: true, practice: true, rematch_prep: true };
+var SHARE_CONTEXT_EVENTS = {
+  share_link_opened: true,
+  share_link_invalid: true,
+  challenge_started: true,
+  challenge_completed: true
+};
+
+function shouldAttachShareEntry(opts) {
+  var hasEntry = !!opts.hasEntry;
+  var tool = opts.tool || '';
+  var entryTool = opts.entryTool || 'memory_test';
+  var playMode = opts.playMode;
+  var eventName = opts.eventName;
   if (!hasEntry) return false;
+  if (tool !== entryTool) return false;
+  if (tool !== 'memory_test') return false;
   if (playMode === 'normal') return false;
-  return true;
+  if (playMode && SHARE_CONTEXT_PLAY_MODES[playMode]) return true;
+  if (eventName && SHARE_CONTEXT_EVENTS[eventName]) return true;
+  return false;
 }
-assert(shouldAttachShareEntry('challenge', true) === true, 'challenge keeps entry');
-assert(shouldAttachShareEntry('practice', true) === true, 'practice keeps entry');
-assert(shouldAttachShareEntry('rematch_prep', true) === true, 'rematch keeps entry');
-assert(shouldAttachShareEntry('normal', true) === false, 'normal never inherits');
-assert(shouldAttachShareEntry(undefined, true) === true, 'share events may inherit while active');
-assert(shouldAttachShareEntry('challenge', false) === false, 'no flag no entry');
+
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'memory_test', playMode: 'challenge' }) === true, 'challenge keeps entry');
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'memory_test', playMode: 'practice' }) === true, 'practice keeps entry');
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'memory_test', playMode: 'rematch_prep' }) === true, 'rematch keeps entry');
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'memory_test', playMode: 'normal' }) === false, 'normal never inherits');
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'memory_test', eventName: 'share_link_opened' }) === true, 'share events may inherit');
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'memory_test', eventName: 'test_started', playMode: undefined }) === false, 'memory ordinary events without play_mode do not inherit');
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'reaction_time_test', playMode: undefined, eventName: 'test_started' }) === false, 'cross-tool reaction never inherits');
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'number_memory_test', eventName: 'tool_used' }) === false, 'cross-tool number never inherits');
+assert(shouldAttachShareEntry({ hasEntry: true, tool: 'cps_test', entryTool: 'memory_test' }) === false, 'cross-tool cps clears by tool mismatch');
+assert(shouldAttachShareEntry({ hasEntry: false, tool: 'memory_test', playMode: 'challenge' }) === false, 'no flag no entry');
+
+// visit_kind: refresh / reopen must not inflate unique viral opens
+function recordChallengeOpen(store, seed, gen) {
+  var fp = String(seed >>> 0) + '_' + String(parseInt(gen, 10) || 0);
+  var key = 'lr_chal_open_' + fp;
+  var openCount = (parseInt(store[key] || '0', 10) || 0) + 1;
+  store[key] = String(openCount);
+  return {
+    visit_kind: openCount === 1 ? 'unique' : 'repeat',
+    open_count: openCount,
+    open_count_bucket: openCount >= 3 ? '3+' : String(openCount),
+    fingerprint: fp
+  };
+}
+
+var openStore = {};
+var o1 = recordChallengeOpen(openStore, 42, 0);
+var o2 = recordChallengeOpen(openStore, 42, 0);
+var o3 = recordChallengeOpen(openStore, 42, 0);
+assert(o1.visit_kind === 'unique' && o1.open_count === 1, 'first open unique');
+assert(o2.visit_kind === 'repeat' && o2.open_count === 2, 'refresh is repeat');
+assert(o3.visit_kind === 'repeat' && o3.open_count_bucket === '3+', 'third open bucket 3+');
+var oOther = recordChallengeOpen(openStore, 99, 1);
+assert(oOther.visit_kind === 'unique', 'different fingerprint stays unique');
+
+// Completed challenge fingerprint: refresh cannot reclaim first fair attempt
+function markChallengeCompleted(store, seed, gen) {
+  store['lr_chal_done_' + String(seed >>> 0) + '_' + String(parseInt(gen, 10) || 0)] = JSON.stringify({ ts: 1 });
+}
+function hasChallengeCompleted(store, seed, gen) {
+  return !!store['lr_chal_done_' + String(seed >>> 0) + '_' + String(parseInt(gen, 10) || 0)];
+}
+function bootPlayMode(store, seed, gen) {
+  return hasChallengeCompleted(store, seed, gen) ? 'practice' : 'challenge';
+}
+function shouldEmitChallengeStarted(playMode) {
+  return playMode === 'challenge';
+}
+
+var doneStore = {};
+assert(bootPlayMode(doneStore, 7, 0) === 'challenge', 'first visit fair challenge');
+assert(shouldEmitChallengeStarted('challenge') === true, 'first fair emits challenge_started');
+markChallengeCompleted(doneStore, 7, 0);
+assert(bootPlayMode(doneStore, 7, 0) === 'practice', 'reload after finish is practice');
+assert(shouldEmitChallengeStarted('practice') === false, 'practice does not emit challenge_started');
+assert(isEligibleForChallengeLink({ seed: 7, mode: 'practice', eligibleForChallenge: false }) === false, 'reload practice score not forwardable as fair');
 
 // share_completed means local action, not friend visit
 var SHARE_COMPLETED_MEANS_VISIT = false;

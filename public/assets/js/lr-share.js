@@ -1,10 +1,5 @@
-/* ================================================
-   LetsRandomize — Lightweight share / challenge helpers
-   No third-party SDKs. Hash-only payloads. Sanitize all inputs.
-   ================================================ */
 (function (global) {
   'use strict';
-
   function track(name, params) {
     if (global.LRAnalytics && typeof global.LRAnalytics.trackEvent === 'function') {
       global.LRAnalytics.trackEvent(name, params || {});
@@ -15,7 +10,6 @@
       global.gtag('event', name, payload);
     }
   }
-
   function showToast(message, type) {
     type = type || 'success';
     var container = document.querySelector('.toast-container');
@@ -32,7 +26,6 @@
       if (toast.parentNode) toast.parentNode.removeChild(toast);
     }, 3000);
   }
-
   function canonicalUrl() {
     var link = document.querySelector('link[rel="canonical"]');
     if (link && link.href) {
@@ -43,22 +36,17 @@
     }
     return global.location.origin + global.location.pathname;
   }
-
   function buildUrl(key, fields) {
     var base = canonicalUrl();
     var payload = [key].concat(fields).join('=');
-    // Format: #c=1.seed.level.streak.gen  → key is embedded in fields for memory
-    // Callers pass full hash body after '#', e.g. buildHashUrl('c=1.abc.9.6.0')
     if (key.indexOf('=') !== -1) {
       return base + '#' + key;
     }
     return base + '#' + key + '=' + fields.join('.');
   }
-
   function buildHashUrl(hashBody) {
     return canonicalUrl() + '#' + String(hashBody || '').replace(/^#/, '');
   }
-
   function copyToClipboard(text, inputEl) {
     if (!text) return Promise.reject(new Error('empty'));
     if (global.navigator.clipboard && global.navigator.clipboard.writeText) {
@@ -70,7 +58,6 @@
     }
     return fallbackCopy(text, inputEl);
   }
-
   function fallbackCopy(text, inputEl) {
     return new Promise(function (resolve, reject) {
       try {
@@ -111,7 +98,6 @@
       }
     });
   }
-
   function share(opts) {
     opts = opts || {};
     var title = opts.title || document.title;
@@ -122,11 +108,8 @@
     var genBucket = global.LRAnalytics && global.LRAnalytics.getGenBucket
       ? global.LRAnalytics.getGenBucket(gen)
       : String(gen);
-
     if (global.navigator.share) {
       return global.navigator.share({ title: title, text: text, url: url }).then(function () {
-        // share_completed = local share/copy action succeeded — NOT a friend visit.
-        // Friend opens are counted only via share_link_opened.
         track('share_completed', {
           tool_name: toolName,
           share_method: 'native',
@@ -166,7 +149,6 @@
         });
       });
     }
-
     return copyToClipboard(url, opts.inputEl).then(function () {
       track('share_completed', {
         tool_name: toolName,
@@ -187,24 +169,22 @@
       return Promise.reject(new Error('copy_failed'));
     });
   }
-
-  // Inbound share attribution. Cleared when the user leaves the share/challenge
-  // flow (normal game, exit challenge, invalid link). Must not linger for the
-  // whole browser session and tag unrelated tool events.
   var SHARE_ENTRY_KEY = 'lr_share_entry';
-
-  function markShareEntry() {
+  var SHARE_ENTRY_TOOL_KEY = 'lr_share_entry_tool';
+  var OPEN_PREFIX = 'lr_chal_open_';
+  var DONE_PREFIX = 'lr_chal_done_';
+  function markShareEntry(toolName) {
     try {
       sessionStorage.setItem(SHARE_ENTRY_KEY, 'yes');
+      sessionStorage.setItem(SHARE_ENTRY_TOOL_KEY, toolName || 'memory_test');
     } catch (e) {}
   }
-
   function clearShareEntry() {
     try {
       sessionStorage.removeItem(SHARE_ENTRY_KEY);
+      sessionStorage.removeItem(SHARE_ENTRY_TOOL_KEY);
     } catch (e) {}
   }
-
   function hasShareEntry() {
     try {
       return sessionStorage.getItem(SHARE_ENTRY_KEY) === 'yes';
@@ -212,7 +192,61 @@
       return false;
     }
   }
-
+  function getShareEntryTool() {
+    try {
+      return sessionStorage.getItem(SHARE_ENTRY_TOOL_KEY) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+  function challengeFingerprint(seed, gen) {
+    return String(seed >>> 0) + '_' + String(parseInt(gen, 10) || 0);
+  }
+  function recordChallengeOpen(seed, gen) {
+    var fp = challengeFingerprint(seed, gen);
+    var key = OPEN_PREFIX + fp;
+    var openCount = 0;
+    var visitKind = 'unique';
+    try {
+      openCount = parseInt(localStorage.getItem(key) || '0', 10) || 0;
+      openCount += 1;
+      localStorage.setItem(key, String(openCount));
+      visitKind = openCount === 1 ? 'unique' : 'repeat';
+    } catch (e) {
+      openCount = 1;
+      visitKind = 'unique';
+    }
+    return {
+      visit_kind: visitKind,
+      open_count: openCount,
+      open_count_bucket: openCount >= 3 ? '3+' : String(openCount),
+      fingerprint: fp
+    };
+  }
+  function markChallengeCompleted(seed, gen, result) {
+    var fp = challengeFingerprint(seed, gen);
+    try {
+      localStorage.setItem(DONE_PREFIX + fp, JSON.stringify({
+        level: result && result.level != null ? result.level : 0,
+        streak: result && result.streak != null ? result.streak : 0,
+        ts: Date.now()
+      }));
+    } catch (e) {}
+  }
+  function getChallengeCompleted(seed, gen) {
+    var fp = challengeFingerprint(seed, gen);
+    try {
+      var raw = localStorage.getItem(DONE_PREFIX + fp);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) {
+      return null;
+    }
+  }
+  function hasChallengeCompleted(seed, gen) {
+    return !!getChallengeCompleted(seed, gen);
+  }
   function clearHash() {
     try {
       if (global.history && global.history.replaceState) {
@@ -222,8 +256,6 @@
       }
     } catch (e) {}
   }
-
-  // --- Seeded PRNG (mulberry32) ---
   function mulberry32(seed) {
     var a = seed >>> 0;
     return function () {
@@ -234,7 +266,6 @@
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }
-
   function randomSeed() {
     try {
       if (global.crypto && global.crypto.getRandomValues) {
@@ -245,24 +276,16 @@
     } catch (e) {}
     return (Math.floor(Math.random() * 0xffffffff) ^ Date.now()) >>> 0;
   }
-
   function seedToBase36(seed) {
     return (seed >>> 0).toString(36);
   }
-
   function base36ToSeed(str) {
     if (!/^[0-9a-z]{1,7}$/.test(str)) return null;
     var n = parseInt(str, 36);
     if (!isFinite(n) || n < 0 || n > 0xffffffff) return null;
     return n >>> 0;
   }
-
-  /**
-   * Memory challenge codec
-   * Format: #c=1.<seed36>.<level>.<streak>.<gen>
-   */
   var MEMORY_CHALLENGE_RE = /^c=1\.([0-9a-z]{1,7})\.(\d{1,2})\.(\d{1,2})\.(\d)$/;
-
   function encodeMemoryChallenge(data) {
     var seed = data.seed >>> 0;
     var level = Math.max(0, Math.min(60, parseInt(data.level, 10) || 0));
@@ -271,36 +294,28 @@
     if (streak > level) streak = level;
     return 'c=1.' + seedToBase36(seed) + '.' + level + '.' + streak + '.' + gen;
   }
-
   function parseMemoryChallenge(hash) {
     var raw = String(hash || global.location.hash || '').replace(/^#/, '');
     if (!raw) return { ok: false, reason: 'empty' };
     if (raw.charAt(0) === 'c' && raw.charAt(1) === '=') {
-      // ok
     } else if (raw.indexOf('c=') === -1) {
       return { ok: false, reason: 'unknown' };
     }
-
     var match = raw.match(MEMORY_CHALLENGE_RE);
     if (!match) {
-      // Unknown version or malformed
       if (/^c=\d+\./.test(raw) && !/^c=1\./.test(raw)) {
         return { ok: false, reason: 'version' };
       }
       return { ok: false, reason: 'malformed' };
     }
-
     var seed = base36ToSeed(match[1]);
     if (seed == null) return { ok: false, reason: 'malformed' };
-
     var level = parseInt(match[2], 10);
     var streak = parseInt(match[3], 10);
     var gen = parseInt(match[4], 10);
-
     if (level > 60 || streak > 99 || streak > level) {
       return { ok: false, reason: 'out_of_range' };
     }
-
     return {
       ok: true,
       version: 1,
@@ -310,7 +325,6 @@
       gen: gen
     };
   }
-
   global.LRShare = {
     track: track,
     showToast: showToast,
@@ -322,6 +336,12 @@
     markShareEntry: markShareEntry,
     clearShareEntry: clearShareEntry,
     hasShareEntry: hasShareEntry,
+    getShareEntryTool: getShareEntryTool,
+    recordChallengeOpen: recordChallengeOpen,
+    markChallengeCompleted: markChallengeCompleted,
+    getChallengeCompleted: getChallengeCompleted,
+    hasChallengeCompleted: hasChallengeCompleted,
+    challengeFingerprint: challengeFingerprint,
     clearHash: clearHash,
     mulberry32: mulberry32,
     randomSeed: randomSeed,

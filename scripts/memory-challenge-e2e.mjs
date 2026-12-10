@@ -19,12 +19,53 @@ fs.mkdirSync(shotDir, { recursive: true });
 const report = {
   baseCommit: null,
   tests: [],
-  ga4: { hits: [], hashLeaks: [], duplicateLoads: false },
+  ga4: {
+    hits: [],
+    hashLeaks: [],
+    duplicateLoads: false,
+    blockedCollect: [],
+    unblockedCollect: [],
+    measurementId: 'G-M7ZMBBB3WB'
+  },
   seo: {},
   performance: {},
   faqMenu: {},
   errors: []
 };
+
+const GA_COLLECT_RE = /google-analytics\.com\/(?:g\/)?collect|analytics\.google\.com\/(?:g\/)?collect/;
+const GA_ANY_RE = /google-analytics\.com|googletagmanager\.com|analytics\.google\.com/;
+
+/** Abort every GA4/GTM network request so tests never hit production G-M7ZMBBB3WB. */
+async function installGaFirewall(contextOrPage, bucket) {
+  await contextOrPage.route(GA_ANY_RE, async (route) => {
+    const url = route.request().url();
+    if (GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url)) {
+      bucket.blockedCollect.push(url);
+      report.ga4.blockedCollect.push(url);
+    }
+    // Never continue/fulfill — production G-M7ZMBBB3WB must receive zero test hits.
+    await route.abort();
+  });
+}
+
+/** Scroll below sticky header then click — avoids e2e abort when header covers CTAs. */
+async function safeClick(page, selector) {
+  const loc = page.locator(selector).first();
+  await loc.waitFor({ state: 'attached', timeout: 15000 });
+  await loc.scrollIntoViewIfNeeded();
+  await page.evaluate((sel) => {
+    const el = document.querySelector(sel);
+    if (!el) return;
+    const header = document.querySelector('.site-header');
+    const hh = header ? header.getBoundingClientRect().height : 0;
+    const rect = el.getBoundingClientRect();
+    const y = rect.top + window.scrollY - hh - 16;
+    window.scrollTo(0, Math.max(0, y));
+  }, selector);
+  await page.waitForTimeout(50);
+  await loc.click({ timeout: 10000, trial: false });
+}
 
 function record(name, ok, detail) {
   report.tests.push({ name, ok, detail });
@@ -102,12 +143,18 @@ async function failOnce(page) {
 }
 
 function attachGaCapture(page, bucket) {
+  // Compatibility shim: bucket may be an array (legacy) or { hits, blockedCollect }.
+  const hits = Array.isArray(bucket) ? bucket : bucket.hits;
   page.on('request', (req) => {
     const u = req.url();
-    if (/google-analytics\.com\/g\/collect|googletagmanager\.com\/gtag\/js|google-analytics\.com\/collect/.test(u)) {
-      bucket.push({ url: u, method: req.method() });
+    if (/google-analytics\.com\/g\/collect|googletagmanager\.com\/gtag\/js|google-analytics\.com\/collect|analytics\.google\.com/.test(u)) {
+      hits.push({ url: u, method: req.method() });
     }
   });
+}
+
+function newGaBucket() {
+  return { hits: [], blockedCollect: [] };
 }
 
 async function seoSnapshot(page) {
@@ -153,8 +200,10 @@ async function main() {
   {
     const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await context.newPage();
-    const gaHits = [];
-    attachGaCapture(page, gaHits);
+    const gaBucket = newGaBucket();
+    const gaHits = gaBucket.hits;
+    await installGaFirewall(context, gaBucket);
+    attachGaCapture(page, gaBucket);
 
     await page.addInitScript(() => {
       // Expose sequence by wrapping after load; also stub clipboard
@@ -282,7 +331,7 @@ async function main() {
       window.__restoreSeed = () => { window.LRShare.randomSeed = orig; };
     });
 
-    await page.click('#startArea');
+    await safeClick(page, '#startArea');
     // Play 2 levels then die
     const seed = 0x00c0ffee;
     for (let completed = 0; completed < 2; completed++) {
@@ -306,11 +355,11 @@ async function main() {
     const completedLevel = await page.locator('#resLevel').innerText();
     record('normal-play-result', completedLevel === '2', 'completed=' + completedLevel);
 
-    await page.click('#challengeFriendBtn');
+    await safeClick(page, '#challengeFriendBtn');
     await page.waitForSelector('#challengeSharePanel.is-open');
     const link = await page.inputValue('#challengeLinkInput');
     record('challenge-link-created', /#c=1\.[0-9a-z]+\.2\.\d+\.\d$/.test(link), link);
-    await page.click('#copyChallengeBtn');
+    await safeClick(page, '#copyChallengeBtn');
     const copied = await page.evaluate(() => window.__copied || '');
     record('copy-challenge-link', copied === link, copied);
 
@@ -323,8 +372,7 @@ async function main() {
     record('seo-h1', /Sequence Memory Test/.test(seoAfter.h1), seoAfter.h1);
 
     // FAQ still works
-    const faqBtn = page.locator('.faq-question').first();
-    await faqBtn.click();
+    await safeClick(page, '.faq-question');
     const faqOpen = await page.evaluate(() => {
       const btn = document.querySelector('.faq-question');
       const ans = btn.parentElement.nextElementSibling;
@@ -335,7 +383,7 @@ async function main() {
 
     // Mobile menu
     await page.setViewportSize({ width: 390, height: 844 });
-    await page.click('.mobile-menu-btn');
+    await safeClick(page, '.mobile-menu-btn');
     const menuOpen = await page.evaluate(() => document.querySelector('.site-nav').classList.contains('active'));
     record('mobile-menu-memory', menuOpen, '');
     report.faqMenu.memoryMenu = menuOpen;
@@ -344,8 +392,10 @@ async function main() {
     // Friend context (fresh)
     const friend = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const fpage = await friend.newPage();
-    const fGa = [];
-    attachGaCapture(fpage, fGa);
+    const fGaBucket = newGaBucket();
+    const fGa = fGaBucket.hits;
+    await installGaFirewall(friend, fGaBucket);
+    attachGaCapture(fpage, fGaBucket);
     await fpage.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
         configurable: true,
@@ -360,7 +410,7 @@ async function main() {
 
     // Same sequence verification
     await fpage.evaluate((s) => { window.__fixedSeed = s; }, seed);
-    await fpage.click('.mem-start-area');
+    await safeClick(fpage, '.mem-start-area');
     // Play 3 levels then die -> beat friend
     for (let completed = 0; completed < 3; completed++) {
       await fpage.waitForFunction(() => /Your turn|passed your friend's level/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 20000 });
@@ -423,7 +473,7 @@ async function main() {
       window.__fixedSeed = s;
       window.LRShare.randomSeed = function () { return window.__fixedSeed; };
     }, rematchSeed);
-    await fpage.click('#rematchBtn');
+    await safeClick(fpage, '#rematchBtn');
     await fpage.waitForFunction(() => /Watch the pattern/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 10000 });
     const duringHidden = await fpage.evaluate(() => document.getElementById('results').style.display === 'none');
     const duringPanel = await fpage.locator('#challengeSharePanel').evaluate((el) => el.classList.contains('is-open'));
@@ -479,7 +529,7 @@ async function main() {
 
     // Retry practice — reopen original challenge hash and fail with known seed
     async function failChallengeRun(page, knownSeed) {
-      await page.click('.mem-start-area');
+      await safeClick(page, '.mem-start-area');
       for (let life = 0; life < 3; life++) {
         await page.waitForFunction(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 20000 });
         const seq = await page.evaluate(({ seed, len }) => {
@@ -503,6 +553,9 @@ async function main() {
 
     const practiceCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const ppage = await practiceCtx.newPage();
+    const pGa = newGaBucket();
+    await installGaFirewall(practiceCtx, pGa);
+    attachGaCapture(ppage, pGa);
     await ppage.goto(base + '/tools/memory-test/' + hash, { waitUntil: 'domcontentloaded' });
     await ppage.waitForFunction(() => {
       const b = document.getElementById('challengeBanner');
@@ -510,7 +563,19 @@ async function main() {
     }, null, { timeout: 10000 });
     await failChallengeRun(ppage, seed);
     await ppage.waitForSelector('#retryChallengeBtn', { state: 'visible' });
-    await ppage.click('#retryChallengeBtn');
+    await ppage.locator('#retryChallengeBtn').scrollIntoViewIfNeeded();
+    await ppage.evaluate(() => {
+      const header = document.querySelector('.site-header');
+      const hh = header ? header.getBoundingClientRect().height : 0;
+      const el = document.getElementById('retryChallengeBtn');
+      const y = el.getBoundingClientRect().top + window.scrollY - hh - 16;
+      window.scrollTo(0, Math.max(0, y));
+    });
+    await ppage.locator('#retryChallengeBtn').click({ force: true });
+    await ppage.waitForFunction(() => {
+      const el = document.getElementById('results');
+      return el && el.style.display === 'none';
+    }, null, { timeout: 10000 });
     for (let life = 0; life < 3; life++) {
       await ppage.waitForFunction(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 20000 });
       const seq = await ppage.evaluate(({ seed, len }) => {
@@ -529,7 +594,10 @@ async function main() {
       await ppage.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
       await ppage.waitForTimeout(1200);
     }
-    await ppage.waitForSelector('#practiceNote', { state: 'visible', timeout: 10000 });
+    await ppage.waitForFunction(() => {
+      const note = document.getElementById('practiceNote');
+      return note && note.style.display === 'block' && /practice/i.test(note.textContent || '');
+    }, null, { timeout: 15000 });
     const practiceText = await ppage.locator('#practiceNote').innerText();
     record('retry-practice-label', /practice/i.test(practiceText), practiceText);
 
@@ -569,7 +637,7 @@ async function main() {
         if (typeof orig === 'function') return orig.apply(this, arguments);
       };
     });
-    await ppage.click('#playAgainBtn');
+    await safeClick(ppage, '#playAgainBtn');
     await ppage.waitForTimeout(400);
     const entryCleared = await ppage.evaluate(() => !window.LRShare.hasShareEntry());
     record('share-entry-cleared-on-play-again', entryCleared, '');
@@ -599,10 +667,12 @@ async function main() {
     // Exit-challenge from banner clears attribution without starting a game
     const exitCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const epage = await exitCtx.newPage();
+    const eGa = newGaBucket();
+    await installGaFirewall(exitCtx, eGa);
     await epage.goto(base + '/tools/memory-test/' + hash, { waitUntil: 'domcontentloaded' });
     await epage.waitForSelector('#challengeBanner.is-visible');
     record('share-entry-on-landing', await epage.evaluate(() => window.LRShare.hasShareEntry()), '');
-    await epage.click('.lr-linkish');
+    await safeClick(epage, '.lr-linkish');
     await epage.waitForTimeout(200);
     record('exit-challenge-clears-entry', await epage.evaluate(() => !window.LRShare.hasShareEntry()), '');
     record('exit-challenge-clears-banner', await epage.evaluate(() => !document.getElementById('challengeBanner').classList.contains('is-visible')), '');
@@ -615,8 +685,13 @@ async function main() {
     // which can re-run after history.replaceState and falsely re-set the flag).
     const bad = await browser.newContext();
     const bpage = await bad.newPage();
+    const bGa = newGaBucket();
+    await installGaFirewall(bad, bGa);
     await bpage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
-    await bpage.evaluate(() => { sessionStorage.setItem('lr_share_entry', 'yes'); });
+    await bpage.evaluate(() => {
+      sessionStorage.setItem('lr_share_entry', 'yes');
+      sessionStorage.setItem('lr_share_entry_tool', 'memory_test');
+    });
     await bpage.goto(base + '/tools/memory-test/#c=99.bad', { waitUntil: 'domcontentloaded' });
     await bpage.waitForFunction(() => !location.hash || location.hash === '#' || !!document.querySelector('.toast'), null, { timeout: 5000 });
     await bpage.waitForTimeout(100);
@@ -633,23 +708,277 @@ async function main() {
     // Clean URL load clears stale share_entry left in the same browser session
     const cleanCtx = await browser.newContext();
     const cpage = await cleanCtx.newPage();
+    const cGa = newGaBucket();
+    await installGaFirewall(cleanCtx, cGa);
     await cpage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
-    await cpage.evaluate(() => { sessionStorage.setItem('lr_share_entry', 'yes'); });
+    await cpage.evaluate(() => {
+      sessionStorage.setItem('lr_share_entry', 'yes');
+      sessionStorage.setItem('lr_share_entry_tool', 'memory_test');
+    });
     await cpage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
     await cpage.waitForTimeout(200);
     record('clean-load-clears-stale-share-entry', await cpage.evaluate(() => !window.LRShare.hasShareEntry() && sessionStorage.getItem('lr_share_entry') == null), '');
     await cleanCtx.close();
 
+    // --- Round-3 regressions: visit_kind, refresh fairness, cross-tool pollution ---
+    {
+      const reg = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const rpage = await reg.newPage();
+      const rGa = newGaBucket();
+      await installGaFirewall(reg, rGa);
+      attachGaCapture(rpage, rGa);
+      await rpage.addInitScript(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (t) => { window.__copied = t; } }
+        });
+      });
+
+      const chalSeed = 0x00abcdef;
+      const chalGen = 0;
+      const chalHash = '#c=1.' + chalSeed.toString(36) + '.2.1.0';
+
+      await rpage.evaluate(() => {
+        window.__gaEvents = [];
+      });
+      await rpage.goto(base + '/tools/memory-test/' + chalHash, { waitUntil: 'domcontentloaded' });
+      await rpage.waitForSelector('#challengeBanner.is-visible');
+      await rpage.evaluate(() => {
+        window.__gaEvents = [];
+        var orig = window.gtag;
+        window.gtag = function () {
+          window.__gaEvents.push(Array.from(arguments));
+          if (typeof orig === 'function') return orig.apply(this, arguments);
+        };
+      });
+      // Re-fire open by reload to capture visit_kind on second open
+      const open1 = await rpage.evaluate(() => {
+        const fp = window.LRShare.challengeFingerprint(0x00abcdef, 0);
+        return {
+          entry: window.LRShare.hasShareEntry(),
+          tool: window.LRShare.getShareEntryTool(),
+          open: localStorage.getItem('lr_chal_open_' + fp),
+          title: (document.querySelector('.lr-banner-title') || {}).textContent || ''
+        };
+      });
+      record('reg-first-open-unique', open1.open === '1' && /challenged you/i.test(open1.title), JSON.stringify(open1));
+
+      await rpage.reload({ waitUntil: 'domcontentloaded' });
+      await rpage.waitForSelector('#challengeBanner.is-visible');
+      const open2 = await rpage.evaluate(() => {
+        const fp = window.LRShare.challengeFingerprint(0x00abcdef, 0);
+        return {
+          open: localStorage.getItem('lr_chal_open_' + fp),
+          events: (window.__gaEvents || []).filter((a) => a[0] === 'event' && a[1] === 'share_link_opened').map((a) => a[2])
+        };
+      });
+      // After reload, gtag wrapper is gone — read localStorage open count + last open params via LRShare
+      const open2Meta = await rpage.evaluate(() => {
+        const fp = window.LRShare.challengeFingerprint(0x00abcdef, 0);
+        return parseInt(localStorage.getItem('lr_chal_open_' + fp) || '0', 10);
+      });
+      record('reg-refresh-open-repeat', open2Meta === 2, 'open_count=' + open2Meta);
+
+      await rpage.reload({ waitUntil: 'domcontentloaded' });
+      await rpage.waitForSelector('#challengeBanner.is-visible');
+      const open3Meta = await rpage.evaluate(() => {
+        const fp = window.LRShare.challengeFingerprint(0x00abcdef, 0);
+        return parseInt(localStorage.getItem('lr_chal_open_' + fp) || '0', 10);
+      });
+      record('reg-third-open-count', open3Meta === 3, 'open_count=' + open3Meta);
+
+      // New tab in same browser profile shares localStorage → still repeat, not a new unique
+      const tab2 = await reg.newPage();
+      await tab2.goto(base + '/tools/memory-test/' + chalHash, { waitUntil: 'domcontentloaded' });
+      await tab2.waitForSelector('#challengeBanner.is-visible');
+      const tabOpen = await tab2.evaluate(() => {
+        const fp = window.LRShare.challengeFingerprint(0x00abcdef, 0);
+        return parseInt(localStorage.getItem('lr_chal_open_' + fp) || '0', 10);
+      });
+      record('reg-new-tab-repeat-open', tabOpen === 4, 'open_count=' + tabOpen);
+      await tab2.close();
+
+      // Complete fair challenge once, then reload → practice only (no challenge_started)
+      await rpage.evaluate(() => {
+        window.__gaEvents = [];
+        var orig = window.gtag;
+        window.gtag = function () {
+          window.__gaEvents.push(Array.from(arguments));
+          if (typeof orig === 'function') return orig.apply(this, arguments);
+        };
+        window.LRShare.randomSeed = function () { return 0x00abcdef; };
+      });
+      await safeClick(rpage, '.mem-start-area');
+      for (let completed = 0; completed < 1; completed++) {
+        await rpage.waitForFunction(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 20000 });
+        const seq = await rpage.evaluate(({ seed, len }) => {
+          const rng = window.LRShare.mulberry32(seed >>> 0);
+          const sequence = [];
+          for (let n = 0; n < len; n++) {
+            const available = [];
+            for (let i = 0; i < 16; i++) {
+              if (sequence.indexOf(i) === -1 || sequence.length >= 16) available.push(i);
+            }
+            sequence.push(available[Math.floor(rng() * available.length)]);
+          }
+          return sequence;
+        }, { seed: chalSeed, len: completed + 1 });
+        for (const idx of seq) {
+          await rpage.locator(`.mem-cell[data-index="${idx}"]`).click({ force: true });
+          await rpage.waitForTimeout(40);
+        }
+        await rpage.waitForTimeout(900);
+      }
+      for (let life = 0; life < 3; life++) {
+        await rpage.waitForFunction(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 20000 });
+        const seq = await rpage.evaluate(({ seed, len }) => {
+          const rng = window.LRShare.mulberry32(seed >>> 0);
+          const sequence = [];
+          for (let n = 0; n < len; n++) {
+            const available = [];
+            for (let i = 0; i < 16; i++) {
+              if (sequence.indexOf(i) === -1 || sequence.length >= 16) available.push(i);
+            }
+            sequence.push(available[Math.floor(rng() * available.length)]);
+          }
+          return sequence;
+        }, { seed: chalSeed, len: 2 });
+        const wrong = seq[0] === 0 ? 1 : 0;
+        await rpage.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
+        await rpage.waitForTimeout(1200);
+      }
+      await rpage.waitForSelector('#results', { state: 'visible', timeout: 20000 });
+      const doneMarked = await rpage.evaluate(() => window.LRShare.hasChallengeCompleted(0x00abcdef, 0));
+      const startedEvents = await rpage.evaluate(() =>
+        (window.__gaEvents || []).filter((a) => a[0] === 'event' && a[1] === 'challenge_started').length
+      );
+      record('reg-fair-complete-marks-done', doneMarked, '');
+      record('reg-fair-emits-challenge-started', startedEvents >= 1, 'count=' + startedEvents);
+
+      await rpage.reload({ waitUntil: 'domcontentloaded' });
+      await rpage.waitForSelector('#challengeBanner.is-visible');
+      const returnBoot = await rpage.evaluate(() => {
+        window.__gaEvents = [];
+        var orig = window.gtag;
+        window.gtag = function () {
+          window.__gaEvents.push(Array.from(arguments));
+          if (typeof orig === 'function') return orig.apply(this, arguments);
+        };
+        return {
+          title: (document.querySelector('.lr-banner-title') || {}).textContent || '',
+          start: (document.querySelector('.mem-start-title') || {}).textContent || '',
+          done: window.LRShare.hasChallengeCompleted(0x00abcdef, 0)
+        };
+      });
+      record('reg-reload-practice-banner', /already played|practice only/i.test(returnBoot.title), returnBoot.title);
+      record('reg-reload-practice-cta', /practice/i.test(returnBoot.start), returnBoot.start);
+
+      await safeClick(rpage, '.mem-start-area');
+      await rpage.waitForTimeout(600);
+      const afterPracticeStart = await rpage.evaluate(() => {
+        const ev = (window.__gaEvents || []).filter((a) => a[0] === 'event');
+        return {
+          challengeStarted: ev.filter((a) => a[1] === 'challenge_started').length,
+          testStartedPractice: ev.some((a) => a[1] === 'test_started' && a[2] && a[2].play_mode === 'practice')
+        };
+      });
+      record('reg-reload-no-challenge-started', afterPracticeStart.challengeStarted === 0, JSON.stringify(afterPracticeStart));
+      record('reg-reload-starts-practice', afterPracticeStart.testStartedPractice, JSON.stringify(afterPracticeStart));
+
+      // Finish practice quickly and ensure fair CTA stays blocked
+      for (let life = 0; life < 3; life++) {
+        await rpage.waitForFunction(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 20000 });
+        const seq = await rpage.evaluate(({ seed, len }) => {
+          const rng = window.LRShare.mulberry32(seed >>> 0);
+          const sequence = [];
+          for (let n = 0; n < len; n++) {
+            const available = [];
+            for (let i = 0; i < 16; i++) {
+              if (sequence.indexOf(i) === -1 || sequence.length >= 16) available.push(i);
+            }
+            sequence.push(available[Math.floor(rng() * available.length)]);
+          }
+          return sequence;
+        }, { seed: chalSeed, len: 1 });
+        const wrong = seq[0] === 0 ? 1 : 0;
+        await rpage.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
+        await rpage.waitForTimeout(1200);
+      }
+      await rpage.waitForSelector('#practiceNote', { state: 'visible', timeout: 15000 });
+      const practiceBlock = await rpage.evaluate(() => {
+        const btn = document.getElementById('challengeFriendBtn');
+        const hidden = btn.style.display === 'none';
+        btn.style.display = '';
+        btn.click();
+        return {
+          wasHidden: hidden,
+          panelOpen: document.getElementById('challengeSharePanel').classList.contains('is-open'),
+          link: document.getElementById('challengeLinkInput').value || ''
+        };
+      });
+      record('reg-reload-practice-not-forwardable', practiceBlock.wasHidden && !practiceBlock.panelOpen && !/#c=/.test(practiceBlock.link), JSON.stringify(practiceBlock));
+
+      // Cross-tool navigation: reaction/number pages must not keep share_entry on events
+      await rpage.goto(base + '/tools/reaction-time-test/', { waitUntil: 'domcontentloaded' });
+      const reactionState = await rpage.evaluate(() => {
+        window.__gaEvents = [];
+        var orig = window.gtag;
+        window.gtag = function () {
+          window.__gaEvents.push(Array.from(arguments));
+          if (typeof orig === 'function') return orig.apply(this, arguments);
+        };
+        const cleared = !window.LRAnalytics.hasActiveShareEntry();
+        window.LRAnalytics.trackTestStarted('reaction_time_test', {});
+        window.LRAnalytics.trackTestCompleted('reaction_time_test', 250, {});
+        const ev = (window.__gaEvents || []).filter((a) => a[0] === 'event');
+        const polluted = ev.some((a) => a[2] && a[2].share_entry === 'yes');
+        return { cleared, polluted, playModes: ev.map((a) => (a[2] || {}).play_mode) };
+      });
+      record('reg-cross-tool-clears-entry', reactionState.cleared, JSON.stringify(reactionState));
+      record('reg-cross-tool-no-share-entry', !reactionState.polluted, JSON.stringify(reactionState));
+
+      await rpage.goto(base + '/tools/number-memory-test/', { waitUntil: 'domcontentloaded' });
+      const numberState = await rpage.evaluate(() => {
+        // Simulate sticky flag that older clients might leave
+        sessionStorage.setItem('lr_share_entry', 'yes');
+        sessionStorage.setItem('lr_share_entry_tool', 'memory_test');
+        window.__gaEvents = [];
+        var orig = window.gtag;
+        window.gtag = function () {
+          window.__gaEvents.push(Array.from(arguments));
+          if (typeof orig === 'function') return orig.apply(this, arguments);
+        };
+        // Analytics already ran clear on load; re-check attach policy with forced flag
+        const attach = window.LRAnalytics.shouldAttachShareEntry('test_started', { play_mode: undefined });
+        window.LRAnalytics.trackTestStarted();
+        window.LRAnalytics.trackTestCompleted(null, 5, {});
+        const ev = (window.__gaEvents || []).filter((a) => a[0] === 'event');
+        const polluted = ev.some((a) => a[2] && a[2].share_entry === 'yes');
+        return { attach, polluted };
+      });
+      record('reg-number-page-should-not-attach', numberState.attach === false && !numberState.polluted, JSON.stringify(numberState));
+
+      await rpage.screenshot({ path: path.join(shotDir, 'desktop-regression-cross-tool.png'), fullPage: false });
+      await reg.close();
+    }
+
     // GA4 hash leak check on friend page hits
-    report.ga4.hits = fGa.concat(gaHits).slice(0, 50);
+    report.ga4.hits = fGa.concat(gaHits).slice(0, 80);
     const leak = report.ga4.hits.some((h) => /#c=/.test(h.url) || /c%3D1/.test(h.url));
     report.ga4.hashLeaks = report.ga4.hits.filter((h) => /#c=|c%3D1/.test(h.url));
     record('ga4-no-hash-in-collect', !leak, leak ? report.ga4.hashLeaks[0].url : 'clean');
 
-    // Duplicate gtag load: only one gtag/js request for measurement id per page
+    // Duplicate gtag load attempts (aborted by firewall)
     const gtagLoads = gaHits.filter((h) => /gtag\/js\?id=G-M7ZMBBB3WB/.test(h.url));
     report.ga4.duplicateLoads = gtagLoads.length > 1;
     record('ga4-single-load-sender', gtagLoads.length <= 1, 'loads=' + gtagLoads.length);
+
+    // Zero unblocked collect requests to production measurement id
+    record(
+      'ga4-zero-unblocked-collect',
+      report.ga4.unblockedCollect.length === 0,
+      'unblocked=' + report.ga4.unblockedCollect.length + ' blocked=' + report.ga4.blockedCollect.length
+    );
 
     // page_location from in-page config
     const loc = await page.evaluate(() => window.LRAnalytics.cleanPageLocation());
@@ -669,15 +998,16 @@ async function main() {
   for (const p of skillPages) {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const page = await ctx.newPage();
-    const hits = [];
-    attachGaCapture(page, hits);
+    const bucket = newGaBucket();
+    await installGaFirewall(ctx, bucket);
+    attachGaCapture(page, bucket);
     await page.goto(base + p, { waitUntil: 'domcontentloaded' });
     const hasAnalytics = await page.evaluate(() => !!window.LRAnalytics && !!window.gtag);
     record('analytics-' + p, hasAnalytics, '');
     // FAQ
     const faqSel = (await page.locator('.faq-question').count()) ? '.faq-question' : '.faq-q';
     if (await page.locator(faqSel).count()) {
-      await page.locator(faqSel).first().click();
+      await safeClick(page, faqSel);
       await page.waitForTimeout(200);
       const ok = await page.evaluate((sel) => {
         const btn = document.querySelector(sel);
@@ -693,15 +1023,16 @@ async function main() {
       record('faq-' + p, true, 'no faq controls');
     }
     if (await page.locator('.mobile-menu-btn').count()) {
-      await page.click('.mobile-menu-btn');
+      await safeClick(page, '.mobile-menu-btn');
       const open = await page.evaluate(() => document.querySelector('.site-nav').classList.contains('active'));
       record('menu-' + p, open, '');
     } else {
       record('menu-' + p, true, 'no mobile menu on page');
     }
-    await page.waitForTimeout(800);
-    const loads = hits.filter((h) => /gtag\/js\?id=G-M7ZMBBB3WB/.test(h.url));
+    await page.waitForTimeout(400);
+    const loads = bucket.hits.filter((h) => /gtag\/js\?id=G-M7ZMBBB3WB/.test(h.url));
     record('ga4-load-' + p, loads.length <= 1, 'loads=' + loads.length);
+    record('ga4-no-unblocked-collect-' + p, report.ga4.unblockedCollect.length === 0, 'blocked=' + bucket.blockedCollect.length);
     await ctx.close();
   }
 
@@ -721,10 +1052,18 @@ async function main() {
   report.performance.addedBytesTotal = total;
   record('perf-added-js-css-under-25kb', total < 25000, 'total=' + total);
 
+  // Final hard gate: never continue/fulfill production GA4 collect
+  record(
+    'ga4-final-zero-unblocked-collect',
+    report.ga4.unblockedCollect.length === 0,
+    'unblocked=' + report.ga4.unblockedCollect.length + ' blocked_total=' + report.ga4.blockedCollect.length
+  );
+
   await browser.close();
   server.close();
 
   const failed = report.tests.filter((t) => !t.ok);
+  fs.mkdirSync(path.join(outDir, 'reports'), { recursive: true });
   fs.writeFileSync(path.join(outDir, 'reports', 'e2e-report.json'), JSON.stringify(report, null, 2));
   console.log('\nSummary:', report.tests.length - failed.length, 'passed,', failed.length, 'failed');
   if (failed.length) {

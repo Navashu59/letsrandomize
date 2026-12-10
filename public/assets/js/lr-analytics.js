@@ -1,28 +1,37 @@
-/* ================================================
-   LetsRandomize — Lightweight GA4 for skill-test pages
-   Does NOT bind FAQ or mobile menu (those pages self-handle).
-   Strips URL hash from page_location so challenge payloads
-   are never sent to Google Analytics.
-   ================================================ */
 (function (global) {
   'use strict';
-
   var MEASUREMENT_ID = 'G-M7ZMBBB3WB';
   var FIRST_SEEN_KEY = 'lr_first_seen_at';
-
+  var SHARE_ENTRY_KEY = 'lr_share_entry';
+  var SHARE_ENTRY_TOOL_KEY = 'lr_share_entry_tool';
+  var SHARE_CONTEXT_PLAY_MODES = {
+    challenge: true,
+    practice: true,
+    rematch_prep: true
+  };
+  var SHARE_CONTEXT_EVENTS = {
+    share_link_opened: true,
+    share_link_invalid: true,
+    share_cta_clicked: true,
+    share_cta_blocked: true,
+    share_link_created: true,
+    share_completed: true,
+    share_failed: true,
+    challenge_started: true,
+    challenge_completed: true,
+    challenge_rematch_clicked: true,
+    challenge_forward_clicked: true
+  };
   var state = {
     returningBrowser: false,
     storageAvailable: false,
     initialized: false
   };
-
   function cleanPageLocation() {
     return global.location.origin + global.location.pathname + global.location.search;
   }
-
   function initGtag() {
     if (global.gtag) {
-      // Already loaded (e.g. by app.js). Still enforce hash-free page_location.
       try {
         global.gtag('config', MEASUREMENT_ID, {
           anonymize_ip: true,
@@ -33,12 +42,10 @@
       state.initialized = true;
       return;
     }
-
     global.dataLayer = global.dataLayer || [];
     global.gtag = function () {
       global.dataLayer.push(arguments);
     };
-
     global.gtag('js', new Date());
     global.gtag('config', MEASUREMENT_ID, {
       anonymize_ip: true,
@@ -46,14 +53,12 @@
       page_title: document.title,
       send_page_view: true
     });
-
     var script = document.createElement('script');
     script.async = true;
     script.src = 'https://www.googletagmanager.com/gtag/js?id=' + MEASUREMENT_ID;
     document.head.appendChild(script);
     state.initialized = true;
   }
-
   function initAnalyticsState() {
     try {
       state.returningBrowser = !!localStorage.getItem(FIRST_SEEN_KEY);
@@ -66,13 +71,11 @@
       state.storageAvailable = false;
     }
   }
-
   function getToolName() {
     var parts = global.location.pathname.replace(/^\/|\/$/g, '').split('/').filter(Boolean);
     var rawName = parts[0] === 'tools' && parts[1] ? parts[1] : (parts.join('_') || 'home');
     return rawName.replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').toLowerCase();
   }
-
   function getBucket(value, buckets) {
     var n = parseInt(value, 10);
     if (!isFinite(n) || n < 0) return 'unknown';
@@ -81,7 +84,6 @@
     }
     return buckets.length ? buckets[buckets.length - 1].label : 'unknown';
   }
-
   function getUseCountBucket(count) {
     return getBucket(count, [
       { max: 1, label: '1' },
@@ -90,7 +92,6 @@
       { max: Infinity, label: '10+' }
     ]);
   }
-
   function getScoreBucket(score) {
     return getBucket(score, [
       { max: 3, label: '0-3' },
@@ -100,14 +101,12 @@
       { max: Infinity, label: '14+' }
     ]);
   }
-
   function getGenBucket(gen) {
     var n = parseInt(gen, 10);
     if (!isFinite(n) || n < 0) return '0';
     if (n >= 3) return '3+';
     return String(n);
   }
-
   function getSessionToolUseCount(toolName) {
     try {
       return parseInt(sessionStorage.getItem('lr_session_tool_uses_' + toolName) || '0', 10) || 0;
@@ -115,7 +114,6 @@
       return 0;
     }
   }
-
   function incrementSessionToolUseCount(toolName) {
     var nextCount = getSessionToolUseCount(toolName) + 1;
     try {
@@ -123,7 +121,56 @@
     } catch (e) {}
     return nextCount;
   }
-
+  function hasActiveShareEntry() {
+    try {
+      if (global.LRShare && typeof global.LRShare.hasShareEntry === 'function') {
+        return global.LRShare.hasShareEntry();
+      }
+      return sessionStorage.getItem(SHARE_ENTRY_KEY) === 'yes';
+    } catch (e) {
+      return false;
+    }
+  }
+  function getShareEntryTool() {
+    try {
+      if (global.LRShare && typeof global.LRShare.getShareEntryTool === 'function') {
+        return global.LRShare.getShareEntryTool();
+      }
+      return sessionStorage.getItem(SHARE_ENTRY_TOOL_KEY) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+  function clearShareEntry() {
+    if (global.LRShare && typeof global.LRShare.clearShareEntry === 'function') {
+      global.LRShare.clearShareEntry();
+      return;
+    }
+    try {
+      sessionStorage.removeItem(SHARE_ENTRY_KEY);
+      sessionStorage.removeItem(SHARE_ENTRY_TOOL_KEY);
+    } catch (e) {}
+  }
+  function shouldAttachShareEntry(eventName, payload) {
+    if (!hasActiveShareEntry()) return false;
+    var tool = getToolName();
+    var entryTool = getShareEntryTool() || 'memory_test';
+    if (tool !== entryTool) return false;
+    if (tool !== 'memory_test') return false;
+    var playMode = payload && payload.play_mode;
+    if (playMode === 'normal') return false;
+    if (playMode && SHARE_CONTEXT_PLAY_MODES[playMode]) return true;
+    if (eventName && SHARE_CONTEXT_EVENTS[eventName]) return true;
+    return false;
+  }
+  function clearShareEntryIfWrongTool() {
+    if (!hasActiveShareEntry()) return;
+    var tool = getToolName();
+    var entryTool = getShareEntryTool() || 'memory_test';
+    if (tool !== entryTool) {
+      clearShareEntry();
+    }
+  }
   function trackEvent(eventName, params) {
     if (!eventName || typeof global.gtag !== 'function') return;
     var payload = {};
@@ -138,41 +185,11 @@
     payload.page_location = cleanPageLocation();
     payload.experiment_phase = payload.experiment_phase || 'baseline';
     payload.is_returning_browser = state.returningBrowser ? 'yes' : 'no';
-
-    // Attach share_entry only while an inbound share context is active.
-    // Never invent it for ordinary play; clearShareEntry() ends attribution.
-    // Normal games must not keep inheriting share_entry for the whole session.
-    if (!payload.share_entry) {
-      var playMode = payload.play_mode;
-      var allowShareEntry = playMode !== 'normal';
-      if (allowShareEntry && hasActiveShareEntry()) {
-        payload.share_entry = 'yes';
-      }
+    if (!payload.share_entry && shouldAttachShareEntry(eventName, payload)) {
+      payload.share_entry = 'yes';
     }
     global.gtag('event', eventName, payload);
   }
-
-  function hasActiveShareEntry() {
-    try {
-      if (global.LRShare && typeof global.LRShare.hasShareEntry === 'function') {
-        return global.LRShare.hasShareEntry();
-      }
-      return sessionStorage.getItem('lr_share_entry') === 'yes';
-    } catch (e) {
-      return false;
-    }
-  }
-
-  function clearShareEntry() {
-    if (global.LRShare && typeof global.LRShare.clearShareEntry === 'function') {
-      global.LRShare.clearShareEntry();
-      return;
-    }
-    try {
-      sessionStorage.removeItem('lr_share_entry');
-    } catch (e) {}
-  }
-
   function trackToolUse(toolName, params) {
     toolName = toolName || getToolName();
     params = params || {};
@@ -186,24 +203,31 @@
     }
     payload.tool_name = toolName;
     payload.use_count_bucket = getUseCountBucket(useCount);
+    if (!payload.play_mode && toolName !== 'memory_test') {
+      payload.play_mode = 'normal';
+    }
     trackEvent('tool_used', payload);
     if (useCount > 1) {
       trackEvent('repeat_tool_use', payload);
     }
     return useCount;
   }
-
   function trackTestStarted(toolName, params) {
     toolName = toolName || getToolName();
     var payload = params || {};
     payload.tool_name = toolName;
+    if (!payload.play_mode && toolName !== 'memory_test') {
+      payload.play_mode = 'normal';
+    }
     trackEvent('test_started', payload);
   }
-
   function trackTestCompleted(toolName, score, params) {
     toolName = toolName || getToolName();
     var payload = params || {};
     payload.tool_name = toolName;
+    if (!payload.play_mode && toolName !== 'memory_test') {
+      payload.play_mode = 'normal';
+    }
     if (payload.score_bucket == null && score != null) {
       payload.score_bucket = getScoreBucket(score);
     }
@@ -213,10 +237,9 @@
     if (payload.gen != null) useParams.gen = payload.gen;
     trackToolUse(toolName, useParams);
   }
-
   initAnalyticsState();
+  clearShareEntryIfWrongTool();
   initGtag();
-
   var api = {
     trackEvent: trackEvent,
     trackToolUse: trackToolUse,
@@ -227,8 +250,8 @@
     getGenBucket: getGenBucket,
     cleanPageLocation: cleanPageLocation,
     hasActiveShareEntry: hasActiveShareEntry,
-    clearShareEntry: clearShareEntry
+    clearShareEntry: clearShareEntry,
+    shouldAttachShareEntry: shouldAttachShareEntry
   };
-
   global.LRAnalytics = api;
 })(typeof window !== 'undefined' ? window : this);

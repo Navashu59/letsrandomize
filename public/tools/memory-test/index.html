@@ -27,7 +27,7 @@
 <meta name="twitter:description" content="Watch a growing sequence of tiles, repeat their order, and track the longest sequence you complete.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260724">
-<link rel="stylesheet" href="/assets/css/lr-share.css?v=20261210">
+<link rel="stylesheet" href="/assets/css/lr-share.css?v=20261210c">
 <script type="application/ld+json">
 [{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sequence Memory Test — Remember the Tile Order","url":"https://letsrandomize.org/tools/memory-test/","applicationCategory":"GameApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free online sequence memory game. Repeat a growing tile order on a 4x4 grid across three lives and track your last completed level.","author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-22","dateModified":"2026-12-10"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Sequence Memory Test","item":"https://letsrandomize.org/tools/memory-test/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is my sequence memory score calculated?","acceptedAnswer":{"@type":"Answer","text":"Your score is the last level you completed in full. The level displayed during play is the one you are attempting. For example, if your third mistake happens on level 6, your result is 5. Your high score updates only after you complete a higher level."}},{"@type":"Question","name":"What happens when I tap the wrong tile?","acceptedAnswer":{"@type":"Answer","text":"You lose one of three lives. If you still have a life, the same sequence plays again and you repeat it from the beginning. The run ends after your third mistake. A new run starts with three lives and a new sequence."}},{"@type":"Question","name":"What is a good score on this memory test?","acceptedAnswer":{"@type":"Answer","text":"There is no verified average or percentile for this game's three-life, replay-after-error rules. Compare several of your own runs under similar conditions instead of treating one level as a population ranking."}},{"@type":"Question","name":"Does this test measure IQ or diagnose memory problems?","acceptedAnswer":{"@type":"Answer","text":"No. This is a game about recalling tile positions in order, not a standardized IQ or medical test. Its result cannot diagnose a memory condition. If changes in everyday memory concern you, speak with a qualified healthcare professional."}},{"@type":"Question","name":"Can practice improve everyday memory?","acceptedAnswer":{"@type":"Answer","text":"Repeating this game may improve your performance on this game as you learn its pattern and strategies. A higher game score does not establish an improvement in everyday memory or intelligence. Evidence for broad benefits from working-memory games is limited."}},{"@type":"Question","name":"Where are my high score and recent results saved?","acceptedAnswer":{"@type":"Answer","text":"They are stored in this browser on this device. The game keeps up to 20 completed runs and shows the latest 10. Clearing this site's browser data removes them; they do not sync to another device."}},{"@type":"Question","name":"How is sequence memory different from visual pattern memory?","acceptedAnswer":{"@type":"Answer","text":"This game requires the same tiles in the same order they flashed. A visual pattern game may only ask which tiles appeared, with no order to remember. Scores from the two tasks are not directly interchangeable."}}]},{"@context":"https://schema.org","@type":"Article","headline":"Sequence Memory Test — Remember the Tile Order","author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"publisher":{"@type":"Organization","name":"LetsRandomize"},"datePublished":"2026-02-22","dateModified":"2026-12-10"}]
 </script>
@@ -425,8 +425,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/lr-analytics.js?v=20261210b"></script>
-<script src="/assets/js/lr-share.js?v=20261210b"></script>
+<script src="/assets/js/lr-analytics.js?v=20261210c"></script>
+<script src="/assets/js/lr-share.js?v=20261210c"></script>
 <script>
 /* === Memory Test Logic + Challenge a Friend MVP === */
 (function() {
@@ -527,14 +527,23 @@
     challengeBanner.textContent = '';
   }
 
-  function renderLandingBanner(challenge) {
+  function renderLandingBanner(challenge, opts) {
+    opts = opts || {};
     challengeBanner.classList.add('is-visible');
     challengeBanner.innerHTML = '';
     var title = document.createElement('div');
     title.className = 'lr-banner-title';
-    title.textContent = 'A friend challenged you — beat level ' + challenge.level;
+    if (opts.returnVisit) {
+      title.textContent = 'You already played this challenge — practice only';
+    } else {
+      title.textContent = 'A friend challenged you — beat level ' + challenge.level;
+    }
     var sub = document.createElement('div');
-    sub.textContent = 'Same tile sequence, three lives. No sign-up needed.';
+    if (opts.returnVisit) {
+      sub.textContent = 'Same tile sequence for practice. Practice scores are not a first fair challenge result.';
+    } else {
+      sub.textContent = 'Same tile sequence, three lives. No sign-up needed.';
+    }
     var actions = document.createElement('div');
     actions.className = 'lr-banner-actions';
     var dismiss = document.createElement('button');
@@ -905,6 +914,13 @@
         score_bucket: scoreBucket(reached),
         gen: genBucket(incomingChallenge.gen)
       });
+      // Remember fair completion so refresh cannot reclaim first-fair eligibility.
+      if (shareApi() && shareApi().markChallengeCompleted) {
+        shareApi().markChallengeCompleted(incomingChallenge.seed, incomingChallenge.gen, {
+          level: reached,
+          streak: bestStreak
+        });
+      }
     } else if (playMode === 'practice' && incomingChallenge) {
       statusMsg = 'Practice complete — level ' + reached;
       startTitle = 'Practice complete';
@@ -1162,19 +1178,42 @@
       }
 
       incomingChallenge = parsed;
-      shareApi().markShareEntry();
+      shareApi().markShareEntry('memory_test');
+
+      var openMeta = shareApi().recordChallengeOpen
+        ? shareApi().recordChallengeOpen(parsed.seed, parsed.gen)
+        : { visit_kind: 'unique', open_count: 1, open_count_bucket: '1' };
+      var alreadyDone = shareApi().hasChallengeCompleted
+        ? shareApi().hasChallengeCompleted(parsed.seed, parsed.gen)
+        : false;
+
       track('share_link_opened', {
         tool_name: TOOL_NAME,
         share_type: 'challenge',
-        play_mode: 'challenge',
-        gen: genBucket(parsed.gen)
+        play_mode: alreadyDone ? 'practice' : 'challenge',
+        gen: genBucket(parsed.gen),
+        visit_kind: openMeta.visit_kind,
+        open_count_bucket: openMeta.open_count_bucket,
+        return_visit: alreadyDone ? 'yes' : 'no'
       });
+
       showTarget(true, parsed.level);
-      renderLandingBanner(parsed);
-      statusText.textContent = 'Accept the challenge to play the same sequence';
-      resetStartArea('Accept Challenge', 'Beat level ' + parsed.level + ' · same tiles, three lives', function () {
-        startGame('challenge');
-      });
+      if (alreadyDone) {
+        // Refresh / reopen after a fair finish: practice only, not a new first fair challenge.
+        renderLandingBanner(parsed, { returnVisit: true });
+        statusText.textContent = 'Practice this challenge again (not a first fair attempt)';
+        resetStartArea(
+          'Practice this challenge',
+          'Same tiles · practice scores cannot be shared as a fair first result',
+          function () { startGame('practice'); }
+        );
+      } else {
+        renderLandingBanner(parsed, { returnVisit: false });
+        statusText.textContent = 'Accept the challenge to play the same sequence';
+        resetStartArea('Accept Challenge', 'Beat level ' + parsed.level + ' · same tiles, three lives', function () {
+          startGame('challenge');
+        });
+      }
     }
 
     function scheduleHashBoot() {
@@ -1205,8 +1244,14 @@
 
   if (startArea) {
     startArea.addEventListener('click', function () {
-      if (incomingChallenge) startGame('challenge');
-      else leaveToNormalGame();
+      if (incomingChallenge) {
+        var done = shareApi().hasChallengeCompleted
+          ? shareApi().hasChallengeCompleted(incomingChallenge.seed, incomingChallenge.gen)
+          : false;
+        startGame(done ? 'practice' : 'challenge');
+      } else {
+        leaveToNormalGame();
+      }
     });
   }
 

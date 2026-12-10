@@ -1,5 +1,3 @@
-/* Challenge / share UI for skill-test pages (Memory Test MVP) */
-
 .lr-challenge-banner {
   display: none;
   background: #ecfdf5;
@@ -12,16 +10,13 @@
   font-size: 0.95rem;
   line-height: 1.45;
 }
-
 .lr-challenge-banner.is-visible {
   display: block;
 }
-
 .lr-challenge-banner .lr-banner-title {
   font-weight: 700;
   color: #047857;
 }
-
 .lr-challenge-banner .lr-banner-actions {
   margin-top: 0.5rem;
   display: flex;
@@ -29,7 +24,6 @@
   gap: 0.5rem;
   justify-content: center;
 }
-
 .lr-linkish {
   background: none;
   border: none;
@@ -39,21 +33,17 @@
   font-size: 0.85rem;
   padding: 0;
 }
-
 .mem-info--target .mem-info-value {
   color: #f59e0b;
 }
-
 .mem-info.is-hidden {
   display: none;
 }
-
 .lr-result-heading {
   font-size: 1.15rem;
   font-weight: 700;
   margin-bottom: 0.75rem;
 }
-
 .lr-outcome-badge {
   display: inline-block;
   padding: 0.35rem 0.75rem;
@@ -64,22 +54,18 @@
   background: #ecfdf5;
   color: #047857;
 }
-
 .lr-outcome-badge.is-lose {
   background: #fef2f2;
   color: #b91c1c;
 }
-
 .lr-outcome-badge.is-tie {
   background: #f3f4f6;
   color: #374151;
 }
-
 .lr-outcome-badge.is-practice {
   background: #fffbeb;
   color: #92400e;
 }
-
 .lr-compare {
   display: flex;
   align-items: stretch;
@@ -88,7 +74,6 @@
   flex-wrap: wrap;
   margin: 0.75rem 0 1rem;
 }
-
 .lr-compare-box {
   flex: 1 1 120px;
   max-width: 180px;
@@ -98,12 +83,10 @@
   text-align: center;
   background: #f9fafb;
 }
-
 .lr-compare-box.is-winner {
   border-color: #10b981;
   background: #ecfdf5;
 }
-
 .lr-compare-label {
   font-size: 0.7rem;
   font-weight: 700;
@@ -112,34 +95,29 @@
   color: #6b7280;
   margin-bottom: 0.25rem;
 }
-
 .lr-compare-score {
   font-size: 2rem;
   font-weight: 800;
   color: #111827;
   line-height: 1.1;
 }
-
 .lr-compare-sub {
   font-size: 0.8rem;
   color: #6b7280;
   margin-top: 0.25rem;
 }
-
 .lr-compare-vs {
   align-self: center;
   font-weight: 800;
   color: #9ca3af;
   font-size: 0.85rem;
 }
-
 .lr-disclaimer {
   color: #6b7280;
   font-size: 0.8rem;
   margin: 0.5rem 0 0.75rem;
   line-height: 1.4;
 }
-
 .lr-practice-note {
   color: #92400e;
   background: #fffbeb;
@@ -150,7 +128,6 @@
   margin: 0.5rem 0 0.75rem;
   line-height: 1.4;
 }
-
 .lr-share-panel {
   display: none;
   margin: 1rem 0;
@@ -160,11 +137,9 @@
   background: #f0fdf4;
   text-align: left;
 }
-
 .lr-share-panel.is-open {
   display: block;
 }
-
 .lr-share-label {
   font-size: 0.7rem;
   font-weight: 700;
@@ -173,13 +148,11 @@
   color: #047857;
   margin-bottom: 0.4rem;
 }
-
 .lr-share-row {
   display: flex;
   gap: 0.5rem;
   align-items: stretch;
 }
-
 .lr-share-input {
   flex: 1;
   min-width: 0;
@@ -190,26 +163,22 @@
   color: #111827;
   background: #fff;
 }
-
 .lr-share-note {
   font-size: 0.8rem;
   color: #4b5563;
   margin: 0.65rem 0 0;
   line-height: 1.4;
 }
-
 .lr-btn-row {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
   margin-top: 1rem;
 }
-
 .lr-btn-row .btn {
   width: 100%;
   justify-content: center;
 }
-
 @media (min-width: 560px) {
   .lr-btn-row {
     flex-direction: row;
@@ -220,18 +189,15 @@
     width: auto;
   }
 }
-
 .lr-btn-aux {
   background: #f3f4f6 !important;
   color: #374151 !important;
   border: 1px solid #e5e7eb !important;
 }
-
 .lr-btn-secondary-green {
   background: #059669 !important;
   color: #fff !important;
 }
-
 .mem-results .btn-group {
   flex-wrap: wrap;
 }
