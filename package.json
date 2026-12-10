@@ -6,6 +6,7 @@
     "audit:generator-data": "node scripts/generator-data-audit.js",
     "test:distribution": "node scripts/randomization-distribution-test.js",
     "test:engine": "node scripts/random-engine-unit-test.js",
-    "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine"
+    "test:memory-challenge": "node scripts/memory-challenge-unit-test.js",
+    "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine && npm run test:memory-challenge"
   }
 }

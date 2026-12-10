@@ -1,5 +1,12 @@
 # LetsRandomize Operations Log
 
+## 2026-12-10 - Memory Test Challenge MVP + skill-test GA4 (feature branch only)
+
+- Branched from `84ba37d` (2026-12-10 Memory Test SEO redesign). Confirmed Title/H1/canonical match live.
+- Implemented standalone `lr-analytics.js` on Memory, Reaction, CPS, Number Memory, Aim Trainer (no `app.js` double-bind). Implemented Memory Test Challenge a Friend MVP with hash-only `#c=` links, seeded sequences, rematch fairness, and viral events.
+- SEO observation: Memory Test is inside the post-2026-12-10 window; **do not merge to main / deploy** until review (~2026-12-24) unless explicitly overridden.
+- Evidence: `docs/MEMORY_TEST_CHALLENGE_MVP_2026-12-10.md`, branch `cursor/memory-test-challenge-mvp-3982`.
+
 ## 2026-09-23 - List/order AI evidence and exact-duplicate release
 
 - Recorded current GSC baseline, query-to-URL ownership, and five live Google AI Mode citation questions.

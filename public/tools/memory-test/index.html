@@ -27,6 +27,7 @@
 <meta name="twitter:description" content="Watch a growing sequence of tiles, repeat their order, and track the longest sequence you complete.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260724">
+<link rel="stylesheet" href="/assets/css/lr-share.css?v=20261210">
 <script type="application/ld+json">
 [{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Sequence Memory Test — Remember the Tile Order","url":"https://letsrandomize.org/tools/memory-test/","applicationCategory":"GameApplication","operatingSystem":"All","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Free online sequence memory game. Repeat a growing tile order on a 4x4 grid across three lives and track your last completed level.","author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-22","dateModified":"2026-12-10"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Sequence Memory Test","item":"https://letsrandomize.org/tools/memory-test/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is my sequence memory score calculated?","acceptedAnswer":{"@type":"Answer","text":"Your score is the last level you completed in full. The level displayed during play is the one you are attempting. For example, if your third mistake happens on level 6, your result is 5. Your high score updates only after you complete a higher level."}},{"@type":"Question","name":"What happens when I tap the wrong tile?","acceptedAnswer":{"@type":"Answer","text":"You lose one of three lives. If you still have a life, the same sequence plays again and you repeat it from the beginning. The run ends after your third mistake. A new run starts with three lives and a new sequence."}},{"@type":"Question","name":"What is a good score on this memory test?","acceptedAnswer":{"@type":"Answer","text":"There is no verified average or percentile for this game's three-life, replay-after-error rules. Compare several of your own runs under similar conditions instead of treating one level as a population ranking."}},{"@type":"Question","name":"Does this test measure IQ or diagnose memory problems?","acceptedAnswer":{"@type":"Answer","text":"No. This is a game about recalling tile positions in order, not a standardized IQ or medical test. Its result cannot diagnose a memory condition. If changes in everyday memory concern you, speak with a qualified healthcare professional."}},{"@type":"Question","name":"Can practice improve everyday memory?","acceptedAnswer":{"@type":"Answer","text":"Repeating this game may improve your performance on this game as you learn its pattern and strategies. A higher game score does not establish an improvement in everyday memory or intelligence. Evidence for broad benefits from working-memory games is limited."}},{"@type":"Question","name":"Where are my high score and recent results saved?","acceptedAnswer":{"@type":"Answer","text":"They are stored in this browser on this device. The game keeps up to 20 completed runs and shows the latest 10. Clearing this site's browser data removes them; they do not sync to another device."}},{"@type":"Question","name":"How is sequence memory different from visual pattern memory?","acceptedAnswer":{"@type":"Answer","text":"This game requires the same tiles in the same order they flashed. A visual pattern game may only ask which tiles appeared, with no order to remember. Scores from the two tasks are not directly interchangeable."}}]},{"@context":"https://schema.org","@type":"Article","headline":"Sequence Memory Test — Remember the Tile Order","author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"publisher":{"@type":"Organization","name":"LetsRandomize"},"datePublished":"2026-02-22","dateModified":"2026-12-10"}]
 </script>
@@ -179,8 +180,11 @@
 <div class="container">
 <div class="mem-container">
 
-  <!-- Info Bar -->
+  <div class="lr-challenge-banner" id="challengeBanner" role="status" aria-live="polite"></div>
+
+  <!-- Info Bar: Level = current attempt; High Score = best completed level on this device -->
   <div class="mem-info-bar">
+    <div class="mem-info is-hidden mem-info--target" id="targetInfo"><div class="mem-info-value" id="targetDisplay">0</div><div class="mem-info-label">Target</div></div>
     <div class="mem-info"><div class="mem-info-value" id="levelDisplay">1</div><div class="mem-info-label">Level</div></div>
     <div class="mem-info"><div class="mem-info-value" id="highScoreDisplay">0</div><div class="mem-info-label">High Score</div></div>
     <div class="mem-info"><div class="mem-info-value" id="streakDisplay">0</div><div class="mem-info-label">Streak</div></div>
@@ -209,18 +213,55 @@
 
   <!-- Ad Slot -->
 
-  <!-- Results (hidden until game over) -->
+  <!-- Results (hidden until game over). Challenge comparison is the visual core when present. -->
   <div class="mem-results" id="results" style="display:none;">
-    <h2>&#128171; Your Result</h2>
-    <div class="mem-result-stats">
-      <div class="mem-result-stat"><div class="value" id="resLevel">0</div><div class="label">Levels Completed</div></div>
-      <div class="mem-result-stat"><div class="value" id="resStreak">0</div><div class="label">Longest Error-Free Streak</div></div>
+    <div id="challengeResultBlock" style="display:none;">
+      <div class="lr-result-heading">&#9876;&#65039; Challenge Result</div>
+      <div id="challengeOutcomeBadge" class="lr-outcome-badge"></div>
+      <div class="lr-compare" aria-label="Score comparison">
+        <div class="lr-compare-box" id="compareYouBox">
+          <div class="lr-compare-label">You</div>
+          <div class="lr-compare-score" id="compareYouLevel">0</div>
+          <div class="lr-compare-sub" id="compareYouStreak">streak 0</div>
+        </div>
+        <div class="lr-compare-vs">VS</div>
+        <div class="lr-compare-box" id="compareFriendBox">
+          <div class="lr-compare-label">Friend</div>
+          <div class="lr-compare-score" id="compareFriendLevel">0</div>
+          <div class="lr-compare-sub" id="compareFriendStreak">streak 0</div>
+        </div>
+      </div>
+      <p class="lr-disclaimer">Same sequence, same rules. Scores in the link are self-reported and unverified — for fun, not a ranking.</p>
     </div>
-    <p class="mem-result-note">This is your score in this game, not a population ranking or a clinical result.</p>
-    <div class="btn-group" style="justify-content:center;margin-top:1rem;">
-      <button class="btn btn-primary" id="playAgainBtn">&#9654; Play Again</button>
-      <button class="btn btn-secondary" id="shareBtn">&#128279; Share Score</button>
+
+    <div id="normalResultBlock">
+      <h2 id="normalResultHeading">&#128171; Your Result</h2>
+      <div class="mem-result-stats">
+        <div class="mem-result-stat"><div class="value" id="resLevel">0</div><div class="label">Levels Completed</div></div>
+        <div class="mem-result-stat"><div class="value" id="resStreak">0</div><div class="label">Longest Error-Free Streak</div></div>
+      </div>
+      <p class="mem-result-note" id="resultNote">This is your score in this game, not a population ranking or a clinical result.</p>
+      <div class="lr-practice-note" id="practiceNote" style="display:none;"></div>
     </div>
+
+    <div class="lr-share-panel" id="challengeSharePanel">
+      <div class="lr-share-label">Your challenge link</div>
+      <div class="lr-share-row">
+        <input class="lr-share-input" id="challengeLinkInput" type="text" readonly aria-label="Challenge link">
+        <button class="btn btn-primary" type="button" id="copyChallengeBtn">Copy</button>
+      </div>
+      <button class="btn btn-secondary" type="button" id="nativeShareChallengeBtn" style="margin-top:0.5rem;width:100%;">Share via&#8230;</button>
+      <p class="lr-share-note">Your friend plays the <strong>same tile sequence</strong> with the same three lives, then sees both scores side by side. No sign-up; nothing is uploaded.</p>
+    </div>
+
+    <div class="lr-btn-row" id="resultActions">
+      <button class="btn btn-primary" type="button" id="challengeFriendBtn">&#9876;&#65039; Challenge a Friend</button>
+      <button class="btn lr-btn-secondary-green" type="button" id="rematchBtn" style="display:none;">&#128260; Send a Rematch</button>
+      <button class="btn lr-btn-aux" type="button" id="playAgainBtn">&#9654; Play Again</button>
+      <button class="btn lr-btn-aux" type="button" id="retryChallengeBtn" style="display:none;">&#9654; Retry this challenge</button>
+      <button class="btn btn-secondary" type="button" id="shareBtn">&#128279; Share Score</button>
+    </div>
+
     <h3 style="font-size:0.9rem;margin-top:1rem;color:#6b7280;">Recent Scores</h3>
     <div class="mem-history" id="historyChips"></div>
   </div>
@@ -384,65 +425,222 @@
   </div>
 </footer>
 
+<script src="/assets/js/lr-analytics.js?v=20261210"></script>
+<script src="/assets/js/lr-share.js?v=20261210"></script>
 <script>
-/* === Memory Test Logic === */
+/* === Memory Test Logic + Challenge a Friend MVP === */
 (function() {
   'use strict';
 
-  const GRID_SIZE = 4; // 4x4 grid
-  const FLASH_DURATION = 500; // ms each tile flashes
-  const FLASH_GAP = 200; // ms between flashes
-  const MAX_LIVES = 3;
+  var GRID_SIZE = 4;
+  var FLASH_DURATION = 500;
+  var FLASH_GAP = 200;
+  var MAX_LIVES = 3;
+  var TOOL_NAME = 'memory_test';
 
-  let level = 1;
-  let lives = MAX_LIVES;
-  let sequence = [];
-  let playerIndex = 0;
-  let state = 'idle'; // idle, showing, input, gameover
-  let highScore = parseInt(localStorage.getItem('memHighScore') || '0');
-  let streak = 0;
-  let bestStreak = 0;
-  let history = JSON.parse(localStorage.getItem('memHistory') || '[]');
-  let cells = [];
+  var level = 1;
+  var lives = MAX_LIVES;
+  var sequence = [];
+  var playerIndex = 0;
+  var state = 'idle';
+  var highScore = 0;
+  try { highScore = parseInt(localStorage.getItem('memHighScore') || '0', 10) || 0; } catch (e) { highScore = 0; }
+  var streak = 0;
+  var bestStreak = 0;
+  var history = [];
+  try { history = JSON.parse(localStorage.getItem('memHistory') || '[]'); } catch (e) { history = []; }
+  if (!Array.isArray(history)) history = [];
+  var cells = [];
 
-  const gameArea = document.getElementById('gameArea');
-  const startArea = document.getElementById('startArea');
-  const statusText = document.getElementById('statusText');
-  const levelDisplay = document.getElementById('levelDisplay');
-  const highScoreDisplay = document.getElementById('highScoreDisplay');
-  const streakDisplay = document.getElementById('streakDisplay');
+  // Seeded RNG state for fair challenges
+  var runSeed = 0;
+  var rng = null;
+  var lastCompleted = { level: 0, streak: 0, seed: 0 };
+  var playMode = 'normal'; // normal | challenge | practice | rematch_prep
+  var incomingChallenge = null;
+  var pendingShare = null;
+  var passedTargetNotified = false;
+
+  var gameArea = document.getElementById('gameArea');
+  var startArea = document.getElementById('startArea');
+  var statusText = document.getElementById('statusText');
+  var levelDisplay = document.getElementById('levelDisplay');
+  var highScoreDisplay = document.getElementById('highScoreDisplay');
+  var streakDisplay = document.getElementById('streakDisplay');
+  var targetInfo = document.getElementById('targetInfo');
+  var targetDisplay = document.getElementById('targetDisplay');
+  var challengeBanner = document.getElementById('challengeBanner');
+  var resultsEl = document.getElementById('results');
+  var sharePanel = document.getElementById('challengeSharePanel');
+  var linkInput = document.getElementById('challengeLinkInput');
 
   highScoreDisplay.textContent = highScore;
 
-  // Start area click
-  startArea.addEventListener('click', () => startGame());
+  function analytics() { return window.LRAnalytics; }
+  function shareApi() { return window.LRShare; }
 
-  function startGame() {
+  function genBucket(g) {
+    return analytics() && analytics().getGenBucket ? analytics().getGenBucket(g) : String(g || 0);
+  }
+
+  function scoreBucket(s) {
+    return analytics() && analytics().getScoreBucket ? analytics().getScoreBucket(s) : 'unknown';
+  }
+
+  function track(name, params) {
+    if (analytics()) analytics().trackEvent(name, params || {});
+  }
+
+  function setRng(seed) {
+    runSeed = seed >>> 0;
+    rng = shareApi().mulberry32(runSeed);
+  }
+
+  function newSeed() {
+    return shareApi().randomSeed();
+  }
+
+  function pickNextTile() {
+    var available = [];
+    var i;
+    for (i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+      if (sequence.indexOf(i) === -1 || sequence.length >= GRID_SIZE * GRID_SIZE) {
+        available.push(i);
+      }
+    }
+    var idx = Math.floor(rng() * available.length);
+    return available[idx];
+  }
+
+  function showTarget(show, value) {
+    if (show) {
+      targetInfo.classList.remove('is-hidden');
+      targetDisplay.textContent = String(value);
+    } else {
+      targetInfo.classList.add('is-hidden');
+    }
+  }
+
+  function hideBanner() {
+    challengeBanner.classList.remove('is-visible');
+    challengeBanner.textContent = '';
+  }
+
+  function renderLandingBanner(challenge) {
+    challengeBanner.classList.add('is-visible');
+    challengeBanner.innerHTML = '';
+    var title = document.createElement('div');
+    title.className = 'lr-banner-title';
+    title.textContent = 'A friend challenged you — beat level ' + challenge.level;
+    var sub = document.createElement('div');
+    sub.textContent = 'Same tile sequence, three lives. No sign-up needed.';
+    var actions = document.createElement('div');
+    actions.className = 'lr-banner-actions';
+    var dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.className = 'lr-linkish';
+    dismiss.textContent = 'Play a normal game instead';
+    dismiss.addEventListener('click', function () {
+      exitChallengeMode();
+    });
+    actions.appendChild(dismiss);
+    challengeBanner.appendChild(title);
+    challengeBanner.appendChild(sub);
+    challengeBanner.appendChild(actions);
+  }
+
+  function exitChallengeMode() {
+    incomingChallenge = null;
+    playMode = 'normal';
+    hideBanner();
+    showTarget(false);
+    shareApi().clearHash();
+    resetStartArea('Click to Start', 'Watch the sequence, then repeat it from memory');
+    statusText.textContent = 'Click to start';
+  }
+
+  function resetStartArea(title, sub, onClick) {
+    gameArea.innerHTML = '';
+    var sa = document.createElement('div');
+    sa.className = 'mem-start-area';
+    sa.innerHTML = '<div class="mem-start-icon">&#129504;</div>' +
+      '<div class="mem-start-title"></div>' +
+      '<div class="mem-start-sub"></div>';
+    sa.querySelector('.mem-start-title').textContent = title;
+    sa.querySelector('.mem-start-sub').textContent = sub;
+    sa.addEventListener('click', onClick || function () { startGame('normal'); });
+    gameArea.appendChild(sa);
+  }
+
+  function startGame(mode, opts) {
+    opts = opts || {};
+    playMode = mode || 'normal';
     level = 1;
     lives = MAX_LIVES;
     sequence = [];
     streak = 0;
     bestStreak = 0;
-    document.getElementById('results').style.display = 'none';
+    playerIndex = 0;
+    passedTargetNotified = false;
+    pendingShare = null;
+    sharePanel.classList.remove('is-open');
+    resultsEl.style.display = 'none';
+
+    if (playMode === 'challenge' || playMode === 'practice') {
+      if (!incomingChallenge) {
+        playMode = 'normal';
+        setRng(newSeed());
+      } else {
+        setRng(incomingChallenge.seed);
+        showTarget(true, incomingChallenge.level);
+      }
+    } else if (playMode === 'rematch_prep') {
+      setRng(opts.seed != null ? opts.seed : newSeed());
+      showTarget(false);
+      hideBanner();
+    } else {
+      setRng(newSeed());
+      if (!incomingChallenge) {
+        showTarget(false);
+        hideBanner();
+      }
+    }
+
     updateLivesDisplay();
     buildGrid();
+
+    if (analytics()) {
+      analytics().trackTestStarted(TOOL_NAME, {
+        play_mode: playMode,
+        gen: incomingChallenge ? genBucket(incomingChallenge.gen) : '0'
+      });
+    }
+    if (playMode === 'challenge') {
+      track('challenge_started', {
+        tool_name: TOOL_NAME,
+        gen: genBucket(incomingChallenge && incomingChallenge.gen)
+      });
+    }
+
     nextRound();
   }
 
   function buildGrid() {
     gameArea.innerHTML = '';
-    const grid = document.createElement('div');
+    var grid = document.createElement('div');
     grid.className = 'mem-grid';
-    grid.style.gridTemplateColumns = `repeat(${GRID_SIZE}, 1fr)`;
+    grid.style.gridTemplateColumns = 'repeat(' + GRID_SIZE + ', 1fr)';
     cells = [];
-
-    for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
-      const cell = document.createElement('div');
-      cell.className = 'mem-cell';
-      cell.dataset.index = i;
-      cell.addEventListener('click', () => handleCellClick(i));
-      grid.appendChild(cell);
-      cells.push(cell);
+    var i;
+    for (i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
+      (function (idx) {
+        var cell = document.createElement('div');
+        cell.className = 'mem-cell';
+        cell.dataset.index = idx;
+        cell.addEventListener('click', function () { handleCellClick(idx); });
+        grid.appendChild(cell);
+        cells.push(cell);
+      })(i);
     }
     gameArea.appendChild(grid);
   }
@@ -455,23 +653,13 @@
     statusText.textContent = 'Watch the pattern...';
     disableCells(true);
 
-    // Add one new random tile to sequence
-    const available = [];
-    for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
-      if (!sequence.includes(i) || sequence.length >= GRID_SIZE * GRID_SIZE) {
-        available.push(i);
-      }
-    }
-    const next = available[Math.floor(Math.random() * available.length)];
-    sequence.push(next);
-
-    // Flash the sequence
-    setTimeout(() => showSequence(), 500);
+    sequence.push(pickNextTile());
+    setTimeout(function () { showSequence(); }, 500);
   }
 
   function showSequence() {
-    let i = 0;
-    const interval = setInterval(() => {
+    var i = 0;
+    var interval = setInterval(function () {
       if (i > 0) {
         cells[sequence[i - 1]].classList.remove('mem-cell--flash');
       }
@@ -480,9 +668,9 @@
         i++;
       } else {
         clearInterval(interval);
-        setTimeout(() => {
+        setTimeout(function () {
           state = 'input';
-          statusText.textContent = `Your turn! Repeat the ${sequence.length}-tile sequence`;
+          statusText.textContent = 'Your turn! Repeat the ' + sequence.length + '-tile sequence';
           disableCells(false);
         }, 200);
       }
@@ -493,30 +681,33 @@
     if (state !== 'input') return;
 
     if (index === sequence[playerIndex]) {
-      // Correct
       cells[index].classList.add('mem-cell--correct');
-      setTimeout(() => cells[index].classList.remove('mem-cell--correct'), 300);
+      setTimeout(function () { cells[index].classList.remove('mem-cell--correct'); }, 300);
       playerIndex++;
 
       if (playerIndex === sequence.length) {
-        // Level complete
         state = 'showing';
         level++;
         streak++;
         if (streak > bestStreak) bestStreak = streak;
         if (level - 1 > highScore) {
           highScore = level - 1;
-          localStorage.setItem('memHighScore', highScore);
+          try { localStorage.setItem('memHighScore', String(highScore)); } catch (e) {}
           highScoreDisplay.textContent = highScore;
         }
-        statusText.textContent = 'Correct! Next level...';
+        if (incomingChallenge && (playMode === 'challenge' || playMode === 'practice') &&
+            !passedTargetNotified && (level - 1) >= incomingChallenge.level) {
+          passedTargetNotified = true;
+          statusText.textContent = "You passed your friend's level!";
+        } else {
+          statusText.textContent = 'Correct! Next level...';
+        }
         disableCells(true);
-        setTimeout(() => nextRound(), 800);
+        setTimeout(function () { nextRound(); }, 800);
       }
     } else {
-      // Wrong
       cells[index].classList.add('mem-cell--wrong');
-      setTimeout(() => cells[index].classList.remove('mem-cell--wrong'), 500);
+      setTimeout(function () { cells[index].classList.remove('mem-cell--wrong'); }, 500);
       lives--;
       streak = 0;
       updateLivesDisplay();
@@ -524,11 +715,11 @@
       if (lives <= 0) {
         endGame();
       } else {
-        statusText.textContent = `Wrong! ${lives} ${lives === 1 ? 'life' : 'lives'} left. Watch again...`;
+        statusText.textContent = 'Wrong! ' + lives + (lives === 1 ? ' life' : ' lives') + ' left. Watch again...';
         state = 'showing';
         playerIndex = 0;
         disableCells(true);
-        setTimeout(() => {
+        setTimeout(function () {
           statusText.textContent = 'Watch the pattern again...';
           showSequence();
         }, 1000);
@@ -537,85 +728,374 @@
   }
 
   function disableCells(disabled) {
-    cells.forEach(c => {
+    cells.forEach(function (c) {
       if (disabled) c.classList.add('mem-cell--disabled');
       else c.classList.remove('mem-cell--disabled');
     });
   }
 
   function updateLivesDisplay() {
-    const container = document.getElementById('livesDisplay');
+    var container = document.getElementById('livesDisplay');
     container.innerHTML = '';
-    for (let i = 0; i < MAX_LIVES; i++) {
-      const heart = document.createElement('span');
+    var i;
+    for (i = 0; i < MAX_LIVES; i++) {
+      var heart = document.createElement('span');
       heart.className = 'mem-heart' + (i >= lives ? ' mem-heart--lost' : '');
       heart.innerHTML = '&#10084;&#65039;';
       container.appendChild(heart);
     }
   }
 
+  function decideOutcome(youLevel, youStreak, friendLevel, friendStreak) {
+    if (youLevel > friendLevel) return 'win';
+    if (youLevel < friendLevel) return 'lose';
+    if (youStreak > friendStreak) return 'win';
+    if (youStreak < friendStreak) return 'lose';
+    return 'tie';
+  }
+
+  function outcomeLabel(outcome, youLevel, friendLevel) {
+    var diff = Math.abs(youLevel - friendLevel);
+    if (outcome === 'win') {
+      return diff === 0 ? 'You win on streak' : ('You win by ' + diff + ' level' + (diff === 1 ? '' : 's'));
+    }
+    if (outcome === 'lose') {
+      return diff === 0 ? 'Friend wins on streak' : ('Friend wins by ' + diff + ' level' + (diff === 1 ? '' : 's'));
+    }
+    return "It's a tie";
+  }
+
+  function buildChallengeLink(seed, completedLevel, completedStreak, gen) {
+    var body = shareApi().encodeMemoryChallenge({
+      seed: seed,
+      level: completedLevel,
+      streak: completedStreak,
+      gen: gen
+    });
+    return shareApi().buildHashUrl(body);
+  }
+
+  function openSharePanel(url) {
+    linkInput.value = url;
+    sharePanel.classList.add('is-open');
+  }
+
+  function configureActions(ctx) {
+    var challengeBtn = document.getElementById('challengeFriendBtn');
+    var rematchBtn = document.getElementById('rematchBtn');
+    var playAgainBtn = document.getElementById('playAgainBtn');
+    var retryBtn = document.getElementById('retryChallengeBtn');
+    var shareBtn = document.getElementById('shareBtn');
+
+    rematchBtn.style.display = 'none';
+    retryBtn.style.display = 'none';
+    challengeBtn.style.display = '';
+    playAgainBtn.style.display = '';
+    shareBtn.style.display = '';
+
+    if (ctx === 'challenge_result') {
+      challengeBtn.textContent = '\u2694\uFE0F Challenge Another Friend';
+      rematchBtn.style.display = '';
+      retryBtn.style.display = '';
+      playAgainBtn.style.display = 'none';
+    } else if (ctx === 'rematch_ready') {
+      challengeBtn.textContent = '\u2694\uFE0F Challenge a Friend';
+      playAgainBtn.textContent = '\u25B6 Play Again';
+    } else if (ctx === 'practice') {
+      challengeBtn.textContent = '\u2694\uFE0F Challenge Another Friend';
+      rematchBtn.style.display = '';
+      retryBtn.style.display = '';
+      playAgainBtn.style.display = 'none';
+    } else {
+      challengeBtn.textContent = '\u2694\uFE0F Challenge a Friend';
+      playAgainBtn.textContent = '\u25B6 Play Again';
+    }
+  }
+
   function endGame() {
     state = 'gameover';
-    const reached = level - 1;
-    statusText.textContent = `Game Over! You completed level ${reached}`;
+    var reached = level - 1;
+    lastCompleted = { level: reached, streak: bestStreak, seed: runSeed };
 
-    // Show start area again
-    gameArea.innerHTML = '';
-    const sa = document.createElement('div');
-    sa.className = 'mem-start-area';
-    sa.innerHTML = `<div class="mem-start-icon">&#129504;</div><div class="mem-start-title">Click to Try Again</div><div class="mem-start-sub">Last completed level: ${reached}</div>`;
-    sa.addEventListener('click', () => startGame());
-    gameArea.appendChild(sa);
+    if (analytics()) {
+      analytics().trackTestCompleted(TOOL_NAME, reached, {
+        play_mode: playMode,
+        gen: incomingChallenge ? genBucket(incomingChallenge.gen) : '0'
+      });
+    }
 
-    // Results
-    const results = document.getElementById('results');
-    results.style.display = 'block';
+    var statusMsg = 'Game Over! You completed level ' + reached;
+    var startTitle = 'Click to Try Again';
+    var startSub = 'Last completed level: ' + reached;
+    var actionCtx = 'normal';
+
+    var challengeBlock = document.getElementById('challengeResultBlock');
+    var normalBlock = document.getElementById('normalResultBlock');
+    var practiceNote = document.getElementById('practiceNote');
+    var resultNote = document.getElementById('resultNote');
+    var badge = document.getElementById('challengeOutcomeBadge');
+
+    challengeBlock.style.display = 'none';
+    practiceNote.style.display = 'none';
+    resultNote.style.display = '';
+      document.getElementById('normalResultHeading').innerHTML = '&#128171; Your Result';
+    sharePanel.classList.remove('is-open');
+
+    if (playMode === 'challenge' && incomingChallenge) {
+      // Fair head-to-head on the same sequence — comparison is the visual core (no duplicate victory banner).
+      var outcome = decideOutcome(reached, bestStreak, incomingChallenge.level, incomingChallenge.streak);
+      statusMsg = 'Challenge complete — level ' + reached;
+      startTitle = 'Challenge complete';
+      startSub = 'Last completed level: ' + reached;
+      actionCtx = 'challenge_result';
+
+      challengeBlock.style.display = 'block';
+      badge.className = 'lr-outcome-badge' + (outcome === 'lose' ? ' is-lose' : outcome === 'tie' ? ' is-tie' : '');
+      badge.textContent = outcomeLabel(outcome, reached, incomingChallenge.level);
+
+      document.getElementById('compareYouLevel').textContent = String(reached);
+      document.getElementById('compareYouStreak').textContent = 'streak ' + bestStreak;
+      document.getElementById('compareFriendLevel').textContent = String(incomingChallenge.level);
+      document.getElementById('compareFriendStreak').textContent = 'streak ' + incomingChallenge.streak;
+      document.getElementById('compareYouBox').className = 'lr-compare-box' + (outcome === 'win' ? ' is-winner' : '');
+      document.getElementById('compareFriendBox').className = 'lr-compare-box' + (outcome === 'lose' ? ' is-winner' : '');
+
+      // Keep static H2 text for SEO; comparison card carries the outcome.
+      document.getElementById('normalResultHeading').innerHTML = '&#128171; Your Result';
+      resultNote.textContent = 'Level = attempt in progress during play; Levels Completed = last full level finished. High Score is your best completed level on this device.';
+
+      track('challenge_completed', {
+        tool_name: TOOL_NAME,
+        outcome: outcome,
+        score_bucket: scoreBucket(reached),
+        gen: genBucket(incomingChallenge.gen)
+      });
+    } else if (playMode === 'practice' && incomingChallenge) {
+      statusMsg = 'Practice complete — level ' + reached;
+      startTitle = 'Practice complete';
+      startSub = 'Same sequence practice · level ' + reached;
+      actionCtx = 'practice';
+      practiceNote.style.display = 'block';
+      practiceNote.textContent = 'Practice run on the challenge sequence. This score is for practice — not a first fair challenge result.';
+      resultNote.style.display = 'none';
+      document.getElementById('normalResultHeading').innerHTML = '&#128171; Your Result';
+    } else if (playMode === 'rematch_prep') {
+      statusMsg = 'Rematch sequence ready — level ' + reached;
+      startTitle = 'Rematch ready';
+      startSub = 'You finished the new sequence at level ' + reached;
+      actionCtx = 'rematch_ready';
+      document.getElementById('normalResultHeading').innerHTML = '&#128171; Your Result';
+      resultNote.textContent = 'Share this new sequence with your score. Do not compare it to a different sequence.';
+      var rematchGen = incomingChallenge ? Math.min(9, (incomingChallenge.gen || 0) + 1) : 1;
+      pendingShare = {
+        seed: runSeed,
+        level: reached,
+        streak: bestStreak,
+        gen: rematchGen,
+        kind: 'rematch'
+      };
+      openSharePanel(buildChallengeLink(runSeed, reached, bestStreak, rematchGen));
+      track('share_link_created', {
+        tool_name: TOOL_NAME,
+        share_type: 'challenge',
+        score_bucket: scoreBucket(reached),
+        gen: genBucket(rematchGen)
+      });
+    } else {
+      resultNote.textContent = 'This is your score in this game, not a population ranking or a clinical result.';
+    }
+
+    statusText.textContent = statusMsg;
+    resetStartArea(startTitle, startSub, function () {
+      if (incomingChallenge && (playMode === 'challenge' || playMode === 'practice')) {
+        startGame('practice');
+      } else {
+        startGame('normal');
+      }
+    });
+
+    resultsEl.style.display = 'block';
     document.getElementById('resLevel').textContent = reached;
     document.getElementById('resStreak').textContent = bestStreak;
+    configureActions(actionCtx);
 
-    // Save history
-    history.unshift({ level: reached, streak: bestStreak, ts: Date.now() });
+    history.unshift({
+      level: reached,
+      streak: bestStreak,
+      ts: Date.now(),
+      mode: playMode,
+      vs: playMode === 'challenge' ? 'friend' : undefined
+    });
     if (history.length > 20) history = history.slice(0, 20);
-    localStorage.setItem('memHistory', JSON.stringify(history));
+    try { localStorage.setItem('memHistory', JSON.stringify(history)); } catch (e) {}
     renderHistory();
-
-    results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   function renderHistory() {
-    const container = document.getElementById('historyChips');
-    container.innerHTML = history.slice(0, 10).map(h =>
-      `<span class="mem-history-chip">Lv.${h.level} (${h.streak} streak)</span>`
-    ).join('');
+    var container = document.getElementById('historyChips');
+    container.innerHTML = history.slice(0, 10).map(function (h) {
+      var tag = h.mode === 'practice' ? ' practice' : (h.vs === 'friend' ? ' vs friend' : '');
+      return '<span class="mem-history-chip">Lv.' + h.level + ' (' + h.streak + ' streak)' + tag + '</span>';
+    }).join('');
   }
 
-  // Play Again
-  document.getElementById('playAgainBtn').addEventListener('click', () => startGame());
+  function onChallengeCta() {
+    if (!lastCompleted || lastCompleted.seed == null) return;
+    var gen = 0;
+    if (incomingChallenge) {
+      gen = Math.min(9, (incomingChallenge.gen || 0) + 1);
+    }
+    // Challenge Another Friend / Challenge a Friend: same sequence just played + that score.
+    var url = buildChallengeLink(lastCompleted.seed, lastCompleted.level, lastCompleted.streak, gen);
+    pendingShare = {
+      seed: lastCompleted.seed,
+      level: lastCompleted.level,
+      streak: lastCompleted.streak,
+      gen: gen,
+      kind: 'forward'
+    };
+    openSharePanel(url);
+    track('share_cta_clicked', {
+      tool_name: TOOL_NAME,
+      share_type: 'challenge',
+      score_bucket: scoreBucket(lastCompleted.level),
+      gen: genBucket(gen)
+    });
+    track('share_link_created', {
+      tool_name: TOOL_NAME,
+      share_type: 'challenge',
+      score_bucket: scoreBucket(lastCompleted.level),
+      gen: genBucket(gen)
+    });
+    track('challenge_forward_clicked', {
+      tool_name: TOOL_NAME,
+      gen: genBucket(gen)
+    });
+  }
 
-  // Share
-  document.getElementById('shareBtn').addEventListener('click', () => {
-    const last = history[0];
-    if (!last) return;
-    const text = `Sequence Memory Test: Completed level ${last.level} | Longest streak ${last.streak}\n\nTry it: https://letsrandomize.org/tools/memory-test/`;
-    if (navigator.share) {
-      navigator.share({ title: 'My Sequence Memory Test Score', text });
-    } else {
-      navigator.clipboard.writeText(text).then(() => {
-        const btn = document.getElementById('shareBtn');
-        btn.textContent = 'Copied!';
-        setTimeout(() => btn.innerHTML = '&#128279; Share Score', 2000);
+  function onRematch() {
+    // New sequence: initiator must complete it before a challenge link is created.
+    var seed = newSeed();
+    track('challenge_rematch_clicked', {
+      tool_name: TOOL_NAME,
+      gen: genBucket(incomingChallenge ? (incomingChallenge.gen || 0) + 1 : 1)
+    });
+    shareApi().showToast('Play this new sequence first, then share your rematch link');
+    startGame('rematch_prep', { seed: seed });
+  }
+
+  function onRetry() {
+    if (!incomingChallenge) return;
+    startGame('practice');
+  }
+
+  document.getElementById('challengeFriendBtn').addEventListener('click', onChallengeCta);
+  document.getElementById('rematchBtn').addEventListener('click', onRematch);
+  document.getElementById('retryChallengeBtn').addEventListener('click', onRetry);
+  document.getElementById('playAgainBtn').addEventListener('click', function () {
+    startGame('normal');
+  });
+
+  document.getElementById('copyChallengeBtn').addEventListener('click', function () {
+    var url = linkInput.value;
+    if (!url) return;
+    var gen = pendingShare ? pendingShare.gen : 0;
+    shareApi().copyToClipboard(url, linkInput).then(function () {
+      track('share_completed', {
+        tool_name: TOOL_NAME,
+        share_method: 'copy',
+        gen: genBucket(gen)
       });
+      shareApi().showToast('Challenge link copied');
+      var btn = document.getElementById('copyChallengeBtn');
+      var prev = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(function () { btn.textContent = prev; }, 1600);
+    }).catch(function () {
+      track('share_failed', {
+        tool_name: TOOL_NAME,
+        share_method: 'manual',
+        reason: 'copy_failed',
+        gen: genBucket(gen)
+      });
+      shareApi().showToast('Select and copy the link manually', 'error');
+    });
+  });
+
+  document.getElementById('nativeShareChallengeBtn').addEventListener('click', function () {
+    var url = linkInput.value;
+    if (!url || !pendingShare) return;
+    var text = 'I completed level ' + pendingShare.level + ' on the Sequence Memory Test. Same tiles, same 3 lives — can you beat me?';
+    shareApi().share({
+      title: 'Sequence Memory Challenge',
+      text: text,
+      url: url,
+      tool_name: TOOL_NAME,
+      gen: pendingShare.gen,
+      inputEl: linkInput
+    });
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', function () {
+    var last = history[0];
+    if (!last) return;
+    var text = 'Sequence Memory Test: Completed level ' + last.level + ' | Longest streak ' + last.streak +
+      '\n\nTry it: https://letsrandomize.org/tools/memory-test/';
+    if (navigator.share) {
+      navigator.share({ title: 'My Sequence Memory Test Score', text: text }).catch(function () {});
+    } else if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        var btn = document.getElementById('shareBtn');
+        btn.textContent = 'Copied!';
+        setTimeout(function () { btn.innerHTML = '&#128279; Share Score'; }, 2000);
+      }).catch(function () {});
     }
   });
 
-  // Initial history render
+  // Parse incoming challenge from hash
+  (function initChallengeFromHash() {
+    var parsed = shareApi().parseMemoryChallenge(window.location.hash);
+    if (!window.location.hash || window.location.hash.length <= 1) return;
+
+    if (!parsed.ok) {
+      track('share_link_invalid', {
+        tool_name: TOOL_NAME,
+        reason: parsed.reason || 'malformed'
+      });
+      shareApi().showToast('This challenge link looks incomplete — you can still play a normal game', 'error');
+      shareApi().clearHash();
+      return;
+    }
+
+    incomingChallenge = parsed;
+    shareApi().markShareEntry();
+    track('share_link_opened', {
+      tool_name: TOOL_NAME,
+      share_type: 'challenge',
+      gen: genBucket(parsed.gen)
+    });
+    showTarget(true, parsed.level);
+    renderLandingBanner(parsed);
+    statusText.textContent = 'Accept the challenge to play the same sequence';
+    resetStartArea('Accept Challenge', 'Beat level ' + parsed.level + ' · same tiles, three lives', function () {
+      startGame('challenge');
+    });
+  })();
+
+  if (startArea) {
+    startArea.addEventListener('click', function () {
+      if (incomingChallenge) startGame('challenge');
+      else startGame('normal');
+    });
+  }
+
   renderHistory();
 
-  // Mobile menu toggle
-  const menuBtn = document.querySelector('.mobile-menu-btn');
-  const nav = document.querySelector('.site-nav');
+  var menuBtn = document.querySelector('.mobile-menu-btn');
+  var nav = document.querySelector('.site-nav');
   if (menuBtn && nav) {
-    menuBtn.addEventListener('click', () => nav.classList.toggle('active'));
+    menuBtn.addEventListener('click', function () { nav.classList.toggle('active'); });
   }
 })();
 </script>

@@ -588,6 +588,7 @@
     arena.classList.remove('aim-arena--idle');
     arena.innerHTML = '';
     updateLiveStats();
+    if (window.LRAnalytics) window.LRAnalytics.trackTestStarted('aim_trainer', { mode: currentMode });
 
     // Countdown 3-2-1
     let count = 3;
@@ -731,6 +732,10 @@
     const avg = targetTimes.length > 0 ? Math.round(targetTimes.reduce((a, b) => a + b, 0) / targetTimes.length) : 0;
     const best = targetTimes.length > 0 ? Math.min(...targetTimes) : 0;
     const score = Math.round(acc * (1000 / Math.max(avg, 1)) * 10);
+    if (window.LRAnalytics) {
+      const bucket = acc <= 40 ? '0-40' : acc <= 60 ? '41-60' : acc <= 80 ? '61-80' : acc <= 90 ? '81-90' : '91-100';
+      window.LRAnalytics.trackTestCompleted('aim_trainer', null, { score_bucket: bucket, mode: currentMode });
+    }
 
     // Rank
     let rank, rankColor, rankBg;
@@ -808,5 +813,6 @@
   }
 })();
 </script>
+<script src="/assets/js/lr-analytics.js?v=20261210"></script>
 </body>
 </html>

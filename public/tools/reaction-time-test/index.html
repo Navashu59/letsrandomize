@@ -866,6 +866,11 @@
       initAudio();
     }
 
+    if (!window.__rtStarted && window.LRAnalytics) {
+      window.__rtStarted = true;
+      window.LRAnalytics.trackTestStarted('reaction_time_test');
+    }
+
     // Random delay between 1-5 seconds
     const delay = 1000 + Math.random() * 4000;
     waitTimeout = setTimeout(function() {
@@ -930,6 +935,11 @@
     results.push(reactionTime);
     if (results.length > 50) results = results.slice(-50); // Keep last 50
     try { localStorage.setItem('rt_results', JSON.stringify(results)); } catch(e) {}
+
+    if (window.LRAnalytics) {
+      var bucket = reactionTime <= 200 ? '0-200' : reactionTime <= 300 ? '201-300' : reactionTime <= 400 ? '301-400' : reactionTime <= 500 ? '401-500' : '501+';
+      window.LRAnalytics.trackTestCompleted('reaction_time_test', null, { score_bucket: bucket });
+    }
 
     updateStats();
   }
@@ -1021,6 +1031,7 @@
 
 })();
 </script>
+<script src="/assets/js/lr-analytics.js?v=20261210"></script>
 
 </body>
 </html>
