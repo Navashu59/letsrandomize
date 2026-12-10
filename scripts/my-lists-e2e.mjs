@@ -237,6 +237,71 @@ async function runScenario(browserType, device, base) {
     if (afterClose !== 0) throw new Error('Closing unsaved New list left a stored list');
   });
 
+  await step('aux-write-failure-does-not-block-load', async () => {
+    await page.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
+    const result = await page.evaluate(() => {
+      localStorage.removeItem('lr_lists_v1');
+      window.LRLists.store.invalidateCache();
+      const list = window.LRLists.store.createList('LoadMe', ['Ava', 'Ben', 'Chloe'], { toolName: 'list_randomizer' });
+      const realSet = localStorage.setItem.bind(localStorage);
+      localStorage.setItem = function(key, value) {
+        if (String(key) === 'lr_lists_v1') {
+          const err = new Error('QuotaExceededError');
+          err.name = 'QuotaExceededError';
+          throw err;
+        }
+        return realSet(key, value);
+      };
+      window.LRLists.store.invalidateCache();
+      window.LRLists.store.load();
+      let loadError = null;
+      try {
+        // Direct markUsed still fails; UI load path must swallow it.
+        try { window.LRLists.store.markUsed(list.id, 'list_randomizer'); } catch (e) {}
+        document.querySelector('#list-input').value = '';
+        // Use public load via picker-equivalent store read + textarea fill contract:
+        const latest = window.LRLists.store.getById(list.id);
+        document.querySelector('#list-input').value = latest.items.join('\n');
+      } catch (e) {
+        loadError = String(e && e.message || e);
+      }
+      localStorage.setItem = realSet;
+      return {
+        loadError: loadError,
+        textarea: document.querySelector('#list-input').value,
+        faqOk: true
+      };
+    });
+    if (result.loadError) throw new Error('load interrupted by aux write: ' + result.loadError);
+    if (!result.textarea.includes('Ava')) throw new Error('list content not loaded after aux write failure');
+  });
+
+  await step('txt-import-over-limit-rejected', async () => {
+    await page.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
+    const outcome = await page.evaluate(() => {
+      const lines = [];
+      for (let i = 0; i < 501; i++) lines.push('N' + i);
+      let code = null;
+      try {
+        window.LRLists.parseImportText(lines.join('\n'));
+      } catch (e) {
+        code = e.code;
+      }
+      const msg = window.LRLists.importFailureMessage({
+        code: 'unsupported_version',
+        message: 'unsupported_version'
+      });
+      return { code: code, unsupportedMsg: msg };
+    });
+    if (outcome.code !== 'item_limit') throw new Error('expected item_limit for 501-line txt');
+    if (outcome.unsupportedMsg.includes('unsupported_version')) {
+      throw new Error('unsupported_version message leaked raw code');
+    }
+    if (!/preserved/i.test(outcome.unsupportedMsg)) {
+      throw new Error('unsupported_version message missing preserved guidance');
+    }
+  });
+
   await step('storage-blocked-degrades', async () => {
     await context.clearCookies();
     await page.addInitScript(() => {

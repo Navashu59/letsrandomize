@@ -137,6 +137,30 @@
       });
   }
 
+  /** Strict parse for imports: reject over-limit files instead of silent truncation. */
+  function parseImportText(text) {
+    var lines = String(text || '').split(/\r?\n/);
+    var items = [];
+    for (var i = 0; i < lines.length; i++) {
+      var line = lines[i].trim();
+      if (!line) continue;
+      if (line.length > MAX_ITEM_LEN) {
+        var lenErr = new Error('item_length');
+        lenErr.code = 'item_length';
+        lenErr.message = 'Import cancelled: an entry is longer than ' + MAX_ITEM_LEN + ' characters. Nothing was imported.';
+        throw lenErr;
+      }
+      items.push(line);
+      if (items.length > MAX_ITEMS) {
+        var countErr = new Error('item_limit');
+        countErr.code = 'item_limit';
+        countErr.message = 'Import cancelled: text files may have at most ' + MAX_ITEMS + ' entries. Nothing was imported.';
+        throw countErr;
+      }
+    }
+    return items;
+  }
+
   function findDuplicateGroups(items) {
     var counts = Object.create(null);
     items.forEach(function(item) {
@@ -271,7 +295,19 @@
           if (rawName.trim().length > MAX_NAME_LEN) {
             var nameLimit = new Error('name_limit');
             nameLimit.code = 'name_limit';
+            nameLimit.message = 'A list name in the backup is longer than ' + MAX_NAME_LEN + ' characters. Import was cancelled.';
             throw nameLimit;
+          }
+          if (Array.isArray(list.items)) {
+            for (var ii = 0; ii < list.items.length; ii++) {
+              var rawItem = String(list.items[ii] == null ? '' : list.items[ii]).trim();
+              if (rawItem.length > MAX_ITEM_LEN) {
+                var itemLen = new Error('item_length');
+                itemLen.code = 'item_length';
+                itemLen.message = 'Import cancelled: an entry is longer than ' + MAX_ITEM_LEN + ' characters. Nothing was imported.';
+                throw itemLen;
+              }
+            }
           }
         }
         return {
@@ -558,6 +594,7 @@
           };
         })
       };
+      var metaWriteFailed = false;
       try {
         var next = deepClone(data);
         next.prefs = next.prefs || {};
@@ -566,7 +603,9 @@
         this.persist(next);
       } catch (e) {
         // Export must still succeed when list data is readable.
+        metaWriteFailed = true;
       }
+      payload.metaWriteFailed = metaWriteFailed;
       return payload;
     },
 
@@ -726,6 +765,15 @@
       }
       if (String(row.name == null ? '' : row.name).trim().length > MAX_NAME_LEN) {
         return { ok: false, error: 'name_limit', message: 'A list name in the backup is longer than ' + MAX_NAME_LEN + ' characters. Import was cancelled.' };
+      }
+      for (var j = 0; j < row.items.length; j++) {
+        if (String(row.items[j] == null ? '' : row.items[j]).trim().length > MAX_ITEM_LEN) {
+          return {
+            ok: false,
+            error: 'item_length',
+            message: 'Import cancelled: an entry is longer than ' + MAX_ITEM_LEN + ' characters. Nothing was imported.'
+          };
+        }
       }
     }
     return { ok: true, version: version, lists: payload.lists };
@@ -1019,11 +1067,13 @@
       getSource: function() { return state.source; },
       notifyUsed: function() {
         if (state.source && state.source.id) {
-          Store.markUsed(state.source.id, toolName);
-          track('repeat_list_use', {
-            tool_name: toolName,
-            list_size_bucket: listSizeBucket((Store.getById(state.source.id) || { items: [] }).items.length)
-          });
+          var usedOk = tryMarkUsed(state.source.id, toolName);
+          if (usedOk) {
+            track('repeat_list_use', {
+              tool_name: toolName,
+              list_size_bucket: listSizeBucket((Store.getById(state.source.id) || { items: [] }).items.length)
+            });
+          }
         }
       },
       captureFullList: function() {
@@ -1379,6 +1429,16 @@
     if (state.onLoaded) state.onLoaded(list, state);
   }
 
+  function tryMarkUsed(id, toolName) {
+    try {
+      Store.markUsed(id, toolName);
+      return true;
+    } catch (err) {
+      // Auxiliary metadata write — never block loading or tool actions.
+      return false;
+    }
+  }
+
   function loadListIntoTool(state, list, opts) {
     state.undoSnapshot = state.textarea.value;
     if (state.undoTimer) clearTimeout(state.undoTimer);
@@ -1389,7 +1449,7 @@
     }, UNDO_MS);
 
     state.textarea.value = list.items.join('\n');
-    Store.markUsed(list.id, state.toolName);
+    tryMarkUsed(list.id, state.toolName);
     setSource(state, list);
     toast('Loaded "' + list.name + '"');
     if (opts && opts.track) {
@@ -2007,12 +2067,26 @@
       }
       if (!window.confirm('The download contains your list names and entries as plain text. Continue?')) return;
       var payload = Store.exportJSON();
-      downloadText('letsrandomize-lists-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(payload, null, 2));
+      var metaWriteFailed = !!payload.metaWriteFailed;
+      var downloadPayload = {
+        schema: payload.schema,
+        version: payload.version,
+        exportedAt: payload.exportedAt,
+        lists: payload.lists
+      };
+      downloadText(
+        'letsrandomize-lists-' + new Date().toISOString().slice(0, 10) + '.json',
+        JSON.stringify(downloadPayload, null, 2)
+      );
       track('lists_exported', {
         list_count_bucket: listCountBucket(payload.lists.length),
         tool_name: 'my_lists'
       });
-      toast('Backup downloaded');
+      if (metaWriteFailed) {
+        toast('Backup downloaded. Could not record the export time in this browser (storage full or blocked).', 'error');
+      } else {
+        toast('Backup downloaded');
+      }
     } catch (err) {
       var reason = (err && err.code) || 'blocked';
       if (reason === 'unsupported_version') {
@@ -2049,18 +2123,28 @@
 
   function importFailureMessage(err) {
     var code = (err && err.code) || '';
-    if (err && err.message && /cancelled|exceed|Backup|version|schema|items|name|replace|target|valid/i.test(err.message)) {
-      return err.message;
-    }
     if (code === 'future_version') return 'This backup is from a newer version. Update the page, then try again.';
     if (code === 'invalid_version') return 'Backup version must be a supported integer.';
     if (code === 'unsupported_schema') return 'Backup schema is not supported by this version.';
     if (code === 'limit') return 'Import cancelled: list limit of ' + MAX_LISTS + ' would be exceeded.';
-    if (code === 'item_limit') return 'Import cancelled: a list exceeds ' + MAX_ITEMS + ' items.';
+    if (code === 'item_limit') {
+      return (err && err.message) || ('Import cancelled: a list exceeds ' + MAX_ITEMS + ' items. Nothing was imported.');
+    }
+    if (code === 'item_length') {
+      return (err && err.message) || ('Import cancelled: an entry is longer than ' + MAX_ITEM_LEN + ' characters. Nothing was imported.');
+    }
+    if (code === 'name_limit') {
+      return (err && err.message) || ('A list name in the backup is longer than ' + MAX_NAME_LEN + ' characters. Import was cancelled.');
+    }
     if (code === 'quota') return 'Import failed: browser storage is full.';
     if (code === 'conflict') return 'Import cancelled due to a conflict. Review replace choices and try again.';
-    if (code === 'unsupported_version') return 'Cannot import while newer-version local data is locked. Export preserved data first.';
+    if (code === 'unsupported_version') {
+      return 'Your saved lists were created by a newer version and were preserved untouched. This page cannot import or overwrite that data — download the preserved copy from Backup, or update this page first.';
+    }
     if (code === 'file_too_large') return 'Import cancelled: file is larger than ' + Math.round(MAX_IMPORT_BYTES / (1024 * 1024)) + ' MB.';
+    if (err && err.message && /cancelled|exceed|Backup|schema|items|replace|target|valid|Import|characters|entries/i.test(err.message) && !/^(unsupported_version|quota|blocked|limit|conflict|invalid_)/.test(err.message)) {
+      return err.message;
+    }
     return 'Could not import that backup file.';
   }
 
@@ -2081,7 +2165,7 @@
       var text = String(reader.result || '');
       try {
         if (/\.txt$/i.test(file.name) || (!/^\s*\{/.test(text) && text.indexOf('\n') !== -1)) {
-          var items = parseTextarea(text);
+          var items = parseImportText(text);
           if (!items.length) {
             toast('That text file has no importable entries.', 'error');
             track('lists_imported', { list_count_bucket: '1', import_result: 'invalid' });
@@ -2299,11 +2383,14 @@
     MAX_IMPORT_BYTES: MAX_IMPORT_BYTES,
     store: Store,
     parseTextarea: parseTextarea,
+    parseImportText: parseImportText,
     findDuplicateGroups: findDuplicateGroups,
     listSizeBucket: listSizeBucket,
     listCountBucket: listCountBucket,
     validateImportPayload: validateImportPayload,
     validateImportPlan: validateImportPlan,
+    importFailureMessage: importFailureMessage,
+    tryMarkUsed: tryMarkUsed,
     emitListSaved: emitListSaved,
     emitListSaveFailed: emitListSaveFailed,
     emitListDeleted: emitListDeleted,

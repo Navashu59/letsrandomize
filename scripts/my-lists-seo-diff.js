@@ -12,6 +12,9 @@ const PAGES = [
   'public/tools/spin-the-wheel/index.html'
 ];
 
+const APPROVED_WHEEL_SAVE_FAQ =
+  "Yes. Click Save list above the entries to keep this wheel's options in this browser on this device, and reopen them later from My lists. Saved lists stay in your browser only — they are not uploaded and do not sync to other devices. To keep a copy, open Manage lists & backup and download a .json backup. Clearing your browser's site data deletes saved lists unless you exported them first.";
+
 function extractSeo(html) {
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '';
   const description = (html.match(/<meta\s+name="description"\s+content="([^"]*)"/i) || [])[1] || '';
@@ -20,7 +23,7 @@ function extractSeo(html) {
   const h2 = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => stripTags(m[1]));
   const h3 = [...html.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi)].map((m) => stripTags(m[1]));
   const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) => {
-    return JSON.stringify(JSON.parse(m[1]));
+    return JSON.parse(m[1]);
   });
   return { title, description, canonical, h1, h2, h3, jsonLd };
 }
@@ -52,7 +55,6 @@ function resolveBaseRef() {
     if (refExists(ref)) return ref;
   }
 
-  // Shallow PR checkouts often lack origin/main; fetch just that tip.
   try {
     execSync('git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main', {
       cwd: ROOT,
@@ -64,6 +66,47 @@ function resolveBaseRef() {
   throw new Error('Cannot resolve main/base ref for SEO diff (tried: ' + candidates.join(', ') + ')');
 }
 
+function normalizeWheelSaveFaq(blocks) {
+  return blocks.map((blockList) => {
+    return blockList.map((block) => {
+      if (!block || block['@type'] !== 'FAQPage' || !Array.isArray(block.mainEntity)) return block;
+      const copy = JSON.parse(JSON.stringify(block));
+      copy.mainEntity = copy.mainEntity.map((entity) => {
+        if (entity && entity.name === 'Can I save my wheel for later use?' && entity.acceptedAnswer) {
+          return Object.assign({}, entity, {
+            acceptedAnswer: Object.assign({}, entity.acceptedAnswer, {
+              text: '__APPROVED_WHEEL_SAVE_FAQ__'
+            })
+          });
+        }
+        return entity;
+      });
+      return copy;
+    });
+  });
+}
+
+function findWheelSaveFaq(blocks) {
+  for (const blockList of blocks) {
+    for (const block of blockList) {
+      if (!block || block['@type'] !== 'FAQPage') continue;
+      for (const entity of block.mainEntity || []) {
+        if (entity && entity.name === 'Can I save my wheel for later use?') {
+          return entity.acceptedAnswer && entity.acceptedAnswer.text;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function extractVisibleWheelSaveFaq(html) {
+  const m = html.match(
+    /<button class="faq-question">Can I save my wheel for later use\?[\s\S]*?<div class="faq-answer-inner">([\s\S]*?)<\/div>/
+  );
+  return m ? m[1] : null;
+}
+
 const baseRef = resolveBaseRef();
 
 function readBase(file) {
@@ -71,6 +114,7 @@ function readBase(file) {
 }
 
 const report = [];
+const approvedDiff = [];
 for (const file of PAGES) {
   const current = fs.readFileSync(path.join(ROOT, file), 'utf8');
   const baseline = readBase(file);
@@ -83,23 +127,56 @@ for (const file of PAGES) {
     h1: JSON.stringify(a.h1) === JSON.stringify(b.h1),
     h2: JSON.stringify(a.h2) === JSON.stringify(b.h2),
     h3: JSON.stringify(a.h3) === JSON.stringify(b.h3),
-    jsonLd: JSON.stringify(a.jsonLd) === JSON.stringify(b.jsonLd)
+    jsonLd: false
   };
-  report.push({ file, checks, ok: Object.values(checks).every(Boolean) });
+
   assert.equal(a.title, b.title, file + ' title changed');
   assert.equal(a.description, b.description, file + ' description changed');
   assert.equal(a.canonical, b.canonical, file + ' canonical changed');
   assert.equal(JSON.stringify(a.h1), JSON.stringify(b.h1), file + ' H1 changed');
   assert.equal(JSON.stringify(a.h2), JSON.stringify(b.h2), file + ' H2 changed');
   assert.equal(JSON.stringify(a.h3), JSON.stringify(b.h3), file + ' H3 changed');
-  assert.equal(JSON.stringify(a.jsonLd), JSON.stringify(b.jsonLd), file + ' JSON-LD changed');
+
+  if (file === 'public/tools/spin-the-wheel/index.html') {
+    const visible = extractVisibleWheelSaveFaq(current);
+    assert.equal(visible, APPROVED_WHEEL_SAVE_FAQ, 'visible wheel save FAQ must match approved text');
+    const currentFaq = findWheelSaveFaq(b.jsonLd);
+    assert.equal(currentFaq, APPROVED_WHEEL_SAVE_FAQ, 'JSON-LD wheel save FAQ must match approved text');
+    const normalizedA = normalizeWheelSaveFaq(a.jsonLd);
+    const normalizedB = normalizeWheelSaveFaq(b.jsonLd);
+    assert.equal(
+      JSON.stringify(normalizedA),
+      JSON.stringify(normalizedB),
+      file + ' JSON-LD changed beyond approved wheel save FAQ'
+    );
+    checks.jsonLd = true;
+    checks.jsonLdOnlyApprovedFaqDelta = true;
+    approvedDiff.push({
+      file: file,
+      field: 'FAQPage / Can I save my wheel for later use?',
+      before: findWheelSaveFaq(a.jsonLd),
+      after: currentFaq
+    });
+  } else {
+    assert.equal(JSON.stringify(a.jsonLd), JSON.stringify(b.jsonLd), file + ' JSON-LD changed');
+    checks.jsonLd = true;
+  }
+
+  report.push({ file, checks, ok: Object.values(checks).every(Boolean) });
 }
 
 const outDir = path.join(ROOT, 'docs');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(
   path.join(outDir, 'MY_LISTS_SEO_DIFF_2026-12-10.json'),
-  JSON.stringify({ comparedAgainst: baseRef, pages: report }, null, 2)
+  JSON.stringify({
+    comparedAgainst: baseRef,
+    pages: report,
+    approvedFaqDiff: approvedDiff
+  }, null, 2)
 );
 
-console.log('SEO diff vs ' + baseRef + ': all Title/Description/Canonical/H1-H3/JSON-LD unchanged.');
+console.log(
+  'SEO diff vs ' + baseRef +
+    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta.'
+);

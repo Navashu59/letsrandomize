@@ -1,6 +1,6 @@
-# F6 proposal only — Spin the Wheel FAQ text (NOT applied)
+# F6 proposal — Spin the Wheel FAQ text
 
-Status: **awaiting owner approval**. No SEO/FAQ/JSON-LD content was changed in the PR branch.
+Status: **approved and applied** on `feature/my-lists-local-v1` (owner-approved cleanup round).
 
 Page: `public/tools/spin-the-wheel/index.html`  
 Question (unchanged): `Can I save my wheel for later use?`

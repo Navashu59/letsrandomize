@@ -420,4 +420,98 @@ assert.equal(loaded.LRLists.MAX_IMPORT_BYTES, 2 * 1024 * 1024);
 // no source backup under public/
 assert.equal(fs.existsSync(path.join(__dirname, '../public/assets/js/lr-lists.src.js')), false);
 
+// N-1: auxiliary markUsed failure must not throw through UI helper
+{
+  const storage = createMemoryStorage();
+  const env = loadLRLists({ localStorage: storage });
+  const created = env.LRLists.store.createList('Aux', ['A', 'B'], { toolName: 'spin_the_wheel' });
+  storage._fail = true;
+  env.LRLists.store.invalidateCache();
+  env.LRLists.store.load();
+  let rawThrew = false;
+  try {
+    env.LRLists.store.markUsed(created.id, 'spin_the_wheel');
+  } catch (e) {
+    rawThrew = true;
+  }
+  assert.equal(rawThrew, true);
+  assert.equal(env.LRLists.tryMarkUsed(created.id, 'spin_the_wheel'), false);
+  storage._fail = false;
+  env.LRLists.store.invalidateCache();
+  assert.equal(env.LRLists.store.getById(created.id).name, 'Aux');
+  assert.equal(env.LRLists.tryMarkUsed(created.id, 'spin_the_wheel'), true);
+}
+
+// N-2: TXT/import text over-limit rejects whole import (no silent truncation)
+{
+  const env = loadLRLists();
+  const lines = [];
+  for (let i = 0; i < 501; i++) lines.push('Item ' + i);
+  let code = null;
+  let message = '';
+  try {
+    env.LRLists.parseImportText(lines.join('\n'));
+  } catch (e) {
+    code = e.code;
+    message = e.message;
+  }
+  assert.equal(code, 'item_limit');
+  assert.match(message, /500/);
+  assert.equal(env.LRLists.store.getLists().length, 0);
+
+  let lenCode = null;
+  try {
+    env.LRLists.parseImportText('x'.repeat(121));
+  } catch (e) {
+    lenCode = e.code;
+  }
+  assert.equal(lenCode, 'item_length');
+
+  const longItemPayload = {
+    schema: 'lr.lists',
+    version: 1,
+    lists: [{ name: 'Long', items: ['y'.repeat(121)] }]
+  };
+  assert.equal(env.LRLists.validateImportPayload(longItemPayload).error, 'item_length');
+}
+
+// F13: export still returns lists when meta write fails, with metaWriteFailed flag
+{
+  const storage = createMemoryStorage();
+  const env = loadLRLists({ localStorage: storage });
+  env.LRLists.store.createList('ExportMe2', ['A'], { toolName: 'list_randomizer' });
+  storage._fail = true;
+  env.LRLists.store.invalidateCache();
+  env.LRLists.store.load();
+  const payload = env.LRLists.store.exportJSON();
+  assert.equal(payload.lists.length, 1);
+  assert.equal(payload.lists[0].name, 'ExportMe2');
+  assert.equal(payload.metaWriteFailed, true);
+}
+
+// unsupported_version import message is clear English (not raw code)
+{
+  const storage = createMemoryStorage();
+  storage.setItem('lr_lists_v1', JSON.stringify({
+    schema: 'lr.lists',
+    version: 99,
+    lists: [{ id: 'l1', name: 'Keep', items: ['Z'], rev: 1 }],
+    tombstones: [],
+    prefs: {}
+  }));
+  const env = loadLRLists({ localStorage: storage });
+  env.LRLists.store.load();
+  let err = null;
+  try {
+    env.LRLists.store.applyImport([{ list: { name: 'New', items: ['A'] }, action: 'add', existingId: null }]);
+  } catch (e) {
+    err = e;
+  }
+  assert.equal(err.code, 'unsupported_version');
+  const msg = env.LRLists.importFailureMessage(err);
+  assert.equal(msg.indexOf('unsupported_version'), -1);
+  assert.match(msg, /preserved/i);
+  assert.match(msg, /newer version/i);
+}
+
 console.log('My Lists unit tests passed.');

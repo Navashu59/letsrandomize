@@ -36,9 +36,18 @@
         "h1": true,
         "h2": true,
         "h3": true,
-        "jsonLd": true
+        "jsonLd": true,
+        "jsonLdOnlyApprovedFaqDelta": true
       },
       "ok": true
+    }
+  ],
+  "approvedFaqDiff": [
+    {
+      "file": "public/tools/spin-the-wheel/index.html",
+      "field": "FAQPage / Can I save my wheel for later use?",
+      "before": "Currently, the wheel does not have a save feature. However, you can bookmark the page with your options already entered (the text stays in your browser's local storage). If you clear your browser data, the entries will be lost. We're working on a permanent save/share feature for future updates.",
+      "after": "Yes. Click Save list above the entries to keep this wheel's options in this browser on this device, and reopen them later from My lists. Saved lists stay in your browser only — they are not uploaded and do not sync to other devices. To keep a copy, open Manage lists & backup and download a .json backup. Clearing your browser's site data deletes saved lists unless you exported them first."
     }
   ]
 }
