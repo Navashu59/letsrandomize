@@ -501,7 +501,8 @@ input[type="range"]::-webkit-slider-thumb {
   padding: 1.25rem;
   margin: 1.5rem 0;
 }
-.history-panel h3 {
+.history-panel h3,
+.history-panel .history-heading {
   font-size: 1rem;
   font-weight: 600;
   margin-bottom: 0.75rem;
@@ -509,6 +510,7 @@ input[type="range"]::-webkit-slider-thumb {
   align-items: center;
   justify-content: space-between;
 }
+.history-note { margin: -0.25rem 0 0.75rem; color: var(--text-muted); font-size: 0.8rem; }
 .history-panel .clear-btn {
   font-size: 0.8rem;
   color: #9ca3af;
@@ -897,3 +899,10 @@ input[type="range"]::-webkit-slider-thumb {
 .eeat-byline .sep {
   color: #d1d5db;
 }
+
+/* Decision maker comparison */
+.decision-tool-table-wrap { overflow-x: auto; margin: 1rem 0; }
+.decision-tool-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem; }
+.decision-tool-table th, .decision-tool-table td { padding: 0.7rem 0.8rem; border-bottom: 1px solid #e5e7eb; vertical-align: top; }
+.decision-tool-table thead th { color: #374151; background: #f9fafb; }
+.decision-tool-table tbody th { min-width: 10rem; font-weight: 600; }

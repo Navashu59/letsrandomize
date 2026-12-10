@@ -22,7 +22,7 @@
 <meta content="Random Decision Maker - Random Choice Generator" name="twitter:title"/>
 <meta content="Enter two or more options and let the random decision maker choose one. Duplicate lines receive extra weight." name="twitter:description"/>
 <meta content="https://letsrandomize.org/og-image.png" name="twitter:image"/>
-<link href="/assets/css/style.css?v=20260724" rel="stylesheet"/>
+<link href="/assets/css/style.css?v=20261210" rel="stylesheet"/>
 <script type="application/ld+json">[
   {
     "@context": "https://schema.org",
@@ -70,15 +70,7 @@
         "name": "How many options do I need?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Enter at least two non-empty lines."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I weight an option?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Repeat the same option on additional lines to give it more weight."
+          "text": "Enter at least two non-empty lines. The tool accepts two identical lines, but use two different choices if you want more than one possible result."
         }
       },
       {
@@ -86,7 +78,23 @@
         "name": "Are my options processed on a server?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The selection runs in your browser. Technical request data may still be handled by the site's service providers."
+          "text": "The choice is made in your browser. Technical request data may still be handled by the site's service providers; see the Privacy Policy."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my options or results saved?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The page does not save your option list. Recent Results stores up to 10 past picks in this browser until you clear them or remove browser storage. Past picks do not affect future results."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does Share send the selected result?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "If your browser supports its native Share feature, the share message includes the selected result and this page's link. Otherwise, Share copies only the page link. Use Copy to copy the selected result itself."
         }
       }
     ]
@@ -107,7 +115,7 @@
     "url": "https://letsrandomize.org/"
   },
   "datePublished": "2026-02-28",
-  "dateModified": "2026-08-02"
+  "dateModified": "2026-12-10"
 }</script>
 </head>
 <body>
@@ -128,13 +136,13 @@
 <div class="container">
 <nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/</span>Random Decision Maker</nav>
 <h1>Random Decision Maker</h1>
-<p>Enter at least two options, one per line, then make a neutral random pick.</p>
+<p>Enter two or more options, one per line, and pick one at random. Repeat a line if you want that option to have a higher chance.</p>
 </div>
 </section>
 <main class="page-section">
 <div class="container" style="max-width:800px;">
 <div class="generator-card">
-<button class="btn btn-primary btn-block" id="generate-btn">Generate</button>
+<button class="btn btn-primary btn-block" id="generate-btn">Choose an Option</button>
 <div class="result-display" id="result-display" style="display:none;">
 <div class="result-text large" id="result-content"></div>
 <div class="result-actions">
@@ -144,16 +152,59 @@
 </div>
 </div>
 <div class="history-panel" id="history-panel">
-<h3>Recent Results <button class="clear-btn">Clear</button></h3>
+<div class="history-heading"><span>Recent Results</span><button class="clear-btn">Clear</button></div>
+<p class="history-note">Your last 10 picks are saved in this browser. Your option list is not saved.</p>
 <div class="history-list"></div>
 </div>
-<section class="content-section"><h2>How do I make a random decision?</h2><p>Replace the example text with at least two options, putting one option on each line. Remove anything you would not actually accept, then click Choose an Option. Blank lines are ignored and the selected line appears below the button.</p><p>A random decision maker is most useful after you have narrowed the choice to acceptable alternatives. It can settle low-stakes ties such as which meal to cook, which reviewed activity to do first, who takes the first turn, or which task to start when order does not matter.</p></section><section class="content-section"><h2>How are the odds calculated?</h2><p>Every non-empty line is one entry. If four different options appear once, each receives one of four available positions. The tool selects one position at random. Leading or trailing blank lines do not create extra options.</p><p>Duplicate lines do count separately. If "Walk" appears twice and "Movie" appears once, Walk occupies two of the three positions. That gives it more weight. Remove accidental duplicates when you want equal treatment.</p></section><section class="content-section"><h2>Can I create a weighted random choice?</h2><p>Yes, by repeating an option. To give one choice approximately twice the weight of another, enter it on two lines while the other appears once. For a 3:2:1 ratio, enter the options three times, twice, and once.</p><p>This simple method works for small casual lists. Check the entries before generating because spelling variants such as "Takeout" and "take out" are treated as separate lines. For regulated or high-impact selection, use a system that records and validates weights explicitly.</p></section><section class="content-section"><h2>What are good uses for a random choice picker?</h2><p>Use it for choices where preference is weak or the group has already agreed that every result is fair. Examples include selecting a warm-up activity, choosing one of several approved discussion questions, rotating household chores, picking a restaurant from a shortlist, or deciding which creative prompt to attempt.</p><p>For a group, show the final input list before choosing so everyone can spot omissions or duplicates. Agree whether the result is final, whether one redraw is allowed, and what happens if circumstances make the chosen option unavailable.</p></section><section class="content-section"><h2>When should I not decide randomly?</h2><p>Do not delegate medical, legal, financial, safety, consent, disciplinary, hiring, grading, or other high-impact decisions to a random picker. These decisions require evidence, responsibility, and consideration of consequences. A random result cannot make an unsuitable option appropriate.</p><p>If one choice feels unacceptable after it wins, that reaction is information. Remove it, reconsider the criteria, or make the decision deliberately. Random selection is a tie-breaker for acceptable options, not a replacement for judgment.</p></section><section class="content-section"><h2>Is this different from a decision wheel?</h2><p>The underlying job is similar: choose one option from a list. A wheel provides a visual spin that may be better for a live group, while this page provides a compact text input and result. Use <a href="/tools/spin-the-wheel/">Spin the Wheel</a> when the animation matters, or the <a href="/tools/yes-or-no-generator/">Yes or No Generator</a> for a simple binary choice.</p><p>Your entered options and generated result are processed by this tool in the browser. Hosting, analytics, advertising, and security providers may still receive technical request data; see the <a href="/privacy/">Privacy Policy</a>.</p></section>
-<section class="faq-section"><h2>Frequently Asked Questions</h2><div class="faq-item"><button class="faq-question">How many options do I need? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Enter at least two non-empty lines.</div></div></div><div class="faq-item"><button class="faq-question">Can I weight an option? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Repeat the same option on additional lines to give it more weight.</div></div></div><div class="faq-item"><button class="faq-question">Are my options processed on a server? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">The selection runs in your browser. Technical request data may still be handled by the site's service providers.</div></div></div></section>
+<section class="content-section">
+<h2>How do I make a random decision?</h2>
+<p>Replace the example options with at least two choices you would accept, one per line. Check the list for missing choices and accidental duplicates, then click Choose an Option. Empty lines are ignored and the selected line appears below the button.</p>
+<p>For a group choice, show everyone the final list first. Agree whether the first pick stands and when a redraw is allowed, such as when the selected option is unavailable.</p>
+</section>
+<section class="content-section">
+<h2>How does the picker choose an option?</h2>
+<p>The tool selects one entry from the non-empty lines you provide. Spaces at the beginning or end of a line are removed before the pick.</p>
+<h3>Does every non-empty line have the same chance?</h3>
+<p>Yes. Each non-empty line is one entry, and each entry has the same chance on a single click. If Coffee, Tea, and Water each appear once, each has one of three chances. Empty lines add no entries.</p>
+<h3>How do repeated lines change the odds?</h3>
+<p>Repeated lines count separately. If you enter Walk, Walk, and Movie, Walk has two of the three chances and Movie has one. This is a simple way to give a choice more weight; the page has no separate weight control. Remove repeats if you want distinct choices to have equal chances.</p>
+<h3>Can the same option be picked again?</h3>
+<p>Yes. Every click picks from the full current list. A previous result is not removed, so the same option can win again on the next click. Recent Results records past picks but does not change the next pick.</p>
+</section>
+<section class="content-section">
+<h2>What are good uses for a random choice picker?</h2>
+<p>Use it for low-stakes choices where every result is acceptable: a meal from a shortlist, an approved discussion question, a warm-up activity, a creative prompt, or which routine task to start first.</p>
+<p>For a group, check that every intended option appears and decide in advance whether entries should have equal chances. Repeating a line changes the odds, even when the repeat was accidental.</p>
+</section>
+<section class="content-section">
+<h2>When should I not decide randomly?</h2>
+<p>Do not use a random result to make medical, legal, financial, safety, consent, hiring, grading, or other high-impact decisions. Those choices require evidence, responsibility, and judgment.</p>
+<p>If the result feels unacceptable, revisit the list or your criteria. This tool helps break ties between acceptable options; it cannot make a poor option suitable.</p>
+</section>
+<section class="content-section">
+<h2>Which decision tool should I use?</h2>
+<p>Choose the tool that matches the result you need:</p>
+<div class="decision-tool-table-wrap"><table class="decision-tool-table">
+<thead><tr><th scope="col">Tool</th><th scope="col">Use it when</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><th scope="row">Random Decision Maker</th><td>You have your own list and need one pick.</td><td>One option from your entered lines.</td></tr>
+<tr><th scope="row"><a href="/tools/spin-the-wheel/">Spin the Wheel</a></th><td>You want a visual pick for a group.</td><td>A wheel spin that selects an option.</td></tr>
+<tr><th scope="row"><a href="/tools/yes-or-no-generator/">Yes or No Generator</a></th><td>You have a two-way question.</td><td>Yes or no.</td></tr>
+<tr><th scope="row"><a href="/tools/list-randomizer/">List Randomizer</a></th><td>You need every item in a new order.</td><td>A shuffled list.</td></tr>
+</tbody></table></div>
+</section>
+<section class="faq-section">
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item"><button class="faq-question">How many options do I need? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Enter at least two non-empty lines. The tool accepts two identical lines, but use two different choices if you want more than one possible result.</div></div></div>
+<div class="faq-item"><button class="faq-question">Are my options processed on a server? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">The choice is made in your browser. Technical request data may still be handled by the site's service providers; see the <a href="/privacy/">Privacy Policy</a>.</div></div></div>
+<div class="faq-item"><button class="faq-question">Are my options or results saved? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">The page does not save your option list. Recent Results stores up to 10 past picks in this browser until you clear them or remove browser storage. Past picks do not affect future results.</div></div></div>
+<div class="faq-item"><button class="faq-question">Does Share send the selected result? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">If your browser supports its native Share feature, the share message includes the selected result and this page's link. Otherwise, Share copies only the page link. Use Copy to copy the selected result itself.</div></div></div>
+</section>
 <section class="related-section">
 <h2 class="section-title">Related Generators</h2>
 <div class="related-grid"><a class="card tool-card" href="/tools/spin-the-wheel/"><h3>Spin the Wheel</h3><p>Choose from custom options with a visual wheel.</p></a><a class="card tool-card" href="/tools/yes-or-no-generator/"><h3>Yes or No Generator</h3><p>Make an even binary choice.</p></a><a class="card tool-card" href="/tools/list-randomizer/"><h3>List Randomizer</h3><p>Shuffle every item into a new order.</p></a><a class="card tool-card" href="/tools/coin-flip-simulator/"><h3>Coin Flip Simulator</h3><p>Flip heads or tails and track results.</p></a></div>
 </section>
-<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-08-02">Updated Aug 2, 2026</time></div>
+<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-10">Updated Dec 10, 2026</time></div>
 </div>
 </main>
 <footer class="site-footer">
@@ -169,6 +220,6 @@
 </footer>
 <script src="/assets/js/generator-data.js?v=20260802"></script>
 <script src="/assets/js/random-engine.js?v=20260802"></script>
-<script src="/assets/js/app.js?v=20260724"></script><script src="/assets/js/prompt-generators.js?v=20260802"></script>
+<script src="/assets/js/app.js?v=20261210"></script><script src="/assets/js/prompt-generators.js?v=20261210"></script>
 </body>
 </html>
