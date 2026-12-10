@@ -6,6 +6,12 @@
     "audit:generator-data": "node scripts/generator-data-audit.js",
     "test:distribution": "node scripts/randomization-distribution-test.js",
     "test:engine": "node scripts/random-engine-unit-test.js",
-    "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine"
+    "test:my-lists": "node scripts/my-lists-unit-test.js",
+    "test:my-lists-seo": "node scripts/my-lists-seo-diff.js",
+    "test:my-lists-e2e": "node scripts/my-lists-e2e.mjs",
+    "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine && npm run test:my-lists && npm run test:my-lists-seo"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.1"
   }
 }

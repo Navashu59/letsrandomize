@@ -1,5 +1,12 @@
 # LetsRandomize Operations Log
 
+## 2026-12-10 - My Lists Local v1（分支交付，未合并）
+
+- 新建独立分支 `feature/my-lists-local-v1`（自最新 `main`），**未合并、未部署**。
+- 按报告方案 B+C：三工具内 Save / My lists 入口 + 共享本地组件；无独立可索引页。
+- 详情与验收：`docs/MY_LISTS_LOCAL_V1_2026-12-10.md`；SEO 差分 JSON：`docs/MY_LISTS_SEO_DIFF_2026-12-10.json`。
+- 未修改 PR #1 / `cursor/memory-test-challenge-mvp-3982`。
+
 ## 2026-09-23 - List/order AI evidence and exact-duplicate release
 
 - Recorded current GSC baseline, query-to-URL ownership, and five live Google AI Mode citation questions.

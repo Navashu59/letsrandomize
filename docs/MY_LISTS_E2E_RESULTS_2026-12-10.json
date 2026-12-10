@@ -1,0 +1,15 @@
+{
+  "measurementId": "G-M7ZMBBB3WB",
+  "summary": [
+    {
+      "name": "chromium-desktop",
+      "ok": true,
+      "steps": 8
+    },
+    {
+      "name": "chromium-pixel7",
+      "ok": true,
+      "steps": 8
+    }
+  ]
+}

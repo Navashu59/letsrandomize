@@ -1,0 +1,44 @@
+{
+  "comparedAgainst": "origin/main",
+  "pages": [
+    {
+      "file": "public/tools/list-randomizer/index.html",
+      "checks": {
+        "title": true,
+        "description": true,
+        "canonical": true,
+        "h1": true,
+        "h2": true,
+        "h3": true,
+        "jsonLd": true
+      },
+      "ok": true
+    },
+    {
+      "file": "public/tools/random-team-generator/index.html",
+      "checks": {
+        "title": true,
+        "description": true,
+        "canonical": true,
+        "h1": true,
+        "h2": true,
+        "h3": true,
+        "jsonLd": true
+      },
+      "ok": true
+    },
+    {
+      "file": "public/tools/spin-the-wheel/index.html",
+      "checks": {
+        "title": true,
+        "description": true,
+        "canonical": true,
+        "h1": true,
+        "h2": true,
+        "h3": true,
+        "jsonLd": true
+      },
+      "ok": true
+    }
+  ]
+}
