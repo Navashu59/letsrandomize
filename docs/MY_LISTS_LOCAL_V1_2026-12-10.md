@@ -55,7 +55,7 @@ Team / Wheel 补上 `tool_used`（此前缺失）。
 | `lr-lists.css`（clean-css） | ~6.6 KB | ~1.8 KB |
 | **合计** | ~45.8 KB | **~12.8 KB** |
 
-报告中的「gzip ≤ 8 KB」为估算预算；本 v1 含管理弹窗、导入预览与缺席 UI，实测合计约 12.8 KB gzip。Cloudflare 生产环境另有 Brotli。可读源码备份：`public/assets/js/lr-lists.src.js`（不由页面引用）。
+报告中的「gzip ≤ 8 KB」为估算预算；本 v1 含管理弹窗、导入预览与缺席 UI，实测合计约 12.8 KB gzip。Cloudflare 生产环境另有 Brotli。可读源码在仓库非发布目录 `scripts/lr-lists.src.js`（不进入 `public/`，页面不引用；可用 `npm run build:my-lists` 重新压缩生成 `public/assets/js/lr-lists.js`）。
 
 ## 6. 测试
 
