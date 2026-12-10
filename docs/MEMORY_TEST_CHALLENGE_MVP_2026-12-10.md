@@ -21,6 +21,13 @@ Feature branch only. **Do not merge to `main` and do not deploy** until the Memo
 - **P3** Fairness: Challenge Another Friend uses the just-played seed+score; Rematch forces play on a new seed before link creation; Retry is practice and labeled as such.
 - **P4** Deferred: RQG / WYR / Wheel / auth / rankings / backend.
 
+## Follow-up hardening (same branch)
+
+- Practice scores cannot mint fair challenge links (CTA hidden + hard block).
+- `lr_share_entry` clears when leaving the share/challenge flow; `play_mode=normal` never inherits it.
+- `share_completed` uses `result_kind=local_action` (friend visits use `share_link_opened`).
+- Hash boot uses poll/`hashchange` so invalid and valid challenge links are reliable after navigation.
+
 ## SEO guardrails
 
 No intentional changes to Memory Test URL, Title, Meta Description, H1–H3, Canonical, JSON-LD, or internal links. Challenge state lives only in the URL fragment.

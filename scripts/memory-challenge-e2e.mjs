@@ -468,9 +468,14 @@ async function main() {
     }
     await fpage.waitForSelector('#results', { state: 'visible', timeout: 30000 });
     const rematchPanel = await fpage.locator('#challengeSharePanel').evaluate((el) => el.classList.contains('is-open'));
-    const rematchHeading = await fpage.locator('#normalResultHeading').innerText();
+    const rematchNote = await fpage.locator('#resultNote').innerText();
     const rematchLink = rematchPanel ? await fpage.inputValue('#challengeLinkInput') : '';
-    record('rematch-link-after-play', rematchPanel && /Rematch/i.test(rematchHeading) && rematchLink.includes((0x11112222).toString(36)), rematchHeading + ' ' + rematchLink);
+    const rematchStart = await fpage.locator('.mem-start-title').innerText();
+    record(
+      'rematch-link-after-play',
+      rematchPanel && /new sequence/i.test(rematchNote) && /Rematch/i.test(rematchStart) && rematchLink.includes((0x11112222).toString(36)),
+      rematchStart + ' | ' + rematchLink
+    );
 
     // Retry practice — reopen original challenge hash and fail with known seed
     async function failChallengeRun(page, knownSeed) {
@@ -527,16 +532,113 @@ async function main() {
     await ppage.waitForSelector('#practiceNote', { state: 'visible', timeout: 10000 });
     const practiceText = await ppage.locator('#practiceNote').innerText();
     record('retry-practice-label', /practice/i.test(practiceText), practiceText);
+
+    const practiceUi = await ppage.evaluate(() => ({
+      challengeHidden: document.getElementById('challengeFriendBtn').style.display === 'none',
+      rematchVisible: document.getElementById('rematchBtn').style.display !== 'none',
+      retryVisible: document.getElementById('retryChallengeBtn').style.display !== 'none',
+      playAgainVisible: document.getElementById('playAgainBtn').style.display !== 'none',
+      panelOpen: document.getElementById('challengeSharePanel').classList.contains('is-open'),
+      historyHasPractice: /practice/i.test(document.getElementById('historyChips').textContent || ''),
+      eligible: window.__lastCompletedEligible
+    }));
+    // Expose lastCompleted via temporary probe
+    const eligibleProbe = await ppage.evaluate(() => {
+      // Force CTA if somehow visible
+      const btn = document.getElementById('challengeFriendBtn');
+      btn.style.display = '';
+      btn.click();
+      return {
+        panelOpen: document.getElementById('challengeSharePanel').classList.contains('is-open'),
+        link: document.getElementById('challengeLinkInput').value || ''
+      };
+    });
+    record('practice-hides-challenge-cta', practiceUi.challengeHidden && practiceUi.rematchVisible && practiceUi.retryVisible && practiceUi.playAgainVisible, JSON.stringify(practiceUi));
+    record('practice-no-share-panel', !practiceUi.panelOpen, '');
+    record('practice-history-tag', practiceUi.historyHasPractice, '');
+    record('practice-cta-blocked', !eligibleProbe.panelOpen && !/#c=/.test(eligibleProbe.link), JSON.stringify(eligibleProbe));
+    await ppage.screenshot({ path: path.join(shotDir, 'mobile-practice-result.png'), fullPage: false });
+
+    // Exit to normal clears share_entry; subsequent normal events must not inherit it
+    record('share-entry-after-challenge-open', await ppage.evaluate(() => window.LRShare.hasShareEntry()), '');
+    await ppage.evaluate(() => {
+      window.__gaEvents = [];
+      var orig = window.gtag;
+      window.gtag = function () {
+        window.__gaEvents.push(Array.from(arguments));
+        if (typeof orig === 'function') return orig.apply(this, arguments);
+      };
+    });
+    await ppage.click('#playAgainBtn');
+    await ppage.waitForTimeout(400);
+    const entryCleared = await ppage.evaluate(() => !window.LRShare.hasShareEntry());
+    record('share-entry-cleared-on-play-again', entryCleared, '');
+    for (let i = 0; i < 8; i++) {
+      if (await ppage.evaluate(() => document.getElementById('results').style.display === 'block')) break;
+      try {
+        await ppage.waitForFunction(() => {
+          const t = (document.getElementById('statusText') || {}).textContent || '';
+          const el = document.getElementById('results');
+          return /Your turn/i.test(t) || !!(el && el.style.display === 'block');
+        }, null, { timeout: 8000 });
+      } catch (e) { break; }
+      if (await ppage.evaluate(() => document.getElementById('results').style.display === 'block')) break;
+      await ppage.locator('.mem-cell[data-index="0"]').click({ force: true });
+      await ppage.waitForTimeout(50);
+      if (await ppage.evaluate(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''))) {
+        await ppage.locator('.mem-cell[data-index="1"]').click({ force: true });
+      }
+      await ppage.waitForTimeout(1200);
+    }
+    const normalEvents = await ppage.evaluate(() => (window.__gaEvents || []).filter((a) => a[0] === 'event'));
+    const normalTagged = normalEvents.some((a) => a[2] && a[2].play_mode === 'normal' && a[2].share_entry === 'yes');
+    const hasNormalStart = normalEvents.some((a) => a[1] === 'test_started' && a[2] && a[2].play_mode === 'normal');
+    record('normal-events-no-share-entry', hasNormalStart && !normalTagged, 'events=' + normalEvents.length + ' tagged=' + normalTagged);
     await practiceCtx.close();
 
-    // Malformed hash
+    // Exit-challenge from banner clears attribution without starting a game
+    const exitCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const epage = await exitCtx.newPage();
+    await epage.goto(base + '/tools/memory-test/' + hash, { waitUntil: 'domcontentloaded' });
+    await epage.waitForSelector('#challengeBanner.is-visible');
+    record('share-entry-on-landing', await epage.evaluate(() => window.LRShare.hasShareEntry()), '');
+    await epage.click('.lr-linkish');
+    await epage.waitForTimeout(200);
+    record('exit-challenge-clears-entry', await epage.evaluate(() => !window.LRShare.hasShareEntry()), '');
+    record('exit-challenge-clears-banner', await epage.evaluate(() => !document.getElementById('challengeBanner').classList.contains('is-visible')), '');
+    const exitHash = await epage.evaluate(() => location.hash || '');
+    record('exit-challenge-clears-hash', !exitHash || exitHash === '#', exitHash);
+    await epage.screenshot({ path: path.join(shotDir, 'desktop-exit-normal.png'), fullPage: false });
+    await exitCtx.close();
+
+    // Malformed hash — seed sessionStorage via same-origin navigation (not addInitScript,
+    // which can re-run after history.replaceState and falsely re-set the flag).
     const bad = await browser.newContext();
     const bpage = await bad.newPage();
+    await bpage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
+    await bpage.evaluate(() => { sessionStorage.setItem('lr_share_entry', 'yes'); });
     await bpage.goto(base + '/tools/memory-test/#c=99.bad', { waitUntil: 'domcontentloaded' });
-    await bpage.waitForTimeout(500);
-    const bannerHidden = await bpage.evaluate(() => !document.getElementById('challengeBanner').classList.contains('is-visible'));
-    record('malformed-hash-fallback', bannerHidden, '');
+    await bpage.waitForFunction(() => !location.hash || location.hash === '#' || !!document.querySelector('.toast'), null, { timeout: 5000 });
+    await bpage.waitForTimeout(100);
+    const badState = await bpage.evaluate(() => ({
+      bannerHidden: !document.getElementById('challengeBanner').classList.contains('is-visible'),
+      entryCleared: !window.LRShare.hasShareEntry() && sessionStorage.getItem('lr_share_entry') == null,
+      hash: location.hash || '',
+      toast: (document.querySelector('.toast') || {}).textContent || ''
+    }));
+    record('malformed-hash-fallback', badState.bannerHidden && (!badState.hash || badState.hash === '#'), badState.hash);
+    record('malformed-hash-clears-share-entry', badState.entryCleared, badState.hash + '|' + badState.toast);
     await bad.close();
+
+    // Clean URL load clears stale share_entry left in the same browser session
+    const cleanCtx = await browser.newContext();
+    const cpage = await cleanCtx.newPage();
+    await cpage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
+    await cpage.evaluate(() => { sessionStorage.setItem('lr_share_entry', 'yes'); });
+    await cpage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
+    await cpage.waitForTimeout(200);
+    record('clean-load-clears-stale-share-entry', await cpage.evaluate(() => !window.LRShare.hasShareEntry() && sessionStorage.getItem('lr_share_entry') == null), '');
+    await cleanCtx.close();
 
     // GA4 hash leak check on friend page hits
     report.ga4.hits = fGa.concat(gaHits).slice(0, 50);

@@ -425,8 +425,8 @@
   </div>
 </footer>
 
-<script src="/assets/js/lr-analytics.js?v=20261210"></script>
-<script src="/assets/js/lr-share.js?v=20261210"></script>
+<script src="/assets/js/lr-analytics.js?v=20261210b"></script>
+<script src="/assets/js/lr-share.js?v=20261210b"></script>
 <script>
 /* === Memory Test Logic + Challenge a Friend MVP === */
 (function() {
@@ -455,7 +455,8 @@
   // Seeded RNG state for fair challenges
   var runSeed = 0;
   var rng = null;
-  var lastCompleted = { level: 0, streak: 0, seed: 0 };
+  // eligibleForChallenge: false for practice runs — practice scores must not mint fair challenge links.
+  var lastCompleted = { level: 0, streak: 0, seed: 0, eligibleForChallenge: false, mode: 'normal' };
   var playMode = 'normal'; // normal | challenge | practice | rematch_prep
   var incomingChallenge = null;
   var pendingShare = null;
@@ -549,14 +550,31 @@
     challengeBanner.appendChild(actions);
   }
 
-  function exitChallengeMode() {
+  function clearChallengeContext() {
     incomingChallenge = null;
-    playMode = 'normal';
     hideBanner();
     showTarget(false);
-    shareApi().clearHash();
+    if (shareApi()) {
+      shareApi().clearShareEntry();
+      shareApi().clearHash();
+      shareApi().clearShareEntry();
+    }
+    pendingShare = null;
+    if (sharePanel) sharePanel.classList.remove('is-open');
+  }
+
+  function exitChallengeMode() {
+    clearChallengeContext();
+    playMode = 'normal';
+    resultsEl.style.display = 'none';
     resetStartArea('Click to Start', 'Watch the sequence, then repeat it from memory');
     statusText.textContent = 'Click to start';
+  }
+
+  function leaveToNormalGame() {
+    clearChallengeContext();
+    playMode = 'normal';
+    startGame('normal');
   }
 
   function resetStartArea(title, sub, onClick) {
@@ -586,9 +604,14 @@
     sharePanel.classList.remove('is-open');
     resultsEl.style.display = 'none';
 
-    if (playMode === 'challenge' || playMode === 'practice') {
+    if (playMode === 'normal') {
+      // Ordinary play ends inbound share attribution and challenge UI.
+      clearChallengeContext();
+      setRng(newSeed());
+    } else if (playMode === 'challenge' || playMode === 'practice') {
       if (!incomingChallenge) {
         playMode = 'normal';
+        clearChallengeContext();
         setRng(newSeed());
       } else {
         setRng(incomingChallenge.seed);
@@ -600,10 +623,8 @@
       hideBanner();
     } else {
       setRng(newSeed());
-      if (!incomingChallenge) {
-        showTarget(false);
-        hideBanner();
-      }
+      showTarget(false);
+      hideBanner();
     }
 
     updateLivesDisplay();
@@ -618,6 +639,7 @@
     if (playMode === 'challenge') {
       track('challenge_started', {
         tool_name: TOOL_NAME,
+        play_mode: 'challenge',
         gen: genBucket(incomingChallenge && incomingChallenge.gen)
       });
     }
@@ -797,15 +819,20 @@
       challengeBtn.textContent = '\u2694\uFE0F Challenge Another Friend';
       rematchBtn.style.display = '';
       retryBtn.style.display = '';
-      playAgainBtn.style.display = 'none';
+      playAgainBtn.style.display = '';
+      playAgainBtn.textContent = '\u25B6 Play Again';
     } else if (ctx === 'rematch_ready') {
       challengeBtn.textContent = '\u2694\uFE0F Challenge a Friend';
+      challengeBtn.style.display = '';
       playAgainBtn.textContent = '\u25B6 Play Again';
     } else if (ctx === 'practice') {
-      challengeBtn.textContent = '\u2694\uFE0F Challenge Another Friend';
+      // Practice scores must not propagate as a fair first challenge.
+      challengeBtn.style.display = 'none';
       rematchBtn.style.display = '';
       retryBtn.style.display = '';
-      playAgainBtn.style.display = 'none';
+      playAgainBtn.style.display = '';
+      playAgainBtn.textContent = '\u25B6 Play Again';
+      shareBtn.style.display = '';
     } else {
       challengeBtn.textContent = '\u2694\uFE0F Challenge a Friend';
       playAgainBtn.textContent = '\u25B6 Play Again';
@@ -815,7 +842,14 @@
   function endGame() {
     state = 'gameover';
     var reached = level - 1;
-    lastCompleted = { level: reached, streak: bestStreak, seed: runSeed };
+    var eligible = playMode !== 'practice';
+    lastCompleted = {
+      level: reached,
+      streak: bestStreak,
+      seed: runSeed,
+      eligibleForChallenge: eligible,
+      mode: playMode
+    };
 
     if (analytics()) {
       analytics().trackTestCompleted(TOOL_NAME, reached, {
@@ -866,6 +900,7 @@
 
       track('challenge_completed', {
         tool_name: TOOL_NAME,
+        play_mode: 'challenge',
         outcome: outcome,
         score_bucket: scoreBucket(reached),
         gen: genBucket(incomingChallenge.gen)
@@ -876,9 +911,11 @@
       startSub = 'Same sequence practice · level ' + reached;
       actionCtx = 'practice';
       practiceNote.style.display = 'block';
-      practiceNote.textContent = 'Practice run on the challenge sequence. This score is for practice — not a first fair challenge result.';
+      practiceNote.textContent = 'Practice run on the challenge sequence. This score is for practice — not a first fair challenge result. Use Send a Rematch to play a new sequence before sharing, or Play Again for a normal game.';
       resultNote.style.display = 'none';
       document.getElementById('normalResultHeading').innerHTML = '&#128171; Your Result';
+      sharePanel.classList.remove('is-open');
+      pendingShare = null;
     } else if (playMode === 'rematch_prep') {
       statusMsg = 'Rematch sequence ready — level ' + reached;
       startTitle = 'Rematch ready';
@@ -892,12 +929,14 @@
         level: reached,
         streak: bestStreak,
         gen: rematchGen,
-        kind: 'rematch'
+        kind: 'rematch',
+        fair: true
       };
       openSharePanel(buildChallengeLink(runSeed, reached, bestStreak, rematchGen));
       track('share_link_created', {
         tool_name: TOOL_NAME,
         share_type: 'challenge',
+        play_mode: 'rematch_prep',
         score_bucket: scoreBucket(reached),
         gen: genBucket(rematchGen)
       });
@@ -909,8 +948,11 @@
     resetStartArea(startTitle, startSub, function () {
       if (incomingChallenge && (playMode === 'challenge' || playMode === 'practice')) {
         startGame('practice');
+      } else if (playMode === 'rematch_prep') {
+        // Stay on rematch result; starting again from the box begins a normal game.
+        leaveToNormalGame();
       } else {
-        startGame('normal');
+        leaveToNormalGame();
       }
     });
 
@@ -924,6 +966,7 @@
       streak: bestStreak,
       ts: Date.now(),
       mode: playMode,
+      fair: eligible,
       vs: playMode === 'challenge' ? 'friend' : undefined
     });
     if (history.length > 20) history = history.slice(0, 20);
@@ -935,13 +978,23 @@
   function renderHistory() {
     var container = document.getElementById('historyChips');
     container.innerHTML = history.slice(0, 10).map(function (h) {
-      var tag = h.mode === 'practice' ? ' practice' : (h.vs === 'friend' ? ' vs friend' : '');
+      var tag = h.mode === 'practice' ? ' practice' : (h.vs === 'friend' ? ' vs friend' : (h.mode === 'rematch_prep' ? ' rematch' : ''));
       return '<span class="mem-history-chip">Lv.' + h.level + ' (' + h.streak + ' streak)' + tag + '</span>';
     }).join('');
   }
 
   function onChallengeCta() {
     if (!lastCompleted || lastCompleted.seed == null) return;
+    // Block practice (and any non-eligible) scores from becoming fair challenge links.
+    if (!lastCompleted.eligibleForChallenge || lastCompleted.mode === 'practice') {
+      shareApi().showToast('Practice scores cannot be shared as a fair challenge. Send a Rematch or play a new game first.', 'error');
+      track('share_cta_blocked', {
+        tool_name: TOOL_NAME,
+        reason: 'practice_score',
+        play_mode: 'practice'
+      });
+      return;
+    }
     var gen = 0;
     if (incomingChallenge) {
       gen = Math.min(9, (incomingChallenge.gen || 0) + 1);
@@ -953,23 +1006,27 @@
       level: lastCompleted.level,
       streak: lastCompleted.streak,
       gen: gen,
-      kind: 'forward'
+      kind: 'forward',
+      fair: true
     };
     openSharePanel(url);
     track('share_cta_clicked', {
       tool_name: TOOL_NAME,
       share_type: 'challenge',
+      play_mode: lastCompleted.mode || playMode,
       score_bucket: scoreBucket(lastCompleted.level),
       gen: genBucket(gen)
     });
     track('share_link_created', {
       tool_name: TOOL_NAME,
       share_type: 'challenge',
+      play_mode: lastCompleted.mode || playMode,
       score_bucket: scoreBucket(lastCompleted.level),
       gen: genBucket(gen)
     });
     track('challenge_forward_clicked', {
       tool_name: TOOL_NAME,
+      play_mode: lastCompleted.mode || playMode,
       gen: genBucket(gen)
     });
   }
@@ -994,17 +1051,23 @@
   document.getElementById('rematchBtn').addEventListener('click', onRematch);
   document.getElementById('retryChallengeBtn').addEventListener('click', onRetry);
   document.getElementById('playAgainBtn').addEventListener('click', function () {
-    startGame('normal');
+    leaveToNormalGame();
   });
 
   document.getElementById('copyChallengeBtn').addEventListener('click', function () {
     var url = linkInput.value;
     if (!url) return;
+    if (pendingShare && pendingShare.fair === false) {
+      shareApi().showToast('Practice scores cannot be shared as a fair challenge.', 'error');
+      return;
+    }
     var gen = pendingShare ? pendingShare.gen : 0;
     shareApi().copyToClipboard(url, linkInput).then(function () {
+      // Local copy/share action only — friend visits use share_link_opened.
       track('share_completed', {
         tool_name: TOOL_NAME,
         share_method: 'copy',
+        result_kind: 'local_action',
         gen: genBucket(gen)
       });
       shareApi().showToast('Challenge link copied');
@@ -1026,6 +1089,10 @@
   document.getElementById('nativeShareChallengeBtn').addEventListener('click', function () {
     var url = linkInput.value;
     if (!url || !pendingShare) return;
+    if (pendingShare.fair === false) {
+      shareApi().showToast('Practice scores cannot be shared as a fair challenge.', 'error');
+      return;
+    }
     var text = 'I completed level ' + pendingShare.level + ' on the Sequence Memory Test. Same tiles, same 3 lives — can you beat me?';
     shareApi().share({
       title: 'Sequence Memory Challenge',
@@ -1040,8 +1107,14 @@
   document.getElementById('shareBtn').addEventListener('click', function () {
     var last = history[0];
     if (!last) return;
-    var text = 'Sequence Memory Test: Completed level ' + last.level + ' | Longest streak ' + last.streak +
-      '\n\nTry it: https://letsrandomize.org/tools/memory-test/';
+    var text;
+    if (last.mode === 'practice') {
+      text = 'Sequence Memory Test practice run: level ' + last.level +
+        ' (not a fair challenge score)\n\nTry it: https://letsrandomize.org/tools/memory-test/';
+    } else {
+      text = 'Sequence Memory Test: Completed level ' + last.level + ' | Longest streak ' + last.streak +
+        '\n\nTry it: https://letsrandomize.org/tools/memory-test/';
+    }
     if (navigator.share) {
       navigator.share({ title: 'My Sequence Memory Test Score', text: text }).catch(function () {});
     } else if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -1055,38 +1128,85 @@
 
   // Parse incoming challenge from hash
   (function initChallengeFromHash() {
-    var parsed = shareApi().parseMemoryChallenge(window.location.hash);
-    if (!window.location.hash || window.location.hash.length <= 1) return;
+    // Some navigations apply location.hash after inline scripts run. Boot now, on
+    // hashchange, and with a short poll; guard so each distinct hash is handled once.
+    var hashBootDoneFor = null;
 
-    if (!parsed.ok) {
-      track('share_link_invalid', {
+    function runHashBoot() {
+      var rawHash = window.location.hash || '';
+      if (hashBootDoneFor === rawHash) return;
+      hashBootDoneFor = rawHash;
+
+      var parsed = shareApi().parseMemoryChallenge(rawHash);
+      if (!rawHash || rawHash.length <= 1) {
+        // Clean URL: drop stale inbound attribution from an earlier challenge in this tab.
+        if (shareApi().hasShareEntry && shareApi().hasShareEntry()) {
+          shareApi().clearShareEntry();
+        }
+        return;
+      }
+
+      if (!parsed.ok) {
+        track('share_link_invalid', {
+          tool_name: TOOL_NAME,
+          reason: parsed.reason || 'malformed'
+        });
+        shareApi().showToast('This challenge link looks incomplete — you can still play a normal game', 'error');
+        shareApi().clearShareEntry();
+        shareApi().clearHash();
+        shareApi().clearShareEntry();
+        hashBootDoneFor = window.location.hash || '';
+        resetStartArea('Click to Start', 'Watch the sequence, then repeat it from memory');
+        statusText.textContent = 'Click to start';
+        return;
+      }
+
+      incomingChallenge = parsed;
+      shareApi().markShareEntry();
+      track('share_link_opened', {
         tool_name: TOOL_NAME,
-        reason: parsed.reason || 'malformed'
+        share_type: 'challenge',
+        play_mode: 'challenge',
+        gen: genBucket(parsed.gen)
       });
-      shareApi().showToast('This challenge link looks incomplete — you can still play a normal game', 'error');
-      shareApi().clearHash();
-      return;
+      showTarget(true, parsed.level);
+      renderLandingBanner(parsed);
+      statusText.textContent = 'Accept the challenge to play the same sequence';
+      resetStartArea('Accept Challenge', 'Beat level ' + parsed.level + ' · same tiles, three lives', function () {
+        startGame('challenge');
+      });
     }
 
-    incomingChallenge = parsed;
-    shareApi().markShareEntry();
-    track('share_link_opened', {
-      tool_name: TOOL_NAME,
-      share_type: 'challenge',
-      gen: genBucket(parsed.gen)
+    function scheduleHashBoot() {
+      runHashBoot();
+      var tries = 0;
+      var timer = setInterval(function () {
+        tries += 1;
+        if ((window.location.hash || '').length > 1) {
+          clearInterval(timer);
+          runHashBoot();
+        } else if (tries >= 40) {
+          clearInterval(timer);
+          runHashBoot();
+        }
+      }, 25);
+    }
+
+    window.addEventListener('hashchange', function () {
+      runHashBoot();
     });
-    showTarget(true, parsed.level);
-    renderLandingBanner(parsed);
-    statusText.textContent = 'Accept the challenge to play the same sequence';
-    resetStartArea('Accept Challenge', 'Beat level ' + parsed.level + ' · same tiles, three lives', function () {
-      startGame('challenge');
-    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', scheduleHashBoot);
+    } else {
+      scheduleHashBoot();
+    }
   })();
 
   if (startArea) {
     startArea.addEventListener('click', function () {
       if (incomingChallenge) startGame('challenge');
-      else startGame('normal');
+      else leaveToNormalGame();
     });
   }
 

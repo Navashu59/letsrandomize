@@ -125,9 +125,12 @@
 
     if (global.navigator.share) {
       return global.navigator.share({ title: title, text: text, url: url }).then(function () {
+        // share_completed = local share/copy action succeeded — NOT a friend visit.
+        // Friend opens are counted only via share_link_opened.
         track('share_completed', {
           tool_name: toolName,
           share_method: 'native',
+          result_kind: 'local_action',
           gen: genBucket
         });
         return 'native';
@@ -146,6 +149,7 @@
           track('share_completed', {
             tool_name: toolName,
             share_method: 'copy',
+            result_kind: 'local_action',
             gen: genBucket
           });
           showToast('Link copied');
@@ -167,6 +171,7 @@
       track('share_completed', {
         tool_name: toolName,
         share_method: 'copy',
+        result_kind: 'local_action',
         gen: genBucket
       });
       showToast('Link copied');
@@ -183,10 +188,29 @@
     });
   }
 
+  // Inbound share attribution. Cleared when the user leaves the share/challenge
+  // flow (normal game, exit challenge, invalid link). Must not linger for the
+  // whole browser session and tag unrelated tool events.
+  var SHARE_ENTRY_KEY = 'lr_share_entry';
+
   function markShareEntry() {
     try {
-      sessionStorage.setItem('lr_share_entry', 'yes');
+      sessionStorage.setItem(SHARE_ENTRY_KEY, 'yes');
     } catch (e) {}
+  }
+
+  function clearShareEntry() {
+    try {
+      sessionStorage.removeItem(SHARE_ENTRY_KEY);
+    } catch (e) {}
+  }
+
+  function hasShareEntry() {
+    try {
+      return sessionStorage.getItem(SHARE_ENTRY_KEY) === 'yes';
+    } catch (e) {
+      return false;
+    }
   }
 
   function clearHash() {
@@ -296,6 +320,8 @@
     copyToClipboard: copyToClipboard,
     share: share,
     markShareEntry: markShareEntry,
+    clearShareEntry: clearShareEntry,
+    hasShareEntry: hasShareEntry,
     clearHash: clearHash,
     mulberry32: mulberry32,
     randomSeed: randomSeed,

@@ -1,125 +1,95 @@
-# Memory Test Challenge MVP + GA4 测试报告
+# Memory Test Challenge MVP + GA4 测试报告（更新）
 
 **日期：** 2026-12-10  
 **分支：** `cursor/memory-test-challenge-mvp-3982`  
-**基线提交：** `84ba37dff7fdaa6f90af834bf8114a201d93fb73`（Clarify sequence memory test scoring and content，2026-12-10）  
-**是否包含 12-10 SEO 改版：** 是（Title/H1/Canonical 与线上一致）  
-**部署状态：** 仅推送功能分支；**未合并 main、未部署生产**
+**基线提交：** `84ba37dff7fdaa6f90af834bf8114a201d93fb73`  
+**本轮修复基于：** `13d03955d6126569517a3bc7b7d1ca3ee4eadf8e`  
+**部署状态：** 仅更新功能分支；**未合并 main、未部署生产**
 
 ---
 
-## 1. 实现摘要（P0–P3）
+## 本轮审查结论（条目 1–4）
 
-| 优先级 | 内容 | 状态 |
+### 1. 练习模式分享逻辑 — **已确认有问题并已修复**
+
+**发现：** Retry（`playMode=practice`）结束后仍展示 “Challenge Another Friend”，且 `onChallengeCta` 使用 `lastCompleted`（含练习成绩/同种子）生成 `#c=` 公平挑战链接，练习分可被当作首次公平挑战传播。
+
+**修复：**
+- `lastCompleted.eligibleForChallenge = false`（practice）
+- 练习结果 UI：隐藏 Challenge Another Friend；保留 Rematch / Retry / Play Again
+- `onChallengeCta` 硬拦截练习成绩并发送 `share_cta_blocked`
+- 历史记录继续标注 `practice`；Share Score 文案标明 practice，不含挑战 hash
+- 正常新挑战（普通局 / 公平挑战局 / Rematch 完成新序列后）仍可生成链接
+
+### 2. GA4 裂变归因 — **已确认有问题并已修复**
+
+**发现：** `lr_share_entry` 写入 `sessionStorage` 后整段会话常驻，后续普通 `test_*` / `tool_used` 也会带 `share_entry=yes`。
+
+**修复：**
+- 新增 `clearShareEntry` / `hasShareEntry`
+- 退出挑战、Play Again→普通局、无效链接、无 hash 落地时清除
+- `trackEvent`：`play_mode=normal` 时绝不附带 `share_entry`
+- 挑战 / 练习 / rematch_prep 在归因活跃时可附带
+
+### 3. `share_completed` 语义 — **已明确（代码+文档）**
+
+- `share_completed` = 本地分享或复制成功（`result_kind: local_action`）
+- **不代表**好友访问
+- 好友打开以 `share_link_opened` 为准
+
+### 4. 无效链接 / 退出 / 普通重开 / 刷新 — **部分不足，已加固**
+
+| 场景 | 原先 | 现在 |
 | --- | --- | --- |
-| P0 | 五页独立轻量 GA4（`lr-analytics.js`）：Memory / Reaction / CPS / Number Memory / Aim；`test_started`、`test_completed`、`tool_used`/`repeat_tool_use`；不加载 `app.js`，避免 FAQ/菜单双重绑定；`page_location` 去 hash | 完成 |
-| P1 | Memory Test Challenge a Friend：带种子序列、`#c=` 挑战链接、复制/原生分享、免注册、双方对比、二次挑战事件 | 完成 |
-| P2 | 去掉重复胜利文案；对比卡为视觉核心；按钮优先级 Challenge Another Friend → Send a Rematch → Retry/Play Again；未验证成绩免责声明 | 完成 |
-| P3 | Challenge Another Friend 使用当局序列+成绩；Rematch 必须先完成新序列再出链接；Retry 标记为练习 | 完成 |
-| P4 | RQG / WYR / Wheel / 注册 / 排行榜 / 后端 | 按要求未做 |
+| 无效 `#c=` | 降级普通局，但 hash 时机不稳 | hash 轮询 + `hashchange`；清 hash + 清 `share_entry` + toast |
+| 退出挑战 | 清 UI/hash，但 `share_entry` 残留 | 同步清除归因 |
+| Play Again / 普通重开 | 可能残留挑战上下文与归因 | `leaveToNormalGame` 全清后开普通局 |
+| 无 hash 刷新/落地 | 可能继承旧 `share_entry` | 主动清除 |
+| 有效挑战刷新 | 正常 | 保持 `share_link_opened` + 横幅 |
 
 ---
 
-## 2. SEO 观察期
+## 测试结果
 
-Memory Test 于 **2026-12-10** 刚完成 SEO/文案改版。按仓库运营规则，保护页改动后建议 **7–14 天观察期**（约至 2026-12-24）再合并生产。本 MVP 可在功能分支验证，**合并需产品确认**。
-
----
-
-## 3. SEO Diff（相对 `origin/main`）
-
-对 Memory / Reaction / CPS / Number Memory / Aim 检查：
-
-- URL / Title / Meta Description / H1 / H2 / H3 / Canonical / JSON-LD / 正文内链：****无变更****
-- 新增资源：`/assets/js/lr-analytics.js`、`lr-share.js`、`/assets/css/lr-share.css`（带 `?v=20261210`）
-- 挑战状态仅存在于 URL fragment，不产生可索引新 URL
-
-证据：`artifacts/reports/seo-diff-memory-test.json`
-
----
-
-## 4. GA4 / Hash 泄露验证
-
-- 拦截 `googletagmanager.com/gtag/js` 与 `google-analytics.com` collect：每页 **仅加载 1 次** Measurement ID `G-M7ZMBBB3WB`
-- collect URL 与 `LRAnalytics.cleanPageLocation()` **均不含 `#c=` 挑战数据**
-- 结论：**通过**（`ga4-no-hash-in-collect: clean`）
-
----
-
-## 5. 功能与回归测试（Playwright headless）
-
-命令：`node scripts/memory-challenge-e2e.mjs`  
-结果：**36 passed, 0 failed**
-
-覆盖：
-
-- 普通对局 → 生成挑战链接 → 复制  
-- 好友新上下文打开同一链接 → Target 正确 → 同种子序列 → 胜负对比  
-- 无重复 “You beat” 横幅  
-- Rematch：点击后需先游玩，完成后才生成新序列链接  
-- Retry：练习说明文案  
-- 畸形 hash 降级普通模式  
-- 五页 FAQ；Memory/Number/Aim 移动端菜单；Reaction/CPS 无汉堡菜单（原样）  
-- 新增 JS/CSS 合计约 **19.6 KB**
-
-单元测试：`npm run test:memory-challenge` 通过（编解码、同种子序列一致、hash 剥离）。
-
----
-
-## 6. 性能
-
-| 文件 | 大小 |
-| --- | ---: |
-| `lr-analytics.js` | 6,061 B |
-| `lr-share.js` | 9,623 B |
-| `lr-share.css` | 3,873 B |
-| **合计** | **19,557 B** |
-
-未引入第三方 SDK；无后端请求。
-
----
-
-## 7. 产物路径
-
-| 产物 | 路径 |
+| 套件 | 结果 |
 | --- | --- |
-| 可运行静态包 | `/opt/cursor/artifacts/letsrandomize-memory-challenge-mvp-public.zip` |
-| 桌面发起者结果截图 | `/opt/cursor/artifacts/desktop-sender-result.png` |
-| 移动好友对比截图 | `/opt/cursor/artifacts/mobile-friend-result.png` |
-| E2E JSON | `artifacts/reports/e2e-report.json` |
-| 本报告 | `artifacts/reports/TEST_REPORT_ZH.md` |
+| `npm run check` | 通过（含 content / generator / engine / memory-challenge unit） |
+| `node scripts/memory-challenge-unit-test.js` | 通过（含练习资格、share_entry 策略、hash 剥离） |
+| `node scripts/memory-challenge-e2e.mjs` | **49 passed, 0 failed** |
 
-本地预览：解压 zip 后在 `public/` 目录启动静态服务器，打开 `/tools/memory-test/`。
+新增/加强用例覆盖：练习 CTA 隐藏与拦截、分享面板不打开、历史 practice 标签、`share_entry` 落地/退出/Play Again/普通事件、无效链接、干净 URL 清归因、GA4 hash 不泄露。
 
----
+## SEO Diff（相对 `84ba37d`）
 
-## 8. 变更文件列表
+Memory / Reaction / CPS / Number Memory / Aim：**Title、Description、H1–H3、Canonical、JSON-LD、正文内链均无变化。**
 
-**新增**
+## GA4 Hash 泄露
+
+拦截 collect / gtag 请求：**未发现 `#c=` / 挑战载荷**；`cleanPageLocation()` 无 hash。
+
+## 本轮修改文件
 
 - `public/assets/js/lr-analytics.js`
 - `public/assets/js/lr-share.js`
-- `public/assets/css/lr-share.css`
-- `scripts/memory-challenge-unit-test.js`
-- `scripts/memory-challenge-e2e.mjs`
-- `docs/MEMORY_TEST_CHALLENGE_MVP_2026-12-10.md`
-
-**修改**
-
 - `public/tools/memory-test/index.html`
-- `public/tools/reaction-time-test/index.html`
+- `public/tools/reaction-time-test/index.html`（cache `?v=20261210b`）
 - `public/tools/cps-test/index.html`
 - `public/tools/number-memory-test/index.html`
 - `public/tools/aim-trainer/index.html`
-- `package.json`（加入 `test:memory-challenge`）
+- `scripts/memory-challenge-unit-test.js`
+- `scripts/memory-challenge-e2e.mjs`
+- `docs/MEMORY_TEST_CHALLENGE_TEST_REPORT_2026-12-10.md`
+- `docs/MEMORY_TEST_CHALLENGE_MVP_2026-12-10.md`（如有同步）
 
----
+## 产物
 
-## 9. 已知限制
+- `/opt/cursor/artifacts/letsrandomize-memory-challenge-mvp-public.zip`
+- `/opt/cursor/artifacts/mobile-practice-result.png`
+- `/opt/cursor/artifacts/desktop-exit-normal.png`
+- `/opt/cursor/artifacts/desktop-sender-result.png`
+- `/opt/cursor/artifacts/mobile-friend-result.png`
+- 本报告：`docs/MEMORY_TEST_CHALLENGE_TEST_REPORT_2026-12-10.md`
 
-1. 链接内成绩为自报，可被篡改；页面已声明未经验证。  
-2. Web Share 在部分应用内浏览器不可用，已降级为复制。  
-3. Rematch 使用全新随机种子；发起者必须先打完再分享。  
-4. GA4 自定义维度需在 GA4 后台另行登记（写操作，未执行）。  
-5. Memory Test 处于 SEO 观察期，**不建议立即合并 main**。  
-6. 未改 `app.js` / 全局 `style.css`，避免全站 immutable 缓存版本连锁更新。
+## 已知限制（仍成立）
+
+成绩自报可篡改；Web Share 降级复制；GA4 自定义维度未在后台登记；Memory Test 仍处 SEO 观察期，**勿合并 main**。

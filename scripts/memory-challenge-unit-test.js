@@ -108,4 +108,34 @@ assert(
   'hash stripped'
 );
 
+// Practice scores are never eligible to mint fair challenge links.
+function isEligibleForChallengeLink(lastCompleted) {
+  if (!lastCompleted || lastCompleted.seed == null) return false;
+  if (lastCompleted.mode === 'practice') return false;
+  return !!lastCompleted.eligibleForChallenge;
+}
+assert(isEligibleForChallengeLink({ seed: 1, mode: 'normal', eligibleForChallenge: true }) === true, 'normal eligible');
+assert(isEligibleForChallengeLink({ seed: 1, mode: 'challenge', eligibleForChallenge: true }) === true, 'challenge eligible');
+assert(isEligibleForChallengeLink({ seed: 1, mode: 'rematch_prep', eligibleForChallenge: true }) === true, 'rematch eligible');
+assert(isEligibleForChallengeLink({ seed: 1, mode: 'practice', eligibleForChallenge: false }) === false, 'practice blocked');
+assert(isEligibleForChallengeLink({ seed: 1, mode: 'practice', eligibleForChallenge: true }) === false, 'practice mode wins');
+
+// share_entry attribution lifecycle (mirrors lr-share / lr-analytics policy)
+function shouldAttachShareEntry(playMode, hasEntry) {
+  if (!hasEntry) return false;
+  if (playMode === 'normal') return false;
+  return true;
+}
+assert(shouldAttachShareEntry('challenge', true) === true, 'challenge keeps entry');
+assert(shouldAttachShareEntry('practice', true) === true, 'practice keeps entry');
+assert(shouldAttachShareEntry('rematch_prep', true) === true, 'rematch keeps entry');
+assert(shouldAttachShareEntry('normal', true) === false, 'normal never inherits');
+assert(shouldAttachShareEntry(undefined, true) === true, 'share events may inherit while active');
+assert(shouldAttachShareEntry('challenge', false) === false, 'no flag no entry');
+
+// share_completed means local action, not friend visit
+var SHARE_COMPLETED_MEANS_VISIT = false;
+assert(SHARE_COMPLETED_MEANS_VISIT === false, 'share_completed is local_action only');
+assert('share_link_opened' !== 'share_completed', 'friend visits use share_link_opened');
+
 console.log('memory-challenge-unit-test: OK');

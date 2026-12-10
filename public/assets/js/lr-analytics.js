@@ -138,12 +138,39 @@
     payload.page_location = cleanPageLocation();
     payload.experiment_phase = payload.experiment_phase || 'baseline';
     payload.is_returning_browser = state.returningBrowser ? 'yes' : 'no';
-    try {
-      if (sessionStorage.getItem('lr_share_entry') === 'yes' && !payload.share_entry) {
+
+    // Attach share_entry only while an inbound share context is active.
+    // Never invent it for ordinary play; clearShareEntry() ends attribution.
+    // Normal games must not keep inheriting share_entry for the whole session.
+    if (!payload.share_entry) {
+      var playMode = payload.play_mode;
+      var allowShareEntry = playMode !== 'normal';
+      if (allowShareEntry && hasActiveShareEntry()) {
         payload.share_entry = 'yes';
       }
-    } catch (e) {}
+    }
     global.gtag('event', eventName, payload);
+  }
+
+  function hasActiveShareEntry() {
+    try {
+      if (global.LRShare && typeof global.LRShare.hasShareEntry === 'function') {
+        return global.LRShare.hasShareEntry();
+      }
+      return sessionStorage.getItem('lr_share_entry') === 'yes';
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearShareEntry() {
+    if (global.LRShare && typeof global.LRShare.clearShareEntry === 'function') {
+      global.LRShare.clearShareEntry();
+      return;
+    }
+    try {
+      sessionStorage.removeItem('lr_share_entry');
+    } catch (e) {}
   }
 
   function trackToolUse(toolName, params) {
@@ -181,7 +208,10 @@
       payload.score_bucket = getScoreBucket(score);
     }
     trackEvent('test_completed', payload);
-    trackToolUse(toolName, { score_bucket: payload.score_bucket });
+    var useParams = { score_bucket: payload.score_bucket };
+    if (payload.play_mode) useParams.play_mode = payload.play_mode;
+    if (payload.gen != null) useParams.gen = payload.gen;
+    trackToolUse(toolName, useParams);
   }
 
   initAnalyticsState();
@@ -195,7 +225,9 @@
     getToolName: getToolName,
     getScoreBucket: getScoreBucket,
     getGenBucket: getGenBucket,
-    cleanPageLocation: cleanPageLocation
+    cleanPageLocation: cleanPageLocation,
+    hasActiveShareEntry: hasActiveShareEntry,
+    clearShareEntry: clearShareEntry
   };
 
   global.LRAnalytics = api;
