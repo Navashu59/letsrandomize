@@ -866,8 +866,8 @@
       initAudio();
     }
 
-    if (!window.__rtStarted && window.LRAnalytics) {
-      window.__rtStarted = true;
+    // Fire started every round so start/complete counting stays 1:1 with peers.
+    if (window.LRAnalytics) {
       window.LRAnalytics.trackTestStarted('reaction_time_test');
     }
 

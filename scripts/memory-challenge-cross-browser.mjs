@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Cross-browser smoke for Memory Challenge attribution fixes.
- * Always aborts GA4/GTM — never sends to G-M7ZMBBB3WB.
+ * Always aborts or fulfills GA4/GTM locally — never sends to G-M7ZMBBB3WB.
  */
 import { chromium, firefox, webkit, devices } from 'playwright';
 import http from 'http';
@@ -18,7 +18,13 @@ fs.mkdirSync(shotDir, { recursive: true });
 fs.mkdirSync(reportDir, { recursive: true });
 
 const GA_ANY_RE = /google-analytics\.com|googletagmanager\.com|analytics\.google\.com/;
-const results = { browsers: {}, unblockedCollect: 0, blockedCollect: 0 };
+const GA_COLLECT_RE = /google-analytics\.com\/(?:g\/)?collect|analytics\.google\.com\/(?:g\/)?collect/;
+const results = {
+  browsers: {},
+  unblockedCollect: [],
+  blockedCollect: [],
+  leakDetector: {}
+};
 
 function mime(p) {
   if (p.endsWith('.html')) return 'text/html; charset=utf-8';
@@ -46,22 +52,64 @@ function startServer() {
   });
 }
 
+async function installGaFirewall(context, mode = 'abort') {
+  await context.route(GA_ANY_RE, async (route) => {
+    const url = route.request().url();
+    const isCollect = GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url);
+    if (mode === 'abort') {
+      if (isCollect) results.blockedCollect.push(url);
+      await route.abort();
+      return;
+    }
+    if (isCollect) results.unblockedCollect.push(url);
+    await route.fulfill({ status: 204, body: '' });
+  });
+  context.on('requestfinished', (req) => {
+    const url = req.url();
+    if (!(GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url))) return;
+    if (mode === 'abort') results.unblockedCollect.push(url);
+  });
+}
+
+async function ensureCellUnobscured(page, index) {
+  const loc = page.locator(`.mem-cell[data-index="${index}"]`).first();
+  await loc.waitFor({ state: 'visible', timeout: 15000 });
+  await loc.scrollIntoViewIfNeeded();
+  await page.evaluate((idx) => {
+    const el = document.querySelector(`.mem-cell[data-index="${idx}"]`);
+    if (!el) return;
+    const header = document.querySelector('.site-header');
+    const hh = header ? header.getBoundingClientRect().height : 0;
+    const rect = el.getBoundingClientRect();
+    const margin = 16;
+    if (rect.top < hh + margin) {
+      window.scrollTo(0, Math.max(0, window.scrollY + rect.top - hh - margin));
+    }
+  }, index);
+}
+
+async function clickMemCell(page, index, opts = {}) {
+  await ensureCellUnobscured(page, index);
+  const livesBefore = opts.expectLifeLoss
+    ? await page.locator('#livesDisplay .mem-heart:not(.mem-heart--lost)').count()
+    : null;
+  await page.locator(`.mem-cell[data-index="${index}"]`).click({ timeout: 10000 });
+  if (!opts.expectLifeLoss) return;
+  await page.waitForFunction((prev) => {
+    const resultsEl = document.getElementById('results');
+    const visible = resultsEl && resultsEl.style.display !== 'none' && resultsEl.offsetParent !== null;
+    const lives = document.querySelectorAll('#livesDisplay .mem-heart:not(.mem-heart--lost)').length;
+    const status = (document.getElementById('statusText') || {}).textContent || '';
+    return visible || lives < prev || /Wrong|Game Over|Practice complete|Challenge complete|Rematch/i.test(status);
+  }, livesBefore, { timeout: 8000 });
+}
+
 async function smoke(browserType, name, base, device) {
   const entry = { name, ok: true, checks: [], error: null };
   const browser = await browserType.launch({ headless: true });
   try {
     const context = await browser.newContext(device || { viewport: { width: 1280, height: 800 } });
-    await context.route(GA_ANY_RE, async (route) => {
-      const url = route.request().url();
-      if (/collect/.test(url)) results.blockedCollect += 1;
-      await route.abort();
-    });
-    context.on('request', (req) => {
-      const u = req.url();
-      if (/\/g\/collect|google-analytics\.com\/collect/.test(u)) {
-        // All collect routes are aborted above; treat any continued hit as failure.
-      }
-    });
+    await installGaFirewall(context, 'abort');
     const page = await context.newPage();
     const seed = 0x00c0ffee;
     const hash = '#c=1.' + seed.toString(36) + '.2.1.0';
@@ -98,8 +146,7 @@ async function smoke(browserType, name, base, device) {
         }
         return sequence;
       }, { seed, len: 1 });
-      await page.locator(`.mem-cell[data-index="${seq[0] === 0 ? 1 : 0}"]`).click({ force: true });
-      await page.waitForTimeout(1100);
+      await clickMemCell(page, seq[0] === 0 ? 1 : 0, { expectLifeLoss: true });
     }
     await page.waitForSelector('#results', { state: 'visible', timeout: 15000 });
     const done = await page.evaluate((s) => window.LRShare.hasChallengeCompleted(s, 0), seed);
@@ -152,6 +199,39 @@ async function smoke(browserType, name, base, device) {
   entry.checks.forEach((c) => console.log('  ' + (c.ok ? 'PASS' : 'FAIL') + ' - ' + c.name));
 }
 
+async function proveLeakDetector(base) {
+  const browser = await chromium.launch({ headless: true });
+  const beforeUnblocked = results.unblockedCollect.length;
+  try {
+    const context = await browser.newContext({ viewport: { width: 800, height: 600 } });
+    await installGaFirewall(context, 'fulfill-as-unblocked');
+    const page = await context.newPage();
+    await page.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() =>
+      fetch('https://www.google-analytics.com/g/collect?v=2&tid=G-M7ZMBBB3WB&en=page_view&_probe=1', {
+        mode: 'no-cors',
+        keepalive: true
+      }).catch(function () {})
+    );
+    await page.waitForTimeout(300);
+    await context.close();
+  } finally {
+    await browser.close();
+  }
+  const probeHits = results.unblockedCollect.slice(beforeUnblocked);
+  results.leakDetector = {
+    probeUnblocked: probeHits.length,
+    wouldFailZeroCheck: probeHits.length > 0
+  };
+  // Keep production abort-path tally separate from the local fulfill probe.
+  results.unblockedCollect = results.unblockedCollect.filter((u) => !/[?&]_probe=1/.test(u));
+  console.log(
+    (results.leakDetector.wouldFailZeroCheck ? 'PASS' : 'FAIL') +
+      ' - ga4-leak-detector-fails-when-not-aborted: unblocked=' +
+      results.leakDetector.probeUnblocked
+  );
+}
+
 async function main() {
   const { server, base } = await startServer();
   console.log('Serving', base);
@@ -161,17 +241,25 @@ async function main() {
   await smoke(chromium, 'chromium-iphone13', base, devices['iPhone 13']);
   await smoke(firefox, 'firefox-desktop', base, { viewport: { width: 1280, height: 800 } });
   await smoke(webkit, 'webkit-desktop', base, { viewport: { width: 1280, height: 800 } });
+  await proveLeakDetector(base);
 
-  results.unblockedCollect = 0; // firewall never continues
-  results.zeroUnblockedCollect = results.unblockedCollect === 0;
+  results.zeroUnblockedCollect = results.unblockedCollect.length === 0;
+  console.log(
+    (results.zeroUnblockedCollect ? 'PASS' : 'FAIL') +
+      ' - ga4-zero-unblocked-collect: unblocked=' +
+      results.unblockedCollect.length +
+      ' blocked_collect=' +
+      results.blockedCollect.length
+  );
 
   fs.writeFileSync(path.join(reportDir, 'cross-browser-report.json'), JSON.stringify(results, null, 2));
   server.close();
 
   const failed = Object.values(results.browsers).filter((b) => !b.ok);
+  const leakOk = results.leakDetector.wouldFailZeroCheck;
   console.log('\nCross-browser summary:', Object.keys(results.browsers).length - failed.length, 'passed,', failed.length, 'failed');
-  console.log('GA4 unblocked collect:', results.unblockedCollect, 'blocked:', results.blockedCollect);
-  if (failed.length) process.exitCode = 1;
+  console.log('GA4 unblocked collect:', results.unblockedCollect.length, 'blocked:', results.blockedCollect.length);
+  if (failed.length || !results.zeroUnblockedCollect || !leakOk) process.exitCode = 1;
 }
 
 main().catch((e) => {

@@ -2,12 +2,11 @@
 /**
  * Headless E2E for Memory Challenge MVP + GA4 hash safety + FAQ/menu regression.
  */
-import { chromium, devices } from 'playwright';
+import { chromium } from 'playwright';
 import http from 'http';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { createRequire } from 'module';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -36,17 +35,46 @@ const report = {
 const GA_COLLECT_RE = /google-analytics\.com\/(?:g\/)?collect|analytics\.google\.com\/(?:g\/)?collect/;
 const GA_ANY_RE = /google-analytics\.com|googletagmanager\.com|analytics\.google\.com/;
 
-/** Abort every GA4/GTM network request so tests never hit production G-M7ZMBBB3WB. */
-async function installGaFirewall(contextOrPage, bucket) {
+/**
+ * Firewall GA4/GTM so tests never reach production G-M7ZMBBB3WB.
+ * mode:
+ *   - 'abort' (default): abort requests; finished collect hits are real leaks → unblockedCollect
+ *   - 'fulfill-as-unblocked': fulfill locally (still never hits Google) and record as unblocked,
+ *     used only to prove the zero-leak assertion can fail
+ */
+async function installGaFirewall(contextOrPage, bucket, opts = {}) {
+  const mode = opts.mode || 'abort';
   await contextOrPage.route(GA_ANY_RE, async (route) => {
     const url = route.request().url();
-    if (GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url)) {
-      bucket.blockedCollect.push(url);
-      report.ga4.blockedCollect.push(url);
+    const isCollect = GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url);
+    if (mode === 'abort') {
+      if (isCollect) {
+        bucket.blockedCollect.push(url);
+        report.ga4.blockedCollect.push(url);
+      }
+      await route.abort();
+      return;
     }
-    // Never continue/fulfill — production G-M7ZMBBB3WB must receive zero test hits.
-    await route.abort();
+    // Controlled positive probe: respond locally — nothing leaves the machine to Google.
+    if (isCollect) {
+      bucket.unblockedCollect.push(url);
+      report.ga4.unblockedCollect.push(url);
+    }
+    await route.fulfill({ status: 204, body: '' });
   });
+
+  // requestfinished on a GA collect URL means the request was not aborted (leak or fulfill probe).
+  const onFinished = (req) => {
+    const url = req.url();
+    if (!(GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url))) return;
+    if (mode === 'abort') {
+      bucket.unblockedCollect.push(url);
+      report.ga4.unblockedCollect.push(url);
+    }
+  };
+  if (typeof contextOrPage.on === 'function') {
+    contextOrPage.on('requestfinished', onFinished);
+  }
 }
 
 /** Scroll below sticky header then click — avoids e2e abort when header covers CTAs. */
@@ -63,8 +91,50 @@ async function safeClick(page, selector) {
     const y = rect.top + window.scrollY - hh - 16;
     window.scrollTo(0, Math.max(0, y));
   }, selector);
-  await page.waitForTimeout(50);
   await loc.click({ timeout: 10000, trial: false });
+}
+
+/**
+ * Scroll a mem-cell clear of the sticky header. Playwright's non-force click then
+ * enforces real interactability (fails if still obscured) instead of force-masking.
+ */
+async function ensureCellUnobscured(page, index) {
+  const sel = `.mem-cell[data-index="${index}"]`;
+  const loc = page.locator(sel).first();
+  await loc.waitFor({ state: 'visible', timeout: 15000 });
+  await loc.scrollIntoViewIfNeeded();
+  await page.evaluate((idx) => {
+    const el = document.querySelector(`.mem-cell[data-index="${idx}"]`);
+    if (!el) return;
+    const header = document.querySelector('.site-header');
+    const hh = header ? header.getBoundingClientRect().height : 0;
+    const rect = el.getBoundingClientRect();
+    const margin = 16;
+    if (rect.top < hh + margin) {
+      window.scrollTo(0, Math.max(0, window.scrollY + rect.top - hh - margin));
+    }
+  }, index);
+}
+
+/**
+ * Click a memory cell without force. Optionally assert a wrong click actually costs a life
+ * (or ends the game) so obscured/header-swallowed clicks fail immediately.
+ */
+async function clickMemCell(page, index, opts = {}) {
+  await ensureCellUnobscured(page, index);
+  const livesBefore = opts.expectLifeLoss
+    ? await page.locator('#livesDisplay .mem-heart:not(.mem-heart--lost)').count()
+    : null;
+  // No force: Playwright refuses the click if another element (e.g. sticky header) intercepts.
+  await page.locator(`.mem-cell[data-index="${index}"]`).click({ timeout: 10000 });
+  if (!opts.expectLifeLoss) return;
+  await page.waitForFunction((prev) => {
+    const results = document.getElementById('results');
+    const visible = results && results.style.display !== 'none' && results.offsetParent !== null;
+    const lives = document.querySelectorAll('#livesDisplay .mem-heart:not(.mem-heart--lost)').length;
+    const status = (document.getElementById('statusText') || {}).textContent || '';
+    return visible || lives < prev || /Wrong|Game Over|Practice complete|Challenge complete|Rematch/i.test(status);
+  }, livesBefore, { timeout: 8000 });
 }
 
 function record(name, ok, detail) {
@@ -106,42 +176,6 @@ function startServer() {
   });
 }
 
-async function playPerfectLevels(page, n) {
-  for (let lvl = 0; lvl < n; lvl++) {
-    await page.waitForFunction(() => {
-      const t = document.getElementById('statusText');
-      return t && /Your turn/i.test(t.textContent || '');
-    }, null, { timeout: 20000 });
-    const seq = await page.evaluate(() => {
-      // sequence is closure-private; reconstruct from flash history is hard.
-      // Instead expose via test hook if present, else read from cells that flashed.
-      return window.__memTestSequence || null;
-    });
-    if (!seq) throw new Error('sequence not exposed for automation');
-    for (const idx of seq) {
-      await page.locator('.mem-cell').nth(idx).click();
-      await page.waitForTimeout(50);
-    }
-    if (lvl < n - 1) {
-      await page.waitForTimeout(900);
-    }
-  }
-}
-
-async function failOnce(page) {
-  await page.waitForFunction(() => {
-    const t = document.getElementById('statusText');
-    return t && /Your turn/i.test(t.textContent || '');
-  }, null, { timeout: 20000 });
-  // click a wrong cell: any cell not first in sequence
-  const wrong = await page.evaluate(() => {
-    const seq = window.__memTestSequence;
-    for (let i = 0; i < 16; i++) if (i !== seq[0]) return i;
-    return 0;
-  });
-  await page.locator('.mem-cell').nth(wrong).click();
-}
-
 function attachGaCapture(page, bucket) {
   // Compatibility shim: bucket may be an array (legacy) or { hits, blockedCollect }.
   const hits = Array.isArray(bucket) ? bucket : bucket.hits;
@@ -154,7 +188,7 @@ function attachGaCapture(page, bucket) {
 }
 
 function newGaBucket() {
-  return { hits: [], blockedCollect: [] };
+  return { hits: [], blockedCollect: [], unblockedCollect: [] };
 }
 
 async function seoSnapshot(page) {
@@ -262,7 +296,7 @@ async function main() {
         const finalSeq = await page.evaluate((len) => (window.__flashLog || []).slice(-len), seqLen);
         record('seq-len-' + seqLen, finalSeq.length === seqLen, JSON.stringify(finalSeq));
         for (const idx of finalSeq) {
-          await page.locator(`.mem-cell[data-index="${idx}"]`).click({ force: true });
+          await clickMemCell(page, idx);
           await page.waitForTimeout(40);
         }
         await page.waitForTimeout(850);
@@ -274,8 +308,7 @@ async function main() {
         const seqLen = targetCompletedLevels + 1;
         const seq = await page.evaluate((len) => (window.__flashLog || []).slice(-len), seqLen);
         const wrong = seq[0] === 0 ? 1 : 0;
-        await page.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
-        await page.waitForTimeout(1100);
+        await clickMemCell(page, wrong, { expectLifeLoss: true });
       }
       await page.waitForSelector('#results', { state: 'visible', timeout: 10000 });
     }
@@ -338,7 +371,7 @@ async function main() {
       await page.waitForFunction(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 20000 });
       const seq = await page.evaluate(({ seed, len }) => window.__testPlay.buildSeq(seed, len), { seed, len: completed + 1 });
       for (const idx of seq) {
-        await page.locator(`.mem-cell[data-index="${idx}"]`).click({ force: true });
+        await clickMemCell(page, idx);
         await page.waitForTimeout(40);
       }
       await page.waitForTimeout(900);
@@ -347,8 +380,7 @@ async function main() {
       await page.waitForFunction(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''), null, { timeout: 20000 });
       const seq = await page.evaluate(({ seed, len }) => window.__testPlay.buildSeq(seed, len), { seed, len: 3 });
       const wrong = seq[0] === 0 ? 1 : 0;
-      await page.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
-      await page.waitForTimeout(1200);
+      await clickMemCell(page, wrong, { expectLifeLoss: true });
     }
 
     await page.waitForSelector('#results', { state: 'visible' });
@@ -427,7 +459,7 @@ async function main() {
         return sequence;
       }, { seed, len: completed + 1 });
       for (const idx of seq) {
-        await fpage.locator(`.mem-cell[data-index="${idx}"]`).click({ force: true });
+        await clickMemCell(fpage, idx);
         await fpage.waitForTimeout(40);
       }
       await fpage.waitForTimeout(900);
@@ -447,8 +479,7 @@ async function main() {
         return sequence;
       }, { seed, len: 4 });
       const wrong = seq[0] === 0 ? 1 : 0;
-      await fpage.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
-      await fpage.waitForTimeout(1200);
+      await clickMemCell(fpage, wrong, { expectLifeLoss: true });
     }
     await fpage.waitForSelector('#challengeResultBlock', { state: 'visible' });
     const you = await fpage.locator('#compareYouLevel').innerText();
@@ -494,7 +525,7 @@ async function main() {
       return sequence;
     }, { seed: rematchSeed, len: 1 });
     for (const idx of rseq1) {
-      await fpage.locator(`.mem-cell[data-index="${idx}"]`).click({ force: true });
+      await clickMemCell(fpage, idx);
       await fpage.waitForTimeout(40);
     }
     await fpage.waitForTimeout(900);
@@ -513,8 +544,7 @@ async function main() {
         return sequence;
       }, { seed: rematchSeed, len: 2 });
       const wrong = seq[0] === 0 ? 1 : 0;
-      await fpage.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
-      await fpage.waitForTimeout(1200);
+      await clickMemCell(fpage, wrong, { expectLifeLoss: true });
     }
     await fpage.waitForSelector('#results', { state: 'visible', timeout: 30000 });
     const rematchPanel = await fpage.locator('#challengeSharePanel').evaluate((el) => el.classList.contains('is-open'));
@@ -545,8 +575,7 @@ async function main() {
           return sequence;
         }, { seed: knownSeed, len: 1 });
         const wrong = seq[0] === 0 ? 1 : 0;
-        await page.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
-        await page.waitForTimeout(1200);
+        await clickMemCell(page, wrong, { expectLifeLoss: true });
       }
       await page.waitForSelector('#results', { state: 'visible', timeout: 15000 });
     }
@@ -571,7 +600,7 @@ async function main() {
       const y = el.getBoundingClientRect().top + window.scrollY - hh - 16;
       window.scrollTo(0, Math.max(0, y));
     });
-    await ppage.locator('#retryChallengeBtn').click({ force: true });
+    await safeClick(ppage, '#retryChallengeBtn');
     await ppage.waitForFunction(() => {
       const el = document.getElementById('results');
       return el && el.style.display === 'none';
@@ -591,8 +620,7 @@ async function main() {
         return sequence;
       }, { seed, len: 1 });
       const wrong = seq[0] === 0 ? 1 : 0;
-      await ppage.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
-      await ppage.waitForTimeout(1200);
+      await clickMemCell(ppage, wrong, { expectLifeLoss: true });
     }
     await ppage.waitForFunction(() => {
       const note = document.getElementById('practiceNote');
@@ -651,10 +679,10 @@ async function main() {
         }, null, { timeout: 8000 });
       } catch (e) { break; }
       if (await ppage.evaluate(() => document.getElementById('results').style.display === 'block')) break;
-      await ppage.locator('.mem-cell[data-index="0"]').click({ force: true });
+      await clickMemCell(ppage, 0);
       await ppage.waitForTimeout(50);
       if (await ppage.evaluate(() => /Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''))) {
-        await ppage.locator('.mem-cell[data-index="1"]').click({ force: true });
+        await clickMemCell(ppage, 1);
       }
       await ppage.waitForTimeout(1200);
     }
@@ -824,7 +852,7 @@ async function main() {
           return sequence;
         }, { seed: chalSeed, len: completed + 1 });
         for (const idx of seq) {
-          await rpage.locator(`.mem-cell[data-index="${idx}"]`).click({ force: true });
+          await clickMemCell(rpage, idx);
           await rpage.waitForTimeout(40);
         }
         await rpage.waitForTimeout(900);
@@ -844,8 +872,7 @@ async function main() {
           return sequence;
         }, { seed: chalSeed, len: 2 });
         const wrong = seq[0] === 0 ? 1 : 0;
-        await rpage.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
-        await rpage.waitForTimeout(1200);
+        await clickMemCell(rpage, wrong, { expectLifeLoss: true });
       }
       await rpage.waitForSelector('#results', { state: 'visible', timeout: 20000 });
       const doneMarked = await rpage.evaluate(() => window.LRShare.hasChallengeCompleted(0x00abcdef, 0));
@@ -874,7 +901,10 @@ async function main() {
       record('reg-reload-practice-cta', /practice/i.test(returnBoot.start), returnBoot.start);
 
       await safeClick(rpage, '.mem-start-area');
-      await rpage.waitForTimeout(600);
+      await rpage.waitForFunction(() => {
+        const t = (document.getElementById('statusText') || {}).textContent || '';
+        return /Watch the pattern|Your turn/i.test(t);
+      }, null, { timeout: 10000 });
       const afterPracticeStart = await rpage.evaluate(() => {
         const ev = (window.__gaEvents || []).filter((a) => a[0] === 'event');
         return {
@@ -901,8 +931,7 @@ async function main() {
           return sequence;
         }, { seed: chalSeed, len: 1 });
         const wrong = seq[0] === 0 ? 1 : 0;
-        await rpage.locator(`.mem-cell[data-index="${wrong}"]`).click({ force: true });
-        await rpage.waitForTimeout(1200);
+        await clickMemCell(rpage, wrong, { expectLifeLoss: true });
       }
       await rpage.waitForSelector('#practiceNote', { state: 'visible', timeout: 15000 });
       const practiceBlock = await rpage.evaluate(() => {
@@ -973,12 +1002,49 @@ async function main() {
     report.ga4.duplicateLoads = gtagLoads.length > 1;
     record('ga4-single-load-sender', gtagLoads.length <= 1, 'loads=' + gtagLoads.length);
 
-    // Zero unblocked collect requests to production measurement id
+    // Zero unblocked collect: requestfinished on GA collect URLs must stay empty under abort mode.
+    // Aborting gtag.js often prevents /collect from ever being issued; that is still safe.
+    // Non-vacuous coverage comes from ga4-single-load-sender (saw gtag) + the fulfill probe below.
     record(
       'ga4-zero-unblocked-collect',
       report.ga4.unblockedCollect.length === 0,
-      'unblocked=' + report.ga4.unblockedCollect.length + ' blocked=' + report.ga4.blockedCollect.length
+      'unblocked=' + report.ga4.unblockedCollect.length +
+        ' blocked_collect=' + report.ga4.blockedCollect.length +
+        ' ga_hits=' + report.ga4.hits.length
     );
+
+    // Controlled positive proof: fulfill (not abort) a GA collect locally — never hits Google —
+    // and show the zero-unblocked assertion would fail.
+    {
+      const probeBucket = newGaBucket();
+      const probeCtx = await browser.newContext({ viewport: { width: 800, height: 600 } });
+      await installGaFirewall(probeCtx, probeBucket, { mode: 'fulfill-as-unblocked' });
+      const probePage = await probeCtx.newPage();
+      await probePage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
+      await probePage.evaluate(() => {
+        // Force a collect-shaped request the firewall will fulfill locally.
+        return fetch('https://www.google-analytics.com/g/collect?v=2&tid=G-M7ZMBBB3WB&en=page_view&_probe=1', {
+          mode: 'no-cors',
+          keepalive: true
+        }).catch(function () {});
+      });
+      await probePage.waitForTimeout(300);
+      const wouldPassZeroCheck = probeBucket.unblockedCollect.length === 0;
+      record(
+        'ga4-leak-detector-fails-when-not-aborted',
+        !wouldPassZeroCheck && probeBucket.unblockedCollect.length > 0,
+        'unblocked=' + probeBucket.unblockedCollect.length + ' sample=' + (probeBucket.unblockedCollect[0] || '')
+      );
+      // Ensure probe never used route.continue (no production send): fulfill-only mode.
+      record(
+        'ga4-leak-probe-never-continues',
+        probeBucket.unblockedCollect.every((u) => /google-analytics\.com\/g\/collect/.test(u)),
+        'count=' + probeBucket.unblockedCollect.length
+      );
+      await probeCtx.close();
+      // Do not pollute the main report.ga4.unblockedCollect with probe fulfills — strip probe URLs if any slipped in.
+      report.ga4.unblockedCollect = report.ga4.unblockedCollect.filter((u) => !/[?&]_probe=1/.test(u));
+    }
 
     // page_location from in-page config
     const loc = await page.evaluate(() => window.LRAnalytics.cleanPageLocation());

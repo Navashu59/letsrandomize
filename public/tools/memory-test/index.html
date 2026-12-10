@@ -484,6 +484,17 @@
     return analytics() && analytics().getGenBucket ? analytics().getGenBucket(g) : String(g || 0);
   }
 
+  /** Outbound rematch generation (inbound gen + 1, capped). */
+  function rematchOutboundGen() {
+    return incomingChallenge ? Math.min(9, (incomingChallenge.gen || 0) + 1) : 1;
+  }
+
+  /** Gen attributed on in-game events for the active play mode. */
+  function analyticsGenForPlay(mode) {
+    if (mode === 'rematch_prep') return genBucket(rematchOutboundGen());
+    return incomingChallenge ? genBucket(incomingChallenge.gen) : '0';
+  }
+
   function scoreBucket(s) {
     return analytics() && analytics().getScoreBucket ? analytics().getScoreBucket(s) : 'unknown';
   }
@@ -642,7 +653,7 @@
     if (analytics()) {
       analytics().trackTestStarted(TOOL_NAME, {
         play_mode: playMode,
-        gen: incomingChallenge ? genBucket(incomingChallenge.gen) : '0'
+        gen: analyticsGenForPlay(playMode)
       });
     }
     if (playMode === 'challenge') {
@@ -863,7 +874,7 @@
     if (analytics()) {
       analytics().trackTestCompleted(TOOL_NAME, reached, {
         play_mode: playMode,
-        gen: incomingChallenge ? genBucket(incomingChallenge.gen) : '0'
+        gen: analyticsGenForPlay(playMode)
       });
     }
 
@@ -939,7 +950,7 @@
       actionCtx = 'rematch_ready';
       document.getElementById('normalResultHeading').innerHTML = '&#128171; Your Result';
       resultNote.textContent = 'Share this new sequence with your score. Do not compare it to a different sequence.';
-      var rematchGen = incomingChallenge ? Math.min(9, (incomingChallenge.gen || 0) + 1) : 1;
+      var rematchGen = rematchOutboundGen();
       pendingShare = {
         seed: runSeed,
         level: reached,
@@ -993,10 +1004,14 @@
 
   function renderHistory() {
     var container = document.getElementById('historyChips');
-    container.innerHTML = history.slice(0, 10).map(function (h) {
+    container.textContent = '';
+    history.slice(0, 10).forEach(function (h) {
       var tag = h.mode === 'practice' ? ' practice' : (h.vs === 'friend' ? ' vs friend' : (h.mode === 'rematch_prep' ? ' rematch' : ''));
-      return '<span class="mem-history-chip">Lv.' + h.level + ' (' + h.streak + ' streak)' + tag + '</span>';
-    }).join('');
+      var chip = document.createElement('span');
+      chip.className = 'mem-history-chip';
+      chip.textContent = 'Lv.' + h.level + ' (' + h.streak + ' streak)' + tag;
+      container.appendChild(chip);
+    });
   }
 
   function onChallengeCta() {
@@ -1052,7 +1067,7 @@
     var seed = newSeed();
     track('challenge_rematch_clicked', {
       tool_name: TOOL_NAME,
-      gen: genBucket(incomingChallenge ? (incomingChallenge.gen || 0) + 1 : 1)
+      gen: genBucket(rematchOutboundGen())
     });
     shareApi().showToast('Play this new sequence first, then share your rematch link');
     startGame('rematch_prep', { seed: seed });
@@ -1110,6 +1125,7 @@
       return;
     }
     var text = 'I completed level ' + pendingShare.level + ' on the Sequence Memory Test. Same tiles, same 3 lives — can you beat me?';
+    // Canceling the system share sheet rejects with AbortError after share_failed is tracked.
     shareApi().share({
       title: 'Sequence Memory Challenge',
       text: text,
@@ -1117,7 +1133,7 @@
       tool_name: TOOL_NAME,
       gen: pendingShare.gen,
       inputEl: linkInput
-    });
+    }).catch(function () { /* canceled / fallback failure already tracked upstream */ });
   });
 
   document.getElementById('shareBtn').addEventListener('click', function () {
@@ -1155,9 +1171,12 @@
 
       var parsed = shareApi().parseMemoryChallenge(rawHash);
       if (!rawHash || rawHash.length <= 1) {
-        // Clean URL: drop stale inbound attribution from an earlier challenge in this tab.
+        // Clean URL: drop stale inbound attribution and exit challenge UI if still active.
         if (shareApi().hasShareEntry && shareApi().hasShareEntry()) {
           shareApi().clearShareEntry();
+        }
+        if (incomingChallenge || challengeBanner.classList.contains('is-visible')) {
+          exitChallengeMode();
         }
         return;
       }

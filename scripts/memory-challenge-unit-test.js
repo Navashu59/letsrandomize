@@ -4,79 +4,75 @@
 /**
  * Deterministic checks for Memory Test challenge codec + seeded sequences +
  * share attribution / visit_kind / completed-challenge fairness policy.
- * Mirrors public/assets/js/lr-share.js + lr-analytics.js helpers (no DOM).
+ * Parses product public/assets/js/lr-share.js (and mirrors lr-analytics attach rules).
  */
 
-function mulberry32(seed) {
-  var a = seed >>> 0;
-  return function () {
-    a |= 0;
-    a = (a + 0x6d2b79f5) | 0;
-    var t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function seedToBase36(seed) {
-  return (seed >>> 0).toString(36);
-}
-
-function base36ToSeed(str) {
-  if (!/^[0-9a-z]{1,7}$/.test(str)) return null;
-  var n = parseInt(str, 36);
-  if (!isFinite(n) || n < 0 || n > 0xffffffff) return null;
-  return n >>> 0;
-}
-
-var MEMORY_CHALLENGE_RE = /^c=1\.([0-9a-z]{1,7})\.(\d{1,2})\.(\d{1,2})\.(\d)$/;
-
-function encodeMemoryChallenge(data) {
-  var seed = data.seed >>> 0;
-  var level = Math.max(0, Math.min(60, parseInt(data.level, 10) || 0));
-  var streak = Math.max(0, Math.min(99, parseInt(data.streak, 10) || 0));
-  var gen = Math.max(0, Math.min(9, parseInt(data.gen, 10) || 0));
-  if (streak > level) streak = level;
-  return 'c=1.' + seedToBase36(seed) + '.' + level + '.' + streak + '.' + gen;
-}
-
-function parseMemoryChallenge(hash) {
-  var raw = String(hash || '').replace(/^#/, '');
-  if (!raw) return { ok: false, reason: 'empty' };
-  var match = raw.match(MEMORY_CHALLENGE_RE);
-  if (!match) {
-    if (/^c=\d+\./.test(raw) && !/^c=1\./.test(raw)) return { ok: false, reason: 'version' };
-    return { ok: false, reason: 'malformed' };
-  }
-  var seed = base36ToSeed(match[1]);
-  if (seed == null) return { ok: false, reason: 'malformed' };
-  var level = parseInt(match[2], 10);
-  var streak = parseInt(match[3], 10);
-  var gen = parseInt(match[4], 10);
-  if (level > 60 || streak > 99 || streak > level) return { ok: false, reason: 'out_of_range' };
-  return { ok: true, version: 1, seed: seed, level: level, streak: streak, gen: gen };
-}
-
-function buildSequence(seed, length) {
-  var GRID = 16;
-  var rng = mulberry32(seed);
-  var sequence = [];
-  for (var n = 0; n < length; n++) {
-    var available = [];
-    for (var i = 0; i < GRID; i++) {
-      if (sequence.indexOf(i) === -1 || sequence.length >= GRID) available.push(i);
-    }
-    sequence.push(available[Math.floor(rng() * available.length)]);
-  }
-  return sequence;
-}
+var fs = require('fs');
+var path = require('path');
+var vm = require('vm');
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+function loadProductShare() {
+  var code = fs.readFileSync(
+    path.join(__dirname, '..', 'public', 'assets', 'js', 'lr-share.js'),
+    'utf8'
+  );
+  function makeStorage() {
+    var data = Object.create(null);
+    return {
+      getItem: function (k) {
+        return Object.prototype.hasOwnProperty.call(data, k) ? data[k] : null;
+      },
+      setItem: function (k, v) {
+        data[k] = String(v);
+      },
+      removeItem: function (k) {
+        delete data[k];
+      }
+    };
+  }
+  var sandbox = {
+    console: console,
+    URL: URL,
+    setTimeout: setTimeout,
+    clearTimeout: clearTimeout,
+    document: {
+      title: 'Sequence Memory Test',
+      querySelector: function () { return null; },
+      createElement: function () {
+        return { className: '', textContent: '', appendChild: function () {} };
+      },
+      body: { appendChild: function () {} }
+    },
+    location: {
+      origin: 'https://letsrandomize.org',
+      pathname: '/tools/memory-test/',
+      search: '',
+      hash: ''
+    },
+    navigator: {},
+    history: { replaceState: function () {} },
+    localStorage: makeStorage(),
+    sessionStorage: makeStorage(),
+    gtag: function () {}
+  };
+  sandbox.window = sandbox;
+  sandbox.global = sandbox;
+  vm.runInNewContext(code, sandbox, { filename: 'lr-share.js' });
+  assert(sandbox.LRShare, 'LRShare exported from product script');
+  return sandbox.LRShare;
+}
+
+var LRShare = loadProductShare();
+var parseMemoryChallenge = LRShare.parseMemoryChallenge;
+var encodeMemoryChallenge = LRShare.encodeMemoryChallenge;
+var seedToBase36 = LRShare.seedToBase36;
+var mulberry32 = LRShare.mulberry32;
+
 var seed = parseInt('k7qp2z', 36);
-assert(seed === parseInt('k7qp2z', 36), 'seed parse');
 assert(seedToBase36(seed) === 'k7qp2z', 'seed base36');
 
 var encoded = encodeMemoryChallenge({ seed: seed, level: 9, streak: 6, gen: 0 });
@@ -90,7 +86,29 @@ assert(parsed.level === 9 && parsed.streak === 6 && parsed.gen === 0, 'fields');
 assert(parseMemoryChallenge('#c=2.abc.1.1.0').reason === 'version', 'version');
 assert(parseMemoryChallenge('#c=1.!!!.1.1.0').reason === 'malformed', 'malformed');
 assert(parseMemoryChallenge('#c=1.abc.9.10.0').reason === 'out_of_range', 'streak>level');
-assert(parseMemoryChallenge('#c=1.zzzzzzz.1.1.0').ok === false || parseMemoryChallenge('#c=1.zzzzzzz.1.1.0').ok === true, 'seed edge handled');
+assert(parseMemoryChallenge('').reason === 'empty', 'empty');
+assert(parseMemoryChallenge('#foo').reason === 'unknown', 'non-challenge hash is unknown');
+assert(parseMemoryChallenge('#section-faq').reason === 'unknown', 'anchor without c= is unknown');
+
+// 7-char base36 can exceed uint32; product must reject via base36ToSeed range check.
+var seedEdge = parseMemoryChallenge('#c=1.zzzzzzz.1.1.0');
+assert(seedEdge.ok === false && seedEdge.reason === 'malformed', 'oversized base36 seed rejected');
+var seedOk = parseMemoryChallenge('#c=1.zzzzzz.1.1.0');
+assert(seedOk.ok === true && seedOk.seed === parseInt('zzzzzz', 36), '6-char base36 seed parses');
+
+function buildSequence(seedValue, length) {
+  var GRID = 16;
+  var rng = mulberry32(seedValue);
+  var sequence = [];
+  for (var n = 0; n < length; n++) {
+    var available = [];
+    for (var i = 0; i < GRID; i++) {
+      if (sequence.indexOf(i) === -1 || sequence.length >= GRID) available.push(i);
+    }
+    sequence.push(available[Math.floor(rng() * available.length)]);
+  }
+  return sequence;
+}
 
 var a = buildSequence(seed, 12);
 var b = buildSequence(seed, 12);
@@ -156,55 +174,33 @@ assert(shouldAttachShareEntry({ hasEntry: true, tool: 'number_memory_test', even
 assert(shouldAttachShareEntry({ hasEntry: true, tool: 'cps_test', entryTool: 'memory_test' }) === false, 'cross-tool cps clears by tool mismatch');
 assert(shouldAttachShareEntry({ hasEntry: false, tool: 'memory_test', playMode: 'challenge' }) === false, 'no flag no entry');
 
-// visit_kind: refresh / reopen must not inflate unique viral opens
-function recordChallengeOpen(store, seed, gen) {
-  var fp = String(seed >>> 0) + '_' + String(parseInt(gen, 10) || 0);
-  var key = 'lr_chal_open_' + fp;
-  var openCount = (parseInt(store[key] || '0', 10) || 0) + 1;
-  store[key] = String(openCount);
-  return {
-    visit_kind: openCount === 1 ? 'unique' : 'repeat',
-    open_count: openCount,
-    open_count_bucket: openCount >= 3 ? '3+' : String(openCount),
-    fingerprint: fp
-  };
-}
-
-var openStore = {};
-var o1 = recordChallengeOpen(openStore, 42, 0);
-var o2 = recordChallengeOpen(openStore, 42, 0);
-var o3 = recordChallengeOpen(openStore, 42, 0);
-assert(o1.visit_kind === 'unique' && o1.open_count === 1, 'first open unique');
-assert(o2.visit_kind === 'repeat' && o2.open_count === 2, 'refresh is repeat');
-assert(o3.visit_kind === 'repeat' && o3.open_count_bucket === '3+', 'third open bucket 3+');
-var oOther = recordChallengeOpen(openStore, 99, 1);
+// visit_kind via product recordChallengeOpen
+var open1 = LRShare.recordChallengeOpen(42, 0);
+var open2 = LRShare.recordChallengeOpen(42, 0);
+var open3 = LRShare.recordChallengeOpen(42, 0);
+assert(open1.visit_kind === 'unique' && open1.open_count === 1, 'first open unique');
+assert(open2.visit_kind === 'repeat' && open2.open_count === 2, 'refresh is repeat');
+assert(open3.visit_kind === 'repeat' && open3.open_count_bucket === '3+', 'third open bucket 3+');
+var oOther = LRShare.recordChallengeOpen(99, 1);
 assert(oOther.visit_kind === 'unique', 'different fingerprint stays unique');
 
-// Completed challenge fingerprint: refresh cannot reclaim first fair attempt
-function markChallengeCompleted(store, seed, gen) {
-  store['lr_chal_done_' + String(seed >>> 0) + '_' + String(parseInt(gen, 10) || 0)] = JSON.stringify({ ts: 1 });
-}
-function hasChallengeCompleted(store, seed, gen) {
-  return !!store['lr_chal_done_' + String(seed >>> 0) + '_' + String(parseInt(gen, 10) || 0)];
-}
-function bootPlayMode(store, seed, gen) {
-  return hasChallengeCompleted(store, seed, gen) ? 'practice' : 'challenge';
+assert(LRShare.hasChallengeCompleted(7, 0) === false, 'not done yet');
+LRShare.markChallengeCompleted(7, 0, { level: 2, streak: 1 });
+assert(LRShare.hasChallengeCompleted(7, 0) === true, 'marked done');
+
+function bootPlayMode(done, seedValue, gen) {
+  return done ? 'practice' : 'challenge';
 }
 function shouldEmitChallengeStarted(playMode) {
   return playMode === 'challenge';
 }
-
-var doneStore = {};
-assert(bootPlayMode(doneStore, 7, 0) === 'challenge', 'first visit fair challenge');
+assert(bootPlayMode(false, 7, 0) === 'challenge', 'first visit fair challenge');
 assert(shouldEmitChallengeStarted('challenge') === true, 'first fair emits challenge_started');
-markChallengeCompleted(doneStore, 7, 0);
-assert(bootPlayMode(doneStore, 7, 0) === 'practice', 'reload after finish is practice');
+assert(bootPlayMode(true, 7, 0) === 'practice', 'reload after finish is practice');
 assert(shouldEmitChallengeStarted('practice') === false, 'practice does not emit challenge_started');
 assert(isEligibleForChallengeLink({ seed: 7, mode: 'practice', eligibleForChallenge: false }) === false, 'reload practice score not forwardable as fair');
 
 // share_completed means local action, not friend visit
-var SHARE_COMPLETED_MEANS_VISIT = false;
-assert(SHARE_COMPLETED_MEANS_VISIT === false, 'share_completed is local_action only');
 assert('share_link_opened' !== 'share_completed', 'friend visits use share_link_opened');
 
 console.log('memory-challenge-unit-test: OK');
