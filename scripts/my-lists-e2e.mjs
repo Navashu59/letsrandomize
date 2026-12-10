@@ -175,7 +175,7 @@ async function runScenario(browserType, device, base) {
     await page.evaluate((json) => {
       localStorage.removeItem('lr_lists_v1');
       const data = JSON.parse(json);
-      window.LRLists.store.cache = null;
+      window.LRLists.store.invalidateCache();
       window.LRLists.store.applyImport(data.lists.map((list) => ({
         list: list,
         action: 'add',
@@ -186,6 +186,55 @@ async function runScenario(browserType, device, base) {
     await page.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
     await page.click('[data-lr-action="picker"]');
     await page.waitForSelector('.lr-lists-picker [data-load]');
+  });
+
+  await step('malicious-json-import-no-xss', async () => {
+    await page.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
+    await page.click('[data-lr-action="picker"]');
+    await page.click('.lr-lists-picker [data-act="manage"]');
+    await page.waitForSelector('.lr-lists-overlay');
+    await page.click('.lr-lists-tab[data-tab="backup"]');
+    const malicious = {
+      schema: 'lr.lists',
+      version: '<img src=x onerror="window.__xss=1;document.title=\'XSS\'">',
+      lists: [{ name: '<img src=x onerror=window.__xss=2>', items: ['A'] }]
+    };
+    const tmp = path.join(ROOT, 'docs', '_tmp-malicious-lists.json');
+    fs.writeFileSync(tmp, JSON.stringify(malicious));
+    await page.setInputFiles('.lr-lists-overlay input[type="file"]', tmp);
+    await page.waitForTimeout(400);
+    const flagged = await page.evaluate(() => ({
+      xss: window.__xss || 0,
+      title: document.title,
+      previewHtml: (document.querySelector('[data-import-preview]') && document.querySelector('[data-import-preview]').innerHTML) || ''
+    }));
+    fs.unlinkSync(tmp);
+    if (flagged.xss) throw new Error('XSS executed from malicious import version/name');
+    if (/XSS/.test(flagged.title)) throw new Error('document title changed by import XSS');
+    if (/<img/i.test(flagged.previewHtml)) throw new Error('raw img markup entered import preview DOM');
+  });
+
+  await step('new-list-does-not-autosave', async () => {
+    await page.goto(base + '/tools/spin-the-wheel/', { waitUntil: 'domcontentloaded' });
+    await page.evaluate(() => {
+      localStorage.removeItem('lr_lists_v1');
+      window.LRLists.store.invalidateCache();
+      window.__lrGaEvents = [];
+    });
+    await page.click('[data-lr-action="picker"]');
+    await page.click('.lr-lists-picker [data-act="new"]');
+    await page.waitForSelector('.lr-lists-overlay input');
+    await page.waitForTimeout(500);
+    const beforeClose = await page.evaluate(() => {
+      const raw = localStorage.getItem('lr_lists_v1');
+      const events = (window.__lrGaEvents || []).filter((args) => args[0] === 'event' && args[1] === 'list_saved');
+      return { raw: raw, savedEvents: events.length, listCount: window.LRLists.store.getLists().length };
+    });
+    if (beforeClose.listCount !== 0) throw new Error('Opening New list autosaved a list');
+    if (beforeClose.savedEvents !== 0) throw new Error('list_saved fired before explicit save');
+    await page.click('.lr-lists-overlay [data-act="close"]');
+    const afterClose = await page.evaluate(() => window.LRLists.store.getLists().length);
+    if (afterClose !== 0) throw new Error('Closing unsaved New list left a stored list');
   });
 
   await step('storage-blocked-degrades', async () => {

@@ -34,12 +34,22 @@
 
 新增事件：`list_saved`、`list_loaded`、`repeat_list_use`、`list_return_visit`、`list_deleted`、`lists_exported`、`lists_imported`、`list_save_failed`、`list_cross_tool_load`。
 
-参数仅：`tool_name` / `source_tool` / `target_tool`、`list_size_bucket`、`list_count_bucket`、`has_duplicates`、`save_kind`、`reason`、`import_result` 等枚举或分桶。  
-公共字段仍由 `App.trackEvent` 附加 `is_returning_browser`。
+参数约定：
+- `tool_name`：发生该动作的当前工具（保存 / 删除 / 失败 / 回访等统一用这个字段）
+- `source_tool` / `target_tool`：仅跨工具载入时使用（名单来源工具 → 当前工具）
+- 其余仅为枚举或分桶：`list_size_bucket`、`list_count_bucket`、`has_duplicates`、`save_kind`、`reason`、`import_result`
+
+事件语义（避免留存虚高）：
+- `list_saved`：一次真实写盘成功后触发（新建或更新）；打开 New list 草稿、取消、关闭未保存都**不**触发
+- `list_loaded`：用户从 My lists 把某名单载入当前工具文本框时触发（含 Undo 窗口开始前）
+- `repeat_list_use`（产品里的“list reused”口径）：已载入名单后，用户在该工具内再次实际使用该名单（例如生成结果）时触发；不是每次打开页面都发
+- `list_return_visit`：浏览器 `lr_first_seen_at` 已超过 12 小时后，当天第一次成功 `list_loaded` 时触发一次（按日历日去重），用于粗粒度回流，不按每次 load 计数
+
+公共字段仍由 `App.trackEvent` 附加 `is_returning_browser`。名单名、条目、名单 ID **永不**进入 GA4。
 
 Team / Wheel 补上 `tool_used`（此前缺失）。
 
-自动化测试拦截 GA collect，断言载荷不含测试名单姓名。
+自动化测试拦截 GA collect，并沿真实 `emitList*` → `App.trackEvent` 调用链断言载荷不含测试名单姓名 / ID。
 
 ## 4. SEO
 

@@ -16,7 +16,9 @@
   var MAX_ITEMS = 500;
   var MAX_ITEM_LEN = 120;
   var MAX_NAME_LEN = 60;
+  var MAX_IMPORT_BYTES = 2 * 1024 * 1024;
   var UNDO_MS = 10000;
+  var RETURN_VISIT_MS = 12 * 3600 * 1000;
   var TOOL_LABELS = {
     list_randomizer: 'List Randomizer',
     random_team_generator: 'Team Generator',
@@ -136,13 +138,31 @@
   }
 
   function findDuplicateGroups(items) {
-    var counts = {};
+    var counts = Object.create(null);
     items.forEach(function(item) {
       counts[item] = (counts[item] || 0) + 1;
     });
     return Object.keys(counts)
       .filter(function(key) { return counts[key] > 1; })
       .map(function(key) { return { value: key, count: counts[key] }; });
+  }
+
+  function deepClone(obj) {
+    return JSON.parse(JSON.stringify(obj));
+  }
+
+  function isSupportedVersion(version) {
+    return typeof version === 'number' &&
+      isFinite(version) &&
+      version === Math.floor(version) &&
+      version >= 1 &&
+      version <= VERSION;
+  }
+
+  function isIntegerVersion(version) {
+    return typeof version === 'number' &&
+      isFinite(version) &&
+      version === Math.floor(version);
   }
 
   function relativeTime(iso) {
@@ -169,6 +189,8 @@
     available: true,
     reason: null,
     cache: null,
+    _baseRaw: null,
+    unsupported: null,
 
     probe: function() {
       try {
@@ -185,19 +207,36 @@
       }
     },
 
-    migrate: function(data) {
-      if (!data || typeof data !== 'object') return emptyStore();
-      var next = data;
+    migrate: function(data, options) {
+      options = options || {};
+      if (!data || typeof data !== 'object' || Array.isArray(data)) {
+        var bad = new Error('invalid_format');
+        bad.code = 'invalid_format';
+        throw bad;
+      }
+      var next = deepClone(data);
       if (!next.schema) next.schema = SCHEMA;
       if (next.schema !== SCHEMA) {
-        throw new Error('unsupported_schema');
+        var schemaErr = new Error('unsupported_schema');
+        schemaErr.code = 'unsupported_schema';
+        throw schemaErr;
       }
-      if (typeof next.version !== 'number') next.version = 1;
+      if (next.version == null) next.version = 1;
+      if (!isIntegerVersion(next.version)) {
+        var verErr = new Error('invalid_version');
+        verErr.code = 'invalid_version';
+        throw verErr;
+      }
       if (next.version > VERSION) {
         var err = new Error('future_version');
         err.code = 'future_version';
         err.data = next;
         throw err;
+      }
+      if (next.version < 1) {
+        var oldErr = new Error('invalid_version');
+        oldErr.code = 'invalid_version';
+        throw oldErr;
       }
       while (next.version < VERSION) {
         next = this.migrateStep(next);
@@ -207,7 +246,34 @@
       if (!next.prefs || typeof next.prefs !== 'object') {
         next.prefs = { backupReminderDismissedAt: null, lastExportAt: null };
       }
+      if (options.strictLimits) {
+        if (next.lists.length > MAX_LISTS) {
+          var listLimit = new Error('limit');
+          listLimit.code = 'limit';
+          listLimit.message = 'Backup has more than ' + MAX_LISTS + ' lists.';
+          throw listLimit;
+        }
+      }
       next.lists = next.lists.map(function(list) {
+        if (options.strictLimits) {
+          if (!list || typeof list !== 'object') {
+            var rowErr = new Error('invalid_format');
+            rowErr.code = 'invalid_format';
+            throw rowErr;
+          }
+          if (Array.isArray(list.items) && list.items.length > MAX_ITEMS) {
+            var itemLimit = new Error('item_limit');
+            itemLimit.code = 'item_limit';
+            itemLimit.message = 'A list in the backup has more than ' + MAX_ITEMS + ' items.';
+            throw itemLimit;
+          }
+          var rawName = String(list.name == null ? '' : list.name);
+          if (rawName.trim().length > MAX_NAME_LEN) {
+            var nameLimit = new Error('name_limit');
+            nameLimit.code = 'name_limit';
+            throw nameLimit;
+          }
+        }
         return {
           id: list.id || makeId(),
           name: String(list.name || 'Untitled').trim().slice(0, MAX_NAME_LEN) || 'Untitled',
@@ -219,7 +285,10 @@
           sourceTool: list.sourceTool || null,
           rev: typeof list.rev === 'number' ? list.rev : 1
         };
-      }).slice(0, MAX_LISTS);
+      });
+      if (!options.strictLimits) {
+        next.lists = next.lists.slice(0, MAX_LISTS);
+      }
       next.version = VERSION;
       next.schema = SCHEMA;
       return next;
@@ -227,7 +296,7 @@
 
     migrateStep: function(data) {
       // v0 (no version) -> v1 already handled by defaults; placeholder for future steps
-      var copy = JSON.parse(JSON.stringify(data));
+      var copy = deepClone(data);
       copy.version = (copy.version || 0) + 1;
       return copy;
     },
@@ -243,46 +312,100 @@
       }
     },
 
+    invalidateCache: function() {
+      this.cache = null;
+      this._baseRaw = null;
+    },
+
     load: function() {
       if (this.cache) return this.cache;
+      if (this.unsupported) {
+        this.cache = emptyStore();
+        return this.cache;
+      }
       if (!this.probe()) {
         this.cache = emptyStore();
+        this._baseRaw = null;
         return this.cache;
       }
       var raw = this.readRaw();
       if (!raw) {
         this.cache = emptyStore();
+        this._baseRaw = null;
+        this.unsupported = null;
         return this.cache;
       }
       try {
         var parsed = JSON.parse(raw);
         this.cache = this.migrate(parsed);
+        this._baseRaw = raw;
+        this.unsupported = null;
         return this.cache;
       } catch (e) {
+        var code = (e && e.code) || '';
+        if (code === 'future_version' || /future_version/.test(String(e && e.message || e))) {
+          this.saveSnapshotBeforeMigrate(raw);
+          this.unsupported = {
+            code: 'future_version',
+            raw: raw,
+            data: e.data || null
+          };
+          this.cache = emptyStore();
+          this._baseRaw = raw;
+          toast('Saved lists were created by a newer version. Original data was kept untouched - export it below or update this page.', 'error');
+          return this.cache;
+        }
         try {
           localStorage.setItem('lr_lists_corrupt_' + Date.now(), raw);
         } catch (ignore) {}
+        this.saveSnapshotBeforeMigrate(raw);
+        this.unsupported = null;
         this.cache = emptyStore();
-        toast('Saved lists looked damaged. Started fresh - corrupt copy kept in browser storage.', 'error');
+        this._baseRaw = raw;
+        toast('Saved lists looked damaged. Original data was preserved - started with an empty view. Export the preserved copy from Backup if needed.', 'error');
         return this.cache;
       }
     },
 
     persist: function(data) {
+      if (this.unsupported) {
+        var locked = new Error('unsupported_version');
+        locked.code = 'unsupported_version';
+        throw locked;
+      }
       if (!this.probe()) {
         var blocked = new Error(this.reason || 'blocked');
         blocked.code = this.reason || 'blocked';
         throw blocked;
       }
+      var currentRaw = null;
+      try {
+        currentRaw = localStorage.getItem(STORAGE_KEY);
+      } catch (readErr) {
+        this.available = false;
+        this.reason = 'blocked';
+        var readBlocked = new Error('blocked');
+        readBlocked.code = 'blocked';
+        throw readBlocked;
+      }
+      if (this._baseRaw != null && currentRaw !== this._baseRaw) {
+        this.invalidateCache();
+        var conflict = new Error('conflict');
+        conflict.code = 'conflict';
+        throw conflict;
+      }
       var payload = JSON.stringify(data);
       try {
         localStorage.setItem(STORAGE_KEY, payload);
         this.cache = data;
+        this._baseRaw = payload;
+        this.unsupported = null;
         return true;
       } catch (e) {
         var code = /quota/i.test(String(e && e.name || e)) ? 'quota' : 'blocked';
         this.reason = code;
         this.available = code !== 'quota';
+        this.invalidateCache();
         var err = new Error(code);
         err.code = code;
         throw err;
@@ -293,6 +416,15 @@
       try {
         if (raw) localStorage.setItem(BACKUP_KEY, raw);
       } catch (e) {}
+    },
+
+    getPreservedRaw: function() {
+      if (this.unsupported && this.unsupported.raw) return this.unsupported.raw;
+      try {
+        return localStorage.getItem(BACKUP_KEY);
+      } catch (e) {
+        return null;
+      }
     },
 
     getLists: function() {
@@ -325,7 +457,7 @@
     },
 
     createList: function(name, items, meta) {
-      var data = this.load();
+      var data = deepClone(this.load());
       if (data.lists.length >= MAX_LISTS) {
         var limitErr = new Error('limit');
         limitErr.code = 'limit';
@@ -345,11 +477,11 @@
       data.lists.unshift(list);
       data.updatedAt = nowIso();
       this.persist(data);
-      return list;
+      return deepClone(list);
     },
 
     updateList: function(id, patch) {
-      var data = this.load();
+      var data = deepClone(this.load());
       var idx = -1;
       for (var i = 0; i < data.lists.length; i++) {
         if (data.lists[i].id === id) { idx = i; break; }
@@ -368,7 +500,7 @@
       }
       data.updatedAt = nowIso();
       this.persist(data);
-      return list;
+      return deepClone(list);
     },
 
     markUsed: function(id, toolName) {
@@ -380,7 +512,7 @@
     },
 
     deleteList: function(id) {
-      var data = this.load();
+      var data = deepClone(this.load());
       var kept = [];
       var removed = null;
       data.lists.forEach(function(list) {
@@ -408,10 +540,7 @@
 
     exportJSON: function() {
       var data = this.load();
-      data.prefs = data.prefs || {};
-      data.prefs.lastExportAt = nowIso();
-      this.persist(data);
-      return {
+      var payload = {
         schema: SCHEMA,
         version: VERSION,
         exportedAt: nowIso(),
@@ -429,50 +558,127 @@
           };
         })
       };
+      try {
+        var next = deepClone(data);
+        next.prefs = next.prefs || {};
+        next.prefs.lastExportAt = nowIso();
+        next.updatedAt = nowIso();
+        this.persist(next);
+      } catch (e) {
+        // Export must still succeed when list data is readable.
+      }
+      return payload;
     },
 
     previewImport: function(payload) {
-      var imported = this.migrate(payload.lists ? {
-        schema: payload.schema || SCHEMA,
-        version: payload.version || 1,
-        lists: payload.lists,
+      var validated = validateImportPayload(payload);
+      if (!validated.ok) {
+        var previewErr = new Error(validated.error);
+        previewErr.code = validated.error;
+        previewErr.message = validated.message;
+        throw previewErr;
+      }
+      var imported = this.migrate({
+        schema: SCHEMA,
+        version: validated.version,
+        lists: validated.lists,
         tombstones: [],
         prefs: {}
-      } : payload);
+      }, { strictLimits: true });
       return imported.lists.map(function(list) {
         var matches = Store.findByName(list.name);
         return {
           list: list,
           status: matches.length ? 'duplicate' : 'new',
-          action: matches.length ? 'keep_both' : 'add'
+          action: matches.length ? 'keep_both' : 'add',
+          existingId: matches.length ? matches[0].id : null
         };
       });
     },
 
     applyImport: function(rows) {
-      var created = 0;
-      rows.forEach(function(row) {
+      var plan = validateImportPlan(rows, this.load().lists);
+      if (!plan.ok) {
+        var planErr = new Error(plan.error);
+        planErr.code = plan.error;
+        planErr.message = plan.message;
+        throw planErr;
+      }
+      var data = deepClone(this.load());
+      var affected = 0;
+      var nameCounts = Object.create(null);
+      data.lists.forEach(function(list) {
+        nameCounts[list.name.toLowerCase()] = (nameCounts[list.name.toLowerCase()] || 0) + 1;
+      });
+
+      function allocUniqueName(base) {
+        var name = base;
+        var i = 2;
+        var key = name.toLowerCase();
+        while (nameCounts[key]) {
+          name = base + ' (' + i + ')';
+          key = name.toLowerCase();
+          i += 1;
+        }
+        nameCounts[key] = 1;
+        return name;
+      }
+
+      plan.rows.forEach(function(row) {
         if (row.action === 'skip') return;
         if (row.action === 'replace' && row.existingId) {
-          Store.updateList(row.existingId, {
-            name: row.list.name,
-            items: row.list.items
-          });
-          created += 1;
+          var idx = -1;
+          for (var i = 0; i < data.lists.length; i++) {
+            if (data.lists[i].id === row.existingId) { idx = i; break; }
+          }
+          if (idx < 0) {
+            var missing = new Error('conflict');
+            missing.code = 'conflict';
+            missing.message = 'A list chosen for replace no longer exists.';
+            throw missing;
+          }
+          var oldKey = data.lists[idx].name.toLowerCase();
+          nameCounts[oldKey] = Math.max(0, (nameCounts[oldKey] || 1) - 1);
+          data.lists[idx].name = String(row.list.name || data.lists[idx].name).trim().slice(0, MAX_NAME_LEN) || data.lists[idx].name;
+          data.lists[idx].items = normalizeItems(row.list.items || []);
+          data.lists[idx].updatedAt = nowIso();
+          data.lists[idx].rev = (data.lists[idx].rev || 1) + 1;
+          nameCounts[data.lists[idx].name.toLowerCase()] = (nameCounts[data.lists[idx].name.toLowerCase()] || 0) + 1;
+          affected += 1;
           return;
         }
-        var name = row.list.name;
-        if (row.action === 'keep_both' && Store.findByName(name).length) {
-          name = uniqueName(name);
+        var name = String(row.list.name || 'Untitled').trim().slice(0, MAX_NAME_LEN) || 'Untitled';
+        if (row.action === 'keep_both' || row.action === 'add') {
+          if (nameCounts[name.toLowerCase()]) name = allocUniqueName(name);
+          else nameCounts[name.toLowerCase()] = 1;
         }
-        Store.createList(name, row.list.items, { toolName: row.list.sourceTool || null });
-        created += 1;
+        data.lists.unshift({
+          id: makeId(),
+          name: name,
+          items: normalizeItems(row.list.items || []),
+          createdAt: nowIso(),
+          updatedAt: nowIso(),
+          lastUsedAt: null,
+          lastUsedTool: null,
+          sourceTool: row.list.sourceTool || null,
+          rev: 1
+        });
+        affected += 1;
       });
-      return created;
+
+      if (data.lists.length > MAX_LISTS) {
+        var over = new Error('limit');
+        over.code = 'limit';
+        over.message = 'Import would exceed the ' + MAX_LISTS + ' list limit.';
+        throw over;
+      }
+      data.updatedAt = nowIso();
+      this.persist(data);
+      return affected;
     },
 
     setPref: function(key, value) {
-      var data = this.load();
+      var data = deepClone(this.load());
       data.prefs = data.prefs || {};
       data.prefs[key] = value;
       data.updatedAt = nowIso();
@@ -483,6 +689,99 @@
       this.persist(emptyStore());
     }
   };
+
+  function validateImportPayload(payload) {
+    if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+      return { ok: false, error: 'invalid_format', message: 'Backup file is not a valid LetsRandomize lists JSON object.' };
+    }
+    if (payload.schema != null && payload.schema !== SCHEMA) {
+      return { ok: false, error: 'unsupported_schema', message: 'Backup schema is not supported by this version.' };
+    }
+    var version = payload.version == null ? 1 : payload.version;
+    if (!isIntegerVersion(version)) {
+      return { ok: false, error: 'invalid_version', message: 'Backup version must be a supported integer.' };
+    }
+    if (version > VERSION) {
+      return { ok: false, error: 'future_version', message: 'This backup is from a newer version. Update the page, then try again.' };
+    }
+    if (version < 1) {
+      return { ok: false, error: 'invalid_version', message: 'Backup version must be a supported integer.' };
+    }
+    if (!Array.isArray(payload.lists)) {
+      return { ok: false, error: 'invalid_format', message: 'Backup file is missing a lists array.' };
+    }
+    if (payload.lists.length > MAX_LISTS) {
+      return { ok: false, error: 'limit', message: 'Backup has more than ' + MAX_LISTS + ' lists. Split it before importing.' };
+    }
+    for (var i = 0; i < payload.lists.length; i++) {
+      var row = payload.lists[i];
+      if (!row || typeof row !== 'object') {
+        return { ok: false, error: 'invalid_format', message: 'Backup contains an invalid list entry.' };
+      }
+      if (!Array.isArray(row.items)) {
+        return { ok: false, error: 'invalid_format', message: 'Each imported list must include an items array.' };
+      }
+      if (row.items.length > MAX_ITEMS) {
+        return { ok: false, error: 'item_limit', message: 'A list in the backup has more than ' + MAX_ITEMS + ' items. Import was cancelled.' };
+      }
+      if (String(row.name == null ? '' : row.name).trim().length > MAX_NAME_LEN) {
+        return { ok: false, error: 'name_limit', message: 'A list name in the backup is longer than ' + MAX_NAME_LEN + ' characters. Import was cancelled.' };
+      }
+    }
+    return { ok: true, version: version, lists: payload.lists };
+  }
+
+  function validateImportPlan(rows, currentLists) {
+    if (!Array.isArray(rows)) {
+      return { ok: false, error: 'invalid_format', message: 'Import plan is invalid.' };
+    }
+    var current = currentLists || [];
+    var byId = Object.create(null);
+    current.forEach(function(list) { byId[list.id] = list; });
+    var replaceTargets = Object.create(null);
+    var addCount = 0;
+    var replaceCount = 0;
+    var normalized = [];
+
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i] || {};
+      var action = row.action || 'add';
+      if (action === 'skip') {
+        normalized.push({ action: 'skip', list: row.list || { name: '', items: [] }, existingId: null });
+        continue;
+      }
+      if (!row.list || !Array.isArray(row.list.items)) {
+        return { ok: false, error: 'invalid_format', message: 'Import row is missing list items.' };
+      }
+      if (row.list.items.length > MAX_ITEMS) {
+        return { ok: false, error: 'item_limit', message: 'Import cancelled: a list exceeds ' + MAX_ITEMS + ' items.' };
+      }
+      if (action === 'replace') {
+        if (!row.existingId || !byId[row.existingId]) {
+          return { ok: false, error: 'conflict', message: 'Import cancelled: replace target is missing.' };
+        }
+        if (replaceTargets[row.existingId]) {
+          return { ok: false, error: 'conflict', message: 'Import cancelled: multiple import rows would replace the same existing list.' };
+        }
+        replaceTargets[row.existingId] = true;
+        replaceCount += 1;
+        normalized.push({ action: 'replace', list: row.list, existingId: row.existingId });
+        continue;
+      }
+      addCount += 1;
+      normalized.push({ action: action === 'keep_both' ? 'keep_both' : 'add', list: row.list, existingId: null });
+    }
+
+    var finalCount = current.length - replaceCount + addCount;
+    if (finalCount > MAX_LISTS) {
+      return {
+        ok: false,
+        error: 'limit',
+        message: 'Import cancelled: result would exceed the ' + MAX_LISTS + ' list limit (' + finalCount + ' lists).'
+      };
+    }
+    return { ok: true, rows: normalized, affected: replaceCount + addCount };
+  }
 
   function defaultName() {
     var n = Store.getLists().length + 1;
@@ -697,7 +996,8 @@
 
     window.addEventListener('storage', function(e) {
       if (e.key !== STORAGE_KEY) return;
-      Store.cache = null;
+      Store.invalidateCache();
+      Store.unsupported = null;
       if (state.source && state.source.id) {
         var latest = Store.getById(state.source.id);
         if (!latest) {
@@ -958,19 +1258,15 @@
         setSource(state, list);
         closeAllPopovers();
         toast('Saved - only in this browser');
-        track('list_saved', {
-          source_tool: state.toolName,
-          list_size_bucket: listSizeBucket(list.items.length),
-          list_count_bucket: listCountBucket(Store.getLists().length),
-          has_duplicates: findDuplicateGroups(list.items).length ? 'yes' : 'no',
-          save_kind: saveKind
-        });
+        emitListSaved(list, { toolName: state.toolName, saveKind: saveKind });
         maybeBackupReminder();
       } catch (err) {
         var reason = (err && err.code) || 'blocked';
-        track('list_save_failed', { tool_name: state.toolName, reason: reason });
+        emitListSaveFailed(state.toolName, reason);
         if (reason === 'quota') toast('Storage is full. Delete a list or export a backup first.', 'error');
         else if (reason === 'limit') toast('List limit reached (30). Delete one to save another.', 'error');
+        else if (reason === 'unsupported_version') toast('Cannot overwrite lists from a newer version. Export the preserved data first.', 'error');
+        else if (reason === 'conflict') toast('Lists changed in another tab. Reload and try again.', 'error');
         else toast("Can't save in this browser right now.", 'error');
       }
     }
@@ -997,15 +1293,9 @@
       });
       setSource(state, list);
       toast('Changes saved to this browser');
-      track('list_saved', {
-        source_tool: state.toolName,
-        list_size_bucket: listSizeBucket(list.items.length),
-        list_count_bucket: listCountBucket(Store.getLists().length),
-        has_duplicates: findDuplicateGroups(list.items).length ? 'yes' : 'no',
-        save_kind: 'update'
-      });
+      emitListSaved(list, { toolName: state.toolName, saveKind: 'update' });
     } catch (err) {
-      track('list_save_failed', { tool_name: state.toolName, reason: (err && err.code) || 'blocked' });
+      emitListSaveFailed(state.toolName, (err && err.code) || 'blocked');
       toast('Could not save changes.', 'error');
     }
   }
@@ -1103,11 +1393,7 @@
     setSource(state, list);
     toast('Loaded "' + list.name + '"');
     if (opts && opts.track) {
-      track('list_loaded', {
-        source_tool: list.sourceTool || list.lastUsedTool || 'unknown',
-        target_tool: state.toolName,
-        list_size_bucket: listSizeBucket(list.items.length)
-      });
+      emitListLoaded(list, state.toolName);
       if (list.sourceTool && list.sourceTool !== state.toolName) {
         track('list_cross_tool_load', {
           source_tool: list.sourceTool,
@@ -1115,15 +1401,7 @@
           list_size_bucket: listSizeBucket(list.items.length)
         });
       }
-      try {
-        var firstSeen = localStorage.getItem('lr_first_seen_at');
-        if (firstSeen && (Date.now() - Date.parse(firstSeen)) > 12 * 3600 * 1000) {
-          track('list_return_visit', {
-            target_tool: state.toolName,
-            list_size_bucket: listSizeBucket(list.items.length)
-          });
-        }
-      } catch (e) {}
+      maybeEmitReturnVisit(state.toolName, list);
     }
     if (state.onSourceChange) state.onSourceChange();
     state.textarea.dispatchEvent(new Event('input', { bubbles: true }));
@@ -1151,6 +1429,55 @@
     } catch (e) {}
   }
 
+  /* Analytics helpers — enum/bucket params only; never pass names, items, or ids. */
+  function emitListSaved(list, meta) {
+    track('list_saved', {
+      tool_name: meta.toolName,
+      list_size_bucket: listSizeBucket(list.items.length),
+      list_count_bucket: listCountBucket(Store.getLists().length),
+      has_duplicates: findDuplicateGroups(list.items).length ? 'yes' : 'no',
+      save_kind: meta.saveKind || 'new'
+    });
+  }
+
+  function emitListSaveFailed(toolName, reason) {
+    track('list_save_failed', {
+      tool_name: toolName,
+      reason: reason || 'blocked'
+    });
+  }
+
+  function emitListDeleted(toolName) {
+    track('list_deleted', {
+      tool_name: toolName,
+      list_count_bucket: listCountBucket(Store.getLists().length)
+    });
+  }
+
+  function emitListLoaded(list, toolName) {
+    track('list_loaded', {
+      tool_name: toolName,
+      source_tool: list.sourceTool || list.lastUsedTool || 'unknown',
+      target_tool: toolName,
+      list_size_bucket: listSizeBucket(list.items.length)
+    });
+  }
+
+  function maybeEmitReturnVisit(toolName, list) {
+    try {
+      var firstSeen = localStorage.getItem('lr_first_seen_at');
+      if (!firstSeen) return;
+      if ((Date.now() - Date.parse(firstSeen)) <= RETURN_VISIT_MS) return;
+      var dayKey = 'lr_list_return_visit_' + new Date().toISOString().slice(0, 10);
+      if (localStorage.getItem(dayKey)) return;
+      localStorage.setItem(dayKey, '1');
+      track('list_return_visit', {
+        tool_name: toolName,
+        list_size_bucket: listSizeBucket(list.items.length)
+      });
+    } catch (e) {}
+  }
+
   function maybeBackupReminder() {
     var data = Store.load();
     var lists = data.lists || [];
@@ -1171,13 +1498,18 @@
   function openEditor(state, listId) {
     closeOverlay();
     var list = listId ? Store.getById(listId) : null;
+    var isNew = !list;
     var overlay = document.createElement('div');
     overlay.className = 'lr-lists-overlay';
     overlay.innerHTML =
       '<div class="lr-lists-modal" role="dialog" aria-modal="true" aria-label="Edit list">' +
         '<div class="lr-lists-modal-header">' +
           '<div><h3>' + (list ? 'Edit list' : 'New list') + '</h3>' +
-          '<p class="lr-lists-meta">Changes save automatically to this browser.</p></div>' +
+          '<p class="lr-lists-meta">' +
+            (list
+              ? 'Edit below, then click Save list. Closing without saving leaves the stored list unchanged.'
+              : 'Draft only — nothing is stored until you click Save list. Cancel/Close discards this draft.') +
+          '</p></div>' +
           '<button type="button" class="lr-lists-btn" data-act="close">Close</button>' +
         '</div>' +
         '<div class="lr-lists-modal-body">' +
@@ -1193,6 +1525,7 @@
           '</div>' +
           '<div>' +
             '<button type="button" class="lr-lists-btn" data-act="close-2">Close</button> ' +
+            '<button type="button" class="lr-lists-btn lr-lists-btn-primary" data-act="save">Save list</button> ' +
             '<button type="button" class="lr-lists-btn lr-lists-btn-primary" data-act="use">Use in ' + escapeHtml(toolLabel(state.toolName)) + '</button>' +
           '</div>' +
         '</div>' +
@@ -1204,37 +1537,94 @@
     var currentId = list ? list.id : null;
     var tip = overlay.querySelector('.tip');
     var dupHost = overlay.querySelector('.lr-lists-dup');
+    var dirty = false;
+    var baseline = JSON.stringify({
+      name: nameInput.value.trim(),
+      items: parseTextarea(itemsInput.value)
+    });
 
-    function autosave() {
-      var name = nameInput.value.trim() || 'Untitled';
-      var items = parseTextarea(itemsInput.value);
-      renderDup(items);
-      tip.textContent = 'Tip: first names or initials are enough. ' + items.length + ' entries' + (currentId ? ' - saved just now' : '');
-      try {
-        if (!currentId) {
-          if (!items.length) return;
-          var created = Store.createList(name, items, { toolName: state.toolName });
-          currentId = created.id;
-          track('list_saved', {
-            source_tool: state.toolName,
-            list_size_bucket: listSizeBucket(items.length),
-            list_count_bucket: listCountBucket(Store.getLists().length),
-            has_duplicates: findDuplicateGroups(items).length ? 'yes' : 'no',
-            save_kind: 'new'
-          });
-        } else {
-          Store.updateList(currentId, { name: name, items: items });
-        }
-      } catch (err) {
-        track('list_save_failed', { tool_name: state.toolName, reason: (err && err.code) || 'blocked' });
-        toast('Could not save list.', 'error');
+    function currentDraft() {
+      return {
+        name: nameInput.value.trim() || 'Untitled',
+        items: parseTextarea(itemsInput.value)
+      };
+    }
+
+    function updateSaveState() {
+      var draft = currentDraft();
+      renderDup(draft.items);
+      if (!currentId) {
+        tip.textContent = dirty
+          ? ('Unsaved draft · ' + draft.items.length + ' entries — click Save list to store it.')
+          : ('Not saved yet · ' + draft.items.length + ' entries. Closing now leaves no list behind.');
+        return;
       }
+      tip.textContent = dirty
+        ? ('Unsaved changes · ' + draft.items.length + ' entries — Save list to update the stored copy.')
+        : ('All changes saved · ' + draft.items.length + ' entries.');
+    }
+
+    function markDirty() {
+      var draft = currentDraft();
+      dirty = JSON.stringify({ name: draft.name, items: draft.items }) !== baseline;
+      updateSaveState();
+    }
+
+    function saveNow() {
+      var draft = currentDraft();
+      if (!draft.items.length) {
+        toast('Add at least one item before saving.');
+        return false;
+      }
+      try {
+        requestPersist();
+        var saved;
+        var saveKind;
+        if (!currentId) {
+          saved = Store.createList(draft.name, draft.items, { toolName: state.toolName });
+          currentId = saved.id;
+          saveKind = 'new';
+          isNew = false;
+        } else {
+          saved = Store.updateList(currentId, { name: draft.name, items: draft.items });
+          saveKind = 'update';
+        }
+        baseline = JSON.stringify({ name: saved.name, items: saved.items });
+        dirty = false;
+        nameInput.value = saved.name;
+        itemsInput.value = saved.items.join('\n');
+        updateSaveState();
+        emitListSaved(saved, { toolName: state.toolName, saveKind: saveKind });
+        toast(saveKind === 'new' ? 'List saved in this browser' : 'Changes saved to this browser');
+        return true;
+      } catch (err) {
+        var reason = (err && err.code) || 'blocked';
+        emitListSaveFailed(state.toolName, reason);
+        if (reason === 'quota') toast('Storage is full. Delete a list or export a backup first.', 'error');
+        else if (reason === 'limit') toast('List limit reached (30). Delete one to save another.', 'error');
+        else if (reason === 'unsupported_version') toast('Cannot overwrite lists from a newer version.', 'error');
+        else if (reason === 'conflict') toast('Lists changed in another tab. Reload and try again.', 'error');
+        else toast('Could not save list.', 'error');
+        return false;
+      }
+    }
+
+    function requestClose() {
+      if (dirty) {
+        if (!window.confirm(currentId
+          ? 'Discard unsaved changes to this list?'
+          : 'Discard this unsaved new list? Nothing has been stored yet.')) {
+          return;
+        }
+      }
+      closeOverlay();
     }
 
     function renderDup(items) {
       var groups = findDuplicateGroups(items);
       if (!groups.length) {
-        dupHost.innerHTML = '';
+        dupHost.textContent = '';
+        while (dupHost.firstChild) dupHost.removeChild(dupHost.firstChild);
         return;
       }
       var first = groups[0];
@@ -1253,7 +1643,7 @@
       });
       dupHost.querySelector('[data-dup="rename"]').addEventListener('click', function() {
         var next = items.slice();
-        var seen = {};
+        var seen = Object.create(null);
         for (var i = 0; i < next.length; i++) {
           var val = next[i];
           if (!seen[val]) { seen[val] = 1; continue; }
@@ -1261,10 +1651,10 @@
           next[i] = val + ' (' + seen[val] + ')';
         }
         itemsInput.value = next.join('\n');
-        autosave();
+        markDirty();
       });
       dupHost.querySelector('[data-dup="remove"]').addEventListener('click', function() {
-        var seen = {};
+        var seen = Object.create(null);
         var next = [];
         items.forEach(function(item) {
           if (seen[item]) return;
@@ -1272,28 +1662,28 @@
           next.push(item);
         });
         itemsInput.value = next.join('\n');
-        autosave();
+        markDirty();
       });
     }
 
-    var saveTimer = null;
-    function queueSave() {
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(autosave, 350);
-    }
-    nameInput.addEventListener('input', queueSave);
-    itemsInput.addEventListener('input', queueSave);
-    autosave();
+    nameInput.addEventListener('input', markDirty);
+    itemsInput.addEventListener('input', markDirty);
+    updateSaveState();
 
     overlay.addEventListener('click', function(e) {
-      if (e.target === overlay) closeOverlay();
+      if (e.target === overlay) requestClose();
     });
     overlay.querySelectorAll('[data-act="close"], [data-act="close-2"]').forEach(function(btn) {
-      btn.addEventListener('click', closeOverlay);
+      btn.addEventListener('click', requestClose);
+    });
+    overlay.querySelector('[data-act="save"]').addEventListener('click', function() {
+      saveNow();
     });
     var useBtn = overlay.querySelector('[data-act="use"]');
     useBtn.addEventListener('click', function() {
-      autosave();
+      if (dirty || !currentId) {
+        if (!saveNow()) return;
+      }
       var latest = Store.getById(currentId);
       if (latest) loadListIntoTool(state, latest, { track: true });
       closeOverlay();
@@ -1301,26 +1691,34 @@
     var dupBtn = overlay.querySelector('[data-act="duplicate"]');
     if (dupBtn) {
       dupBtn.addEventListener('click', function() {
-        autosave();
-        var copy = Store.duplicateList(currentId);
-        if (copy) {
-          toast('Duplicated');
-          closeOverlay();
-          openEditor(state, copy.id);
+        if (dirty && !saveNow()) return;
+        if (!currentId) return;
+        try {
+          var copy = Store.duplicateList(currentId);
+          if (copy) {
+            toast('Duplicated');
+            closeOverlay();
+            openEditor(state, copy.id);
+          }
+        } catch (err) {
+          emitListSaveFailed(state.toolName, (err && err.code) || 'blocked');
+          toast('Could not duplicate list.', 'error');
         }
       });
     }
     var delBtn = overlay.querySelector('[data-act="delete"]');
     if (delBtn) {
       delBtn.addEventListener('click', function() {
+        if (!currentId) return;
         if (!window.confirm('Delete this list from this browser? This cannot be undone.')) return;
-        Store.deleteList(currentId);
-        track('list_deleted', {
-          tool_name: state.toolName,
-          list_count_bucket: listCountBucket(Store.getLists().length)
-        });
-        toast('List deleted');
-        closeOverlay();
+        try {
+          Store.deleteList(currentId);
+          emitListDeleted(state.toolName);
+          toast('List deleted');
+          closeOverlay();
+        } catch (err) {
+          toast('Could not delete list.', 'error');
+        }
       });
     }
     var exportLink = overlay.querySelector('[data-lr-export]');
@@ -1432,22 +1830,34 @@
     }
 
     function renderBackup() {
+      var preserved = Store.getPreservedRaw();
+      var locked = !!Store.unsupported;
       body.innerHTML =
+        (locked
+          ? '<div class="lr-lists-alert">Local data looks like a newer My Lists version. It was kept untouched and writes are blocked so this older page cannot overwrite it. Download the preserved copy, then update the page.</div>'
+          : '') +
         '<h4 style="margin:0 0 0.55rem;">Export</h4>' +
         '<div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:1rem;">' +
           '<button type="button" class="lr-lists-btn lr-lists-btn-primary" data-act="export-all"> Backup everything (.json)</button>' +
           '<button type="button" class="lr-lists-btn" data-act="copy-one">Copy one list as text</button>' +
+          (preserved ? '<button type="button" class="lr-lists-btn" data-act="export-preserved">Download preserved data</button>' : '') +
         '</div>' +
         '<h4 style="margin:0 0 0.55rem;">Import</h4>' +
         '<div class="lr-lists-dropzone" data-drop>Drop a LetsRandomize backup (.json) or .txt here - or <a href="#" data-act="choose">choose a file</a>.</div>' +
         '<input type="file" accept=".json,.txt,text/plain,application/json" hidden data-file>' +
         '<div data-import-preview></div>' +
-        '<p class="lr-lists-privacy" style="margin-top:0.85rem;">Files are read on this device and never uploaded.</p>' +
+        '<p class="lr-lists-privacy" style="margin-top:0.85rem;">Files are read on this device and never uploaded. Max import size: ' + Math.round(MAX_IMPORT_BYTES / (1024 * 1024)) + ' MB.</p>' +
         '<div style="margin-top:1rem;"><button type="button" class="lr-lists-btn lr-lists-btn-danger" data-act="delete-all">Delete all lists on this device...</button></div>';
 
       body.querySelector('[data-act="export-all"]').addEventListener('click', function() {
         downloadBackup();
       });
+      var preservedBtn = body.querySelector('[data-act="export-preserved"]');
+      if (preservedBtn) {
+        preservedBtn.addEventListener('click', function() {
+          downloadPreservedData();
+        });
+      }
       body.querySelector('[data-act="copy-one"]').addEventListener('click', function() {
         var lists = Store.getLists();
         if (!lists.length) { toast('No lists to copy.'); return; }
@@ -1481,10 +1891,18 @@
         }
       });
       body.querySelector('[data-act="delete-all"]').addEventListener('click', function() {
+        if (Store.unsupported) {
+          toast('Cannot delete while newer-version data is locked. Download the preserved copy instead.', 'error');
+          return;
+        }
         if (!window.confirm('Delete ALL saved lists on this device? Export a backup first if you need them.')) return;
-        Store.clearAll();
-        toast('All lists deleted from this browser');
-        setTab('lists');
+        try {
+          Store.clearAll();
+          toast('All lists deleted from this browser');
+          setTab('lists');
+        } catch (err) {
+          toast('Could not delete lists.', 'error');
+        }
       });
     }
 
@@ -1569,30 +1987,50 @@
     });
     menu.querySelector('[data-act="delete"]').addEventListener('click', function() {
       if (!window.confirm('Delete this list from this browser?')) return;
-      Store.deleteList(id);
-      track('list_deleted', {
-        tool_name: state.toolName,
-        list_count_bucket: listCountBucket(Store.getLists().length)
-      });
-      toast('List deleted');
-      closeAllPopovers();
-      openManager(state, 'lists');
+      try {
+        Store.deleteList(id);
+        emitListDeleted(state.toolName);
+        toast('List deleted');
+        closeAllPopovers();
+        openManager(state, 'lists');
+      } catch (err) {
+        toast('Could not delete list.', 'error');
+      }
     });
   }
 
   function downloadBackup() {
-    if (!Store.getLists().length) {
-      toast('No lists to export.');
+    try {
+      if (!Store.getLists().length) {
+        toast('No lists to export.');
+        return;
+      }
+      if (!window.confirm('The download contains your list names and entries as plain text. Continue?')) return;
+      var payload = Store.exportJSON();
+      downloadText('letsrandomize-lists-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(payload, null, 2));
+      track('lists_exported', {
+        list_count_bucket: listCountBucket(payload.lists.length),
+        tool_name: 'my_lists'
+      });
+      toast('Backup downloaded');
+    } catch (err) {
+      var reason = (err && err.code) || 'blocked';
+      if (reason === 'unsupported_version') {
+        toast('Cannot prepare a normal export while newer-version data is locked. Use “Download preserved data” instead.', 'error');
+      } else {
+        toast('Could not export lists right now. Try again or copy lists manually.', 'error');
+      }
+    }
+  }
+
+  function downloadPreservedData() {
+    var raw = Store.getPreservedRaw();
+    if (!raw) {
+      toast('No preserved backup copy was found in this browser.', 'error');
       return;
     }
-    if (!window.confirm('The download contains your list names and entries as plain text. Continue?')) return;
-    var payload = Store.exportJSON();
-    downloadText('letsrandomize-lists-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(payload, null, 2));
-    track('lists_exported', {
-      list_count_bucket: listCountBucket(payload.lists.length),
-      tool_name: 'my_lists'
-    });
-    toast('Backup downloaded');
+    downloadText('letsrandomize-lists-preserved-' + new Date().toISOString().slice(0, 10) + '.json', raw);
+    toast('Preserved data downloaded');
   }
 
   function downloadText(filename, text) {
@@ -1609,81 +2047,223 @@
     }, 0);
   }
 
+  function importFailureMessage(err) {
+    var code = (err && err.code) || '';
+    if (err && err.message && /cancelled|exceed|Backup|version|schema|items|name|replace|target|valid/i.test(err.message)) {
+      return err.message;
+    }
+    if (code === 'future_version') return 'This backup is from a newer version. Update the page, then try again.';
+    if (code === 'invalid_version') return 'Backup version must be a supported integer.';
+    if (code === 'unsupported_schema') return 'Backup schema is not supported by this version.';
+    if (code === 'limit') return 'Import cancelled: list limit of ' + MAX_LISTS + ' would be exceeded.';
+    if (code === 'item_limit') return 'Import cancelled: a list exceeds ' + MAX_ITEMS + ' items.';
+    if (code === 'quota') return 'Import failed: browser storage is full.';
+    if (code === 'conflict') return 'Import cancelled due to a conflict. Review replace choices and try again.';
+    if (code === 'unsupported_version') return 'Cannot import while newer-version local data is locked. Export preserved data first.';
+    if (code === 'file_too_large') return 'Import cancelled: file is larger than ' + Math.round(MAX_IMPORT_BYTES / (1024 * 1024)) + ' MB.';
+    return 'Could not import that backup file.';
+  }
+
   function handleImportFile(file, previewHost, state) {
+    if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      toast(importFailureMessage({ code: 'file_too_large' }), 'error');
+      track('lists_imported', { list_count_bucket: '1', import_result: 'file_too_large' });
+      previewHost.textContent = '';
+      return;
+    }
     var reader = new FileReader();
+    reader.onerror = function() {
+      toast('Could not read that backup file.', 'error');
+      track('lists_imported', { list_count_bucket: '1', import_result: 'invalid' });
+    };
     reader.onload = function() {
       var text = String(reader.result || '');
       try {
         if (/\.txt$/i.test(file.name) || (!/^\s*\{/.test(text) && text.indexOf('\n') !== -1)) {
           var items = parseTextarea(text);
-          previewHost.innerHTML =
-            '<div class="lr-lists-import-preview"><div class="lr-lists-import-row">' +
-            '<div><strong>Text file</strong><div class="lr-lists-meta">' + items.length + ' entries - will create one list</div></div>' +
-            '<button type="button" class="lr-lists-btn lr-lists-btn-primary" data-act="import-text">Import</button></div></div>';
-          previewHost.querySelector('[data-act="import-text"]').addEventListener('click', function() {
-            var list = Store.createList(file.name.replace(/\.txt$/i, '') || suggestName(items), items, { toolName: state.toolName });
-            track('lists_imported', { list_count_bucket: '1', import_result: 'ok' });
-            toast('Imported 1 list');
-            loadListIntoTool(state, list, { track: true });
-            closeOverlay();
+          if (!items.length) {
+            toast('That text file has no importable entries.', 'error');
+            track('lists_imported', { list_count_bucket: '1', import_result: 'invalid' });
+            return;
+          }
+          if (Store.getLists().length >= MAX_LISTS) {
+            toast(importFailureMessage({ code: 'limit' }), 'error');
+            track('lists_imported', { list_count_bucket: '1', import_result: 'limit' });
+            return;
+          }
+          while (previewHost.firstChild) previewHost.removeChild(previewHost.firstChild);
+          var textPreview = document.createElement('div');
+          textPreview.className = 'lr-lists-import-preview';
+          var textRow = document.createElement('div');
+          textRow.className = 'lr-lists-import-row';
+          var textInfo = document.createElement('div');
+          var textTitle = document.createElement('strong');
+          textTitle.textContent = 'Text file';
+          var textMeta = document.createElement('div');
+          textMeta.className = 'lr-lists-meta';
+          textMeta.textContent = items.length + ' entries - will create one list';
+          textInfo.appendChild(textTitle);
+          textInfo.appendChild(textMeta);
+          var textBtn = document.createElement('button');
+          textBtn.type = 'button';
+          textBtn.className = 'lr-lists-btn lr-lists-btn-primary';
+          textBtn.setAttribute('data-act', 'import-text');
+          textBtn.textContent = 'Import';
+          textRow.appendChild(textInfo);
+          textRow.appendChild(textBtn);
+          textPreview.appendChild(textRow);
+          previewHost.appendChild(textPreview);
+          textBtn.addEventListener('click', function() {
+            try {
+              var list = Store.createList(file.name.replace(/\.txt$/i, '') || suggestName(items), items, { toolName: state.toolName });
+              track('lists_imported', { list_count_bucket: '1', import_result: 'ok' });
+              toast('Imported 1 list');
+              loadListIntoTool(state, list, { track: true });
+              closeOverlay();
+            } catch (importErr) {
+              toast(importFailureMessage(importErr), 'error');
+              track('lists_imported', {
+                list_count_bucket: '1',
+                import_result: (importErr && importErr.code) || 'failed'
+              });
+            }
           });
           return;
         }
-        var payload = JSON.parse(text);
-        if (payload.version > VERSION) {
-          toast('This backup is from a newer version. Update the page, then try again.', 'error');
-          track('lists_imported', { list_count_bucket: '1', import_result: 'future_version' });
+        var payload;
+        try {
+          payload = JSON.parse(text);
+        } catch (parseErr) {
+          toast('Could not read that backup file.', 'error');
+          track('lists_imported', { list_count_bucket: '1', import_result: 'invalid' });
           return;
         }
         var rows = Store.previewImport(payload);
-        previewHost.innerHTML =
-          '<div class="lr-lists-meta" style="margin:0.5rem 0;">Backup format v' + (payload.version || 1) + ' - ' + rows.length + ' lists - nothing changes until you confirm</div>' +
-          '<div class="lr-lists-import-preview">' +
-          rows.map(function(row, idx) {
-            return '<div class="lr-lists-import-row" data-idx="' + idx + '">' +
-              '<div><strong>' + escapeHtml(row.list.name) + '</strong>' +
-              '<div class="lr-lists-meta">' + row.list.items.length + ' items' +
-              (row.status === 'duplicate' ? ' - a list with this name already exists' : ' - <span class="lr-lists-badge">new</span>') +
-              '</div></div>' +
-              (row.status === 'duplicate'
-                ? '<select data-action><option value="keep_both">Keep both</option><option value="replace">Replace</option><option value="skip">Skip</option></select>'
-                : '<span class="lr-lists-badge">add</span><input type="hidden" data-action-value value="add">') +
-              '</div>';
-          }).join('') +
-          '</div>' +
-          '<div style="margin-top:0.75rem;display:flex;gap:0.5rem;justify-content:flex-end;">' +
-            '<button type="button" class="lr-lists-btn" data-act="cancel-import">Cancel</button>' +
-            '<button type="button" class="lr-lists-btn lr-lists-btn-primary" data-act="confirm-import">Import ' + rows.length + ' lists</button>' +
-          '</div>';
+        var versionLabel = String(payload.version == null ? 1 : payload.version);
+        while (previewHost.firstChild) previewHost.removeChild(previewHost.firstChild);
 
-        previewHost.querySelector('[data-act="cancel-import"]').addEventListener('click', function() {
-          previewHost.innerHTML = '';
+        var meta = document.createElement('div');
+        meta.className = 'lr-lists-meta';
+        meta.style.margin = '0.5rem 0';
+        meta.textContent = 'Backup format v' + versionLabel + ' - ' + rows.length + ' lists - nothing changes until you confirm';
+        previewHost.appendChild(meta);
+
+        var preview = document.createElement('div');
+        preview.className = 'lr-lists-import-preview';
+        rows.forEach(function(row, idx) {
+          var rowEl = document.createElement('div');
+          rowEl.className = 'lr-lists-import-row';
+          rowEl.setAttribute('data-idx', String(idx));
+          var info = document.createElement('div');
+          var title = document.createElement('strong');
+          title.textContent = row.list.name;
+          var details = document.createElement('div');
+          details.className = 'lr-lists-meta';
+          details.textContent = row.list.items.length + ' items' +
+            (row.status === 'duplicate' ? ' - a list with this name already exists' : ' - new');
+          info.appendChild(title);
+          info.appendChild(details);
+          rowEl.appendChild(info);
+          if (row.status === 'duplicate') {
+            var select = document.createElement('select');
+            select.setAttribute('data-action', '1');
+            [['keep_both', 'Keep both'], ['replace', 'Replace'], ['skip', 'Skip']].forEach(function(opt) {
+              var option = document.createElement('option');
+              option.value = opt[0];
+              option.textContent = opt[1];
+              select.appendChild(option);
+            });
+            rowEl.appendChild(select);
+          } else {
+            var badge = document.createElement('span');
+            badge.className = 'lr-lists-badge';
+            badge.textContent = 'add';
+            var hidden = document.createElement('input');
+            hidden.type = 'hidden';
+            hidden.setAttribute('data-action-value', '1');
+            hidden.value = 'add';
+            rowEl.appendChild(badge);
+            rowEl.appendChild(hidden);
+          }
+          preview.appendChild(rowEl);
         });
-        previewHost.querySelector('[data-act="confirm-import"]').addEventListener('click', function() {
-          var prepared = rows.map(function(row, idx) {
-            var el = previewHost.querySelector('.lr-lists-import-row[data-idx="' + idx + '"]');
-            var select = el.querySelector('select[data-action]');
-            var hidden = el.querySelector('[data-action-value]');
-            var action = select ? select.value : (hidden ? hidden.value : 'add');
-            var existing = Store.findByName(row.list.name)[0];
-            return {
-              list: row.list,
-              action: action,
-              existingId: existing ? existing.id : null
-            };
-          });
-          var count = Store.applyImport(prepared);
-          track('lists_imported', {
-            list_count_bucket: listCountBucket(count),
-            import_result: 'ok'
-          });
-          toast('Imported ' + count + ' lists');
-          closeOverlay();
-          openManager(state, 'lists');
+        previewHost.appendChild(preview);
+
+        var actions = document.createElement('div');
+        actions.style.marginTop = '0.75rem';
+        actions.style.display = 'flex';
+        actions.style.gap = '0.5rem';
+        actions.style.justifyContent = 'flex-end';
+        var cancelBtn = document.createElement('button');
+        cancelBtn.type = 'button';
+        cancelBtn.className = 'lr-lists-btn';
+        cancelBtn.setAttribute('data-act', 'cancel-import');
+        cancelBtn.textContent = 'Cancel';
+        var confirmBtn = document.createElement('button');
+        confirmBtn.type = 'button';
+        confirmBtn.className = 'lr-lists-btn lr-lists-btn-primary';
+        confirmBtn.setAttribute('data-act', 'confirm-import');
+        confirmBtn.textContent = 'Import ' + rows.length + ' lists';
+        actions.appendChild(cancelBtn);
+        actions.appendChild(confirmBtn);
+        previewHost.appendChild(actions);
+
+        cancelBtn.addEventListener('click', function() {
+          while (previewHost.firstChild) previewHost.removeChild(previewHost.firstChild);
+        });
+        confirmBtn.addEventListener('click', function() {
+          try {
+            var replaceClaimed = Object.create(null);
+            var prepared = rows.map(function(row, idx) {
+              var el = preview.querySelector('.lr-lists-import-row[data-idx="' + idx + '"]');
+              var select = el.querySelector('select[data-action]');
+              var hidden = el.querySelector('[data-action-value]');
+              var action = select ? select.value : (hidden ? hidden.value : 'add');
+              var existingId = row.existingId || null;
+              if (action === 'replace') {
+                if (!existingId) {
+                  var noTarget = new Error('conflict');
+                  noTarget.code = 'conflict';
+                  noTarget.message = 'Import cancelled: replace target is missing.';
+                  throw noTarget;
+                }
+                if (replaceClaimed[existingId]) {
+                  var dupReplace = new Error('conflict');
+                  dupReplace.code = 'conflict';
+                  dupReplace.message = 'Import cancelled: multiple import rows would replace the same existing list.';
+                  throw dupReplace;
+                }
+                replaceClaimed[existingId] = true;
+              }
+              return {
+                list: row.list,
+                action: action,
+                existingId: existingId
+              };
+            });
+            var count = Store.applyImport(prepared);
+            track('lists_imported', {
+              list_count_bucket: listCountBucket(count),
+              import_result: 'ok'
+            });
+            toast('Imported ' + count + ' lists');
+            closeOverlay();
+            openManager(state, 'lists');
+          } catch (confirmErr) {
+            toast(importFailureMessage(confirmErr), 'error');
+            track('lists_imported', {
+              list_count_bucket: '1',
+              import_result: (confirmErr && confirmErr.code) || 'failed'
+            });
+          }
         });
       } catch (err) {
-        toast('Could not read that backup file.', 'error');
-        track('lists_imported', { list_count_bucket: '1', import_result: 'invalid' });
+        toast(importFailureMessage(err), 'error');
+        track('lists_imported', {
+          list_count_bucket: '1',
+          import_result: (err && err.code) || 'invalid'
+        });
       }
     };
     reader.readAsText(file);
@@ -1713,11 +2293,21 @@
     SCHEMA: SCHEMA,
     VERSION: VERSION,
     STORAGE_KEY: STORAGE_KEY,
+    BACKUP_KEY: BACKUP_KEY,
+    MAX_LISTS: MAX_LISTS,
+    MAX_ITEMS: MAX_ITEMS,
+    MAX_IMPORT_BYTES: MAX_IMPORT_BYTES,
     store: Store,
     parseTextarea: parseTextarea,
     findDuplicateGroups: findDuplicateGroups,
     listSizeBucket: listSizeBucket,
     listCountBucket: listCountBucket,
+    validateImportPayload: validateImportPayload,
+    validateImportPlan: validateImportPlan,
+    emitListSaved: emitListSaved,
+    emitListSaveFailed: emitListSaveFailed,
+    emitListDeleted: emitListDeleted,
+    emitListLoaded: emitListLoaded,
     mount: mount,
     emptyStore: emptyStore
   };
