@@ -22,8 +22,11 @@ const report = {
     hits: [],
     hashLeaks: [],
     duplicateLoads: false,
+    blockedGa: [],
     blockedCollect: [],
+    blockedScript: [],
     unblockedCollect: [],
+    unblockedScript: [],
     measurementId: 'G-M7ZMBBB3WB'
   },
   seo: {},
@@ -33,43 +36,71 @@ const report = {
 };
 
 const GA_COLLECT_RE = /google-analytics\.com\/(?:g\/)?collect|analytics\.google\.com\/(?:g\/)?collect/;
+const GA_SCRIPT_RE = /googletagmanager\.com\/gtag\/js|google-analytics\.com\/analytics\.js/;
 const GA_ANY_RE = /google-analytics\.com|googletagmanager\.com|analytics\.google\.com/;
+
+function isGaCollect(url) {
+  return GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url);
+}
+function isGaScript(url) {
+  return GA_SCRIPT_RE.test(url);
+}
 
 /**
  * Firewall GA4/GTM so tests never reach production G-M7ZMBBB3WB.
  * mode:
- *   - 'abort' (default): abort requests; finished collect hits are real leaks → unblockedCollect
- *   - 'fulfill-as-unblocked': fulfill locally (still never hits Google) and record as unblocked,
- *     used only to prove the zero-leak assertion can fail
+ *   - 'abort' (default): abort all GA hosts; record blocked script+collect.
+ *     Any requestfinished collect/script is a real leak → unblocked*.
+ *   - 'fulfill-requestfinished-probe': fulfill locally WITHOUT recording in the
+ *     route handler; only requestfinished records unblocked* — proves that path.
  */
 async function installGaFirewall(contextOrPage, bucket, opts = {}) {
   const mode = opts.mode || 'abort';
+  if (!bucket.blockedGa) bucket.blockedGa = [];
+  if (!bucket.blockedScript) bucket.blockedScript = [];
+  if (!bucket.unblockedScript) bucket.unblockedScript = [];
+
   await contextOrPage.route(GA_ANY_RE, async (route) => {
     const url = route.request().url();
-    const isCollect = GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url);
+    const collect = isGaCollect(url);
+    const script = isGaScript(url);
     if (mode === 'abort') {
-      if (isCollect) {
+      bucket.blockedGa.push(url);
+      report.ga4.blockedGa.push(url);
+      if (collect) {
         bucket.blockedCollect.push(url);
         report.ga4.blockedCollect.push(url);
+      }
+      if (script) {
+        bucket.blockedScript.push(url);
+        report.ga4.blockedScript.push(url);
       }
       await route.abort();
       return;
     }
-    // Controlled positive probe: respond locally — nothing leaves the machine to Google.
-    if (isCollect) {
-      bucket.unblockedCollect.push(url);
-      report.ga4.unblockedCollect.push(url);
+    // Local fulfill only — never route.continue to Google. Do not record here;
+    // requestfinished must be what marks unblocked for this probe mode.
+    if (script) {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/javascript',
+        body: 'window.dataLayer=window.dataLayer||[];window.gtag=window.gtag||function(){window.dataLayer.push(arguments);};'
+      });
+      return;
     }
     await route.fulfill({ status: 204, body: '' });
   });
 
-  // requestfinished on a GA collect URL means the request was not aborted (leak or fulfill probe).
   const onFinished = (req) => {
     const url = req.url();
-    if (!(GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url))) return;
-    if (mode === 'abort') {
+    if (!GA_ANY_RE.test(url)) return;
+    if (isGaCollect(url)) {
       bucket.unblockedCollect.push(url);
       report.ga4.unblockedCollect.push(url);
+    }
+    if (isGaScript(url)) {
+      bucket.unblockedScript.push(url);
+      report.ga4.unblockedScript.push(url);
     }
   };
   if (typeof contextOrPage.on === 'function') {
@@ -188,7 +219,14 @@ function attachGaCapture(page, bucket) {
 }
 
 function newGaBucket() {
-  return { hits: [], blockedCollect: [], unblockedCollect: [] };
+  return {
+    hits: [],
+    blockedGa: [],
+    blockedCollect: [],
+    blockedScript: [],
+    unblockedCollect: [],
+    unblockedScript: []
+  };
 }
 
 async function seoSnapshot(page) {
@@ -709,6 +747,48 @@ async function main() {
     await epage.screenshot({ path: path.join(shotDir, 'desktop-exit-normal.png'), fullPage: false });
     await exitCtx.close();
 
+    // Mid-game hash clear must cancel flash/input timers (no residual "Your turn!")
+    {
+      const midCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+      const midPage = await midCtx.newPage();
+      const midGa = newGaBucket();
+      await installGaFirewall(midCtx, midGa);
+      await midPage.goto(base + '/tools/memory-test/' + hash, { waitUntil: 'domcontentloaded' });
+      await midPage.waitForSelector('#challengeBanner.is-visible');
+      await safeClick(midPage, '.mem-start-area');
+      await midPage.waitForFunction(
+        () => /Watch the pattern|Your turn/i.test((document.getElementById('statusText') || {}).textContent || ''),
+        null,
+        { timeout: 15000 }
+      );
+      await midPage.evaluate(() => { location.hash = ''; });
+      await midPage.waitForFunction(
+        () => {
+          const start = (document.querySelector('.mem-start-title') || {}).textContent || '';
+          const banner = document.getElementById('challengeBanner');
+          return /Click to Start/i.test(start) && banner && !banner.classList.contains('is-visible');
+        },
+        null,
+        { timeout: 5000 }
+      );
+      await midPage.waitForTimeout(3500);
+      const residual = await midPage.evaluate(() => ({
+        status: (document.getElementById('statusText') || {}).textContent || '',
+        start: (document.querySelector('.mem-start-title') || {}).textContent || '',
+        hasGrid: !!document.querySelector('.mem-grid'),
+        hasStart: !!document.querySelector('.mem-start-area')
+      }));
+      record(
+        'hash-clear-midgame-no-residual-turn',
+        residual.hasStart &&
+          !residual.hasGrid &&
+          /Click to start/i.test(residual.status) &&
+          !/Your turn/i.test(residual.status),
+        JSON.stringify(residual)
+      );
+      await midCtx.close();
+    }
+
     // Malformed hash — seed sessionStorage via same-origin navigation (not addInitScript,
     // which can re-run after history.replaceState and falsely re-set the flag).
     const bad = await browser.newContext();
@@ -1002,48 +1082,59 @@ async function main() {
     report.ga4.duplicateLoads = gtagLoads.length > 1;
     record('ga4-single-load-sender', gtagLoads.length <= 1, 'loads=' + gtagLoads.length);
 
-    // Zero unblocked collect: requestfinished on GA collect URLs must stay empty under abort mode.
-    // Aborting gtag.js often prevents /collect from ever being issued; that is still safe.
-    // Non-vacuous coverage comes from ga4-single-load-sender (saw gtag) + the fulfill probe below.
+    // Negative path: abort mode — scripts must be blocked, and nothing may requestfinished.
     record(
       'ga4-zero-unblocked-collect',
-      report.ga4.unblockedCollect.length === 0,
-      'unblocked=' + report.ga4.unblockedCollect.length +
-        ' blocked_collect=' + report.ga4.blockedCollect.length +
-        ' ga_hits=' + report.ga4.hits.length
+      report.ga4.unblockedCollect.length === 0 && report.ga4.unblockedScript.length === 0,
+      'unblocked_collect=' + report.ga4.unblockedCollect.length +
+        ' unblocked_script=' + report.ga4.unblockedScript.length +
+        ' blocked_ga=' + report.ga4.blockedGa.length +
+        ' blocked_script=' + report.ga4.blockedScript.length
+    );
+    record(
+      'ga4-abort-saw-script-traffic',
+      report.ga4.blockedScript.length > 0 || report.ga4.blockedGa.some((u) => isGaScript(u)),
+      'blocked_script=' + report.ga4.blockedScript.length + ' blocked_ga=' + report.ga4.blockedGa.length
     );
 
-    // Controlled positive proof: fulfill (not abort) a GA collect locally — never hits Google —
-    // and show the zero-unblocked assertion would fail.
+    // Positive path: fulfill locally; ONLY requestfinished may mark unblocked (route does not).
     {
       const probeBucket = newGaBucket();
+      const beforeCollect = report.ga4.unblockedCollect.length;
+      const beforeScript = report.ga4.unblockedScript.length;
       const probeCtx = await browser.newContext({ viewport: { width: 800, height: 600 } });
-      await installGaFirewall(probeCtx, probeBucket, { mode: 'fulfill-as-unblocked' });
+      await installGaFirewall(probeCtx, probeBucket, { mode: 'fulfill-requestfinished-probe' });
       const probePage = await probeCtx.newPage();
       await probePage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
-      await probePage.evaluate(() => {
-        // Force a collect-shaped request the firewall will fulfill locally.
-        return fetch('https://www.google-analytics.com/g/collect?v=2&tid=G-M7ZMBBB3WB&en=page_view&_probe=1', {
+      await probePage.evaluate(() =>
+        fetch('https://www.google-analytics.com/g/collect?v=2&tid=G-M7ZMBBB3WB&en=page_view&_probe=1', {
           mode: 'no-cors',
           keepalive: true
-        }).catch(function () {});
-      });
-      await probePage.waitForTimeout(300);
-      const wouldPassZeroCheck = probeBucket.unblockedCollect.length === 0;
+        }).catch(function () {})
+      );
+      await probePage.waitForTimeout(400);
+      const scriptFinished = probeBucket.unblockedScript.length > 0;
+      const collectFinished = probeBucket.unblockedCollect.length > 0;
+      record(
+        'ga4-requestfinished-detects-script',
+        scriptFinished,
+        'unblocked_script=' + probeBucket.unblockedScript.length
+      );
+      record(
+        'ga4-requestfinished-detects-collect',
+        collectFinished,
+        'unblocked_collect=' + probeBucket.unblockedCollect.length +
+          ' sample=' + (probeBucket.unblockedCollect[0] || '')
+      );
       record(
         'ga4-leak-detector-fails-when-not-aborted',
-        !wouldPassZeroCheck && probeBucket.unblockedCollect.length > 0,
-        'unblocked=' + probeBucket.unblockedCollect.length + ' sample=' + (probeBucket.unblockedCollect[0] || '')
-      );
-      // Ensure probe never used route.continue (no production send): fulfill-only mode.
-      record(
-        'ga4-leak-probe-never-continues',
-        probeBucket.unblockedCollect.every((u) => /google-analytics\.com\/g\/collect/.test(u)),
-        'count=' + probeBucket.unblockedCollect.length
+        scriptFinished && collectFinished,
+        'script=' + probeBucket.unblockedScript.length + ' collect=' + probeBucket.unblockedCollect.length
       );
       await probeCtx.close();
-      // Do not pollute the main report.ga4.unblockedCollect with probe fulfills — strip probe URLs if any slipped in.
-      report.ga4.unblockedCollect = report.ga4.unblockedCollect.filter((u) => !/[?&]_probe=1/.test(u));
+      // Strip probe pollution from the shared abort-mode report totals.
+      report.ga4.unblockedCollect = report.ga4.unblockedCollect.slice(0, beforeCollect);
+      report.ga4.unblockedScript = report.ga4.unblockedScript.slice(0, beforeScript);
     }
 
     // page_location from in-page config
@@ -1118,11 +1209,18 @@ async function main() {
   report.performance.addedBytesTotal = total;
   record('perf-added-js-css-under-25kb', total < 25000, 'total=' + total);
 
-  // Final hard gate: never continue/fulfill production GA4 collect
+  // Final hard gate: abort-mode run must show blocked GA traffic and zero requestfinished leaks
   record(
     'ga4-final-zero-unblocked-collect',
-    report.ga4.unblockedCollect.length === 0,
-    'unblocked=' + report.ga4.unblockedCollect.length + ' blocked_total=' + report.ga4.blockedCollect.length
+    report.ga4.unblockedCollect.length === 0 && report.ga4.unblockedScript.length === 0,
+    'unblocked_collect=' + report.ga4.unblockedCollect.length +
+      ' unblocked_script=' + report.ga4.unblockedScript.length +
+      ' blocked_ga=' + report.ga4.blockedGa.length
+  );
+  record(
+    'ga4-final-abort-saw-ga-traffic',
+    report.ga4.blockedGa.length > 0,
+    'blocked_ga=' + report.ga4.blockedGa.length + ' blocked_script=' + report.ga4.blockedScript.length
   );
 
   await browser.close();

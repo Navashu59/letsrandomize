@@ -443,6 +443,10 @@
   var sequence = [];
   var playerIndex = 0;
   var state = 'idle';
+  // Cancel in-flight show/input timers when exiting mid-game (e.g. hash cleared).
+  var gameGeneration = 0;
+  var flashIntervalId = null;
+  var gameTimeoutIds = [];
   var highScore = 0;
   try { highScore = parseInt(localStorage.getItem('memHighScore') || '0', 10) || 0; } catch (e) { highScore = 0; }
   var streak = 0;
@@ -583,7 +587,38 @@
     if (sharePanel) sharePanel.classList.remove('is-open');
   }
 
+  function clearGameAsyncWork() {
+    if (flashIntervalId != null) {
+      clearInterval(flashIntervalId);
+      flashIntervalId = null;
+    }
+    var i;
+    for (i = 0; i < gameTimeoutIds.length; i++) {
+      clearTimeout(gameTimeoutIds[i]);
+    }
+    gameTimeoutIds = [];
+    state = 'idle';
+  }
+
+  function bumpGameGeneration() {
+    clearGameAsyncWork();
+    gameGeneration += 1;
+  }
+
+  function scheduleGameTimeout(fn, ms) {
+    var gen = gameGeneration;
+    var id = setTimeout(function () {
+      var idx = gameTimeoutIds.indexOf(id);
+      if (idx >= 0) gameTimeoutIds.splice(idx, 1);
+      if (gen !== gameGeneration) return;
+      fn();
+    }, ms);
+    gameTimeoutIds.push(id);
+    return id;
+  }
+
   function exitChallengeMode() {
+    bumpGameGeneration();
     clearChallengeContext();
     playMode = 'normal';
     resultsEl.style.display = 'none';
@@ -612,6 +647,7 @@
 
   function startGame(mode, opts) {
     opts = opts || {};
+    bumpGameGeneration();
     playMode = mode || 'normal';
     level = 1;
     lives = MAX_LIVES;
@@ -696,21 +732,32 @@
     disableCells(true);
 
     sequence.push(pickNextTile());
-    setTimeout(function () { showSequence(); }, 500);
+    scheduleGameTimeout(function () { showSequence(); }, 500);
   }
 
   function showSequence() {
     var i = 0;
-    var interval = setInterval(function () {
-      if (i > 0) {
+    var gen = gameGeneration;
+    if (flashIntervalId != null) {
+      clearInterval(flashIntervalId);
+      flashIntervalId = null;
+    }
+    flashIntervalId = setInterval(function () {
+      if (gen !== gameGeneration) {
+        clearInterval(flashIntervalId);
+        flashIntervalId = null;
+        return;
+      }
+      if (i > 0 && cells[sequence[i - 1]]) {
         cells[sequence[i - 1]].classList.remove('mem-cell--flash');
       }
       if (i < sequence.length) {
-        cells[sequence[i]].classList.add('mem-cell--flash');
+        if (cells[sequence[i]]) cells[sequence[i]].classList.add('mem-cell--flash');
         i++;
       } else {
-        clearInterval(interval);
-        setTimeout(function () {
+        clearInterval(flashIntervalId);
+        flashIntervalId = null;
+        scheduleGameTimeout(function () {
           state = 'input';
           statusText.textContent = 'Your turn! Repeat the ' + sequence.length + '-tile sequence';
           disableCells(false);
@@ -724,7 +771,9 @@
 
     if (index === sequence[playerIndex]) {
       cells[index].classList.add('mem-cell--correct');
-      setTimeout(function () { cells[index].classList.remove('mem-cell--correct'); }, 300);
+      scheduleGameTimeout(function () {
+        if (cells[index]) cells[index].classList.remove('mem-cell--correct');
+      }, 300);
       playerIndex++;
 
       if (playerIndex === sequence.length) {
@@ -745,11 +794,13 @@
           statusText.textContent = 'Correct! Next level...';
         }
         disableCells(true);
-        setTimeout(function () { nextRound(); }, 800);
+        scheduleGameTimeout(function () { nextRound(); }, 800);
       }
     } else {
       cells[index].classList.add('mem-cell--wrong');
-      setTimeout(function () { cells[index].classList.remove('mem-cell--wrong'); }, 500);
+      scheduleGameTimeout(function () {
+        if (cells[index]) cells[index].classList.remove('mem-cell--wrong');
+      }, 500);
       lives--;
       streak = 0;
       updateLivesDisplay();
@@ -761,7 +812,7 @@
         state = 'showing';
         playerIndex = 0;
         disableCells(true);
-        setTimeout(function () {
+        scheduleGameTimeout(function () {
           statusText.textContent = 'Watch the pattern again...';
           showSequence();
         }, 1000);
@@ -860,6 +911,7 @@
   }
 
   function endGame() {
+    clearGameAsyncWork();
     state = 'gameover';
     var reached = level - 1;
     var eligible = playMode !== 'practice';
