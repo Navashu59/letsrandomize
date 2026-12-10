@@ -29,15 +29,52 @@ function stripTags(s) {
   return String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
 }
 
-function readMain(file) {
-  return execSync(`git show origin/main:${file}`, { cwd: ROOT, encoding: 'utf8' });
+function refExists(ref) {
+  try {
+    execSync('git rev-parse --verify ' + ref, { cwd: ROOT, stdio: 'ignore' });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function resolveBaseRef() {
+  const preferred = process.env.MY_LISTS_SEO_BASE
+    || (process.env.GITHUB_BASE_REF ? 'origin/' + process.env.GITHUB_BASE_REF : null);
+  const candidates = [
+    preferred,
+    'origin/main',
+    'main',
+    process.env.GITHUB_BASE_REF || null
+  ].filter(Boolean);
+
+  for (const ref of candidates) {
+    if (refExists(ref)) return ref;
+  }
+
+  // Shallow PR checkouts often lack origin/main; fetch just that tip.
+  try {
+    execSync('git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main', {
+      cwd: ROOT,
+      stdio: 'ignore'
+    });
+    if (refExists('origin/main')) return 'origin/main';
+  } catch (e) {}
+
+  throw new Error('Cannot resolve main/base ref for SEO diff (tried: ' + candidates.join(', ') + ')');
+}
+
+const baseRef = resolveBaseRef();
+
+function readBase(file) {
+  return execSync('git show ' + baseRef + ':' + file, { cwd: ROOT, encoding: 'utf8' });
 }
 
 const report = [];
 for (const file of PAGES) {
   const current = fs.readFileSync(path.join(ROOT, file), 'utf8');
-  const main = readMain(file);
-  const a = extractSeo(main);
+  const baseline = readBase(file);
+  const a = extractSeo(baseline);
   const b = extractSeo(current);
   const checks = {
     title: a.title === b.title,
@@ -52,17 +89,17 @@ for (const file of PAGES) {
   assert.equal(a.title, b.title, file + ' title changed');
   assert.equal(a.description, b.description, file + ' description changed');
   assert.equal(a.canonical, b.canonical, file + ' canonical changed');
-  assert.deepEqual(a.h1, b.h1, file + ' H1 changed');
-  assert.deepEqual(a.h2, b.h2, file + ' H2 changed');
-  assert.deepEqual(a.h3, b.h3, file + ' H3 changed');
-  assert.deepEqual(a.jsonLd, b.jsonLd, file + ' JSON-LD changed');
+  assert.equal(JSON.stringify(a.h1), JSON.stringify(b.h1), file + ' H1 changed');
+  assert.equal(JSON.stringify(a.h2), JSON.stringify(b.h2), file + ' H2 changed');
+  assert.equal(JSON.stringify(a.h3), JSON.stringify(b.h3), file + ' H3 changed');
+  assert.equal(JSON.stringify(a.jsonLd), JSON.stringify(b.jsonLd), file + ' JSON-LD changed');
 }
 
 const outDir = path.join(ROOT, 'docs');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(
   path.join(outDir, 'MY_LISTS_SEO_DIFF_2026-12-10.json'),
-  JSON.stringify({ comparedAgainst: 'origin/main', pages: report }, null, 2)
+  JSON.stringify({ comparedAgainst: baseRef, pages: report }, null, 2)
 );
 
-console.log('SEO diff vs origin/main: all Title/Description/Canonical/H1-H3/JSON-LD unchanged.');
+console.log('SEO diff vs ' + baseRef + ': all Title/Description/Canonical/H1-H3/JSON-LD unchanged.');
