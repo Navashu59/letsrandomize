@@ -1105,16 +1105,33 @@ async function main() {
       const probeCtx = await browser.newContext({ viewport: { width: 800, height: 600 } });
       await installGaFirewall(probeCtx, probeBucket, { mode: 'fulfill-requestfinished-probe' });
       const probePage = await probeCtx.newPage();
-      await probePage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
-      await probePage.evaluate(() =>
-        fetch('https://www.google-analytics.com/g/collect?v=2&tid=G-M7ZMBBB3WB&en=page_view&_probe=1', {
-          mode: 'no-cors',
-          keepalive: true
-        }).catch(function () {})
-      );
-      await probePage.waitForTimeout(400);
-      const scriptFinished = probeBucket.unblockedScript.length > 0;
-      const collectFinished = probeBucket.unblockedCollect.length > 0;
+      const isProbeScript = (url) =>
+        isGaScript(url) && /[?&]id=G-M7ZMBBB3WB(?:&|$)/.test(url);
+      const collectUrl =
+        'https://www.google-analytics.com/g/collect?v=2&tid=G-M7ZMBBB3WB&en=page_view&_probe=1';
+      const scriptFinishedPromise = probeCtx.waitForEvent('requestfinished', {
+        predicate: (req) => isProbeScript(req.url()),
+        timeout: 15000
+      });
+      await Promise.all([
+        scriptFinishedPromise,
+        probePage.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' })
+      ]);
+
+      const collectFinishedPromise = probeCtx.waitForEvent('requestfinished', {
+        predicate: (req) => req.url() === collectUrl,
+        timeout: 15000
+      });
+      await Promise.all([
+        collectFinishedPromise,
+        probePage.evaluate(async (url) => {
+          // Use a bounded local request for deterministic fulfillment. The
+          // requestfinished promise, not fetch resolution, is the event barrier.
+          await fetch(url, { mode: 'no-cors', cache: 'no-store', keepalive: true });
+        }, collectUrl)
+      ]);
+      const scriptFinished = probeBucket.unblockedScript.some(isProbeScript);
+      const collectFinished = probeBucket.unblockedCollect.includes(collectUrl);
       record(
         'ga4-requestfinished-detects-script',
         scriptFinished,
@@ -1124,7 +1141,7 @@ async function main() {
         'ga4-requestfinished-detects-collect',
         collectFinished,
         'unblocked_collect=' + probeBucket.unblockedCollect.length +
-          ' sample=' + (probeBucket.unblockedCollect[0] || '')
+          ' sample=' + (probeBucket.unblockedCollect.find((url) => url === collectUrl) || '')
       );
       record(
         'ga4-leak-detector-fails-when-not-aborted',

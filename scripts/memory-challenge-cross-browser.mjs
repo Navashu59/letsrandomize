@@ -223,24 +223,41 @@ async function proveLeakDetector(base) {
   const browser = await chromium.launch({ headless: true });
   const beforeCollect = results.unblockedCollect.length;
   const beforeScript = results.unblockedScript.length;
+  const isProbeScript = (url) =>
+    isGaScript(url) && /[?&]id=G-M7ZMBBB3WB(?:&|$)/.test(url);
+  const collectUrl =
+    'https://www.google-analytics.com/g/collect?v=2&tid=G-M7ZMBBB3WB&en=page_view&_probe=1';
   try {
     const context = await browser.newContext({ viewport: { width: 800, height: 600 } });
     await installGaFirewall(context, 'fulfill-requestfinished-probe');
     const page = await context.newPage();
-    await page.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' });
-    await page.evaluate(() =>
-      fetch('https://www.google-analytics.com/g/collect?v=2&tid=G-M7ZMBBB3WB&en=page_view&_probe=1', {
-        mode: 'no-cors',
-        keepalive: true
-      }).catch(function () {})
-    );
-    await page.waitForTimeout(400);
+    const scriptFinishedPromise = context.waitForEvent('requestfinished', {
+      predicate: (req) => isProbeScript(req.url()),
+      timeout: 15000
+    });
+    await Promise.all([
+      scriptFinishedPromise,
+      page.goto(base + '/tools/memory-test/', { waitUntil: 'domcontentloaded' })
+    ]);
+
+    const collectFinishedPromise = context.waitForEvent('requestfinished', {
+      predicate: (req) => req.url() === collectUrl,
+      timeout: 15000
+    });
+    await Promise.all([
+      collectFinishedPromise,
+      page.evaluate(async (url) => {
+        // Use a bounded local request for deterministic fulfillment. The
+        // requestfinished promise, not fetch resolution, is the event barrier.
+        await fetch(url, { mode: 'no-cors', cache: 'no-store', keepalive: true });
+      }, collectUrl)
+    ]);
     await context.close();
   } finally {
     await browser.close();
   }
-  const probeCollect = results.unblockedCollect.slice(beforeCollect);
-  const probeScript = results.unblockedScript.slice(beforeScript);
+  const probeCollect = results.unblockedCollect.slice(beforeCollect).filter((url) => url === collectUrl);
+  const probeScript = results.unblockedScript.slice(beforeScript).filter(isProbeScript);
   results.leakDetector = {
     probeUnblockedCollect: probeCollect.length,
     probeUnblockedScript: probeScript.length,
