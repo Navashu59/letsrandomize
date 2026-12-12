@@ -1,0 +1,19 @@
+{
+  "date": "2026-12-10",
+  "resources": [
+    {
+      "file": "public/assets/js/lr-lists.js",
+      "raw_bytes": 39205,
+      "gzip_bytes": 11037
+    },
+    {
+      "file": "public/assets/css/lr-lists.css",
+      "raw_bytes": 6627,
+      "gzip_bytes": 1767
+    }
+  ],
+  "total_raw_bytes": 45832,
+  "total_gzip_bytes": 12804,
+  "report_budget_gzip_bytes": 8192,
+  "note": "v1 含管理弹窗与缺席 UI，实测 gzip 高于报告估算 8KB；页面仅加载上述两文件，.src.js 不引用。"
+}

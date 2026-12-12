@@ -1,0 +1,182 @@
+'use strict';
+
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { execSync } = require('node:child_process');
+
+const ROOT = path.join(__dirname, '..');
+const PAGES = [
+  'public/tools/list-randomizer/index.html',
+  'public/tools/random-team-generator/index.html',
+  'public/tools/spin-the-wheel/index.html'
+];
+
+const APPROVED_WHEEL_SAVE_FAQ =
+  "Yes. Click Save list above the entries to keep this wheel's options in this browser on this device, and reopen them later from My lists. Saved lists stay in your browser only — they are not uploaded and do not sync to other devices. To keep a copy, open Manage lists & backup and download a .json backup. Clearing your browser's site data deletes saved lists unless you exported them first.";
+
+function extractSeo(html) {
+  const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '';
+  const description = (html.match(/<meta\s+name="description"\s+content="([^"]*)"/i) || [])[1] || '';
+  const canonical = (html.match(/<link\s+rel="canonical"\s+href="([^"]*)"/i) || [])[1] || '';
+  const h1 = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/gi)].map((m) => stripTags(m[1]));
+  const h2 = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>/gi)].map((m) => stripTags(m[1]));
+  const h3 = [...html.matchAll(/<h3\b[^>]*>([\s\S]*?)<\/h3>/gi)].map((m) => stripTags(m[1]));
+  const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) => {
+    return JSON.parse(m[1]);
+  });
+  return { title, description, canonical, h1, h2, h3, jsonLd };
+}
+
+function stripTags(s) {
+  return String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function refExists(ref) {
+  try {
+    execSync('git rev-parse --verify ' + ref, { cwd: ROOT, stdio: 'ignore' });
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
+
+function resolveBaseRef() {
+  const preferred = process.env.MY_LISTS_SEO_BASE
+    || (process.env.GITHUB_BASE_REF ? 'origin/' + process.env.GITHUB_BASE_REF : null);
+  const candidates = [
+    preferred,
+    'origin/main',
+    'main',
+    process.env.GITHUB_BASE_REF || null
+  ].filter(Boolean);
+
+  for (const ref of candidates) {
+    if (refExists(ref)) return ref;
+  }
+
+  try {
+    execSync('git fetch --no-tags --depth=1 origin main:refs/remotes/origin/main', {
+      cwd: ROOT,
+      stdio: 'ignore'
+    });
+    if (refExists('origin/main')) return 'origin/main';
+  } catch (e) {}
+
+  throw new Error('Cannot resolve main/base ref for SEO diff (tried: ' + candidates.join(', ') + ')');
+}
+
+function normalizeWheelSaveFaq(blocks) {
+  return blocks.map((blockList) => {
+    return blockList.map((block) => {
+      if (!block || block['@type'] !== 'FAQPage' || !Array.isArray(block.mainEntity)) return block;
+      const copy = JSON.parse(JSON.stringify(block));
+      copy.mainEntity = copy.mainEntity.map((entity) => {
+        if (entity && entity.name === 'Can I save my wheel for later use?' && entity.acceptedAnswer) {
+          return Object.assign({}, entity, {
+            acceptedAnswer: Object.assign({}, entity.acceptedAnswer, {
+              text: '__APPROVED_WHEEL_SAVE_FAQ__'
+            })
+          });
+        }
+        return entity;
+      });
+      return copy;
+    });
+  });
+}
+
+function findWheelSaveFaq(blocks) {
+  for (const blockList of blocks) {
+    for (const block of blockList) {
+      if (!block || block['@type'] !== 'FAQPage') continue;
+      for (const entity of block.mainEntity || []) {
+        if (entity && entity.name === 'Can I save my wheel for later use?') {
+          return entity.acceptedAnswer && entity.acceptedAnswer.text;
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function extractVisibleWheelSaveFaq(html) {
+  const m = html.match(
+    /<button class="faq-question">Can I save my wheel for later use\?[\s\S]*?<div class="faq-answer-inner">([\s\S]*?)<\/div>/
+  );
+  return m ? m[1] : null;
+}
+
+const baseRef = resolveBaseRef();
+
+function readBase(file) {
+  return execSync('git show ' + baseRef + ':' + file, { cwd: ROOT, encoding: 'utf8' });
+}
+
+const report = [];
+const approvedDiff = [];
+for (const file of PAGES) {
+  const current = fs.readFileSync(path.join(ROOT, file), 'utf8');
+  const baseline = readBase(file);
+  const a = extractSeo(baseline);
+  const b = extractSeo(current);
+  const checks = {
+    title: a.title === b.title,
+    description: a.description === b.description,
+    canonical: a.canonical === b.canonical,
+    h1: JSON.stringify(a.h1) === JSON.stringify(b.h1),
+    h2: JSON.stringify(a.h2) === JSON.stringify(b.h2),
+    h3: JSON.stringify(a.h3) === JSON.stringify(b.h3),
+    jsonLd: false
+  };
+
+  assert.equal(a.title, b.title, file + ' title changed');
+  assert.equal(a.description, b.description, file + ' description changed');
+  assert.equal(a.canonical, b.canonical, file + ' canonical changed');
+  assert.equal(JSON.stringify(a.h1), JSON.stringify(b.h1), file + ' H1 changed');
+  assert.equal(JSON.stringify(a.h2), JSON.stringify(b.h2), file + ' H2 changed');
+  assert.equal(JSON.stringify(a.h3), JSON.stringify(b.h3), file + ' H3 changed');
+
+  if (file === 'public/tools/spin-the-wheel/index.html') {
+    const visible = extractVisibleWheelSaveFaq(current);
+    assert.equal(visible, APPROVED_WHEEL_SAVE_FAQ, 'visible wheel save FAQ must match approved text');
+    const currentFaq = findWheelSaveFaq(b.jsonLd);
+    assert.equal(currentFaq, APPROVED_WHEEL_SAVE_FAQ, 'JSON-LD wheel save FAQ must match approved text');
+    const normalizedA = normalizeWheelSaveFaq(a.jsonLd);
+    const normalizedB = normalizeWheelSaveFaq(b.jsonLd);
+    assert.equal(
+      JSON.stringify(normalizedA),
+      JSON.stringify(normalizedB),
+      file + ' JSON-LD changed beyond approved wheel save FAQ'
+    );
+    checks.jsonLd = true;
+    checks.jsonLdOnlyApprovedFaqDelta = true;
+    approvedDiff.push({
+      file: file,
+      field: 'FAQPage / Can I save my wheel for later use?',
+      before: findWheelSaveFaq(a.jsonLd),
+      after: currentFaq
+    });
+  } else {
+    assert.equal(JSON.stringify(a.jsonLd), JSON.stringify(b.jsonLd), file + ' JSON-LD changed');
+    checks.jsonLd = true;
+  }
+
+  report.push({ file, checks, ok: Object.values(checks).every(Boolean) });
+}
+
+const outDir = path.join(ROOT, 'docs');
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(
+  path.join(outDir, 'MY_LISTS_SEO_DIFF_2026-12-10.json'),
+  JSON.stringify({
+    comparedAgainst: baseRef,
+    pages: report,
+    approvedFaqDiff: approvedDiff
+  }, null, 2)
+);
+
+console.log(
+  'SEO diff vs ' + baseRef +
+    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta.'
+);

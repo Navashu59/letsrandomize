@@ -1,0 +1,30 @@
+{
+  "measurementId": "G-M7ZMBBB3WB",
+  "summary": [
+    {
+      "name": "chromium-desktop",
+      "ok": true,
+      "steps": 12
+    },
+    {
+      "name": "chromium-pixel7",
+      "ok": true,
+      "steps": 12
+    },
+    {
+      "name": "firefox-desktop",
+      "ok": true,
+      "steps": 12
+    },
+    {
+      "name": "webkit-desktop",
+      "ok": true,
+      "steps": 12
+    },
+    {
+      "name": "webkit-iphone13",
+      "ok": true,
+      "steps": 12
+    }
+  ]
+}
