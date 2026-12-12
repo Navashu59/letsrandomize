@@ -26,3 +26,6 @@ yarn-error.log*
 *.bak
 *.backup
 
+# Local test artifacts (zip/screenshots); keep docs/ reports in git
+/artifacts/
+

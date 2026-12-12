@@ -412,6 +412,7 @@
   function startGame() {
     level = 1;
     document.getElementById('gameOver').style.display = 'none';
+    if (window.LRAnalytics) window.LRAnalytics.trackTestStarted('number_memory_test');
     nextRound();
   }
 
@@ -545,6 +546,7 @@
     renderHistory();
 
     gameOver.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (window.LRAnalytics) window.LRAnalytics.trackTestCompleted('number_memory_test', reached);
   }
 
   function renderHistory() {
@@ -576,5 +578,6 @@
   if (menuBtn && nav) menuBtn.addEventListener('click', () => nav.classList.toggle('active'));
 })();
 </script>
+<script src="/assets/js/lr-analytics.js?v=20261210c"></script>
 </body>
 </html>

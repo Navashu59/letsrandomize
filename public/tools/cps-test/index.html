@@ -711,6 +711,10 @@
       liveEl.style.display = 'block';
       liveEl.textContent = '0.0 CPS';
 
+      if (window.LRAnalytics) {
+        window.LRAnalytics.trackTestStarted('cps_test', { duration_bucket: String(duration) });
+      }
+
       timerInterval = setInterval(function() {
         const elapsed = (performance.now() - startTime) / 1000;
         const remaining = Math.max(0, duration - elapsed);
@@ -760,6 +764,11 @@
     history.push({ cps: cps, clicks: clickCount, duration: duration, timestamp: Date.now() });
     if (history.length > 20) history = history.slice(-20);
     try { localStorage.setItem('cps_history', JSON.stringify(history)); } catch(e) {}
+
+    if (window.LRAnalytics) {
+      var bucket = cps <= 4 ? '0-4' : cps <= 6 ? '4-6' : cps <= 8 ? '6-8' : cps <= 10 ? '8-10' : '10+';
+      window.LRAnalytics.trackTestCompleted('cps_test', null, { score_bucket: bucket });
+    }
 
     updateStats();
   }
@@ -846,6 +855,7 @@
 
 })();
 </script>
+<script src="/assets/js/lr-analytics.js?v=20261210c"></script>
 
 </body>
 </html>
