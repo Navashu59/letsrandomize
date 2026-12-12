@@ -26,6 +26,7 @@
 <meta name="twitter:description" content="Paste names and split them into random teams with even group sizes. Choose team count or people per team, then copy the results.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260724">
+<link rel="stylesheet" href="/assets/css/lr-lists.css?v=20261210">
 <script type="application/ld+json">
 [{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Team Generator","url":"https://letsrandomize.org/tools/random-team-generator/","description":"Split a list of names into random teams or groups by team count or target group size, with optional team names and captains.","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-14","dateModified":"2026-12-09"},{"@context":"https://schema.org","@type":"HowTo","name":"How to Split Names into Random Teams","description":"Paste names, choose a team count or target group size, then generate and copy random teams.","step":[{"@type":"HowToStep","name":"Enter and Check Names","text":"Paste one person per line, remove absent people and accidental duplicates, and distinguish people who share a name."},{"@type":"HowToStep","name":"Choose Team Count or People per Team","text":"Choose a fixed number of teams or a target number of people per team."},{"@type":"HowToStep","name":"Generate and Copy Teams","text":"Click Generate Teams, then copy the formatted result or CSV text."}],"totalTime":"PT1M","tool":[{"@type":"HowToTool","name":"Online random team generator"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Random Team Generator","item":"https://letsrandomize.org/tools/random-team-generator/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I choose exactly seven, nine, or eleven teams?","acceptedAnswer":{"@type":"Answer","text":"The Number of Teams menu offers 2, 3, 4, 5, 6, 8, 10, and 12 teams. The People per Team option calculates a team count from your list and target size, which may result in seven, nine, or eleven groups, but it does not let you request those exact counts directly."}},{"@type":"Question","name":"What if I choose more teams than there are names?","acceptedAnswer":{"@type":"Answer","text":"The generator reduces the team count to the number of names, so it does not create empty teams. Enter at least two names to generate a result."}},{"@type":"Question","name":"Can I keep two people together or apart?","acceptedAnswer":{"@type":"Answer","text":"No. This generator shuffles every line and does not provide keep-together or keep-apart rules. If you need those constraints, arrange the final teams manually."}},{"@type":"Question","name":"Will Regenerate avoid the same teammates?","acceptedAnswer":{"@type":"Answer","text":"No. Regenerate Teams shuffles the full list again. People who were teammates before may be placed together again."}},{"@type":"Question","name":"What if two people have the same name?","acceptedAnswer":{"@type":"Answer","text":"Each nonblank line is treated as one entry. Add a last initial or another label to distinguish people who share the same name, and remove accidental duplicate lines before generating."}},{"@type":"Question","name":"Does Share Page Link send my team assignments?","acceptedAnswer":{"@type":"Answer","text":"No. On supported devices it shares a general message and this page's URL; otherwise it copies the link. Use Copy All Teams or Copy CSV Text to send the actual names and assignments."}}]}]
 </script>
@@ -228,6 +229,7 @@
 
 <script src="/assets/js/random-engine.js?v=20260724"></script>
 <script src="/assets/js/app.js?v=20260724"></script>
+<script src="/assets/js/lr-lists.js?v=20261210"></script>
 <script>
 (function() {
   var generateBtn = document.getElementById('generate-btn');
@@ -242,6 +244,11 @@
   var teamColors = ['#10b981','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316'];
   var lastTeams = [];
   var lastTeamNames = [];
+  var lrListsApi = window.LRLists && LRLists.mount({
+    toolName: 'random_team_generator',
+    textarea: '#players-input',
+    labelEl: 'label[for="players-input"]'
+  });
 
   function getCustomTeamNames(count) {
     var rawNames = document.getElementById('team-names-input').value.trim();
@@ -282,7 +289,9 @@
     App.animateGenerate(this);
     var raw = document.getElementById('players-input').value.trim();
     if (!raw) { App.showToast('Please enter player names first.'); return; }
-    var players = raw.split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+    var players = lrListsApi && typeof lrListsApi.getPresentItems === 'function'
+      ? lrListsApi.getPresentItems()
+      : raw.split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
     if (players.length < 2) { App.showToast('Please enter at least 2 players.'); return; }
 
     var numTeams = getTeamCount(players.length);
@@ -312,6 +321,13 @@
     lastTeamNames = teamNames;
     var summary = teams.map(function(t, i) { return teamNames[i] + ': ' + t.join(', '); }).join(' | ');
     App.addToHistory(summary);
+    App.trackToolUse('random_team_generator', {
+      split_method: splitMethod.value,
+      team_mode: mode,
+      team_count_bucket: numTeams <= 2 ? '2' : (numTeams <= 4 ? '3-4' : (numTeams <= 8 ? '5-8' : '9+')),
+      list_size_bucket: App.getListSizeBucket(players.length)
+    });
+    if (lrListsApi) lrListsApi.notifyUsed();
   });
 
   copyBtn.addEventListener('click', function() {

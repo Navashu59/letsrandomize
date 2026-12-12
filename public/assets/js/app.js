@@ -238,7 +238,7 @@ const App = (function() {
     if (!list) return;
 
     if (history.length === 0) {
-      list.innerHTML = '<div class="history-empty">No history yet. Generate something!</div>';
+      list.innerHTML = '<div class="history-empty">' + (window.location.pathname.indexOf('/tools/random-decision-maker/') !== -1 ? 'No picks yet. Choose an Option to get started.' : 'No history yet. Generate something!') + '</div>';
       return;
     }
 

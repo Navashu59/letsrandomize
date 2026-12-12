@@ -7,6 +7,19 @@
 - SEO observation: Memory Test is inside the post-2026-12-10 window; **do not merge to main / deploy** until review (~2026-12-24) unless explicitly overridden.
 - Evidence: `docs/MEMORY_TEST_CHALLENGE_MVP_2026-12-10.md`, branch `cursor/memory-test-challenge-mvp-3982`.
 
+## 2026-12-10 - My Lists Local v1 (branch delivery; historically unmerged at log time)
+
+- Created branch `feature/my-lists-local-v1` from latest `main` (log written before merge).
+- Scheme B+C: Save / My lists entry inside three tools + shared local component; no standalone indexable page.
+- Details: `docs/MY_LISTS_LOCAL_V1_2026-12-10.md`; SEO diff JSON: `docs/MY_LISTS_SEO_DIFF_2026-12-10.json`.
+- Did not modify PR #1 / `cursor/memory-test-challenge-mvp-3982`.
+- Step 2: moved readable source from `public/assets/js/lr-lists.src.js` to `scripts/lr-lists.src.js`.
+
+## 2026-12-10 - My Lists: source moved out of public (Step 2)
+
+- Branch still `feature/my-lists-local-v1` (PR #2). Log written before merge.
+- `lr-lists.src.js` -> `scripts/lr-lists.src.js`; `public/` keeps only minified `lr-lists.js`.
+
 ## 2026-09-23 - List/order AI evidence and exact-duplicate release
 
 - Recorded current GSC baseline, query-to-URL ownership, and five live Google AI Mode citation questions.

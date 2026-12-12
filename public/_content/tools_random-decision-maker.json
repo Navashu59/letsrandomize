@@ -3,21 +3,45 @@
   "title": "Random Decision Maker - Random Choice Generator",
   "meta_description": "Enter two or more options and let the random decision maker choose one. Duplicate lines receive extra weight.",
   "h1": "Random Decision Maker",
-  "intro": "Enter at least two options, one per line, then make a neutral random pick.",
+  "intro": "Enter two or more options, one per line, and pick one at random. Repeat a line if you want that option to have a higher chance.",
   "sections": [
     {
-      "h2": "How do I make a random choice?",
-      "content": "Replace the example lines with your options and click Choose an Option. Blank lines are ignored.",
+      "h2": "How do I make a random decision?",
+      "content": "Replace the example options with at least two acceptable choices, one per line. Check for missing choices and accidental duplicates, then click Choose an Option. For a group, agree when a redraw is allowed.",
       "key_points": []
     },
     {
-      "h2": "Do duplicate options change the odds?",
-      "content": "Yes. Every non-empty line is one entry. Repeating an option gives it more entries and therefore more chance of being selected.",
+      "h2": "How does the picker choose an option?",
+      "content": "The tool selects one of the non-empty lines. Spaces at the beginning or end are removed.",
+      "subsections": [
+        {
+          "h3": "Does every non-empty line have the same chance?",
+          "content": "Each non-empty line is one equally likely entry. Empty lines add no entries."
+        },
+        {
+          "h3": "How do repeated lines change the odds?",
+          "content": "Walk, Walk, Movie gives Walk two of three chances. Remove repeats for equal chances across distinct choices; there is no separate weight control."
+        },
+        {
+          "h3": "Can the same option be picked again?",
+          "content": "Each click picks from the full current list. Past picks are not removed."
+        }
+      ],
+      "key_points": []
+    },
+    {
+      "h2": "What are good uses for a random choice picker?",
+      "content": "Use it for low-stakes choices where every result is acceptable, such as a meal, approved activity, prompt, or routine task. Check the final list and agree whether repeated lines are intentional.",
       "key_points": []
     },
     {
       "h2": "When should I not decide randomly?",
-      "content": "Do not delegate safety, medical, legal, financial, consent, or other high-impact decisions to a random picker. Use it for low-stakes choices when the available options are already acceptable.",
+      "content": "Do not use random results for medical, legal, financial, safety, consent, hiring, grading, or other high-impact decisions. Revisit an unacceptable result or your criteria.",
+      "key_points": []
+    },
+    {
+      "h2": "Which decision tool should I use?",
+      "content": "Random Decision Maker picks one entry from your list. Spin the Wheel makes a visual pick. Yes or No Generator answers a two-way question. List Randomizer shuffles all items into a new order.",
       "key_points": []
     }
   ],
@@ -25,15 +49,19 @@
   "faq": [
     {
       "question": "How many options do I need?",
-      "answer": "Enter at least two non-empty lines."
-    },
-    {
-      "question": "Can I weight an option?",
-      "answer": "Repeat the same option on additional lines to give it more weight."
+      "answer": "Enter at least two non-empty lines. The tool accepts two identical lines, but use two different choices if you want more than one possible result."
     },
     {
       "question": "Are my options processed on a server?",
-      "answer": "The selection runs in your browser. Technical request data may still be handled by the site's service providers."
+      "answer": "The choice is made in your browser. Technical request data may still be handled by the site's service providers; see the Privacy Policy."
+    },
+    {
+      "question": "Are my options or results saved?",
+      "answer": "The page does not save your option list. Recent Results stores up to 10 past picks in this browser until you clear them or remove browser storage. Past picks do not affect future results."
+    },
+    {
+      "question": "Does Share send the selected result?",
+      "answer": "If your browser supports its native Share feature, the share message includes the selected result and this page's link. Otherwise, Share copies only the page link. Use Copy to copy the selected result itself."
     }
   ],
   "internal_links": {
@@ -44,7 +72,7 @@
       "guides/boost-creativity-techniques"
     ]
   },
-  "word_count_target": "Approximately 400 words",
+  "word_count_target": "No fixed target; cover each user question concisely",
   "intent": "interactive:generate",
   "page_type": "tool",
   "generated_from": "keyword_map.json"
