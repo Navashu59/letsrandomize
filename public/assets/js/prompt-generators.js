@@ -90,7 +90,7 @@
     } else if (slug === 'random-decision-maker') {
       var input = document.createElement('div');
       input.className = 'form-group';
-      input.innerHTML = '<label for="decision-options">Options, one per line</label><textarea id="decision-options" rows="6" placeholder="Coffee&#10;Tea&#10;Water">Coffee\nTea\nWater</textarea><p class="field-help">Repeat an option on additional lines to give it more weight.</p>';
+      input.innerHTML = '<label for="decision-options">Options, one per line</label><textarea id="decision-options" rows="6" placeholder="Coffee&#10;Tea&#10;Water">Coffee\nTea\nWater</textarea><p class="field-help">Blank lines are ignored. Repeat a line to give that option a higher chance.</p>';
       button.parentNode.insertBefore(input, button);
       button.textContent = 'Choose an Option';
     }
