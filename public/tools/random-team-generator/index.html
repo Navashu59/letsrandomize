@@ -347,12 +347,17 @@
       App.showToast('Generate teams first.');
       return;
     }
+    function csvCell(value) {
+      var text = String(value);
+      if (/^[\t\r\n]/.test(text) || /^[ \t\r\n]*[=+\-@]/.test(text)) text = "'" + text;
+      return '"' + text.replace(/"/g, '""') + '"';
+    }
     var rows = ['team,member,role'];
     lastTeams.forEach(function(team, idx) {
-      var teamName = (lastTeamNames[idx] || ('Team ' + (idx + 1))).replace(/"/g, '""');
+      var teamName = lastTeamNames[idx] || ('Team ' + (idx + 1));
       team.forEach(function(member, memberIdx) {
         var role = document.getElementById('team-mode').value === 'captains' && memberIdx === 0 ? 'captain' : 'member';
-        rows.push('"' + teamName + '","' + member.replace(/"/g, '""') + '","' + role + '"');
+        rows.push([teamName, member, role].map(csvCell).join(','));
       });
     });
     App.copyToClipboard(rows.join('\n'), this);

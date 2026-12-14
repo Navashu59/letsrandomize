@@ -272,18 +272,27 @@
 
   generateBtn.addEventListener('click', function() {
     App.animateGenerate(this);
-    var min = parseInt(document.getElementById('num-min').value, 10);
-    var max = parseInt(document.getElementById('num-max').value, 10);
-    var count = parseInt(document.getElementById('num-count').value, 10);
+    var minRaw = document.getElementById('num-min').value.trim();
+    var maxRaw = document.getElementById('num-max').value.trim();
+    var countRaw = document.getElementById('num-count').value.trim();
+    var min = Number(minRaw);
+    var max = Number(maxRaw);
+    var count = Number(countRaw);
     var sort = document.getElementById('num-sort').value;
     var unique = document.getElementById('num-unique').checked;
 
-    if (isNaN(min) || isNaN(max)) { App.showToast('Enter valid min and max values.'); return; }
+    if (!minRaw || !maxRaw || !Number.isSafeInteger(min) || !Number.isSafeInteger(max)) {
+      App.showToast('Enter valid whole-number min and max values.'); return;
+    }
+    if (!countRaw || !Number.isInteger(count) || count < 1 || count > 1000) {
+      App.showToast('Enter a count from 1 to 1000.'); return;
+    }
     if (min > max) { var t = min; min = max; max = t; }
-    if (count < 1) count = 1;
-    if (count > 1000) count = 1000;
 
     var range = max - min + 1;
+    if (!Number.isSafeInteger(range) || range > 4294967296) {
+      App.showToast('Choose a range of at most 4,294,967,296 integers.'); return;
+    }
     if (unique && count > range) {
       App.showToast('Count (' + count + ') exceeds unique range (' + range + '). Reducing count.');
       count = range;
@@ -291,10 +300,17 @@
 
     var numbers = [];
     if (unique) {
-      var pool = [];
-      for (var i = min; i <= max; i++) pool.push(i);
-      var shuffled = RandomEngine.randomShuffle(pool);
-      numbers = shuffled.slice(0, count);
+      // Partial Fisher-Yates: store only swapped offsets, not the full range.
+      var swaps = new Map();
+      for (var i = 0; i < count; i++) {
+        var last = range - 1 - i;
+        var picked = RandomEngine.randomInt(0, last);
+        var selected = swaps.has(picked) ? swaps.get(picked) : picked;
+        var tail = swaps.has(last) ? swaps.get(last) : last;
+        swaps.set(picked, tail);
+        swaps.delete(last);
+        numbers.push(min + selected);
+      }
     } else {
       for (var j = 0; j < count; j++) {
         numbers.push(RandomEngine.randomInt(min, max));
