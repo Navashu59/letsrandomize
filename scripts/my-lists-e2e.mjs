@@ -48,6 +48,11 @@ function startServer() {
 async function installGaInterceptor(page, bag) {
   await page.route('**/*', async (route) => {
     const url = route.request().url();
+    if (/googlesyndication\.com|doubleclick\.net|googleadservices\.com|adservice\.google\.com/.test(url)) {
+      bag.blockedAds += 1;
+      await route.abort();
+      return;
+    }
     if (/googletagmanager\.com\/gtag\/js/.test(url) || /google-analytics\.com|analytics\.google\.com|g\/collect/.test(url)) {
       bag.blocked += 1;
       if (/g\/collect|google-analytics\.com/.test(url)) {
@@ -95,7 +100,7 @@ async function runScenario(browserType, device, base) {
   const contextOptions = device ? { ...device } : { viewport: { width: 1280, height: 900 } };
   const context = await browser.newContext(contextOptions);
   const page = await context.newPage();
-  const bag = { blocked: 0, collectAttempts: [] };
+  const bag = { blocked: 0, blockedAds: 0, collectAttempts: [] };
   await installGaInterceptor(page, bag);
 
   const results = [];
