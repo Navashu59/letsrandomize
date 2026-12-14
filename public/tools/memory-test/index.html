@@ -447,13 +447,38 @@
   var gameGeneration = 0;
   var flashIntervalId = null;
   var gameTimeoutIds = [];
-  var highScore = 0;
-  try { highScore = parseInt(localStorage.getItem('memHighScore') || '0', 10) || 0; } catch (e) { highScore = 0; }
+  function storedNumber(key) {
+    try {
+      var raw = localStorage.getItem(key);
+      var value = Number(raw || 0);
+      return (raw === null || /^\d+$/.test(raw)) && Number.isSafeInteger(value)
+        ? { value: value, writable: true } : { value: 0, writable: false };
+    } catch (e) { return { value: 0, writable: false }; }
+  }
+  function historyStorage(key) {
+    var items = [], writable = true;
+    try {
+      var raw = localStorage.getItem(key);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every(function(h) {
+          return h && typeof h === 'object' && Number.isSafeInteger(h.level) &&
+            Number.isSafeInteger(h.streak) && Number.isFinite(h.ts);
+        })) items = parsed;
+        else writable = false;
+      }
+    } catch (e) { writable = false; }
+    return { items: items, save: function(value) {
+      if (!writable) return;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    } };
+  }
+  var scoreStore = storedNumber('memHighScore');
+  var highScore = scoreStore.value;
   var streak = 0;
   var bestStreak = 0;
-  var history = [];
-  try { history = JSON.parse(localStorage.getItem('memHistory') || '[]'); } catch (e) { history = []; }
-  if (!Array.isArray(history)) history = [];
+  var historyStore = historyStorage('memHistory');
+  var history = historyStore.items;
   var cells = [];
 
   // Seeded RNG state for fair challenges
@@ -783,7 +808,9 @@
         if (streak > bestStreak) bestStreak = streak;
         if (level - 1 > highScore) {
           highScore = level - 1;
-          try { localStorage.setItem('memHighScore', String(highScore)); } catch (e) {}
+          if (scoreStore.writable) {
+            try { localStorage.setItem('memHighScore', String(highScore)); } catch (e) {}
+          }
           highScoreDisplay.textContent = highScore;
         }
         if (incomingChallenge && (playMode === 'challenge' || playMode === 'practice') &&
@@ -1049,7 +1076,7 @@
       vs: playMode === 'challenge' ? 'friend' : undefined
     });
     if (history.length > 20) history = history.slice(0, 20);
-    try { localStorage.setItem('memHistory', JSON.stringify(history)); } catch (e) {}
+    historyStore.save(history);
     renderHistory();
     resultsEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }

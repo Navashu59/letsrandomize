@@ -64,6 +64,9 @@ function startServer() {
 }
 
 async function installGaFirewall(context, mode = 'abort') {
+  await context.route(/googlesyndication\.com|doubleclick\.net|googleadservices\.com|adservice\.google\.com/, async (route) => {
+    await route.abort();
+  });
   await context.route(GA_ANY_RE, async (route) => {
     const url = route.request().url();
     const collect = isGaCollect(url);
@@ -83,7 +86,9 @@ async function installGaFirewall(context, mode = 'abort') {
       });
       return;
     }
-    await route.fulfill({ status: 204, body: '' });
+    // A locally fulfilled 204 no-cors collect may emit requestfailed instead
+    // of requestfinished on the pinned browser; use 200 for this probe.
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' });
   });
   context.on('requestfinished', (req) => {
     const url = req.url();
@@ -277,6 +282,16 @@ async function proveLeakDetector(base) {
 async function main() {
   const { server, base } = await startServer();
   console.log('Serving', base);
+
+  if (process.argv.includes('--m2-only')) {
+    try {
+      await proveLeakDetector(base);
+      if (!results.leakDetector.wouldFailZeroCheck) process.exitCode = 1;
+    } finally {
+      server.close();
+    }
+    return;
+  }
 
   await smoke(chromium, 'chromium-desktop', base, { viewport: { width: 1280, height: 800 } });
   await smoke(chromium, 'chromium-pixel7', base, devices['Pixel 7']);

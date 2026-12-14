@@ -38,6 +38,7 @@ const report = {
 const GA_COLLECT_RE = /google-analytics\.com\/(?:g\/)?collect|analytics\.google\.com\/(?:g\/)?collect/;
 const GA_SCRIPT_RE = /googletagmanager\.com\/gtag\/js|google-analytics\.com\/analytics\.js/;
 const GA_ANY_RE = /google-analytics\.com|googletagmanager\.com|analytics\.google\.com/;
+const AD_ANY_RE = /googlesyndication\.com|doubleclick\.net|googleadservices\.com|adservice\.google\.com/;
 
 function isGaCollect(url) {
   return GA_COLLECT_RE.test(url) || /\/g\/collect/.test(url);
@@ -59,6 +60,11 @@ async function installGaFirewall(contextOrPage, bucket, opts = {}) {
   if (!bucket.blockedGa) bucket.blockedGa = [];
   if (!bucket.blockedScript) bucket.blockedScript = [];
   if (!bucket.unblockedScript) bucket.unblockedScript = [];
+
+  // Ads are never needed for this local test and must not reach production.
+  await contextOrPage.route(AD_ANY_RE, async (route) => {
+    await route.abort();
+  });
 
   await contextOrPage.route(GA_ANY_RE, async (route) => {
     const url = route.request().url();
@@ -88,7 +94,10 @@ async function installGaFirewall(contextOrPage, bucket, opts = {}) {
       });
       return;
     }
-    await route.fulfill({ status: 204, body: '' });
+    // Chromium 1208 / Playwright 1.49.1 reports a locally fulfilled 204
+    // no-cors collect as requestfailed, even when fetch resolves. A 200
+    // response exercises the same requestfinished leak detector reliably.
+    await route.fulfill({ status: 200, contentType: 'text/plain', body: 'ok' });
   });
 
   const onFinished = (req) => {
