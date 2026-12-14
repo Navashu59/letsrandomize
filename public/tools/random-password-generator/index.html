@@ -188,7 +188,7 @@
 
     <section class="content-section" style="margin-top:2rem;">
       <h2>How this password generator handles results</h2>
-      <p>The generator creates results in the browser and displays them only for the current page session. It uses the Web Crypto API when available and a <code>Math.random()</code> fallback in older browser environments. The generator does not save generated passwords in browser storage.</p>
+      <p>The generator creates results in the browser and displays them only for the current page session. It uses the Web Crypto API with rejection sampling; if secure randomness is unavailable, generation stops and no password results are displayed. The generator does not save generated passwords in browser storage.</p>
       <p>For account use, copy a result into a reputable password manager and enable multi-factor authentication where possible. Technical request data is still handled by the site's providers as described in the <a href="/privacy/">privacy policy</a>. See the <a href="/methodology/">methodology page</a> for broader randomization notes.</p>
     </section>
 
