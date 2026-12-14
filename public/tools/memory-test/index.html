@@ -399,10 +399,36 @@
   let sequence = [];
   let playerIndex = 0;
   let state = 'idle'; // idle, showing, input, gameover
-  let highScore = parseInt(localStorage.getItem('memHighScore') || '0');
+  function storedNumber(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const value = Number(raw || 0);
+      return (raw === null || /^\d+$/.test(raw)) && Number.isSafeInteger(value)
+        ? { value, writable: true } : { value: 0, writable: false };
+    } catch (e) { return { value: 0, writable: false }; }
+  }
+  function historyStorage(key) {
+    let items = [], writable = true;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every(h => h && typeof h === 'object' &&
+          Number.isSafeInteger(h.level) && Number.isSafeInteger(h.streak) && Number.isFinite(h.ts))) items = parsed;
+        else writable = false;
+      }
+    } catch (e) { writable = false; }
+    return { items, save(value) {
+      if (!writable) return;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    } };
+  }
+  const scoreStore = storedNumber('memHighScore');
+  let highScore = scoreStore.value;
   let streak = 0;
   let bestStreak = 0;
-  let history = JSON.parse(localStorage.getItem('memHistory') || '[]');
+  const historyStore = historyStorage('memHistory');
+  let history = historyStore.items;
   let cells = [];
 
   const gameArea = document.getElementById('gameArea');
@@ -506,7 +532,9 @@
         if (streak > bestStreak) bestStreak = streak;
         if (level - 1 > highScore) {
           highScore = level - 1;
-          localStorage.setItem('memHighScore', highScore);
+          if (scoreStore.writable) {
+            try { localStorage.setItem('memHighScore', String(highScore)); } catch (e) {}
+          }
           highScoreDisplay.textContent = highScore;
         }
         statusText.textContent = 'Correct! Next level...';
@@ -576,7 +604,7 @@
     // Save history
     history.unshift({ level: reached, streak: bestStreak, ts: Date.now() });
     if (history.length > 20) history = history.slice(0, 20);
-    localStorage.setItem('memHistory', JSON.stringify(history));
+    historyStore.save(history);
     renderHistory();
 
     results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

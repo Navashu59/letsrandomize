@@ -649,14 +649,19 @@
   const historyChips = document.getElementById('history-chips');
   const actionsPanel = document.getElementById('cps-actions');
 
-  // Load history
+  // Preserve malformed history instead of overwriting it with a new run.
+  let historyWritable = true;
   try {
     const saved = localStorage.getItem('cps_history');
     if (saved) {
-      history = JSON.parse(saved);
-      if (history.length > 0) updateStats();
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.every(h => h && typeof h === 'object' &&
+        [h.cps, h.clicks, h.duration, h.timestamp].every(Number.isFinite))) {
+        history = parsed;
+        if (history.length > 0) updateStats();
+      } else historyWritable = false;
     }
-  } catch(e) {}
+  } catch(e) { historyWritable = false; }
 
   function getRank(cps) {
     if (cps >= 14) return { rank: 'God-tier', emoji: '\u{1F451}' };
@@ -759,7 +764,9 @@
     // Save to history
     history.push({ cps: cps, clicks: clickCount, duration: duration, timestamp: Date.now() });
     if (history.length > 20) history = history.slice(-20);
-    try { localStorage.setItem('cps_history', JSON.stringify(history)); } catch(e) {}
+    if (historyWritable) {
+      try { localStorage.setItem('cps_history', JSON.stringify(history)); } catch(e) {}
+    }
 
     updateStats();
   }
