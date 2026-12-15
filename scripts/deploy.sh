@@ -20,7 +20,7 @@ Required:
       Acknowledge that this command can publish production without GitHub
       environment review.
 
-Always runs "npm run check" before deploying. There is no skip switch.
+Always runs "npm run check" and "npm run test:adsense" before deploying. There is no skip switch.
 EOF
 }
 
@@ -45,6 +45,12 @@ echo "==> Running quality checks (npm run check)"
 (
   cd "$ROOT_DIR"
   npm run check
+)
+
+echo "==> Running AdSense regression (npm run test:adsense)"
+(
+  cd "$ROOT_DIR"
+  npm run test:adsense
 )
 
 if [ -f "$ROOT_DIR/.env" ]; then
