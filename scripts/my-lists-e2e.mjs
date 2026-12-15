@@ -337,7 +337,8 @@ async function runScenario(browserType, device, base) {
   }
 
   await browser.close();
-  return results;
+  const runScenarioBlockedAds = bag.blockedAds;
+  return { steps: results, blockedAds: runScenarioBlockedAds };
 }
 
 async function main() {
@@ -356,11 +357,13 @@ async function main() {
   }
 
   const summary = [];
+  let totalBlockedAds = 0;
   for (const item of matrix) {
     process.stdout.write('Running ' + item.name + '... ');
     try {
-      const steps = await runScenario(item.type, item.device, base);
+      const { steps, blockedAds } = await runScenario(item.type, item.device, base);
       summary.push({ name: item.name, ok: true, steps: steps.length });
+      totalBlockedAds += blockedAds;
       console.log('ok (' + steps.length + ' steps)');
     } catch (err) {
       summary.push({ name: item.name, ok: false, error: String(err && err.stack || err) });
@@ -377,7 +380,11 @@ async function main() {
     console.error('E2E failed:', failed.length);
     process.exit(1);
   }
-  console.log('My Lists e2e passed on', summary.length, 'configs. GA4 production hits blocked.');
+  if (totalBlockedAds !== 0) {
+    console.error('AdSense/ads regression failed:', totalBlockedAds, 'ad requests seen (expected 0).');
+    process.exit(1);
+  }
+  console.log('My Lists e2e passed on', summary.length, 'configs. GA4 production hits blocked; AdSense/ads requests: 0.');
 }
 
 main().catch((err) => {
