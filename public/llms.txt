@@ -4,7 +4,7 @@
 
 LetsRandomize provides browser-based tools for randomizing lists, putting names in random order, creating teams, picking from a list, generating numbers, and running classroom or meeting activities. Core random generator tools use the Web Crypto API (`crypto.getRandomValues`) when available, with a Math.random fallback for older browsers. List and team shuffling tools use a Fisher-Yates shuffle through the shared randomization engine.
 
-User-entered lists, names, and generated results are processed in the browser for the current session. Some tools may store history or preferences in localStorage. Standard hosting, advertising, analytics, or CDN systems may still collect technical request data as described in the privacy policy.
+User-entered lists, names, and generated results are processed in the browser for the current session. Some tools may store history or preferences in localStorage. Standard hosting, analytics, or CDN systems may still collect technical request data as described in the privacy policy.
 
 These tools are intended for everyday randomization and learning. They are not a substitute for certified randomness, legal/compliance-grade drawings, gambling systems, or independently audited selection processes.
 
