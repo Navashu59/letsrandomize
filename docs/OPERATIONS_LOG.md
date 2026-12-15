@@ -1,17 +1,24 @@
 # LetsRandomize Operations Log
 
-## 2026-12-10 - My Lists Local v1（分支交付，未合并）
+## 2026-12-10 - Memory Test Challenge MVP + skill-test GA4 (feature branch only)
 
-- 新建独立分支 `feature/my-lists-local-v1`（自最新 `main`），**未合并、未部署**。
-- 按报告方案 B+C：三工具内 Save / My lists 入口 + 共享本地组件；无独立可索引页。
-- 详情与验收：`docs/MY_LISTS_LOCAL_V1_2026-12-10.md`；SEO 差分 JSON：`docs/MY_LISTS_SEO_DIFF_2026-12-10.json`。
-- 未修改 PR #1 / `cursor/memory-test-challenge-mvp-3982`。
-- Step 2：将可读源码从 `public/assets/js/lr-lists.src.js` 移出发布目录至 `scripts/lr-lists.src.js`，避免随 Cloudflare Pages 发布；`npm run build:my-lists` 可从该源重新生成压缩版。
+- Branched from `84ba37d` (2026-12-10 Memory Test SEO redesign). Confirmed Title/H1/canonical match live.
+- Implemented standalone `lr-analytics.js` on Memory, Reaction, CPS, Number Memory, Aim Trainer (no `app.js` double-bind). Implemented Memory Test Challenge a Friend MVP with hash-only `#c=` links, seeded sequences, rematch fairness, and viral events.
+- SEO observation: Memory Test is inside the post-2026-12-10 window; **do not merge to main / deploy** until review (~2026-12-24) unless explicitly overridden.
+- Evidence: `docs/MEMORY_TEST_CHALLENGE_MVP_2026-12-10.md`, branch `cursor/memory-test-challenge-mvp-3982`.
 
-## 2026-12-10 - My Lists：源码移出 public（Step 2）
+## 2026-12-10 - My Lists Local v1 (branch delivery; historically unmerged at log time)
 
-- 分支仍为 `feature/my-lists-local-v1`（PR #2）。**未合并、未部署**。
-- `lr-lists.src.js` → `scripts/lr-lists.src.js`；`public/` 仅保留压缩后的 `lr-lists.js`。
+- Created branch `feature/my-lists-local-v1` from latest `main` (log written before merge).
+- Scheme B+C: Save / My lists entry inside three tools + shared local component; no standalone indexable page.
+- Details: `docs/MY_LISTS_LOCAL_V1_2026-12-10.md`; SEO diff JSON: `docs/MY_LISTS_SEO_DIFF_2026-12-10.json`.
+- Did not modify PR #1 / `cursor/memory-test-challenge-mvp-3982`.
+- Step 2: moved readable source from `public/assets/js/lr-lists.src.js` to `scripts/lr-lists.src.js`.
+
+## 2026-12-10 - My Lists: source moved out of public (Step 2)
+
+- Branch still `feature/my-lists-local-v1` (PR #2). Log written before merge.
+- `lr-lists.src.js` -> `scripts/lr-lists.src.js`; `public/` keeps only minified `lr-lists.js`.
 
 ## 2026-09-23 - List/order AI evidence and exact-duplicate release
 
