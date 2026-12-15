@@ -13,7 +13,8 @@ concurrency:
 jobs:
   quality:
     name: Quality check
-    runs-on: ubuntu-latest
+    # Playwright 1.55.1 cannot install Chromium dependencies on ubuntu-latest (Ubuntu 26.04).
+    runs-on: ubuntu-24.04
     permissions:
       contents: read
     steps:
@@ -34,6 +35,15 @@ jobs:
 
       - name: Run content quality checks
         run: npm run check
+
+      - name: Install dependencies for AdSense regression
+        run: npm ci
+
+      - name: Install Chromium for AdSense regression
+        run: npx playwright install --with-deps chromium
+
+      - name: Run AdSense regression
+        run: npm run test:adsense
 
   deploy:
     name: Deploy public directory
