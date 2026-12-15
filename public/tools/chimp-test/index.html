@@ -314,7 +314,24 @@
   let numberPositions = {};
   let isShowing = false;
   let bestScore = 0;
-  let history = JSON.parse(localStorage.getItem('chimp_history') || '[]');
+  function historyStorage(key) {
+    let items = [], writable = true;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every(h => h && typeof h === 'object' &&
+          Number.isFinite(h.score) && typeof h.date === 'string' && !/[<>]/.test(h.date))) items = parsed;
+        else writable = false;
+      }
+    } catch (e) { writable = false; }
+    return { items, save(value) {
+      if (!writable) return;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    } };
+  }
+  const historyStore = historyStorage('chimp_history');
+  let history = historyStore.items;
 
   const grid = document.getElementById('chimp-grid');
   const startScreen = document.getElementById('start-screen');
@@ -449,7 +466,7 @@
     // Save history
     history.unshift({score: bestScore, date: new Date().toLocaleDateString()});
     if(history.length > 20) history = history.slice(0,20);
-    localStorage.setItem('chimp_history', JSON.stringify(history));
+    historyStore.save(history);
     renderHistory();
   }
 
