@@ -1001,9 +1001,11 @@ Steak</textarea>
      */
     var winnerSliceCenter = winnerIdx * sliceAngle + sliceAngle / 2;
     var fullSpins = SPIN_ROTATIONS_MIN + RandomEngine.randomInt(0, SPIN_ROTATIONS_MAX - SPIN_ROTATIONS_MIN);
-    var targetAngle = -Math.PI / 2 - winnerSliceCenter + Math.PI * 2 * fullSpins;
-    var startAngle = currentAngle;
-    var totalRotation = targetAngle - startAngle;
+    var fullCircle = Math.PI * 2;
+    var startAngle = ((currentAngle % fullCircle) + fullCircle) % fullCircle;
+    var winnerAngle = -Math.PI / 2 - winnerSliceCenter;
+    var alignment = ((winnerAngle - startAngle) % fullCircle + fullCircle) % fullCircle;
+    var totalRotation = fullCircle * fullSpins + alignment;
     var duration = SPIN_DURATION_MIN + RandomEngine.randomInt(0, SPIN_DURATION_MAX - SPIN_DURATION_MIN);
     var startTime = null;
     var lastTickAngle = startAngle;
@@ -1178,18 +1180,21 @@ Steak</textarea>
   /* ===========================================
      Fullscreen Mode
      =========================================== */
+  function sizeFullscreenCanvas() {
+    var maxSize = Math.max(1, Math.min(window.innerWidth - 40, window.innerHeight - 120, 600));
+    fsCanvas.style.width = maxSize + 'px';
+    fsCanvas.style.height = maxSize + 'px';
+    fsCanvas.width = Math.max(1, Math.round(maxSize * (window.devicePixelRatio || 1)));
+    fsCanvas.height = Math.max(1, Math.round(maxSize * (window.devicePixelRatio || 1)));
+    fsCanvas.style.borderRadius = '50%';
+    drawWheel(fsCanvas, fsCtx, getEntries(), currentAngle);
+  }
+
   function openFullscreen() {
     isFullscreen = true;
     fsOverlay.classList.add('active');
-    /* Size fullscreen canvas to fit viewport */
-    var maxSize = Math.min(window.innerWidth - 40, window.innerHeight - 200, 600);
-    fsCanvas.style.width = maxSize + 'px';
-    fsCanvas.style.height = maxSize + 'px';
-    fsCanvas.width = maxSize * (window.devicePixelRatio || 1);
-    fsCanvas.height = maxSize * (window.devicePixelRatio || 1);
-    fsCanvas.style.borderRadius = '50%';
     fsWinner.textContent = '';
-    drawWheel(fsCanvas, fsCtx, getEntries(), currentAngle);
+    sizeFullscreenCanvas();
     document.body.style.overflow = 'hidden';
   }
 
@@ -1218,8 +1223,8 @@ Steak</textarea>
      Keyboard Shortcut — Space/Enter to spin
      =========================================== */
   document.addEventListener('keydown', function(e) {
-    /* Only trigger if not typing in textarea/input */
-    if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+    if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
+    if (e.target && e.target.closest && e.target.closest('button, a, input, select, textarea, label, summary, [contenteditable], [role="button"], [role="link"], [tabindex]')) return;
     if (e.key === ' ' || e.key === 'Enter') {
       e.preventDefault();
       if (isFullscreen) {
@@ -1242,6 +1247,7 @@ Steak</textarea>
     canvas.width = displayW * dpr;
     canvas.height = displayH * dpr;
     redraw();
+    if (isFullscreen) sizeFullscreenCanvas();
   }
 
   /* Debounced resize handler */

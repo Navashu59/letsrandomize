@@ -15,7 +15,7 @@
     "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine && npm run test:memory-challenge && npm run test:my-lists && npm run test:my-lists-seo && npm run check:my-lists-build"
   },
   "devDependencies": {
-    "playwright": "^1.49.1",
-    "terser": "5.37.0"
+    "playwright": "1.55.1",
+    "terser": "5.51.3"
   }
 }

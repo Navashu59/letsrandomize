@@ -519,7 +519,25 @@
   let currentTarget = null;
   let targetTimeout = null;
   let moveInterval = null;
-  let history = JSON.parse(localStorage.getItem('aimHistory') || '[]');
+  function historyStorage(key) {
+    let items = [], writable = true;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every(h => h && typeof h === 'object' &&
+          ['classic', 'precision', 'speed', 'tracking'].includes(h.mode) &&
+          [h.score, h.acc, h.avg, h.ts].every(Number.isFinite))) items = parsed;
+        else writable = false;
+      }
+    } catch (e) { writable = false; }
+    return { items, save(value) {
+      if (!writable) return;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    } };
+  }
+  const historyStore = historyStorage('aimHistory');
+  let history = historyStore.items;
 
   // Mode buttons
   document.querySelectorAll('.aim-mode-btn').forEach(btn => {
@@ -770,7 +788,7 @@
     // Save history
     history.unshift({ mode: currentMode, score, acc, avg, ts: Date.now() });
     if (history.length > 20) history = history.slice(0, 20);
-    localStorage.setItem('aimHistory', JSON.stringify(history));
+    historyStore.save(history);
     renderHistory();
 
     results.scrollIntoView({ behavior: 'smooth', block: 'nearest' });

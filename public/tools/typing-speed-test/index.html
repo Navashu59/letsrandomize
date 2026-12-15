@@ -473,7 +473,26 @@
   let isFinished = false;
   let startTime = null;
   let timerInterval = null;
-  let history = JSON.parse(localStorage.getItem('typing_history') || '[]');
+  function historyStorage(key) {
+    let items = [], writable = true;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every(h => h && typeof h === 'object' &&
+          [h.wpm, h.accuracy, h.duration].every(Number.isFinite) &&
+          ['words', 'sentences', 'quotes'].includes(h.mode) &&
+          typeof h.date === 'string' && !/[<>]/.test(h.date))) items = parsed;
+        else writable = false;
+      }
+    } catch (e) { writable = false; }
+    return { items, save(value) {
+      if (!writable) return;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    } };
+  }
+  const historyStore = historyStorage('typing_history');
+  let history = historyStore.items;
 
   // Elements
   const display = document.getElementById('text-display');
@@ -607,7 +626,7 @@
       date: new Date().toLocaleDateString()
     });
     if(history.length > 20) history = history.slice(0,20);
-    localStorage.setItem('typing_history', JSON.stringify(history));
+    historyStore.save(history);
     renderHistory();
   }
 

@@ -758,16 +758,18 @@
   const historyBars = document.getElementById('history-bars');
   const actionsPanel = document.getElementById('rt-actions');
 
-  // Load saved results
+  // Preserve malformed results instead of overwriting them with a new run.
+  let resultsWritable = true;
   try {
     const saved = localStorage.getItem('rt_results');
     if (saved) {
-      results = JSON.parse(saved);
-      if (results.length > 0) {
-        updateStats();
-      }
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed) && parsed.every(Number.isFinite)) {
+        results = parsed;
+        if (results.length > 0) updateStats();
+      } else resultsWritable = false;
     }
-  } catch(e) {}
+  } catch(e) { resultsWritable = false; }
 
   // Audio context for beep
   function initAudio() {
@@ -934,7 +936,9 @@
     // Save result
     results.push(reactionTime);
     if (results.length > 50) results = results.slice(-50); // Keep last 50
-    try { localStorage.setItem('rt_results', JSON.stringify(results)); } catch(e) {}
+    if (resultsWritable) {
+      try { localStorage.setItem('rt_results', JSON.stringify(results)); } catch(e) {}
+    }
 
     if (window.LRAnalytics) {
       var bucket = reactionTime <= 200 ? '0-200' : reactionTime <= 300 ? '201-300' : reactionTime <= 400 ? '301-400' : reactionTime <= 500 ? '401-500' : '501+';

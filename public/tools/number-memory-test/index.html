@@ -394,8 +394,34 @@
   let level = 1;
   let currentNumber = '';
   let state = 'idle'; // idle, showing, input, feedback, gameover
-  let highScore = parseInt(localStorage.getItem('nmHighScore') || '0');
-  let history = JSON.parse(localStorage.getItem('nmHistory') || '[]');
+  function storedNumber(key) {
+    try {
+      const raw = localStorage.getItem(key);
+      const value = Number(raw || 0);
+      return (raw === null || /^\d+$/.test(raw)) && Number.isSafeInteger(value)
+        ? { value, writable: true } : { value: 0, writable: false };
+    } catch (e) { return { value: 0, writable: false }; }
+  }
+  function historyStorage(key) {
+    let items = [], writable = true;
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.every(h => h && typeof h === 'object' &&
+          Number.isSafeInteger(h.level) && Number.isFinite(h.ts))) items = parsed;
+        else writable = false;
+      }
+    } catch (e) { writable = false; }
+    return { items, save(value) {
+      if (!writable) return;
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    } };
+  }
+  const scoreStore = storedNumber('nmHighScore');
+  let highScore = scoreStore.value;
+  const historyStore = historyStorage('nmHistory');
+  let history = historyStore.items;
   let progressTimer = null;
 
   const display = document.getElementById('gameDisplay');
@@ -489,7 +515,9 @@
 
       if (level - 1 > highScore) {
         highScore = level - 1;
-        localStorage.setItem('nmHighScore', highScore);
+        if (scoreStore.writable) {
+          try { localStorage.setItem('nmHighScore', String(highScore)); } catch (e) {}
+        }
         highScoreEl.textContent = highScore;
       }
 
@@ -542,7 +570,7 @@
     // History
     history.unshift({ level: reached, ts: Date.now() });
     if (history.length > 20) history = history.slice(0, 20);
-    localStorage.setItem('nmHistory', JSON.stringify(history));
+    historyStore.save(history);
     renderHistory();
 
     gameOver.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
