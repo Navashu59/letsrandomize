@@ -380,6 +380,7 @@ function quickPreset(type, gender, nat, count) {
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(names.join(', '));
+    App.trackToolUse('random_name_generator');
     genTotal += count;
     document.getElementById('gen-count').textContent = genTotal;
     document.getElementById('session-counter').style.display = 'block';

@@ -251,6 +251,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(letters.join(', '));
+    App.trackToolUse('random_letter_generator');
   });
 
   document.getElementById('share-btn').addEventListener('click', function() {

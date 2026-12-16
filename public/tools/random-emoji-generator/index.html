@@ -313,6 +313,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(results.join(' '));
+    App.trackToolUse('random_emoji_generator');
 
     var emojiEls = resultContent.querySelectorAll('.emoji-result');
     emojiEls.forEach(function(el) {

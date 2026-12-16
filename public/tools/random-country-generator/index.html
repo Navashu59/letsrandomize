@@ -465,6 +465,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(country.f + ' ' + country.n + ' (' + country.cap + ')');
+    App.trackToolUse('random_country_generator');
   });
 
   shareBtn.addEventListener('click', function() {
