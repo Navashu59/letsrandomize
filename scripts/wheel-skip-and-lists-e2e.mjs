@@ -420,6 +420,71 @@ try {
   assert.deepEqual(stored.find((list) => list.name === 'Roster').items, ['Ann', 'Bea', 'Cy']);
   assert.deepEqual(stored.find((list) => list.name === 'Roster (2)').items, ['Replaced', 'Names']);
 
+  // Skip hint tells users that skips only last for the current page.
+  await page.evaluate(() => {
+    localStorage.clear();
+    sessionStorage.clear();
+  });
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('[data-lr-action="save"]');
+  await page.waitForFunction(() => document.getElementById('wheel-canvas').width > 0);
+  await installHooks();
+  await page.locator('#sound-chk').uncheck();
+  assert.equal(await page.locator('#skip-hint').isVisible(), false, 'skip hint hidden until skip is checked');
+  await page.locator('#skip-winner-chk').check();
+  assert.equal(await page.locator('#skip-hint').isVisible(), true, 'skip hint visible when skip is checked');
+  assert.equal(
+    (await page.locator('#skip-hint').textContent()).trim(),
+    "Skipped names stay visible but won't be picked again until restored. Skips reset when you reload the page and are not saved to My Lists."
+  );
+
+  // Skipped entries are not written into saved lists.
+  await page.fill('#wheel-entries', 'Ann\nBea\nCy\nDee');
+  await queueRolls([1]);
+  await spinAndFinish();
+  assert.equal(await page.locator('#winner-name').textContent(), 'Bea');
+  await queueRolls([1]);
+  await spinAndFinish();
+  assert.match(await page.locator('#entry-count').textContent(), /2 skipped/);
+  // Save while skips are active: the new list must contain every entry, skipped ones included.
+  await page.click('[data-lr-action="save"]');
+  await page.fill('.lr-lists-popover input', 'Saved Snapshot');
+  await page.click('.lr-lists-popover [data-act="save"]');
+  await page.waitForSelector('.lr-lists-source-bar');
+  await page.waitForTimeout(100);
+  assert.match(await page.locator('#entry-count').textContent(), /2 skipped/, 'skips stay active after saving');
+  const skipStored = await lists();
+  assert.equal(skipStored.length, 1);
+  assert.equal(skipStored[0].name, 'Saved Snapshot');
+  assert.deepEqual(skipStored[0].items, ['Ann', 'Bea', 'Cy', 'Dee'], 'saved list keeps skipped entries');
+  const rawLists = JSON.parse(await page.evaluate(() => localStorage.getItem('lr_lists_v1')));
+  assert.deepEqual(rawLists.lists[0].items, ['Ann', 'Bea', 'Cy', 'Dee']);
+  const skipListKeys = Object.keys(rawLists.lists[0]);
+  assert.equal(skipListKeys.some((key) => /skip/i.test(key)), false, 'saved list has no skip field');
+  const storageText = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage));
+  assert.doesNotMatch(storageText, /skip/i, 'browser storage does not record skip state');
+
+  // Reloading the page resets skip state.
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => document.getElementById('wheel-canvas').width > 0);
+  await page.waitForSelector('[data-lr-action="save"]');
+  await installHooks();
+  await page.locator('#sound-chk').uncheck();
+  assert.equal(await page.locator('#skip-winner-chk').isChecked(), false, 'skip mode is off after reload');
+  assert.doesNotMatch(await page.locator('#entry-count').textContent(), /skipped/, 'no skipped count after reload');
+  assert.equal(await page.locator('#restore-skipped-btn').isHidden(), true);
+  await page.fill('#wheel-entries', 'Ann\nBea\nCy\nDee');
+  await page.locator('#skip-winner-chk').check();
+  const afterReloadWinners = [];
+  for (let i = 0; i < 2; i++) {
+    await queueRolls([0]);
+    await spinAndFinish();
+    afterReloadWinners.push(await page.locator('#winner-name').textContent());
+  }
+  assert.deepEqual(afterReloadWinners, ['Ann', 'Bea'], 'previously skipped entries are eligible again after reload');
+  const storageAfterReload = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage));
+  assert.doesNotMatch(storageAfterReload, /skip/i);
+
   if (errors.length) throw new Error('page errors:\n' + errors.join('\n'));
   console.log('wheel skip and My Lists save regression tests passed');
 } finally {
