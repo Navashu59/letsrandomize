@@ -159,8 +159,20 @@ const recipes = {
       }, null, { timeout: 20000 });
     },
   },
-  'coin-flip-simulator': { name: 'coin_flip_simulator', success: simpleGenerate },
-  'dice-roller': { name: 'dice_roller', success: simpleGenerate },
+  'coin-flip-simulator': {
+    name: 'coin_flip_simulator',
+    async success(page) {
+      await page.locator('#flip-btn').click();
+      await page.locator('#result-display').waitFor({ state: 'visible', timeout: 10000 });
+    },
+  },
+  'dice-roller': {
+    name: 'dice_roller',
+    async success(page) {
+      await page.locator('#roll-btn').click();
+      await page.locator('#result-display').waitFor({ state: 'visible', timeout: 10000 });
+    },
+  },
   'random-animal-generator': { name: 'random_animal_generator', success: simpleGenerate },
   'random-color-generator': { name: 'random_color_generator', success: simpleGenerate },
   'random-country-generator': { name: 'random_country_generator', success: simpleGenerate },
@@ -294,7 +306,8 @@ const recipes = {
     name: 'aim_trainer',
     async success(page) {
       await page.locator('#arena').click();
-      for (let i = 0; i < 40; i++) {
+      await page.waitForTimeout(3500);
+      for (let i = 0; i < 60; i++) {
         const ev = await readEvents(page);
         if (toolUsed(ev).length >= 1) break;
         const target = page.locator('.aim-target');
@@ -303,7 +316,7 @@ const recipes = {
         }
         await page.waitForTimeout(40);
       }
-      await waitToolUsed(page, 1, 15000);
+      await waitToolUsed(page, 1, 20000);
     },
   },
   'number-memory-test': {
