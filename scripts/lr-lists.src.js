@@ -1151,8 +1151,9 @@
     if (state.source.wheelTrimmed) bits.push('<span>- winners removed this session</span>');
     var actions = '';
     if (state.source.edited && !state.source.wheelTrimmed) {
-      actions += '<button type="button" class="lr-lists-btn" data-src="save-changes">Save changes</button>';
-      actions += '<button type="button" class="lr-lists-btn" data-src="save-as">Save as new</button>';
+      bits.push('<div class="lr-lists-meta">Save changes overwrites this list. Save as new list stores a separate copy and leaves the original unchanged.</div>');
+      actions += '<button type="button" class="lr-lists-btn" data-src="save-changes" title="Overwrite the loaded list with these edits">Save changes</button>';
+      actions += '<button type="button" class="lr-lists-btn" data-src="save-as" title="Store a separate copy. The original list stays unchanged.">Save as new list</button>';
     }
     if (state.source.wheelTrimmed) {
       actions += '<button type="button" class="lr-lists-btn" data-src="restore-full">Restore full list</button>';
@@ -1163,7 +1164,9 @@
     state.sourceBar.hidden = false;
     state.sourceBar.innerHTML = '<div>' + bits.join(' ') + '</div><div class="lr-lists-source-actions">' + actions + '</div>';
     state.sourceBar.querySelectorAll('[data-src]').forEach(function(btn) {
-      btn.addEventListener('click', function() {
+      btn.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
         var act = btn.getAttribute('data-src');
         if (act === 'undo') undoLoad(state);
         if (act === 'save-changes') saveChangesToSource(state);
@@ -1252,14 +1255,27 @@
     }
     var pop = document.createElement('div');
     pop.className = 'lr-lists-popover';
-    var defaultNameValue = forceNew
-      ? suggestName(items)
-      : (state.source && !state.source.edited ? state.source.name : suggestName(items));
+    var overwriteEdited = !forceNew && state.source && state.source.id && state.source.edited;
+    var defaultNameValue = forceNew && state.source && state.source.name
+      ? uniqueName(state.source.name + ' copy')
+      : (state.source && state.source.name && !forceNew
+        ? state.source.name
+        : suggestName(items));
+    var saveHeading = forceNew ? 'Save as a new list' : 'Save this list';
+    var saveButtonLabel = forceNew ? 'Save as new list' : (overwriteEdited ? 'Update this list' : 'Save');
+    var saveNote = '';
+    if (forceNew && state.source && state.source.name) {
+      saveNote = '<p class="lr-lists-meta">Stores a separate copy. "' + escapeHtml(state.source.name) + '" stays unchanged.</p>';
+    } else if (overwriteEdited) {
+      saveNote = '<p class="lr-lists-meta">Update this list overwrites "' + escapeHtml(state.source.name) + '". Save as new list keeps that list and stores a separate copy.</p>';
+    }
     pop.innerHTML =
-      '<h4>Save this list</h4>' +
+      '<h4>' + saveHeading + '</h4>' +
+      saveNote +
       '<input type="text" maxlength="' + MAX_NAME_LEN + '" value="' + escapeHtml(defaultNameValue) + '" aria-label="List name">' +
       '<div class="lr-lists-popover-actions">' +
-        '<button type="button" class="lr-lists-btn lr-lists-btn-primary" data-act="save">Save</button>' +
+        '<button type="button" class="lr-lists-btn lr-lists-btn-primary" data-act="save">' + saveButtonLabel + '</button>' +
+        (overwriteEdited ? '<button type="button" class="lr-lists-btn" data-act="save-new">Save as new list</button>' : '') +
         '<button type="button" class="lr-lists-btn" data-act="cancel">Cancel</button>' +
       '</div>' +
       '<p class="lr-lists-meta">' + duplicateSummary(items) + '</p>' +
@@ -1270,8 +1286,13 @@
     input.focus();
     input.select();
 
-    function doSave(replaceId) {
+    function doSave(replaceId, asNew) {
+      var creatingNew = !!forceNew || !!asNew;
       var name = input.value.trim() || suggestName(items);
+      if (creatingNew && !replaceId && state.source && state.source.name && name === state.source.name) {
+        name = uniqueName(state.source.name + ' copy');
+        input.value = name;
+      }
       try {
         requestPersist();
         var list;
@@ -1279,10 +1300,7 @@
         if (replaceId) {
           list = Store.updateList(replaceId, { name: name, items: items });
           saveKind = 'update';
-        } else if (!forceNew && state.source && state.source.id && !state.source.edited) {
-          list = Store.updateList(state.source.id, { name: name, items: items });
-          saveKind = 'update';
-        } else if (!forceNew && state.source && state.source.id && state.source.edited) {
+        } else if (!creatingNew && state.source && state.source.id) {
           list = Store.updateList(state.source.id, { name: name, items: items });
           saveKind = 'update';
         } else {
@@ -1322,6 +1340,10 @@
     }
 
     pop.querySelector('[data-act="save"]').addEventListener('click', function() { doSave(null); });
+    var saveNewBtn = pop.querySelector('[data-act="save-new"]');
+    if (saveNewBtn) {
+      saveNewBtn.addEventListener('click', function() { doSave(null, true); });
+    }
     pop.querySelector('[data-act="cancel"]').addEventListener('click', closeAllPopovers);
     pop.querySelector('[data-lr-export]').addEventListener('click', function(e) {
       e.preventDefault();
