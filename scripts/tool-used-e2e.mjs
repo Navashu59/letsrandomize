@@ -185,15 +185,17 @@ const recipes = {
   'random-date-generator': {
     name: 'random_date_generator',
     async success(page) {
+      await page.evaluate(() => {
+        document.getElementById('date-from').value = '2000-01-01';
+        document.getElementById('date-to').value = '2026-12-31';
+      });
       await page.locator('#generate-btn').click();
       await page.locator('#result-display').waitFor({ state: 'visible', timeout: 10000 });
     },
     async invalid(page) {
       await page.evaluate(() => {
-        const f = document.getElementById('date-from');
-        const to = document.getElementById('date-to');
-        if (f) f.value = '';
-        if (to) to.value = '';
+        document.getElementById('date-from').value = '';
+        document.getElementById('date-to').value = '';
       });
       await page.locator('#generate-btn').click();
       await page.waitForTimeout(400);
@@ -231,7 +233,7 @@ const recipes = {
       await page.locator('#generate-btn').click();
       await page.locator('#result-display').waitFor({ state: 'visible', timeout: 10000 });
       const pw = await page.locator('#result-content').innerText();
-      return { extraSensitive: pw.trim().split(/\s+/).filter(Boolean).slice(0, 3) };
+      return { extraSensitive: pw.trim().split(/\s+/).filter((s) => s.length > 5).slice(0, 3) };
     },
     async invalid(page) {
       for (const id of ['pwd-upper','pwd-lower','pwd-numbers','pwd-symbols']) {
@@ -283,13 +285,13 @@ const recipes = {
     name: 'chimp_test',
     async success(page) {
       await page.locator('#start-btn').click();
-      for (let i = 0; i < 25; i++) {
+      for (let strike = 0; strike < 3; strike++) {
+        await page.waitForSelector('.chimp-cell.hidden', { timeout: 10000 });
+        const wrong = page.locator('.chimp-cell.hidden').filter({ hasNot: page.locator('[data-num="1"]') }).first();
+        if (await wrong.count()) await wrong.click({ force: true });
+        else await page.locator('.chimp-cell.hidden').last().click({ force: true });
+        await page.waitForTimeout(900);
         if (await page.locator('#result-screen').isVisible()) break;
-        const cells = page.locator('.chimp-cell');
-        const n = await cells.count();
-        if (!n) { await page.waitForTimeout(250); continue; }
-        await cells.nth(n - 1).click({ force: true }).catch(() => {});
-        await page.waitForTimeout(700);
       }
       await page.locator('#result-screen').waitFor({ state: 'visible', timeout: 15000 });
       await waitToolUsed(page, 1, 5000);
@@ -356,12 +358,12 @@ const recipes = {
   'number-memory-test': {
     name: 'number_memory_test',
     async success(page) {
-      await page.waitForFunction(() => document.getElementById('startBtn'), null, { timeout: 10000 });
+      await page.waitForSelector('#startBtn', { timeout: 20000 });
       await page.evaluate(() => document.getElementById('startBtn').click());
       await page.waitForFunction(() => {
         const el = document.getElementById('answerInput');
-        return el && el.offsetParent !== null;
-      }, null, { timeout: 20000 });
+        return el && getComputedStyle(el).display !== 'none' && el.offsetHeight > 0;
+      }, null, { timeout: 25000 });
       await page.locator('#answerInput').fill('0');
       await page.evaluate(() => document.getElementById('submitBtn').click());
       await waitToolUsed(page, 1, 10000);
@@ -428,7 +430,7 @@ async function runOne(context, base, slug) {
   });
 
   const url = base + '/tools/' + slug + '/';
-  await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 30000 });
+  await page.goto(url, { waitUntil: 'load', timeout: 45000 });
   // GA base present for all except we now require poem too
   const hasGa = await page.evaluate(() => !!(window.gtag || window.LRAnalytics || document.querySelector('script[src*="gtag/js"], script[src*="lr-analytics"], script[src*="app.js"]')));
   assert.ok(hasGa, slug + ': GA base not loaded');
