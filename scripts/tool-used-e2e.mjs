@@ -174,14 +174,28 @@ const recipes = {
     },
   },
   'random-animal-generator': { name: 'random_animal_generator', success: simpleGenerate },
-  'random-color-generator': { name: 'random_color_generator', success: simpleGenerate },
+  'random-color-generator': {
+    name: 'random_color_generator',
+    async success(page) {
+      await page.locator('#generate-btn').click();
+      await waitToolUsed(page, 1, 10000);
+    },
+  },
   'random-country-generator': { name: 'random_country_generator', success: simpleGenerate },
   'random-date-generator': {
     name: 'random_date_generator',
-    success: simpleGenerate,
+    async success(page) {
+      await page.locator('#generate-btn').click();
+      await page.locator('#result-display').waitFor({ state: 'visible', timeout: 10000 });
+    },
     async invalid(page) {
-      await page.locator('#date-from').fill('not-a-date');
-      await clickGenerate(page);
+      await page.evaluate(() => {
+        const f = document.getElementById('date-from');
+        const to = document.getElementById('date-to');
+        if (f) f.value = '';
+        if (to) to.value = '';
+      });
+      await page.locator('#generate-btn').click();
       await page.waitForTimeout(400);
     },
   },
@@ -195,28 +209,36 @@ const recipes = {
       await page.locator('#num-min').fill('1');
       await page.locator('#num-max').fill('10');
       await page.locator('#num-count').fill('1');
-      await simpleGenerate(page);
+      await page.locator('#generate-btn').click();
+      await page.locator('#result-display').waitFor({ state: 'visible', timeout: 10000 });
     },
     async invalid(page) {
-      await page.locator('#num-min').fill(SENTINEL);
-      await page.locator('#num-max').fill('x');
-      await clickGenerate(page);
+      await page.evaluate((s) => {
+        document.getElementById('num-min').value = s;
+        document.getElementById('num-max').value = 'x';
+      }, SENTINEL);
+      await page.locator('#generate-btn').click();
       await page.waitForTimeout(400);
     },
   },
   'random-password-generator': {
     name: 'random_password_generator',
     async success(page) {
-      await simpleGenerate(page);
+      for (const id of ['pwd-upper','pwd-lower','pwd-numbers','pwd-symbols']) {
+        const el = page.locator('#' + id);
+        if (!(await el.isChecked())) await el.check();
+      }
+      await page.locator('#generate-btn').click();
+      await page.locator('#result-display').waitFor({ state: 'visible', timeout: 10000 });
       const pw = await page.locator('#result-content').innerText();
       return { extraSensitive: pw.trim().split(/\s+/).filter(Boolean).slice(0, 3) };
     },
     async invalid(page) {
       for (const id of ['pwd-upper','pwd-lower','pwd-numbers','pwd-symbols']) {
         const el = page.locator('#' + id);
-        if (await el.isChecked()) await el.click();
+        if (await el.isChecked()) await el.uncheck();
       }
-      await clickGenerate(page);
+      await page.locator('#generate-btn').click();
       await page.waitForTimeout(400);
     },
   },
@@ -227,6 +249,7 @@ const recipes = {
   'yes-or-no-generator': {
     name: 'yes_or_no_generator',
     async success(page) {
+      await page.locator('#yesno-mode').selectOption('yesno');
       await page.locator('#generate-btn').click();
       await page.locator('#result-display').waitFor({ state: 'visible', timeout: 10000 });
     },
@@ -260,15 +283,15 @@ const recipes = {
     name: 'chimp_test',
     async success(page) {
       await page.locator('#start-btn').click();
-      for (let i = 0; i < 20; i++) {
-        if (await page.locator('#final-score').isVisible()) break;
+      for (let i = 0; i < 25; i++) {
+        if (await page.locator('#result-screen').isVisible()) break;
         const cells = page.locator('.chimp-cell');
         const n = await cells.count();
         if (!n) { await page.waitForTimeout(250); continue; }
         await cells.nth(n - 1).click({ force: true }).catch(() => {});
-        await page.waitForTimeout(650);
+        await page.waitForTimeout(700);
       }
-      await page.locator('#final-score').waitFor({ state: 'visible', timeout: 15000 });
+      await page.locator('#result-screen').waitFor({ state: 'visible', timeout: 15000 });
       await waitToolUsed(page, 1, 5000);
     },
   },
@@ -333,9 +356,12 @@ const recipes = {
   'number-memory-test': {
     name: 'number_memory_test',
     async success(page) {
-      await page.waitForSelector('#startBtn', { state: 'attached', timeout: 10000 });
+      await page.waitForFunction(() => document.getElementById('startBtn'), null, { timeout: 10000 });
       await page.evaluate(() => document.getElementById('startBtn').click());
-      await page.waitForSelector('#answerInput', { state: 'visible', timeout: 20000 });
+      await page.waitForFunction(() => {
+        const el = document.getElementById('answerInput');
+        return el && el.offsetParent !== null;
+      }, null, { timeout: 20000 });
       await page.locator('#answerInput').fill('0');
       await page.evaluate(() => document.getElementById('submitBtn').click());
       await waitToolUsed(page, 1, 10000);
