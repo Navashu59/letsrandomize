@@ -195,7 +195,7 @@
     resultDisplay.style.display = '';
     App.flashResult(resultDisplay);
     App.addToHistory(values.join(', '));
-    App.trackToolUse(slug);
+    App.trackToolUse();
   }
 
   setupControls();
