@@ -236,6 +236,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(dates.map(function(dt) { return formatDate(dt, fmt, false); }).join(', '));
+    App.trackToolUse('random_date_generator');
   });
 
   document.getElementById('share-btn').addEventListener('click', function() {

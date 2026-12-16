@@ -302,6 +302,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(results.map(function(a) { return a.emoji + ' ' + a.name; }).join(', '));
+    App.trackToolUse('random_animal_generator');
   });
 
   document.getElementById('share-btn').addEventListener('click', function() {

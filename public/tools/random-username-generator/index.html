@@ -317,6 +317,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(usernames.slice(0, 3).join(', ') + (usernames.length > 3 ? '...' : ''));
+    App.trackToolUse('random_username_generator');
   });
 
   shareBtn.addEventListener('click', function() {

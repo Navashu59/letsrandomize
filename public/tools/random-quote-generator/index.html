@@ -306,6 +306,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory('"' + quote.t + '" -- ' + quote.a);
+    App.trackToolUse('random_quote_generator');
   });
 
   shareBtn.addEventListener('click', function() {

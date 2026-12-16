@@ -335,6 +335,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(numbers.join(', '));
+    App.trackToolUse('random_number_generator');
   });
 
   var sessionCount = 0;

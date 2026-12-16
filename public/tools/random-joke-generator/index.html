@@ -232,6 +232,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(currentJoke.setup.substring(0, 60));
+    App.trackToolUse('random_joke_generator');
   });
 
   revealBtn.addEventListener('click', function() {
