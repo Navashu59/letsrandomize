@@ -352,6 +352,7 @@
       });
     }
     App.addToHistory(generatedColors.join(', '));
+    App.trackToolUse('random_color_generator');
     if (sessionCount > 1) {
       var sc = document.getElementById('color-session');
       if (!sc) {

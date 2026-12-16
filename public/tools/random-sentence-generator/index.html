@@ -211,6 +211,7 @@
     resultDisplay.style.display = 'block';
     App.flashResult(resultDisplay);
     App.addToHistory(sentences[0] + (sentences.length > 1 ? ' (+' + (sentences.length-1) + ' more)' : ''));
+    App.trackToolUse('random_sentence_generator');
   });
 
   document.getElementById('share-btn').addEventListener('click', function() {

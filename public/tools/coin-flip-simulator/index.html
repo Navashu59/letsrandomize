@@ -310,6 +310,7 @@
       App.flashResult(resultDisplay);
       updateStats();
       App.addToHistory(count === 1 ? resultContent.textContent : 'Flipped ' + count + ': H=' + stats.heads + ' T=' + stats.tails);
+    App.trackToolUse('coin_flip_simulator');
     }, 600);
   });
 
