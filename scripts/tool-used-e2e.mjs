@@ -9,24 +9,10 @@ import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { createRequire } from 'node:module';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..', 'public');
-const require = createRequire(import.meta.url);
-let chromium;
-try { chromium = (await import('playwright')).chromium; }
-catch {
-  const candidates = [
-    path.resolve(__dirname, '..', '..', 'wt-24-deps', 'node_modules', 'playwright'),
-    path.resolve(__dirname, '..', '..', 'wt-26-memory', 'node_modules', 'playwright'),
-  ];
-  let mod;
-  for (const c of candidates) {
-    try { mod = require(c); break; } catch {}
-  }
-  if (!mod) throw new Error('playwright not found');
-  chromium = mod.chromium;
-}
+// Resolve Playwright only from this repository's installed dependencies (npm ci).
+const { chromium } = await import('playwright');
 
 const SENTINEL = 'SENTINEL_PII_31415';
 const BLOCK = /google-analytics|googletagmanager|analytics\.google|\/g\/collect|googlesyndication|doubleclick|googleadservices|adservice\.google|cloudflareinsights/;
