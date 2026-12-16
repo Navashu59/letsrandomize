@@ -333,10 +333,11 @@ const recipes = {
   'number-memory-test': {
     name: 'number_memory_test',
     async success(page) {
-      await page.locator('#startBtn').click({ force: true });
-      await page.locator('#answerInput').waitFor({ state: 'visible', timeout: 20000 });
+      await page.waitForSelector('#startBtn', { state: 'attached', timeout: 10000 });
+      await page.evaluate(() => document.getElementById('startBtn').click());
+      await page.waitForSelector('#answerInput', { state: 'visible', timeout: 20000 });
       await page.locator('#answerInput').fill('0');
-      await page.locator('#submitBtn').click({ force: true });
+      await page.evaluate(() => document.getElementById('submitBtn').click());
       await waitToolUsed(page, 1, 10000);
     },
   },
