@@ -284,16 +284,29 @@ const recipes = {
   'chimp-test': {
     name: 'chimp_test',
     async success(page) {
-      await page.locator('#start-btn').click();
+      const startVisible = await page.locator('#start-btn').isVisible().catch(() => false);
+      if (startVisible) await page.locator('#start-btn').click();
+      else await page.locator('#retry-btn').click();
       for (let strike = 0; strike < 3; strike++) {
-        await page.waitForSelector('.chimp-cell.hidden', { timeout: 10000 });
-        const wrong = page.locator('.chimp-cell.hidden').filter({ hasNot: page.locator('[data-num="1"]') }).first();
-        if (await wrong.count()) await wrong.click({ force: true });
-        else await page.locator('.chimp-cell.hidden').last().click({ force: true });
-        await page.waitForTimeout(900);
-        if (await page.locator('#result-screen').isVisible()) break;
+        await page.waitForFunction(() => document.querySelectorAll('.chimp-cell.hidden').length > 0, null, { timeout: 10000 });
+        const wrongPos = await page.evaluate(() => {
+          const cells = [...document.querySelectorAll('.chimp-cell.hidden')];
+          const wrong = cells.find((c) => String(c.dataset.num) !== '1') || cells[cells.length - 1];
+          return wrong ? wrong.dataset.pos : null;
+        });
+        if (wrongPos == null) throw new Error('chimp: no clickable cell');
+        await page.locator('.chimp-cell.hidden[data-pos="' + wrongPos + '"]').click({ force: true });
+        await page.waitForTimeout(700);
+        const done = await page.evaluate(() => {
+          const el = document.getElementById('result-screen');
+          return !!(el && el.style.display === 'block');
+        });
+        if (done) break;
       }
-      await page.locator('#result-screen').waitFor({ state: 'visible', timeout: 15000 });
+      await page.waitForFunction(() => {
+        const el = document.getElementById('result-screen');
+        return el && el.style.display === 'block';
+      }, null, { timeout: 10000 });
       await waitToolUsed(page, 1, 5000);
     },
   },
@@ -358,14 +371,33 @@ const recipes = {
   'number-memory-test': {
     name: 'number_memory_test',
     async success(page) {
-      await page.waitForSelector('#startBtn', { timeout: 20000 });
-      await page.evaluate(() => document.getElementById('startBtn').click());
+      await page.waitForFunction(() => {
+        const start = document.getElementById('startBtn');
+        const again = document.getElementById('playAgainBtn');
+        const startOk = start && start.offsetParent !== null;
+        const againOk = again && again.offsetParent !== null;
+        return startOk || againOk;
+      }, null, { timeout: 20000 });
+      await page.evaluate(() => {
+        const start = document.getElementById('startBtn');
+        const again = document.getElementById('playAgainBtn');
+        if (start && start.offsetParent !== null) start.click();
+        else if (again) again.click();
+      });
       await page.waitForFunction(() => {
         const el = document.getElementById('answerInput');
-        return el && getComputedStyle(el).display !== 'none' && el.offsetHeight > 0;
+        return el && el.offsetParent !== null;
       }, null, { timeout: 25000 });
-      await page.locator('#answerInput').fill('0');
-      await page.evaluate(() => document.getElementById('submitBtn').click());
+      await page.evaluate(() => {
+        const input = document.getElementById('answerInput');
+        input.value = '0';
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        document.getElementById('submitBtn').click();
+      });
+      await page.waitForFunction(() => {
+        const el = document.getElementById('gameOver');
+        return el && el.style.display !== 'none' && el.offsetParent !== null;
+      }, null, { timeout: 10000 });
       await waitToolUsed(page, 1, 10000);
     },
   },
