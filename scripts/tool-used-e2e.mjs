@@ -294,27 +294,38 @@ const recipes = {
       await page.locator('.cps-timer-btn[data-dur="1"]').click();
       const area = page.locator('#cps-area');
       await area.click();
-      const end = Date.now() + 2200;
+      const end = Date.now() + 2500;
       while (Date.now() < end) {
+        const ev = await readEvents(page);
+        if (toolUsed(ev).length >= 1) break;
         await area.dispatchEvent('mousedown');
         await page.waitForTimeout(20);
       }
       await waitToolUsed(page, 1, 10000);
+      await page.waitForTimeout(300);
     },
   },
   'aim-trainer': {
     name: 'aim_trainer',
     async success(page) {
       await page.locator('#arena').click();
-      await page.waitForTimeout(3500);
-      for (let i = 0; i < 60; i++) {
+      await page.waitForFunction(() => document.querySelector('.aim-target'), null, { timeout: 10000 });
+      for (let i = 0; i < 80; i++) {
         const ev = await readEvents(page);
         if (toolUsed(ev).length >= 1) break;
-        const target = page.locator('.aim-target');
-        if (await target.count()) {
-          await target.first().click({ force: true });
-        }
-        await page.waitForTimeout(40);
+        await page.evaluate(() => {
+          const arena = document.getElementById('arena');
+          const t = arena && arena.querySelector('.aim-target');
+          if (!arena || !t) return false;
+          const tr = t.getBoundingClientRect();
+          arena.dispatchEvent(new MouseEvent('click', {
+            bubbles: true,
+            clientX: tr.left + tr.width / 2,
+            clientY: tr.top + tr.height / 2,
+          }));
+          return true;
+        });
+        await page.waitForTimeout(20);
       }
       await waitToolUsed(page, 1, 20000);
     },
@@ -322,10 +333,10 @@ const recipes = {
   'number-memory-test': {
     name: 'number_memory_test',
     async success(page) {
-      await page.locator('#startBtn, #start-btn').first().click();
-      await page.locator('#answerInput, #answer, input[type="text"]').first().waitFor({ state: 'visible', timeout: 15000 });
-      await page.locator('#answerInput, #answer, input[type="text"]').first().fill('0');
-      await page.locator('#submitBtn, #submit-btn').first().click();
+      await page.locator('#startBtn').click({ force: true });
+      await page.locator('#answerInput').waitFor({ state: 'visible', timeout: 20000 });
+      await page.locator('#answerInput').fill('0');
+      await page.locator('#submitBtn').click({ force: true });
       await waitToolUsed(page, 1, 10000);
     },
   },
