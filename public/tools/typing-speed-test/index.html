@@ -470,6 +470,7 @@
   let errors = 0;
   let isRunning = false;
   let isFinished = false;
+  let toolUsedSent = false;
   let startTime = null;
   let timerInterval = null;
   function historyStorage(key) {
@@ -528,6 +529,7 @@
     errors = 0;
     isRunning = false;
     isFinished = false;
+    toolUsedSent = false;
     startTime = null;
     if(timerInterval) clearInterval(timerInterval);
 
@@ -591,6 +593,8 @@
   }
 
   function endTest(){
+    if (toolUsedSent) return;
+    toolUsedSent = true;
     isRunning = false;
     isFinished = true;
     clearInterval(timerInterval);
@@ -627,6 +631,7 @@
     if(history.length > 20) history = history.slice(0,20);
     historyStore.save(history);
     renderHistory();
+    if (typeof App !== 'undefined' && App.trackToolUse) App.trackToolUse('typing_speed_test');
   }
 
   function getRank(wpm){

@@ -309,6 +309,7 @@
 
   let level = START_NUMBERS;
   let strikes = 0;
+  let toolUsedSent = false;
   let nextExpected = 1;
   let numberPositions = {};
   let isShowing = false;
@@ -348,6 +349,7 @@
     level = START_NUMBERS;
     strikes = 0;
     bestScore = 0;
+    toolUsedSent = false;
     startScreen.style.display = 'none';
     resultScreen.style.display = 'none';
     gameScreen.style.display = 'block';
@@ -452,6 +454,8 @@
   }
 
   function endGame(){
+    if (toolUsedSent) return;
+    toolUsedSent = true;
     gameScreen.style.display = 'none';
     resultScreen.style.display = 'block';
 
@@ -467,6 +471,7 @@
     if(history.length > 20) history = history.slice(0,20);
     historyStore.save(history);
     renderHistory();
+    if (typeof App !== 'undefined' && App.trackToolUse) App.trackToolUse('chimp_test');
   }
 
   function getRank(score){
