@@ -147,6 +147,10 @@
   box-shadow: 0 0 0 3px rgba(16,185,129,0.1);
   outline: none;
 }
+#wheel-entries[readonly] {
+  background: #f3f4f6;
+  cursor: not-allowed;
+}
 
 /* Toolbar row */
 .entry-toolbar {
@@ -819,6 +823,8 @@ Steak</textarea>
   /* Parallel to the current entries. skipped names stay visible but are not picked. */
   var skipState = [];
   var postSpinTimer = null;
+  /* Rules and list captured when a spin starts. Result handling uses this, not later edits. */
+  var spinDecision = null;
 
   /* ===========================================
      Web Audio API — Sound Effects
@@ -958,6 +964,57 @@ Steak</textarea>
   function markSkippedIndex(entries, index) {
     reconcileSkips(entries);
     if (skipState[index]) skipState[index].skipped = true;
+  }
+
+  /* Remove the winning list entry, not the first line that happens to share its name. */
+  function removeEntryByIndex(entryIndex) {
+    var lines = entriesInput.value.split('\n');
+    var seen = -1;
+    var next = [];
+    for (var i = 0; i < lines.length; i++) {
+      if (lines[i].trim().length === 0) {
+        next.push(lines[i]);
+        continue;
+      }
+      seen++;
+      if (seen !== entryIndex) next.push(lines[i]);
+    }
+    entriesInput.value = next.join('\n');
+  }
+
+  function setControlLocked(el, locked) {
+    if (!el) return;
+    if (locked) {
+      if (!el.disabled) el.setAttribute('data-spin-lock', '1');
+      el.disabled = true;
+      return;
+    }
+    if (el.getAttribute('data-spin-lock') === '1') {
+      el.disabled = false;
+      el.removeAttribute('data-spin-lock');
+    }
+  }
+
+  function setSpinLocked(locked) {
+    var controls = [
+      removeWinnerChk, skipWinnerChk, restoreSkippedBtn,
+      addOptionBtn, dedupBtn, clearAllBtn, shuffleBtn, fullscreenBtn
+    ];
+    var i;
+    for (i = 0; i < controls.length; i++) setControlLocked(controls[i], locked);
+    if (entriesInput) {
+      entriesInput.readOnly = locked;
+      if (locked) entriesInput.setAttribute('aria-disabled', 'true');
+      else entriesInput.removeAttribute('aria-disabled');
+    }
+    var listButtons = document.querySelectorAll(
+      '.lr-lists-actions button, .lr-lists-source-bar button, .lr-lists-popover button, .lr-lists-picker button, .lr-lists-attendance button, .lr-lists-overlay button'
+    );
+    for (i = 0; i < listButtons.length; i++) setControlLocked(listButtons[i], locked);
+  }
+
+  function dismissListPopovers() {
+    document.body.dispatchEvent(new MouseEvent('click', { bubbles: true }));
   }
 
   function clearSkips() {
@@ -1100,12 +1157,21 @@ Steak</textarea>
     context.fill();
   }
 
+  function drawLockedWheel() {
+    if (!spinDecision) return false;
+    drawWheel(canvas, ctx, spinDecision.entries, currentAngle, spinDecision.mask);
+    if (isFullscreen) drawWheel(fsCanvas, fsCtx, spinDecision.entries, currentAngle, spinDecision.mask);
+    return true;
+  }
+
   function redraw() {
+    if (spinning && drawLockedWheel()) return;
     var entries = getEntries();
     drawWheel(canvas, ctx, entries, currentAngle, activeSkipMask(entries));
   }
 
   function redrawAll() {
+    if (spinning && drawLockedWheel()) return;
     var entries = getEntries();
     var mask = activeSkipMask(entries);
     drawWheel(canvas, ctx, entries, currentAngle, mask);
@@ -1144,7 +1210,20 @@ Steak</textarea>
     }
     if (spinning) return;
     clearPostSpinTimer();
+    dismissListPopovers();
+    var spinMode = removeWinnerChk.checked ? 'remove' : (skipWinnerChk.checked ? 'skip' : 'keep');
+    var winnerIdx = spinMode === 'skip'
+      ? pool[RandomEngine.randomInt(0, pool.length - 1)]
+      : RandomEngine.randomInt(0, entries.length - 1);
+    spinDecision = {
+      mode: spinMode,
+      entries: entries.slice(),
+      listText: entriesInput.value,
+      winnerIdx: winnerIdx,
+      mask: spinMask.slice()
+    };
     spinning = true;
+    setSpinLocked(true);
     spinBtn.disabled = true;
     centerBtn.disabled = true;
     fsSpinBtn.disabled = true;
@@ -1153,10 +1232,7 @@ Steak</textarea>
     setWinnerNote('');
     fsWinner.textContent = '';
 
-    /* Determine winner using crypto-secure random. Skipped names stay on the wheel but are not eligible. */
-    var winnerIdx = skipWinnerChk.checked
-      ? pool[RandomEngine.randomInt(0, pool.length - 1)]
-      : RandomEngine.randomInt(0, entries.length - 1);
+    /* Winner index and mode stay fixed for this spin. */
     var sliceAngle = (Math.PI * 2) / entries.length;
 
     /*
@@ -1188,7 +1264,8 @@ Steak</textarea>
       var eased = easeOutQuart(progress);
       currentAngle = startAngle + totalRotation * eased;
 
-      drawWheel(targetCanvas, targetCtx, entries, currentAngle, spinMask);
+      drawWheel(canvas, ctx, spinDecision.entries, currentAngle, spinDecision.mask);
+      if (isFullscreen) drawWheel(fsCanvas, fsCtx, spinDecision.entries, currentAngle, spinDecision.mask);
 
       /* Tick sound: play when crossing a segment boundary */
       var angleDiff = Math.abs(currentAngle - lastTickAngle);
@@ -1200,63 +1277,44 @@ Steak</textarea>
       if (progress < 1) {
         requestAnimationFrame(frame);
       } else {
-        /* Spin complete */
-        spinning = false;
-        spinBtn.disabled = false;
-        centerBtn.disabled = false;
-        fsSpinBtn.disabled = false;
-        spinBtn.textContent = 'Spin the Wheel!';
-        lastWinner = entries[winnerIdx];
-
-        /* Show winner */
+        /* Spin complete. Apply the rules captured at the start, then unlock editing. */
+        var decision = spinDecision;
+        lastWinner = decision.entries[decision.winnerIdx];
         winnerName.textContent = lastWinner;
         winnerDisplay.style.display = 'block';
         fsWinner.textContent = lastWinner;
-        if (removeWinnerChk.checked) {
+        if (decision.mode === 'remove') {
           setWinnerNote('Removed from the wheel.');
-        } else if (skipWinnerChk.checked) {
+        } else if (decision.mode === 'skip') {
           setWinnerNote('Stays on the wheel and will be skipped next time.');
         } else {
           setWinnerNote('');
         }
 
-        /* Effects */
         playCelebration();
         App.confetti();
         App.addToHistory(lastWinner);
         App.trackToolUse('spin_the_wheel', {
-          list_size_bucket: App.getListSizeBucket(entries.length),
-          remove_winner: removeWinnerChk.checked ? 'yes' : 'no'
+          list_size_bucket: App.getListSizeBucket(decision.entries.length),
+          remove_winner: decision.mode === 'remove' ? 'yes' : 'no'
         });
         if (lrListsApi) lrListsApi.notifyUsed();
 
-        /* Remove winner from entries if checkbox is checked. Skip mode keeps the name visible. */
-        if (removeWinnerChk.checked) {
+        if (decision.mode === 'remove') {
           if (lrListsApi && lrListsApi.state && lrListsApi.state.source && lrListsApi.state.fullListSnapshot == null) {
             lrListsApi.captureFullList();
           }
-          var lines = entriesInput.value.split('\n');
-          var removed = false;
-          var newLines = [];
-          for (var j = 0; j < lines.length; j++) {
-            if (!removed && lines[j].trim() === lastWinner) {
-              removed = true; // remove first occurrence only
-            } else {
-              newLines.push(lines[j]);
-            }
-          }
-          entriesInput.value = newLines.join('\n');
+          removeEntryByIndex(decision.winnerIdx);
           updateEntryCount();
           if (lrListsApi) lrListsApi.markWheelTrimmed();
-          /* Redraw with updated entries after a small delay for visual effect */
           postSpinTimer = setTimeout(function() {
             postSpinTimer = null;
             if (spinning) return;
             currentAngle = 0;
             redrawAll();
           }, 1500);
-        } else if (skipWinnerChk.checked) {
-          markSkippedIndex(entries, winnerIdx);
+        } else if (decision.mode === 'skip') {
+          markSkippedIndex(decision.entries, decision.winnerIdx);
           updateEntryCount();
           postSpinTimer = setTimeout(function() {
             postSpinTimer = null;
@@ -1264,6 +1322,14 @@ Steak</textarea>
             redrawAll();
           }, 1500);
         }
+
+        spinning = false;
+        spinDecision = null;
+        setSpinLocked(false);
+        spinBtn.disabled = false;
+        centerBtn.disabled = false;
+        fsSpinBtn.disabled = false;
+        spinBtn.textContent = 'Spin the Wheel!';
 
         if (onComplete) onComplete(lastWinner);
       }
@@ -1276,6 +1342,7 @@ Steak</textarea>
      Event Listeners — Toolbar Buttons
      =========================================== */
   addOptionBtn.addEventListener('click', function() {
+    if (spinning) return;
     var current = entriesInput.value;
     if (current.length > 0 && !current.endsWith('\n')) {
       current += '\n';
@@ -1289,6 +1356,7 @@ Steak</textarea>
   });
 
   dedupBtn.addEventListener('click', function() {
+    if (spinning) return;
     var lines = entriesInput.value.split('\n');
     var seen = {};
     var unique = [];
@@ -1309,6 +1377,7 @@ Steak</textarea>
   });
 
   clearAllBtn.addEventListener('click', function() {
+    if (spinning) return;
     entriesInput.value = '';
     updateEntryCount();
     currentAngle = 0;
@@ -1317,28 +1386,56 @@ Steak</textarea>
   });
 
   shuffleBtn.addEventListener('click', function() {
+    if (spinning) return;
     var entries = getEntries();
     if (entries.length < 2) return;
-    var shuffled = RandomEngine.randomShuffle(entries);
-    entriesInput.value = shuffled.join('\n');
+    reconcileSkips(entries);
+    var paired = [];
+    for (var i = 0; i < entries.length; i++) {
+      paired.push({ text: entries[i], skipped: !!(skipState[i] && skipState[i].skipped) });
+    }
+    var shuffled = RandomEngine.randomShuffle(paired);
+    var nextText = [];
+    skipState = [];
+    for (var k = 0; k < shuffled.length; k++) {
+      nextText.push(shuffled[k].text);
+      skipState.push({ text: shuffled[k].text, skipped: !!shuffled[k].skipped });
+    }
+    entriesInput.value = nextText.join('\n');
     currentAngle = 0;
+    updateEntryCount();
     redraw();
     App.showToast('Entries shuffled');
   });
 
+  function restoreModeChecks() {
+    if (!spinDecision) return;
+    removeWinnerChk.checked = spinDecision.mode === 'remove';
+    skipWinnerChk.checked = spinDecision.mode === 'skip';
+  }
+
   removeWinnerChk.addEventListener('change', function() {
+    if (spinning) {
+      restoreModeChecks();
+      return;
+    }
     if (removeWinnerChk.checked) skipWinnerChk.checked = false;
     updateEntryCount();
     redrawAll();
   });
 
   skipWinnerChk.addEventListener('change', function() {
+    if (spinning) {
+      restoreModeChecks();
+      return;
+    }
     if (skipWinnerChk.checked) removeWinnerChk.checked = false;
     updateEntryCount();
     redrawAll();
   });
 
   restoreSkippedBtn.addEventListener('click', function() {
+    if (spinning) return;
     clearSkips();
     updateEntryCount();
     redrawAll();
@@ -1375,6 +1472,11 @@ Steak</textarea>
      Event Listeners — Textarea changes
      =========================================== */
   entriesInput.addEventListener('input', function() {
+    if (spinning && spinDecision && entriesInput.value !== spinDecision.listText) {
+      entriesInput.value = spinDecision.listText;
+      return;
+    }
+    if (spinning) return;
     updateEntryCount();
     currentAngle = 0;
     redraw();
@@ -1390,6 +1492,10 @@ Steak</textarea>
     fsCanvas.width = Math.max(1, Math.round(maxSize * (window.devicePixelRatio || 1)));
     fsCanvas.height = Math.max(1, Math.round(maxSize * (window.devicePixelRatio || 1)));
     fsCanvas.style.borderRadius = '50%';
+    if (spinning && spinDecision) {
+      drawWheel(fsCanvas, fsCtx, spinDecision.entries, currentAngle, spinDecision.mask);
+      return;
+    }
     var fsEntries = getEntries();
     drawWheel(fsCanvas, fsCtx, fsEntries, currentAngle, activeSkipMask(fsEntries));
   }
@@ -1469,11 +1575,13 @@ Steak</textarea>
     textarea: '#wheel-entries',
     labelEl: 'label[for="wheel-entries"]',
     onTextareaInput: function() {
+      if (spinning) return;
       updateEntryCount();
       currentAngle = 0;
       redraw();
     },
     onSourceChange: function() {
+      if (spinning) return;
       clearSkips();
       updateEntryCount();
       currentAngle = 0;
