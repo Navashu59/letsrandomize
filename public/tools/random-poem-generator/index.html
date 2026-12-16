@@ -166,6 +166,7 @@
   </div>
 </footer>
 
+<script src="/assets/js/lr-analytics.js?v=20261210c"></script>
 <script>
 // Poem database
 const poemLines = {
@@ -208,7 +209,7 @@ function getRandomItem(arr) {
   return arr[Math.floor(Math.random() * arr.length)];
 }
 
-function generatePoem() {
+function generatePoem(userInitiated) {
   const style = document.getElementById('poem-style').value;
   const length = document.getElementById('poem-length').value;
   
@@ -232,16 +233,19 @@ function generatePoem() {
   const poem = lines.join('\n');
   document.getElementById('poem-text').textContent = poem;
   document.getElementById('poem-output').style.display = 'block';
+  if (userInitiated && window.LRAnalytics && typeof window.LRAnalytics.trackToolUse === 'function') {
+    window.LRAnalytics.trackToolUse('random_poem_generator');
+  }
 }
 
 function poemPreset(style, length) {
   document.getElementById('poem-style').value = style;
   document.getElementById('poem-length').value = length;
-  generatePoem();
+  generatePoem(true);
 }
 
 // Event listeners
-document.getElementById('generate-btn').addEventListener('click', generatePoem);
+document.getElementById('generate-btn').addEventListener('click', function () { generatePoem(true); });
 
 // Copy poem button
 document.addEventListener('click', function(e) {

@@ -45,6 +45,9 @@ jobs:
       - name: Run AdSense regression
         run: npm run test:adsense
 
+      - name: Run tool_used e2e (36 tool pages)
+        run: npm run test:tool-used
+
   deploy:
     name: Deploy public directory
     needs: quality
