@@ -31,3 +31,4 @@ jobs:
       - run: npm run test:tool-used
       - run: npm run test:wheel-skip
       - run: npm run test:list-randomizer
+      - run: npm run test:yes-or-no
