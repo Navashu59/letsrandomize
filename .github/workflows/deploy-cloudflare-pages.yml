@@ -48,6 +48,9 @@ jobs:
       - name: Run tool_used e2e (36 tool pages)
         run: npm run test:tool-used
 
+      - name: Run wheel skip regression
+        run: npm run test:wheel-skip
+
   deploy:
     name: Deploy public directory
     needs: quality
