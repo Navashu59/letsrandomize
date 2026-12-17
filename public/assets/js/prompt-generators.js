@@ -87,6 +87,41 @@
       reset.addEventListener('click', resetDeck);
       document.getElementById('include-jokers').addEventListener('change', resetDeck);
       resetDeck();
+      var presets = document.createElement('div');
+      presets.className = 'card-presets';
+      presets.setAttribute('role', 'group');
+      presets.setAttribute('aria-label', 'Hand size');
+      [['1', '1 Card'], ['2', '2 Blackjack'], ['5', '5 Poker']].forEach(function (item) {
+        var preset = document.createElement('button');
+        preset.type = 'button';
+        preset.className = 'btn btn-secondary btn-sm card-preset';
+        preset.setAttribute('data-card-count', item[0]);
+        preset.setAttribute('aria-pressed', 'false');
+        preset.textContent = item[1];
+        preset.addEventListener('click', function () {
+          document.getElementById('result-count').value = item[0];
+          syncCardPresets();
+        });
+        presets.appendChild(preset);
+      });
+      var options = button.parentNode.querySelector('.generator-options');
+      if (options) options.insertBefore(presets, options.firstChild);
+      document.getElementById('result-count').addEventListener('input', syncCardPresets);
+      syncCardPresets();
+      document.addEventListener('keydown', function (event) {
+        if (event.repeat) return;
+        if (event.key !== ' ' && event.code !== 'Space') return;
+        var target = event.target;
+        if (!target || !target.tagName) return;
+        var tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'BUTTON' || target.isContentEditable) return;
+        if (target.closest && target.closest('a, button, input, textarea, select, summary')) return;
+        var toolCard = button.closest('.generator-card') || button;
+        var rect = toolCard.getBoundingClientRect();
+        if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+        event.preventDefault();
+        generate();
+      });
     } else if (slug === 'random-decision-maker') {
       var input = document.createElement('div');
       input.className = 'form-group';
@@ -94,6 +129,24 @@
       button.parentNode.insertBefore(input, button);
       button.textContent = 'Choose an Option';
     }
+  }
+
+  function syncCardPresets() {
+    var input = document.getElementById('result-count');
+    if (!input) return;
+    document.querySelectorAll('.card-preset').forEach(function (preset) {
+      var on = preset.getAttribute('data-card-count') === String(input.value);
+      preset.classList.toggle('is-active', on);
+      preset.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function requestedCardCount() {
+    var raw = document.getElementById('result-count').value.trim();
+    if (!/^\d+$/.test(raw)) return null;
+    var count = Number(raw);
+    if (count < 1 || count > 13) return null;
+    return count;
   }
 
   function allCards() {
@@ -150,7 +203,11 @@
       return values;
     }
     if (slug === 'random-card-picker') {
-      var cardCount = Number(document.getElementById('result-count').value);
+      var cardCount = requestedCardCount();
+      if (cardCount === null) {
+        App.showToast('Choose 1 to 13 cards.', 'error');
+        return null;
+      }
       if (document.getElementById('card-replacement').checked) return pickMany(allCards(), cardCount, false);
       if (deck.length < cardCount) {
         App.showToast('Reset the deck or choose fewer cards.', 'error');
@@ -171,8 +228,83 @@
     return null;
   }
 
+  function cardParts(value) {
+    if (value === 'Red Joker' || value === 'Black Joker') {
+      return { joker: true, label: value, color: value === 'Red Joker' ? 'red' : 'black' };
+    }
+    var pieces = value.split(' of ');
+    var rankName = pieces[0];
+    var suit = pieces[1];
+    var symbols = { Hearts: '\u2665', Diamonds: '\u2666', Clubs: '\u2663', Spades: '\u2660' };
+    var shorts = { Ace: 'A', Jack: 'J', Queen: 'Q', King: 'K' };
+    return {
+      joker: false,
+      label: value,
+      rank: shorts[rankName] || rankName,
+      symbol: symbols[suit] || '',
+      color: suit === 'Hearts' || suit === 'Diamonds' ? 'red' : 'black'
+    };
+  }
+
+  function cardCorner(rank, symbol) {
+    var corner = document.createElement('span');
+    corner.className = 'playing-card-corner';
+    corner.setAttribute('aria-hidden', 'true');
+    var rankEl = document.createElement('span');
+    rankEl.className = 'playing-card-rank' + (rank.length > 1 ? ' is-wide' : '');
+    rankEl.textContent = rank;
+    var suitEl = document.createElement('span');
+    suitEl.className = 'playing-card-suit playing-card-suit-sm';
+    suitEl.textContent = symbol;
+    corner.appendChild(rankEl);
+    corner.appendChild(suitEl);
+    return corner;
+  }
+
+  function renderPlayingCards(values) {
+    var copyText = document.getElementById('card-copy-text');
+    if (copyText) copyText.textContent = values.join(', ');
+    resultContent.classList.add('has-playing-cards');
+    var hand = document.createElement('div');
+    hand.className = 'playing-card-hand';
+    hand.setAttribute('role', 'list');
+    values.forEach(function (value) {
+      var parts = cardParts(value);
+      var card = document.createElement('div');
+      card.className = 'playing-card ' + parts.color + (parts.joker ? ' joker' : '');
+      card.setAttribute('role', 'listitem');
+      card.setAttribute('aria-label', value);
+      if (parts.joker) {
+        var mark = document.createElement('span');
+        mark.className = 'playing-card-joker-mark';
+        mark.setAttribute('aria-hidden', 'true');
+        mark.textContent = parts.color === 'red' ? '\u2605' : '\u2606';
+        var name = document.createElement('span');
+        name.className = 'playing-card-joker-name';
+        name.setAttribute('aria-hidden', 'true');
+        name.textContent = parts.label;
+        card.appendChild(mark);
+        card.appendChild(name);
+      } else {
+        card.appendChild(cardCorner(parts.rank, parts.symbol));
+        var pip = document.createElement('span');
+        pip.className = 'playing-card-suit playing-card-suit-lg';
+        pip.setAttribute('aria-hidden', 'true');
+        pip.textContent = parts.symbol;
+        card.appendChild(pip);
+      }
+      hand.appendChild(card);
+    });
+    resultContent.appendChild(hand);
+  }
+
   function render(values) {
     resultContent.textContent = '';
+    resultContent.classList.remove('has-playing-cards');
+    if (slug === 'random-card-picker') {
+      renderPlayingCards(values);
+      return;
+    }
     if (values.length === 1) {
       resultContent.textContent = values[0];
       return;
@@ -185,6 +317,14 @@
       list.appendChild(item);
     });
     resultContent.appendChild(list);
+  }
+
+  function currentResultText() {
+    if (slug === 'random-card-picker') {
+      var copyText = document.getElementById('card-copy-text');
+      if (copyText && copyText.textContent.trim()) return copyText.textContent.trim();
+    }
+    return resultContent.textContent.trim();
   }
 
   function generate() {
@@ -200,5 +340,5 @@
 
   setupControls();
   button.addEventListener('click', generate);
-  if (shareButton) shareButton.addEventListener('click', function () { App.shareResult(resultContent.textContent.trim()); });
+  if (shareButton) shareButton.addEventListener('click', function () { App.shareResult(currentResultText()); });
 })();

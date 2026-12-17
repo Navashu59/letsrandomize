@@ -6,12 +6,12 @@
 <meta charset="utf-8"/>
 
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Random Card Generator &amp; Picker - Draw Playing Cards</title>
-<meta content="Draw one random playing card from a standard 52-card deck. Each click is an independent draw for games or practice." name="description"/>
+<title>Random Card Picker: Draw Random Playing Cards Online</title>
+<meta content="Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup." name="description"/>
 <meta content="index, follow, max-image-preview:large" name="robots"/>
 <link href="https://letsrandomize.org/tools/random-card-picker/" rel="canonical"/>
-<meta content="Random Card Generator & Picker - Draw Playing Cards" property="og:title"/>
-<meta content="Draw one random playing card from a standard 52-card deck. Each click is an independent draw for games or practice." property="og:description"/>
+<meta content="Random Card Picker: Draw Random Playing Cards Online" property="og:title"/>
+<meta content="Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup." property="og:description"/>
 <meta content="website" property="og:type"/>
 <meta content="https://letsrandomize.org/og-image.png" property="og:image"/>
 <meta content="1200" property="og:image:width"/>
@@ -19,24 +19,44 @@
 <meta content="Random Card Picker" property="og:image:alt"/>
 <meta content="https://letsrandomize.org/tools/random-card-picker/" property="og:url"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Random Card Generator & Picker - Draw Playing Cards" name="twitter:title"/>
-<meta content="Draw one random playing card from a standard 52-card deck. Each click is an independent draw for games or practice." name="twitter:description"/>
+<meta content="Random Card Picker: Draw Random Playing Cards Online" name="twitter:title"/>
+<meta content="Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup." name="twitter:description"/>
 <meta content="https://letsrandomize.org/og-image.png" name="twitter:image"/>
-<link href="/assets/css/style.css?v=20260812" rel="stylesheet"/>
+<link href="/assets/css/style.css?v=20261217" rel="stylesheet"/>
 <script type="application/ld+json">[
   {
     "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    "name": "Random Card Generator & Picker - Draw Playing Cards",
+    "@type": "WebApplication",
+    "name": "Random Card Picker: Draw Random Playing Cards Online",
     "url": "https://letsrandomize.org/tools/random-card-picker/",
     "applicationCategory": "UtilityApplication",
     "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
     "offers": {
       "@type": "Offer",
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Draw one random playing card from a standard 52-card deck. Each click is an independent draw."
+    "description": "Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup.",
+    "featureList": [
+      "Draw 1 to 13 cards at once",
+      "Standard 52-card deck",
+      "Optional red and black jokers (54 cards)",
+      "Draw without replacement by default",
+      "Optional return cards to the deck",
+      "Reset Deck and remaining-card count",
+      "Visual playing card faces",
+      "Hand size presets: 1 Card, 2 Blackjack, 5 Poker",
+      "Spacebar draws when the tool is on screen and you are not typing in a field",
+      "Copy and Share",
+      "Recent Results in localStorage, up to 10"
+    ],
+    "author": {
+      "@type": "Person",
+      "name": "Sam Parker",
+      "url": "https://letsrandomize.org/about/"
+    }
   },
   {
     "@context": "https://schema.org",
@@ -57,7 +77,8 @@
       {
         "@type": "ListItem",
         "position": 3,
-        "name": "Random Card Generator & Picker - Draw Playing Cards"
+        "name": "Random Card Picker",
+        "item": "https://letsrandomize.org/tools/random-card-picker/"
       }
     ]
   },
@@ -67,35 +88,96 @@
     "mainEntity": [
       {
         "@type": "Question",
+        "name": "How can I generate random playing cards?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open this page in a desktop or mobile browser. There is no app to download and no account to create. Set How many? to a whole number from 1 to 13 and click Generate. Space also draws when the tool is on screen and focus is not in a field, button, or link. The 1 Card, 2 Blackjack, and 5 Poker buttons only change that count; they do not score a hand."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the best way to randomize cards?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Leave Return cards to the deck unchecked so Generate deals from one Fisher-Yates shuffle and removes those cards. Check the box only when each card should be an independent draw and repeats are allowed. A physical deck, or the process required by the organizer, is the right choice for a wager or a regulated draw."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are online random card generators truly random?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "This page uses crypto.getRandomValues() when the browser provides it, rejects values that would bias the range, and shuffles with Fisher-Yates. That is a cryptographically secure pseudorandom path, not a hardware true random generator, and not a certified gambling device. If Web Crypto is missing, the engine falls back to Math.random()."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens when not enough cards remain?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Generate does not draw. It shows the message \"Reset the deck or choose fewer cards.\" Lower How many?, click Reset Deck, or check Return cards to the deck."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can the same card appear twice in one draw?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, when Return cards to the deck is checked. Each card in that click is picked separately from the full deck, so one draw can repeat a name. With the box unchecked, the cards come from the shuffled deck and names do not repeat until Reset Deck, a reload, or a joker toggle builds a new deck."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are my draws saved?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, advertising, and security providers may still receive technical request data."
+        }
+      },
+      {
+        "@type": "Question",
         "name": "Does this deck include jokers?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Optional. The standard deck has 52 cards, and Include two jokers adds a red and black joker."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can the same card be drawn twice?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Only in replacement mode. Otherwise, a card stays out until the deck is reset."
-        }
-      },
-      {
-        "@type": "Question",
-        "name": "Can I draw several cards without replacement?",
-        "acceptedAnswer": {
-          "@type": "Answer",
-          "text": "Yes. Draw up to 13 cards with replacement turned off."
+          "text": "Only when Include two jokers is checked. That adds Red Joker and Black Joker and reshuffles a 54-card deck. Unchecking the box reshuffles a 52-card deck. Jokers have no suit."
         }
       }
     ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Random Card Picker: Draw Random Playing Cards Online",
+    "url": "https://letsrandomize.org/tools/random-card-picker/",
+    "description": "Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup.",
+    "image": "https://letsrandomize.org/og-image.png",
+    "datePublished": "2026-02-28",
+    "dateModified": "2026-12-17",
+    "author": {
+      "@type": "Person",
+      "name": "Sam Parker",
+      "url": "https://letsrandomize.org/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "LetsRandomize",
+      "url": "https://letsrandomize.org/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://letsrandomize.org/og-image.png",
+        "width": 1200,
+        "height": 630
+      }
+    }
   }
 ]</script>
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Random Card Generator & Picker - Draw Playing Cards",
+  "headline": "Random Card Picker: Draw Random Playing Cards Online",
+  "description": "Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup.",
+  "image": "https://letsrandomize.org/og-image.png",
+  "mainEntityOfPage": "https://letsrandomize.org/tools/random-card-picker/",
   "author": {
     "@type": "Person",
     "name": "Sam Parker",
@@ -103,11 +185,17 @@
   },
   "publisher": {
     "@type": "Organization",
-    "name": "letsrandomize",
-    "url": "https://letsrandomize.org/"
+    "name": "LetsRandomize",
+    "url": "https://letsrandomize.org/",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://letsrandomize.org/og-image.png",
+      "width": 1200,
+      "height": 630
+    }
   },
   "datePublished": "2026-02-28",
-  "dateModified": "2026-08-02"
+  "dateModified": "2026-12-17"
 }</script>
 </head>
 <body>
@@ -127,18 +215,19 @@
 <section class="tool-hero">
 <div class="container">
 <nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/</span>Random Card Picker</nav>
-<h1>Random Card Generator and Picker</h1>
-<p>Draw one rank and suit from a standard 52-card deck.</p>
+<h1>Random Card Picker</h1>
+<p class="tool-lead">A random card picker deals cards from a deck in the browser. This page uses a 52-card deck, ace through king in clubs, diamonds, hearts, and spades, or 54 cards when Include two jokers is checked, and it draws 1 to 13 cards at a time. Return cards to the deck starts unchecked, so drawn cards stay out until Reset Deck, and the shuffle calls crypto.getRandomValues() when the browser has it, applies rejection sampling, then orders the deck with Fisher-Yates. It is free, runs in a desktop or mobile browser, and does not ask for an app download or a signup.</p>
 </div>
 </section>
 <main class="page-section">
 <div class="container" style="max-width:800px;">
 <div class="generator-card">
 <button class="btn btn-primary btn-block" id="generate-btn">Generate</button>
-<div class="result-display" id="result-display" style="display:none;">
+<div aria-live="polite" class="result-display" id="result-display" style="display:none;">
 <div class="result-text large" id="result-content"></div>
+<p aria-hidden="true" class="sr-only" id="card-copy-text"></p>
 <div class="result-actions">
-<button class="copy-btn" data-copy-target="result-content">Copy</button>
+<button class="copy-btn" data-copy-target="card-copy-text">Copy</button>
 <button class="copy-btn" id="share-btn">Share</button>
 </div>
 </div>
@@ -147,13 +236,122 @@
 <h3>Recent Results <button class="clear-btn">Clear</button></h3>
 <div class="history-list"></div>
 </div>
-<section class="content-section"><h2>How do I draw a random playing card?</h2><p>Choose how many cards to draw, whether cards return to the deck, and whether to include jokers. Click Generate to see each rank and suit, then use Copy or Share when you want to keep the result.</p><p>The deck contains ace through king in clubs, diamonds, hearts, and spades. You may add two jokers, draw up to 13 cards at once, and choose whether cards return to the deck. The picker does not assign a game-specific value to the ace; treat it as high or low according to your activity.</p></section><section class="content-section"><h2>Does the card return to the deck?</h2><p>Only when Return cards to the deck is selected. With replacement, the same card can appear more than once. Without replacement, drawn cards stay out until Reset Deck is used. Each named card has a 1 in 52 chance on each draw, each suit has a 1 in 4 chance, and each rank has a 1 in 13 chance.</p><p>Replacement mode is useful for independent prompts or probability examples. Leave replacement off when you want to deal from one shuffled deck and see the remaining-card count after each draw.</p></section><section class="content-section"><h2>Can I draw multiple cards without replacement?</h2><p>Yes. Choose a count from two to 13 and leave Return cards to the deck off to draw a hand without duplicates. The remaining-card counter updates after every draw. Use Reset Deck to restore and reshuffle the full deck.</p><p>Switching on replacement makes each card an independent pick and allows duplicates. Keep it off for hands, turn order, or any activity where a card should not reappear before the reset.</p></section><section class="content-section"><h2>What can I use a random card for?</h2><p>Use one card as a writing or drawing prompt, a quick game input, a classroom probability example, or a way to select one of 52 preassigned options. For a writing exercise, suits might represent settings and ranks might represent characters or events. Define the mapping before drawing so the result is not adjusted afterward.</p><p>For exercise or study routines, assign a task type to each suit and a repetition or question number to each rank. Review the activity first and make sure every possible card leads to an appropriate task.</p></section><section class="content-section"><h2>How do card probabilities work?</h2><p>In a standard deck, there are 26 red cards, 26 black cards, 13 cards in each suit, four cards of each rank, and 12 face cards if jacks, queens, and kings are counted. With replacement, those probabilities stay the same on every click.</p><p>Without replacement, probabilities change after each card. If the first card is a heart and is kept out, only 12 hearts remain among 51 cards. In no-replacement mode the remaining-card count reflects that change. In replacement mode the chance of a heart returns to 13 out of 52 for every pick.</p></section><section class="content-section"><h2>When should I use another randomizer?</h2><p>Use the <a href="/tools/random-number-generator/">Random Number Generator</a> when you need a custom numeric range, the <a href="/tools/coin-flip-simulator/">Coin Flip Simulator</a> for two equally likely outcomes, or the <a href="/tools/random-decision-maker/">Random Decision Maker</a> when your options are words rather than playing cards.</p><p>This card picker is intended for casual activities and demonstrations. It is not a certified system for gambling, regulated games, or high-value drawings.</p></section>
-<section class="faq-section"><h2>Frequently Asked Questions</h2><div class="faq-item"><button class="faq-question">Does this deck include jokers? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Optional. The standard deck has 52 cards, and Include two jokers adds a red and black joker.</div></div></div><div class="faq-item"><button class="faq-question">Can the same card be drawn twice? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Only in replacement mode. Otherwise, a card stays out until the deck is reset.</div></div></div><div class="faq-item"><button class="faq-question">Can I draw several cards without replacement? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. Draw up to 13 cards with replacement turned off.</div></div></div></section>
+<section class="content-section card-guide">
+<h2>How to Use This Random Card Picker</h2>
+<p>Choose a count, decide whether drawn cards go back, then click Generate. The random card picker shows each result as a card face, with the rank and suit symbol, and keeps the written name for Copy, Share, and Recent Results.</p>
+<h3>Choosing 1–13 cards</h3>
+<p>How many? accepts a whole number from 1 to 13. The buttons 1 Card, 2 Blackjack, and 5 Poker write 1, 2, or 5 into that field. They do not score blackjack or poker. If the field is empty, a decimal, or outside 1–13, Generate shows "Choose 1 to 13 cards." and leaves the deck unchanged. Space draws when the tool is on screen and focus is not in a field, button, or link.</p>
+<h3>Draw with vs. without replacement</h3>
+<p>Leave Return cards to the deck unchecked when you want one shuffled deck, and check it when every card should be an independent pick from the full 52 or 54. A new visit starts with that box off.</p>
+<h3>Including jokers</h3>
+<p>Include two jokers starts off. Checking it adds Red Joker and Black Joker and immediately reshuffles all 54 cards. Unchecking it drops the jokers and reshuffles the 52-card deck. Those two cards have names and colors, and they are not assigned a suit.</p>
+<h3>Resetting the deck and the remaining count</h3>
+<p>The line under Generate reads "52 cards remaining in this deck." or "54 cards remaining in this deck." after a reset. Each without-replacement draw lowers that number by the cards just shown. Reset Deck builds a new full deck and shuffles it again. The faces already on screen stay until the next Generate. Reloading the page rebuilds the deck too. Recent Results stay until you click Clear.</p>
+</section>
+<section class="content-section card-guide">
+<h2>Are Online Random Card Generators Truly Random?</h2>
+<p>A page can print cards and still shuffle them badly. A pseudorandom number generator (PRNG) is a formula that turns a seed into a stream of numbers. <code>Math.random()</code> is that kind of generator: fine for animation, and a weak base when every deck order should be equally likely.</p>
+<p>A cryptographically secure PRNG (CSPRNG) is built so the next output is not practical to guess from earlier outputs. This page asks the browser for <code>crypto.getRandomValues()</code>, which fills a 32-bit value from the Web Crypto API. A true random number generator (TRNG) measures a physical process, such as electronic noise. This page has no hardware TRNG, and it is not certified for regulated gambling.</p>
+<p>The random source is only half of a fair deal. Sorting a deck with a comparator such as <code>Math.random() - 0.5</code> does not give every order the same chance, and a plain remainder can favor lower numbers when the range does not divide the source evenly. On the crypto path this page avoids both. It draws a 32-bit value, throws away any draw that would make some remainders more likely, and only then chooses the swap. In the code that draw is <code>randomInt()</code>. The cutoff is the largest multiple of the range that fits in 4,294,967,296, which is how many 32-bit values exist, and throwing those extras away is rejection sampling. <code>randomShuffle()</code> copies the deck and walks from the last index down to index 1, swapping each position <code>i</code> with an index from 0 through <code>i</code>. That walk is Fisher-Yates. The <a href="/methodology/">methodology</a> page documents the same engine, including the <code>Math.random()</code> fallback used when Web Crypto is missing.</p>
+<p>A fair shuffle still clumps. Three hearts in a row, or a king sitting next to a queen, shows up in ordinary deals. People often read those streaks as proof the deck is biased. They are a normal part of the order.</p>
+<p>Use the draw for games, classrooms, and casual choices. A wager, an audited prize, or a cryptographic key needs a process built for that job. The <a href="/about/">about page</a> adds that a no-replacement deck stays in memory until reset or reload, and that the tools are for low-stakes choices.</p>
+</section>
+<section class="content-section card-guide">
+<h2>Drawing With vs. Without Replacement</h2>
+<p>With Return cards to the deck checked, Generate picks every card separately from the full list of 52 or 54 names. Nothing is removed. One click can show the same card twice, so five cards might include two King of Hearts. The remaining-count line does not drop on these draws.</p>
+<p>With the box unchecked, the first load shuffles the deck once, and Generate takes the next cards off the front of that list. Those names cannot repeat until you reset. If you ask for more cards than the line says are left, Generate shows "Reset the deck or choose fewer cards." and does not deal.</p>
+<p>The count also stays put if you turn replacement on after a partial deal. Those new picks still use the full deck, not the leftover cards. A refresh, Reset Deck, or toggling Include two jokers discards the current deck and shuffles a new one. Recent Results are separate, so a refresh keeps the list and still starts the cards over.</p>
+</section>
+<section class="content-section card-guide">
+<h2>Card Drawing Probability Table</h2>
+<p>These fractions are for one outcome from a full deck. The two-hearts row is the chance that the first card is a heart and the second card is also a heart, with the first heart kept out. Percents are rounded to three decimal places. Every row except the last uses 52 cards.</p>
+<div class="decision-tool-table-wrap">
+<table class="decision-tool-table">
+<caption class="sr-only">Card drawing probabilities from a full deck</caption>
+<thead>
+<tr>
+<th scope="col">Outcome</th>
+<th scope="col">Fraction</th>
+<th scope="col">Percent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">One specific card, 52-card deck</th>
+<td>1/52</td>
+<td>1.923%</td>
+</tr>
+<tr>
+<th scope="row">One specific suit</th>
+<td>13/52</td>
+<td>25%</td>
+</tr>
+<tr>
+<th scope="row">One specific rank</th>
+<td>4/52</td>
+<td>7.692%</td>
+</tr>
+<tr>
+<th scope="row">Red cards, or black cards</th>
+<td>26/52</td>
+<td>50%</td>
+</tr>
+<tr>
+<th scope="row">Face card (jack, queen, or king)</th>
+<td>12/52</td>
+<td>23.077%</td>
+</tr>
+<tr>
+<th scope="row">Two hearts in a row, without replacement</th>
+<td>(13/52)×(12/51) = 1/17</td>
+<td>5.882%</td>
+</tr>
+<tr>
+<th scope="row">One specific card, deck plus two jokers</th>
+<td>1/54</td>
+<td>1.852%</td>
+</tr>
+</tbody>
+</table>
+</div>
+<h3>How odds shift without replacement</h3>
+<p>After the ace of spades leaves the deck, that card is 0 out of 51 and every other named card is 1 out of 51. After any heart leaves, the next heart is 12/51, about 23.529%. A heart from a full 52-card deck is 13/52. With Return cards to the deck checked, each pick in the click uses the full-deck row again.</p>
+</section>
+<section class="content-section card-guide">
+<h2>What Can You Use a Random Card Picker For?</h2>
+<p>Practice a poker, blackjack, or rummy deal by drawing the count you want. The page shows the faces only. It does not rank hands, pay bets, or play the dealer.</p>
+<p>For a pick-a-card demonstration, draw one card and use Share. There is no force and no second, hidden card.</p>
+<p>In class, the table above is enough for a lesson on suits, ranks, and draws that keep cards out. The <a href="/use-cases/classroom-randomizer/">classroom randomizer</a> covers picking students and groups when the unit is a person. Independent two-outcome trials are easier to show with the <a href="/guides/probability-of-coin-flips/">probability of coin flips</a> guide.</p>
+<p>To split a room by suit, deal one card per person with replacement off, then group hearts, diamonds, clubs, and spades. Generate deals at most 13 cards per click, so a larger group takes several clicks. The <a href="/guides/how-to-create-balanced-teams/">balanced teams guide</a> puts this card method next to other ways to form groups.</p>
+<p>For a writing prompt or a tabletop scene, decide what each suit and rank means before you draw, then keep the card you got. If the game wants dice, use the <a href="/tools/dice-roller/">dice roller</a>.</p>
+</section>
+<section class="content-section card-guide">
+<h2>The Standard 52-Card Deck Explained</h2>
+<p>The deck has four suits and thirteen ranks. Hearts and diamonds are red, and clubs and spades are black. The ranks run ace, 2, 3, 4, 5, 6, 7, 8, 9, 10, jack, queen, and king. Jacks, queens, and kings are the twelve face cards, and the picker does not set the ace high or low.</p>
+<p>Two jokers sit outside that 52. They appear only after Include two jokers is checked, labeled Red Joker and Black Joker.</p>
+</section>
+<section class="content-section card-guide">
+<h2>When to Use Another Randomizer</h2>
+<p>A custom number range belongs on the <a href="/tools/random-number-generator/">random number generator</a>, two outcomes on the <a href="/tools/coin-flip-simulator/">coin flip simulator</a>, typed words on the <a href="/tools/random-decision-maker/">random decision maker</a>, and D4 through D20 on the <a href="/tools/dice-roller/">dice roller</a>. This page is an instant draw on the one device in front of you. The deck stays in that browser until you reset or reload, and there is no seed field that can replay the same shuffle. A shared card table that stays in sync across players, or a reproducible seeded draw, needs a tool built for that job. Regulated gambling still needs the equipment and rules for that activity.</p>
+</section>
+<section class="content-section card-guide">
+<h2>Conclusion</h2>
+<p>This random card picker deals 1 to 13 cards from 52, or from 54 with jokers, and it holds cards out until you reset. Copy, Share, and the card faces all describe the same draw. Switch tools when you need numbers, coins, words, or dice, and use an official process when the draw is regulated.</p>
+</section>
+<section class="faq-section"><h2>Frequently Asked Questions</h2>
+<div class="faq-item"><button class="faq-question">How can I generate random playing cards? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Open this page in a desktop or mobile browser. There is no app to download and no account to create. Set How many? to a whole number from 1 to 13 and click Generate. Space also draws when the tool is on screen and focus is not in a field, button, or link. The 1 Card, 2 Blackjack, and 5 Poker buttons only change that count; they do not score a hand.</div></div></div>
+<div class="faq-item"><button class="faq-question">What is the best way to randomize cards? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Leave Return cards to the deck unchecked so Generate deals from one Fisher-Yates shuffle and removes those cards. Check the box only when each card should be an independent draw and repeats are allowed. A physical deck, or the process required by the organizer, is the right choice for a wager or a regulated draw.</div></div></div>
+<div class="faq-item"><button class="faq-question">Are online random card generators truly random? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">This page uses crypto.getRandomValues() when the browser provides it, rejects values that would bias the range, and shuffles with Fisher-Yates. That is a cryptographically secure pseudorandom path, not a hardware true random generator, and not a certified gambling device. If Web Crypto is missing, the engine falls back to Math.random().</div></div></div>
+<div class="faq-item"><button class="faq-question">What happens when not enough cards remain? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Generate does not draw. It shows the message "Reset the deck or choose fewer cards." Lower How many?, click Reset Deck, or check Return cards to the deck.</div></div></div>
+<div class="faq-item"><button class="faq-question">Can the same card appear twice in one draw? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes, when Return cards to the deck is checked. Each card in that click is picked separately from the full deck, so one draw can repeat a name. With the box unchecked, the cards come from the shuffled deck and names do not repeat until Reset Deck, a reload, or a joker toggle builds a new deck.</div></div></div>
+<div class="faq-item"><button class="faq-question">Are my draws saved? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, advertising, and security providers may still receive technical request data.</div></div></div>
+<div class="faq-item"><button class="faq-question">Does this deck include jokers? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Only when Include two jokers is checked. That adds Red Joker and Black Joker and reshuffles a 54-card deck. Unchecking the box reshuffles a 52-card deck. Jokers have no suit.</div></div></div>
+</section>
 <section class="related-section">
 <h2 class="section-title">Related Generators</h2>
-<div class="related-grid"><a class="card tool-card" href="/tools/random-decision-maker/"><h3>Random Decision Maker</h3><p>Choose from custom options.</p></a><a class="card tool-card" href="/tools/random-number-generator/"><h3>Random Number Generator</h3><p>Pick numbers in any range.</p></a><a class="card tool-card" href="/tools/coin-flip-simulator/"><h3>Coin Flip Simulator</h3><p>Flip heads or tails online.</p></a><a class="card tool-card" href="/tools/yes-or-no-generator/"><h3>Yes or No Generator</h3><p>Make a quick yes/no choice.</p></a></div>
+<div class="related-grid"><a class="card tool-card" href="/tools/dice-roller/"><h3>Dice Roller</h3><p>Roll D4 through D20.</p></a><a class="card tool-card" href="/tools/random-decision-maker/"><h3>Random Decision Maker</h3><p>Choose from custom options.</p></a><a class="card tool-card" href="/tools/random-number-generator/"><h3>Random Number Generator</h3><p>Pick numbers in any range.</p></a><a class="card tool-card" href="/tools/coin-flip-simulator/"><h3>Coin Flip Simulator</h3><p>Flip heads or tails online.</p></a></div>
 </section>
-<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-08-02">Updated Aug 2, 2026</time></div>
+<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-17">Updated Dec 17, 2026</time></div>
 </div>
 </main>
 <footer class="site-footer">
@@ -169,6 +367,6 @@
 </footer>
 <script src="/assets/js/generator-data.js?v=20260802"></script>
 <script src="/assets/js/random-engine.js?v=20260802"></script>
-<script src="/assets/js/app.js?v=20260724"></script><script src="/assets/js/prompt-generators.js?v=20261216a"></script>
+<script src="/assets/js/app.js?v=20260724"></script><script src="/assets/js/prompt-generators.js?v=20261217"></script>
 </body>
 </html>
