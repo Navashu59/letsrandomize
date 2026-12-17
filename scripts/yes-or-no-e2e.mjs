@@ -318,6 +318,8 @@ try {
       button: document.getElementById('generate-btn').textContent.trim(),
       placeholder: document.getElementById('question-input').getAttribute('placeholder'),
       questionLabel: document.querySelector('label[for="question-input"]').textContent.trim(),
+      questionHint: document.getElementById('question-note').textContent.trim(),
+      exportHint: document.getElementById('export-note').textContent.trim(),
       copyTarget: document.getElementById('copy-result-btn').getAttribute('data-copy-target'),
       shareTarget: document.getElementById('share-btn').getAttribute('data-copy-target'),
       modes: [...document.getElementById('yesno-mode').options].map((option) => option.value),
@@ -388,6 +390,8 @@ try {
     assert.equal(report.button, 'Get an Answer');
     assert.equal(report.questionLabel, 'Your question');
     assert.equal(report.placeholder, 'Should I do it?');
+    assert.equal(report.questionHint, "Optional. Your question doesn't affect the random result and isn't saved or sent to analytics.");
+    assert.equal(report.exportHint, 'Copy or share your answer. Your question is included if provided.');
     assert.equal(report.copyTarget, null);
     assert.equal(report.shareTarget, null);
     for (const href of ['/decision-tools/', '/tools/coin-flip-simulator/', '/tools/random-decision-maker/', '/tools/spin-the-wheel/']) {
@@ -484,9 +488,12 @@ try {
   await waitDraw(page, 3);
   calls = await intCalls(page);
   const noText = await page.locator('#result-content').innerText();
+  const noFace = await answerFace(page);
   check('yes/no upper bound renders No', () => {
     assert.deepEqual(calls, [[0, 1]]);
     assert.equal(noText, 'No');
+    assert.equal(noFace.shown, false);
+    assert.equal(noFace.coin, 'No');
   });
 
   await page.locator('#yesno-mode').selectOption('maybe');
@@ -504,10 +511,13 @@ try {
   await waitDraw(page, 6);
   const maybeMaybe = await page.locator('#result-content').innerText();
   const maybeCalls = await intCalls(page);
+  const maybeFace = await answerFace(page);
   check('maybe mode covers 0, 1, and 2', () => {
     assert.equal(maybeYes, 'Yes');
     assert.equal(maybeNo, 'No');
     assert.equal(maybeMaybe, 'Maybe');
+    assert.equal(maybeFace.shown, false);
+    assert.equal(maybeFace.coin, 'Maybe');
     assert.deepEqual(maybeCalls, [[0, 2]]);
     assert.deepEqual(calls, [[0, 2]]);
   });
@@ -523,11 +533,15 @@ try {
   await page.locator('#generate-btn').click();
   await waitDraw(page, 8);
   const ballLast = await page.locator('#result-content').innerText();
+  const ballFace = await answerFace(page);
   check('magic 8-ball endpoints', () => {
     assert.deepEqual(ballCalls, [[0, 19]]);
     assert.equal(ballFirst, 'It is certain');
     assert.equal(ballLast, 'Very doubtful');
     assert.equal(ballCoin, '8');
+    assert.equal(ballFace.shown, true);
+    assert.equal(ballFace.coin, '8');
+    assert.equal(ballFace.text, 'Very doubtful');
   });
 
   await restoreInt(page);
@@ -618,12 +632,14 @@ try {
     await waitDraw(page, draw);
     const text = await page.locator('#result-content').innerText();
     const coin = await page.locator('#coin').innerText();
+    const shown = await page.locator('#result-content').evaluate((el) => el.classList.contains('is-shown'));
     const recorded = await intCalls(page);
     check(label, () => {
       assert.equal(text, expected);
+      assert.equal(shown, true);
       assert.deepEqual(recorded, [[0, queue.length === 1 ? recorded[0][1] : recorded[0][1]]]);
     });
-    return { text, coin, recorded };
+    return { text, coin, recorded, shown };
   }
 
   const spaced = await answerCustom('  Alpha  \n\n  Beta  \n', [0], 'Alpha', 'custom trims spaces and drops blank lines');
@@ -1047,26 +1063,36 @@ try {
   await new Promise((resolve) => server.close(resolve));
 }
 
+async function answerFace(page) {
+  return page.locator('#result-content').evaluate((el) => ({
+    shown: el.classList.contains('is-shown'),
+    text: el.textContent.trim(),
+    coin: document.getElementById('coin').textContent.trim()
+  }));
+}
+
 async function shootModes(page, dir, prefix) {
   fs.mkdirSync(dir, { recursive: true });
   await page.evaluate(() => {
     window.__YN_REVEAL_MS = 0;
-    if (window.__origRandomInt) RandomEngine.randomInt = window.__origRandomInt;
     document.querySelectorAll('.toast').forEach((node) => node.remove());
     const question = document.getElementById('question-input');
     if (question) question.value = '';
   });
   const modes = [
-    ['yesno', prefix + '_yes_no.png', null],
-    ['maybe', prefix + '_maybe.png', null],
-    ['8ball', prefix + '_magic_8_ball.png', null],
-    ['custom', prefix + '_custom.png', 'Stay in\nGo out']
+    ['yesno', prefix + '_yes_no.png', null, 0],
+    ['maybe', prefix + '_maybe.png', null, 2],
+    ['8ball', prefix + '_magic_8_ball.png', null, 14],
+    ['custom', prefix + '_custom.png', '🌟 Stay in and cook a long dinner at home\nGo out 🎉', 0]
   ];
-  for (const [mode, file, custom] of modes) {
+  for (const [mode, file, custom, index] of modes) {
     await page.locator('#yesno-mode').selectOption(mode);
     if (custom) await page.locator('#custom-options').fill(custom);
-    const shown = await page.locator('#custom-options-group').evaluate((el) => getComputedStyle(el).display !== 'none');
-    if (shown !== (mode === 'custom')) throw new Error(mode + ' custom visibility ' + shown);
+    await page.evaluate((value) => {
+      RandomEngine.randomInt = function () { return value; };
+    }, index);
+    const customShown = await page.locator('#custom-options-group').evaluate((el) => getComputedStyle(el).display !== 'none');
+    if (customShown !== (mode === 'custom')) throw new Error(mode + ' custom visibility ' + customShown);
     await page.locator('#generate-btn').click();
     await page.waitForFunction(() => {
       const display = document.getElementById('result-display');
@@ -1074,6 +1100,11 @@ async function shootModes(page, dir, prefix) {
       const busy = document.getElementById('generate-btn').disabled || document.getElementById('coin').classList.contains('flipping');
       return display.style.display === 'block' && text.length > 0 && !busy;
     });
+    const face = await answerFace(page);
+    const longMode = mode === '8ball' || mode === 'custom';
+    if (face.shown !== longMode) throw new Error(mode + ' phrase visibility ' + face.shown);
+    const fits = await page.locator('#yn-card').evaluate((el) => el.scrollWidth <= el.clientWidth + 1);
+    if (!fits) throw new Error(mode + ' card overflows');
     await page.evaluate(() => {
       const btn = document.getElementById('copy-result-btn');
       if (btn) btn.textContent = 'Copy';
@@ -1081,7 +1112,7 @@ async function shootModes(page, dir, prefix) {
       const header = document.querySelector('.site-header');
       if (header) header.style.visibility = 'hidden';
     });
-    await page.locator('#yn-card').screenshot({ path: path.join(dir, 'yes_or_no_' + file) });
+    await page.locator('#yn-card').screenshot({ path: path.join(dir, 'yes_or_no_polish_' + file) });
   }
 }
 

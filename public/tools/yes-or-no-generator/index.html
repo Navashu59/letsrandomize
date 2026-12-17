@@ -204,11 +204,17 @@
 .field-note{margin:0.35rem 0 0;font-size:0.82rem;color:#6b7280;line-height:1.45}
 .yn-form{display:flex;flex-direction:column;gap:0.9rem;max-width:28rem;margin:0 auto 0.5rem;text-align:left}
 .yn-form .option-group textarea{min-height:6.5rem}
-#generate-btn{min-width:11rem}
+#generate-btn{min-width:11rem;margin-top:0.85rem}
 #generate-btn:disabled,#again-btn:disabled{opacity:0.7;cursor:progress}
 #coin{overflow:hidden;padding:0.45rem;line-height:1.15}
-#result-content{overflow-wrap:anywhere}
-.result-actions{flex-wrap:wrap;justify-content:center}
+.yn-phrase{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.yn-phrase.is-shown{position:static;width:auto;height:auto;margin:0.2rem auto 0;max-width:100%;padding:0 0.25rem;overflow:visible;clip:auto;white-space:normal;overflow-wrap:anywhere;word-break:break-word;font-size:1.35rem;font-weight:700;line-height:1.35;color:#065f46;text-align:center}
+#yn-card > .result-display{background:transparent;border:0;box-shadow:none;min-height:0;padding:0.55rem 0 0;margin:0.15rem 0 0}
+#yn-card > .result-display.flash{animation:none}
+#yn-card .result-actions{justify-content:center;flex-wrap:wrap;margin-top:0.15rem;gap:0.5rem}
+#yn-card .result-actions .btn,#yn-card .result-actions .copy-btn{min-height:44px;padding:0.55rem 1rem}
+#export-note{text-align:center;max-width:26rem;margin:0.5rem auto 0}
+#session-counter{text-align:center}
 .coin.flipping{animation-duration:0.42s}
 .section-label{font-size:1.25rem;font-weight:700;margin:0 0 1rem;color:#111827}
 .footer-col .footer-heading{color:#fff;font-size:0.9rem;font-weight:600;margin:0 0 0.75rem}
@@ -265,7 +271,7 @@
         <div class="option-group">
           <label for="question-input">Your question</label>
           <input type="text" id="question-input" name="yn-question" placeholder="Should I do it?" autocomplete="off" enterkeyhint="done">
-          <p class="field-note">Optional. You can get an answer with this box empty. The words are not used to choose the result, are not saved in this browser, and are not sent to analytics.</p>
+          <p class="field-note" id="question-note">Optional. Your question doesn't affect the random result and isn't saved or sent to analytics.</p>
         </div>
         <div class="option-group" id="custom-options-group" style="display:none">
           <label for="custom-options">Custom answers (one per line)</label>
@@ -275,19 +281,18 @@
       </div>
 
       <div class="coin" id="coin" aria-hidden="true">?</div>
-
-      <button class="btn btn-primary" id="generate-btn" type="button">Get an Answer</button>
-
-      <div class="result-display" id="result-display" style="display:none;margin-top:1.5rem;">
-        <div id="result-content" class="result-text large" aria-live="polite"></div>
+      <div id="result-content" class="result-text yn-phrase" aria-live="polite"></div>
+      <div class="result-display" id="result-display" style="display:none">
         <div class="result-actions">
-          <button class="btn btn-primary" id="again-btn" type="button" style="font-size:0.95rem;padding:8px 20px;" disabled>&#8635; Ask Again</button>
+          <button class="btn btn-primary" id="again-btn" type="button" style="font-size:0.95rem;" disabled>&#8635; Ask Again</button>
           <button class="copy-btn" id="copy-result-btn" type="button" disabled>Copy</button>
           <button class="copy-btn" id="share-btn" type="button" disabled>Share</button>
         </div>
-        <p class="field-note" id="export-note">Copy and Share include your question when the box above is filled, and only because you press the button. Share also sends the link to this page. Closing the share sheet does nothing else. If this browser has no share sheet, Share copies the answer and the link. If sharing fails for another reason, the page says share failed and copies them when the clipboard allows it.</p>
+        <p class="field-note" id="export-note">Copy or share your answer. Your question is included if provided.</p>
         <p id="session-counter" style="text-align:center;margin-top:8px;font-size:0.8rem;color:#888;display:none;"></p>
       </div>
+
+      <button class="btn btn-primary" id="generate-btn" type="button">Get an Answer</button>
     </div>
 
     <div class="history-panel" id="history-panel">
@@ -539,6 +544,7 @@
   function clearResultView() {
     currentAnswer = null;
     resultContent.textContent = '';
+    resultContent.classList.remove('is-shown');
     resultContent.removeAttribute('data-draw');
     delete resultDisplay.dataset.mode;
     resultDisplay.style.display = 'none';
@@ -579,6 +585,7 @@
     currentAnswer = result;
     drawCount += 1;
     resultContent.textContent = result;
+    resultContent.classList.toggle('is-shown', mode === '8ball' || mode === 'custom');
     resultContent.setAttribute('data-draw', String(drawCount));
     resultDisplay.dataset.mode = mode;
     resultDisplay.style.display = 'block';
