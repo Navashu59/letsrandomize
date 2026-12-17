@@ -1,0 +1,235 @@
+{
+  "title": "List Randomizer: Shuffle Any List Into Random Order Online",
+  "description": "Free online list randomizer to shuffle names, tasks, or any list. Pick random items, remove duplicates, and copy or download results privately in your browser.",
+  "canonical": "https://letsrandomize.org/tools/list-randomizer/",
+  "h1": [
+    "List Randomizer"
+  ],
+  "h2": [
+    "How to Use This List Randomizer",
+    "Are Online List Randomizers Truly Random?",
+    "Input Rules, Limits, and Privacy",
+    "When to Use This List Randomizer vs. Excel, Google Sheets, or Another Tool",
+    "Common Use Cases for Randomizing a List",
+    "Frequently Asked Questions",
+    "Summary: Picking the Right List Randomizer"
+  ],
+  "h3": [
+    "Paste Items One Per Line",
+    "Choose Shuffle All or Pick N Items",
+    "Remove Exact Duplicates or Keep Repeated Entries",
+    "Save Reusable Lists Locally With My Lists",
+    "Classroom Rosters &amp; Presentation Order",
+    "Giveaways &amp; Waitlists",
+    "Tasks &amp; Blind Review Ordering",
+    "Is this list randomizer free on mobile without an app?",
+    "Can I paste comma-separated items?",
+    "What happens to blank lines and duplicates?",
+    "Does this page upload my list?",
+    "How does Pick N Items handle a bad count?",
+    "Should I use Excel or Google Sheets instead?",
+    "Is this fair enough for a giveaway?",
+    "How do I reuse a class roster next time?"
+  ],
+  "jsonLd": [
+    [
+      {
+        "@context": "https://schema.org",
+        "@type": [
+          "SoftwareApplication",
+          "WebApplication"
+        ],
+        "name": "List Randomizer",
+        "url": "https://letsrandomize.org/tools/list-randomizer/",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free browser list randomizer. Paste one item per line, shuffle with Fisher-Yates and crypto.getRandomValues(), or pick a count clamped from 1 to the list length. Optional exact duplicate removal. Recent Results and My Lists stay in localStorage on this device.",
+        "featureList": [
+          "Shuffle All with Fisher-Yates",
+          "Pick N Items, Math.floor clamped from 1 to the list length",
+          "Optional exact case-sensitive duplicate removal",
+          "crypto.getRandomValues() with rejection sampling, and a Math.random() fallback",
+          "Numbered or plain one-item-per-line output",
+          "Copy as newline-separated text",
+          "Download randomized-list.txt",
+          "Share the result text plus the page link",
+          "My Lists in localStorage: 30 lists, 500 items, 120 characters per item, 60-character names",
+          "Recent Results: short summaries of the last 10 in localStorage",
+          "Clear the text box"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Sam Parker",
+          "url": "https://letsrandomize.org/about/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LetsRandomize",
+          "url": "https://letsrandomize.org/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://letsrandomize.org/og-image.png",
+            "width": 1200,
+            "height": 630
+          }
+        },
+        "datePublished": "2026-02-14",
+        "dateModified": "2026-12-17"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://letsrandomize.org/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tools",
+            "item": "https://letsrandomize.org/tools/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "List Randomizer",
+            "item": "https://letsrandomize.org/tools/list-randomizer/"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to Use This List Randomizer",
+        "description": "Paste one item per line, choose Shuffle All or Pick N Items, decide whether exact duplicates stay, and save the list locally if you will reuse it.",
+        "totalTime": "PT1M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "Online list randomizer"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Paste Items One Per Line",
+            "text": "Type or paste one item per line. The tool splits on newlines only. Blank lines are dropped and surrounding spaces are removed."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Choose Shuffle All or Pick N Items",
+            "text": "Shuffle All returns every item in a new order. Pick N Items keeps the first N items of a shuffled copy. N is Math.floor of the typed value, clamped from 1 to the list length."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Remove Exact Duplicates or Keep Repeated Entries",
+            "text": "Leave Remove exact duplicate entries off to keep repeated lines. Turn it on to drop later lines that match exactly, including capitalization, after trimming."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Save Reusable Lists Locally With My Lists",
+            "text": "Click Save list to store the lines in this browser. My Lists holds 30 lists, 500 items per list, 120 characters per item, and 60 characters in the name."
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is this list randomizer free on mobile without an app?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It is free in a desktop or mobile browser. There is no app to install and no account to create."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I paste comma-separated items?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Items are separated by line breaks only. A comma stays inside the item, so a line such as Smith, Jordan is one entry. If each comma should start a new item, replace the commas with line breaks before you paste."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens to blank lines and duplicates?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Blank lines are dropped, and spaces at the start or end of a line are removed. Remove exact duplicate entries is off by default. When you turn it on, two lines match only if they are identical after that trim, including capitalization, so Ann and ann both stay."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this page upload my list?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Shuffling runs in your browser, and the pasted list is not uploaded. The shuffle uses crypto.getRandomValues() when Web Crypto is available, and Math.random() when it is not. Recent Results stores a short summary of each of the last 10 results in localStorage on this device, not the full list. Lists saved with My Lists stay in localStorage on this device until you delete them or clear site data. Clear empties only the text box. It does not clear Recent Results and it does not delete a saved list. Share is a separate action you start, and it can send the current result and this page's link to an app you pick. Hosting and analytics providers, including Google Analytics, may still receive technical request data. This page does not load advertising tags."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Pick N Items handle a bad count?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The count is Math.floor of the value you enter, then clamped to the range from 1 through the current list length. Anything below 1, and any value that is not a finite number, becomes 1. A count larger than the list returns every remaining item."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Should I use Excel or Google Sheets instead?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use Excel when you want =RAND() beside each row, or SORTBY with RANDARRAY. Use Google Sheets Data > Randomize range when the rows already live in a sheet. Use this page when you have a single column of text and want a newline-separated copy or a .txt file. A spreadsheet is the better place to keep extra columns attached to each row."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is this fair enough for a giveaway?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "It is a reasonable choice for a classroom prize, a club waitlist, or another casual draw. It is not certified for regulated gambling, paid lotteries, or a giveaway that needs a third-party audit. Decide before the draw whether a repeated line is an extra chance or a mistake."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I reuse a class roster next time?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Click Save list, then open it later from My Lists. This browser stores up to 30 lists, 500 items per list, and 120 characters per item. List names are limited to 60 characters. A bookmark does not save what is typed in the box, and Shuffle All is a choice in the Mode menu rather than its own button."
+            }
+          }
+        ]
+      }
+    ]
+  ],
+  "keyInternalLinks": [
+    "/guides/fair-random-selection-methods/",
+    "/guides/how-random-number-generators-work/",
+    "/guides/how-to-randomize-a-list/",
+    "/guides/random-name-order-generator/",
+    "/guides/random-order-generator/",
+    "/methodology/",
+    "/methodology/list-shuffle-distribution-test/",
+    "/tools/random-date-generator/",
+    "/tools/random-decision-maker/",
+    "/tools/random-name-generator/",
+    "/tools/random-number-generator/",
+    "/tools/random-sentence-generator/",
+    "/tools/random-team-generator/",
+    "/tools/spin-the-wheel/",
+    "/use-cases/random-list-picker/",
+    "/use-cases/random-presentation-order/"
+  ]
+}

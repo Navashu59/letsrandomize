@@ -6,11 +6,17 @@ const path = require('node:path');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
+// Team Generator and Spin the Wheel stay frozen against main.
+// List Randomizer is frozen against the approved snapshot in
+// scripts/baselines/list-randomizer-seo.json (title, description, canonical,
+// H1–H3, JSON-LD, and key internal links). Do not regenerate that file to
+// hide a copy change.
 const PAGES = [
-  'public/tools/list-randomizer/index.html',
   'public/tools/random-team-generator/index.html',
   'public/tools/spin-the-wheel/index.html'
 ];
+const LIST_PAGE = 'public/tools/list-randomizer/index.html';
+const LIST_BASELINE = path.join(ROOT, 'scripts/baselines/list-randomizer-seo.json');
 
 const APPROVED_WHEEL_SAVE_FAQ =
   "Yes. Click Save list above the entries to keep this wheel's options in this browser on this device, and reopen them later from My lists. Saved lists stay in your browser only — they are not uploaded and do not sync to other devices. To keep a copy, open Manage lists & backup and download a .json backup. Clearing your browser's site data deletes saved lists unless you exported them first.";
@@ -30,6 +36,37 @@ function extractSeo(html) {
 
 function stripTags(s) {
   return String(s).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+}
+
+function extractMainLinks(html) {
+  const main = (html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i) || [])[1] || '';
+  const hrefs = [...main.matchAll(/<a\b[^>]*\bhref="([^"]+)"/gi)].map((m) => m[1]);
+  const internal = hrefs
+    .filter((href) => href.startsWith('/') && !href.startsWith('//'))
+    .map((href) => href.split('#')[0].split('?')[0]);
+  return [...new Set(internal)].sort();
+}
+
+function extractListSeo(html) {
+  const seo = extractSeo(html);
+  return {
+    title: seo.title,
+    description: seo.description,
+    canonical: seo.canonical,
+    h1: seo.h1,
+    h2: seo.h2,
+    h3: seo.h3,
+    jsonLd: seo.jsonLd,
+    keyInternalLinks: extractMainLinks(html)
+  };
+}
+
+if (process.argv.includes('--write-list-randomizer-baseline')) {
+  const html = fs.readFileSync(path.join(ROOT, LIST_PAGE), 'utf8');
+  fs.mkdirSync(path.dirname(LIST_BASELINE), { recursive: true });
+  fs.writeFileSync(LIST_BASELINE, JSON.stringify(extractListSeo(html), null, 2) + '\n');
+  console.log('Wrote ' + path.relative(ROOT, LIST_BASELINE));
+  process.exit(0);
 }
 
 function refExists(ref) {
@@ -165,6 +202,34 @@ for (const file of PAGES) {
   report.push({ file, checks, ok: Object.values(checks).every(Boolean) });
 }
 
+const listHtml = fs.readFileSync(path.join(ROOT, LIST_PAGE), 'utf8');
+const listCurrent = extractListSeo(listHtml);
+assert.ok(fs.existsSync(LIST_BASELINE), 'missing list-randomizer SEO baseline ' + LIST_BASELINE);
+const listBaseline = JSON.parse(fs.readFileSync(LIST_BASELINE, 'utf8'));
+assert.equal(listCurrent.title, listBaseline.title, LIST_PAGE + ' title drifted from the approved baseline');
+assert.equal(listCurrent.description, listBaseline.description, LIST_PAGE + ' description drifted from the approved baseline');
+assert.equal(listCurrent.canonical, listBaseline.canonical, LIST_PAGE + ' canonical drifted from the approved baseline');
+assert.equal(JSON.stringify(listCurrent.h1), JSON.stringify(listBaseline.h1), LIST_PAGE + ' H1 drifted from the approved baseline');
+assert.equal(JSON.stringify(listCurrent.h2), JSON.stringify(listBaseline.h2), LIST_PAGE + ' H2 drifted from the approved baseline');
+assert.equal(JSON.stringify(listCurrent.h3), JSON.stringify(listBaseline.h3), LIST_PAGE + ' H3 drifted from the approved baseline');
+assert.equal(JSON.stringify(listCurrent.jsonLd), JSON.stringify(listBaseline.jsonLd), LIST_PAGE + ' JSON-LD drifted from the approved baseline');
+assert.deepEqual(listCurrent.keyInternalLinks, listBaseline.keyInternalLinks, LIST_PAGE + ' key internal links drifted from the approved baseline');
+report.push({
+  file: LIST_PAGE,
+  comparedAgainst: 'scripts/baselines/list-randomizer-seo.json',
+  checks: {
+    title: true,
+    description: true,
+    canonical: true,
+    h1: true,
+    h2: true,
+    h3: true,
+    jsonLd: true,
+    keyInternalLinks: true
+  },
+  ok: true
+});
+
 const outDir = path.join(ROOT, 'docs');
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(
@@ -178,5 +243,5 @@ fs.writeFileSync(
 
 console.log(
   'SEO diff vs ' + baseRef +
-    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta.'
+    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta. list-randomizer matches scripts/baselines/list-randomizer-seo.json.'
 );

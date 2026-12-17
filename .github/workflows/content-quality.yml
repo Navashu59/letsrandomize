@@ -30,3 +30,4 @@ jobs:
       # 36-page tool_used e2e; reuses npm ci + Chromium above. Failure fails the job.
       - run: npm run test:tool-used
       - run: npm run test:wheel-skip
+      - run: npm run test:list-randomizer
