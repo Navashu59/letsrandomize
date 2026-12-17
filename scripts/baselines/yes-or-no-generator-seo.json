@@ -1,0 +1,227 @@
+{
+  "title": "Yes or No Generator: Get a Random Yes or No Answer Online",
+  "description": "Get a random yes or no answer with one click. Try Yes/No/Maybe, Magic 8-Ball, or custom answers. Free online, no sign-up required.",
+  "canonical": "https://letsrandomize.org/tools/yes-or-no-generator/",
+  "h1": [
+    "Yes or No Generator"
+  ],
+  "h2": [
+    "How to Use the Yes or No Generator",
+    "Yes, No, or Maybe: How the Four Answer Modes Work",
+    "Are Online Yes or No Generators Truly Random?",
+    "When to Use a Random Yes or No Generator",
+    "Yes or No Generator vs. Coin Flip, Decision Maker, and Wheel",
+    "Privacy and Recent Results",
+    "Frequently Asked Questions",
+    "Summary: Choosing the Right Random Decision Tool"
+  ],
+  "h3": [
+    "Choose an Answer Mode",
+    "Ask a Question and Get a Random Answer",
+    "Copy or Share Your Answer",
+    "Yes or No — A 50/50 Answer",
+    "Yes, No, or Maybe — Three Possible Answers",
+    "Magic 8-Ball — 20 Possible Responses",
+    "Custom Options — Your Own Answers",
+    "How Random Answers Are Generated",
+    "Why You Can Get the Same Answer Several Times",
+    "Everyday Decisions",
+    "Party Games and Fun Questions",
+    "Exploring Your Own Preferences",
+    "How can I get a random yes or no answer online?",
+    "Is the yes or no generator free?",
+    "Is there a 50/50 chance of getting yes or no?",
+    "Can I get a random yes, no, or maybe answer?",
+    "Why do I keep getting the same answer?",
+    "Can I enter my own answers?",
+    "Does the generator save my questions?",
+    "Can I use a random answer for important decisions?"
+  ],
+  "jsonLd": [
+    [
+      {
+        "@context": "https://schema.org",
+        "@type": [
+          "SoftwareApplication",
+          "WebApplication"
+        ],
+        "name": "Yes or No Generator",
+        "url": "https://letsrandomize.org/tools/yes-or-no-generator/",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free browser yes or no generator. Yes / No is a 50/50 draw, Yes / No / Maybe has three equal answers, Magic 8-Ball picks one of 20 phrases, and Custom Options picks one non-blank line. The optional question is not saved and is not sent to analytics. Draws use crypto.getRandomValues() with rejection sampling when Web Crypto is available, and Math.random() otherwise.",
+        "featureList": [
+          "Yes / No with equal 50/50 odds",
+          "Yes / No / Maybe with three equal answers",
+          "Magic 8-Ball: 20 phrases, 10 positive, 5 noncommittal, 5 negative",
+          "Custom Options: one chance per non-blank line, and a repeated line keeps that extra chance",
+          "Optional question that is not saved and is not sent to analytics",
+          "crypto.getRandomValues() with rejection sampling, and a Math.random() fallback",
+          "Copy the answer, including the question only when that box is filled",
+          "Share the answer and the page link",
+          "Recent Results: the last 10 answers in localStorage"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Sam Parker",
+          "url": "https://letsrandomize.org/about/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LetsRandomize",
+          "url": "https://letsrandomize.org/",
+          "logo": {
+            "@type": "ImageObject",
+            "url": "https://letsrandomize.org/og-image.png",
+            "width": 1200,
+            "height": 630
+          }
+        },
+        "datePublished": "2026-02-14",
+        "dateModified": "2026-12-17"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://letsrandomize.org/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tools",
+            "item": "https://letsrandomize.org/tools/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Yes or No Generator",
+            "item": "https://letsrandomize.org/tools/yes-or-no-generator/"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to Use the Yes or No Generator",
+        "description": "Choose an answer mode, optionally type a question for your own context, and click Get an Answer. Copy or Share only after a valid answer is on screen.",
+        "totalTime": "PT1M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "Online yes or no generator"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Choose an Answer Mode",
+            "text": "Pick Yes / No, Yes / No / Maybe, Magic 8-Ball, or Custom Options. Custom Options needs at least two non-blank lines."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Ask a Question and Get a Random Answer",
+            "text": "The question box is optional. Click Get an Answer with the box empty or filled. The text is not used to choose the result."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Copy or Share Your Answer",
+            "text": "Copy and Share stay off until a valid answer is shown. If the question box is filled, those buttons include the question, and only after you press one."
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How can I get a random yes or no answer online?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Leave the mode on Yes / No and click Get an Answer. You can leave the question box empty. Each click picks Yes or No with equal odds, and the page does not interpret the question."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is the yes or no generator free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. It is free in a desktop or mobile browser. There is no account to create and no app to install."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is there a 50/50 chance of getting yes or no?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes, in Yes / No mode. Yes and No each have 1 chance in 2. Yes / No / Maybe gives each of three words 1 chance in 3. Magic 8-Ball gives each of 20 phrases 1 chance in 20. Custom Options gives each non-blank line an equal chance."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I get a random yes, no, or maybe answer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Choose Yes / No / Maybe. Yes, No, and Maybe each have 1 chance in 3, so Maybe is as likely as Yes."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why do I keep getting the same answer?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each click is independent, so a repeat does not make a different answer due. In Yes / No mode, five Yes answers in a row have a 1 in 32 chance. Five answers that are the same word, either Yes or No, have a 1 in 16 chance, because the first word can be either one and the next four must match it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I enter my own answers?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Choose Custom Options and enter at least two non-blank lines. The box splits on line breaks, trims spaces, and drops blank lines. Each remaining line has an equal chance, so a line you type twice has twice the chance of a line you type once."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the generator save my questions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The question box is not saved in this browser and is not included in analytics events. Recent Results stores up to ten answers on this device, not the question. Copy and Share include the question only after you press that button and only when the box is filled."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use a random answer for important decisions?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Do not rely on a random answer for medical, legal, financial, safety, or other high-stakes choices. The result is a random draw for a low-stakes question where every outcome is acceptable. It does not diagnose you, predict what will happen, or reveal a subconscious preference."
+            }
+          }
+        ]
+      }
+    ]
+  ],
+  "keyInternalLinks": [
+    "/decision-tools/",
+    "/guides/fair-random-selection-methods/",
+    "/guides/how-random-number-generators-work/",
+    "/guides/probability-of-coin-flips/",
+    "/methodology/",
+    "/tools/coin-flip-simulator/",
+    "/tools/list-randomizer/",
+    "/tools/random-decision-maker/",
+    "/tools/spin-the-wheel/"
+  ]
+}

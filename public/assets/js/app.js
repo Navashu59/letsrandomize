@@ -268,6 +268,9 @@ const App = (function() {
   function initFAQ() {
     var questions = document.querySelectorAll('.faq-question');
     questions.forEach(function(q) {
+      // Pages that mark their own accordion (button inside h3) opt out.
+      // Binding those buttons here looks for a sibling panel and throws.
+      if (q.closest('[data-faq-managed="page"]')) return;
       q.addEventListener('click', function() {
         var answer = this.nextElementSibling;
         var isOpen = this.classList.contains('active');

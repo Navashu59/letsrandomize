@@ -42,6 +42,21 @@
         "keyInternalLinks": true
       },
       "ok": true
+    },
+    {
+      "file": "public/tools/yes-or-no-generator/index.html",
+      "comparedAgainst": "scripts/baselines/yes-or-no-generator-seo.json",
+      "checks": {
+        "title": true,
+        "description": true,
+        "canonical": true,
+        "h1": true,
+        "h2": true,
+        "h3": true,
+        "jsonLd": true,
+        "keyInternalLinks": true
+      },
+      "ok": true
     }
   ],
   "approvedFaqDiff": [
