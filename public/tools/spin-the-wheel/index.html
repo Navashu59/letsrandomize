@@ -490,6 +490,10 @@ Steak</textarea>
     <!-- History -->
     <div class="history-panel" id="history-panel">
       <h3>Spin History <button class="clear-btn">Clear</button></h3>
+      <div class="history-copy-row" style="display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin:0.35rem 0 0.55rem;">
+        <p class="history-scope-note" style="margin:0;font-size:0.8rem;color:#6b7280;">Copies the recent spins shown here (up to 10). Older spins are not kept.</p>
+        <button type="button" class="copy-all-btn" id="copy-history-btn" disabled>Copy all</button>
+      </div>
       <div class="history-list"></div>
     </div>
 
@@ -1457,10 +1461,50 @@ Steak</textarea>
      Event Listeners — Copy & Share
      =========================================== */
   copyWinnerBtn.addEventListener('click', function() {
-    if (lastWinner) {
-      App.copyToClipboard(lastWinner, copyWinnerBtn);
+    if (!lastWinner) return;
+    if (App.trackEvent) {
+      App.trackEvent('copy_result_clicked', {
+        tool_name: 'spin_the_wheel',
+        copy_surface: 'result_button'
+      });
     }
+    App.copyToClipboard(lastWinner, copyWinnerBtn, function(ok) {
+      if (ok && App.trackEvent) {
+        App.trackEvent('copy_result_succeeded', {
+          tool_name: 'spin_the_wheel',
+          copy_surface: 'result_button'
+        });
+      }
+    });
   });
+
+  var copyHistoryBtn = document.getElementById('copy-history-btn');
+  if (copyHistoryBtn) {
+    copyHistoryBtn.addEventListener('click', function() {
+      if (copyHistoryBtn.disabled) return;
+      var items = Array.prototype.slice.call(document.querySelectorAll('#history-panel .history-item > span'));
+      var lines = items.map(function(el) { return (el.textContent || '').trim(); }).filter(Boolean);
+      if (!lines.length) {
+        if (App.showToast) App.showToast('No recent spins to copy', 'error');
+        return;
+      }
+      if (App.trackEvent) {
+        App.trackEvent('copy_all_clicked', {
+          tool_name: 'spin_the_wheel',
+          copy_surface: 'history_panel'
+        });
+      }
+      // Keep display order (newest first as rendered).
+      App.copyToClipboard(lines.join('\n'), copyHistoryBtn, function(ok) {
+        if (ok && App.trackEvent) {
+          App.trackEvent('copy_all_succeeded', {
+            tool_name: 'spin_the_wheel',
+            copy_surface: 'history_panel'
+          });
+        }
+      });
+    });
+  }
 
   shareBtn.addEventListener('click', function() {
     if (lastWinner) {

@@ -141,20 +141,24 @@ const App = (function() {
   }
 
   // --- Copy to Clipboard ---
-  function copyToClipboard(text, btn) {
-    if (!text) return;
+  function copyToClipboard(text, btn, onDone) {
+    if (!text) {
+      if (typeof onDone === 'function') onDone(false);
+      return;
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(text).then(function() {
         onCopySuccess(btn);
+        if (typeof onDone === 'function') onDone(true);
       }).catch(function() {
-        fallbackCopy(text, btn);
+        fallbackCopy(text, btn, onDone);
       });
     } else {
-      fallbackCopy(text, btn);
+      fallbackCopy(text, btn, onDone);
     }
   }
 
-  function fallbackCopy(text, btn) {
+  function fallbackCopy(text, btn, onDone) {
     const ta = document.createElement('textarea');
     ta.value = text;
     ta.style.position = 'fixed';
@@ -164,8 +168,10 @@ const App = (function() {
     try {
       document.execCommand('copy');
       onCopySuccess(btn);
+      if (typeof onDone === 'function') onDone(true);
     } catch (e) {
       showToast('Failed to copy', 'error');
+      if (typeof onDone === 'function') onDone(false);
     }
     document.body.removeChild(ta);
   }
@@ -236,6 +242,11 @@ const App = (function() {
     const history = getHistory();
     const list = panel.querySelector('.history-list');
     if (!list) return;
+    const copyAllBtn = panel.querySelector('.copy-all-btn');
+    if (copyAllBtn) {
+      copyAllBtn.disabled = history.length === 0;
+      copyAllBtn.setAttribute('aria-disabled', history.length === 0 ? 'true' : 'false');
+    }
 
     if (history.length === 0) {
       list.innerHTML = '<div class="history-empty">' + (window.location.pathname.indexOf('/tools/random-decision-maker/') !== -1 ? 'No picks yet. Choose an Option to get started.' : 'No history yet. Generate something!') + '</div>';
