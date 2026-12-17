@@ -7,11 +7,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>List Randomizer: Shuffle Any List Into Random Order Online</title>
-<meta name="description" content="Free online list randomizer using crypto.getRandomValues() and Fisher-Yates. Shuffle All or Pick N, remove exact duplicates, and save lists on this device.">
+<meta name="description" content="Free online list randomizer to shuffle names, tasks, or any list. Pick random items, remove duplicates, and copy or download results privately in your browser.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://letsrandomize.org/tools/list-randomizer/">
 <meta property="og:title" content="List Randomizer: Shuffle Any List Into Random Order Online">
-<meta property="og:description" content="Free online list randomizer using crypto.getRandomValues() and Fisher-Yates. Shuffle All or Pick N, remove exact duplicates, and save lists on this device.">
+<meta property="og:description" content="Free online list randomizer to shuffle names, tasks, or any list. Pick random items, remove duplicates, and copy or download results privately in your browser.">
 <meta property="og:type" content="website">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -20,7 +20,7 @@
 <meta property="og:url" content="https://letsrandomize.org/tools/list-randomizer/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="List Randomizer: Shuffle Any List Into Random Order Online">
-<meta name="twitter:description" content="Free online list randomizer using crypto.getRandomValues() and Fisher-Yates. Shuffle All or Pick N, remove exact duplicates, and save lists on this device.">
+<meta name="twitter:description" content="Free online list randomizer to shuffle names, tasks, or any list. Pick random items, remove duplicates, and copy or download results privately in your browser.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20261217">
 <link rel="stylesheet" href="/assets/css/lr-lists.css?v=20261210">
@@ -51,7 +51,7 @@
       "Download randomized-list.txt",
       "Share the result text plus the page link",
       "My Lists in localStorage: 30 lists, 500 items, 120 characters per item, 60-character names",
-      "Recent Results: last 10 in localStorage",
+      "Recent Results: short summaries of the last 10 in localStorage",
       "Clear the text box"
     ],
     "author": {
@@ -165,7 +165,7 @@
         "name": "Does this page upload my list?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. Shuffling runs in your browser, and the pasted list is not uploaded. Recent Results keeps the last 10 results in localStorage on this device. Lists saved with My Lists stay in localStorage on this device until you delete them or clear site data. Hosting, analytics, advertising, and security providers may still receive technical request data."
+          "text": "No. Shuffling runs in your browser, and the pasted list is not uploaded. The shuffle uses crypto.getRandomValues() when Web Crypto is available, and Math.random() when it is not. Recent Results stores a short summary of each of the last 10 results in localStorage on this device, not the full list. Lists saved with My Lists stay in localStorage on this device until you delete them or clear site data. Clear empties only the text box. It does not clear Recent Results and it does not delete a saved list. Share is a separate action you start, and it can send the current result and this page's link to an app you pick. Hosting and analytics providers, including Google Analytics, may still receive technical request data. This page does not load advertising tags."
         }
       },
       {
@@ -245,7 +245,7 @@
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/</span>List Randomizer</nav>
     <h1>List Randomizer</h1>
-    <p class="tool-lead" id="opening-answer">This free list randomizer runs in a desktop or mobile browser. There is no app to download and no sign-up. Paste one item per line, then choose Shuffle All for a full new order or Pick N Items for a subset, with optional exact case-sensitive duplicate removal. Each run uses crypto.getRandomValues() with rejection sampling and a Fisher-Yates walk in the browser, and the pasted list is not uploaded.</p>
+    <p class="tool-lead" id="opening-answer">This free online list randomizer lets you shuffle any list into random order or pick a random subset. Paste one item per line, keep or remove exact duplicates, and copy or download your results. Randomization runs locally in your browser using Web Crypto and Fisher-Yates shuffling when Web Crypto is available. No sign-up is required, and your list is not uploaded.</p>
     <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span>Updated <time datetime="2026-12-17">Dec 17, 2026</time></div>
   </div>
 </section>
@@ -304,7 +304,7 @@
           <button class="copy-btn" id="download-btn" type="button">Download .txt</button>
           <button class="copy-btn" id="share-btn" type="button">Share</button>
         </div>
-        <div class="field-note" id="result-share-note" style="margin-top:0.65rem;">Copy and Download .txt use the current result, one item per line. Share sends that result and the link to this page. Browsers without a share sheet copy both onto the clipboard.</div>
+        <div class="field-note" id="result-share-note" style="margin-top:0.65rem;">Copy and Download .txt use the current result, one item per line. Share is a separate action you start: it sends that result and the link to this page through the browser share sheet. If this browser has no share sheet, Share copies both. Closing the share sheet does nothing else. If sharing fails for another reason, the page says share failed and copies both when the clipboard allows it.</div>
         <div id="session-counter" style="text-align:center;margin-top:8px;font-size:0.8rem;color:#888;"></div>
       </div>
     </div>
@@ -325,7 +325,7 @@
       <p>The checkbox starts unchecked, so two identical lines both stay and each one is a separate entry. Turn it on to keep the first copy and drop later lines that match exactly after trimming. The match is case-sensitive: "Sam" and "sam" both remain. Leave the box off when a second line is a second raffle ticket. Turn it on when the repeat is a paste mistake. If two people share a first name, add a last initial so the order is readable.</p>
       <h3>Save Reusable Lists Locally With My Lists</h3>
       <p>My lists and Save list sit on the label row above the box. Save list writes the current lines into <code>localStorage</code> on this device. The stored limits, from the list module, are 30 lists, 500 items per list, 120 characters per item, and 60 characters for the list name. Saving cuts an overlong item to 120 characters and stops at 500 items. A text import is refused, and nothing is imported, if any entry is longer than 120 characters or the file has more than 500 entries. Backup files larger than 2 MB are rejected. A bookmark does not keep the text box, and Shuffle All is a choice in the Mode menu, not a separate button. Next class, open My lists and load the roster.</p>
-      <p>Numbered starts checked. Copy and Download .txt follow it: checked lines look like <code>1. Monday</code>, and unchecked lines are the item alone. Clear empties the box and does not delete a list you already saved. Share sends the current result plus the link to this page. If the browser has no share sheet, Share copies both.</p>
+      <p>Numbered starts checked. Copy and Download .txt follow it: checked lines look like <code>1. Monday</code>, and unchecked lines are the item alone. Clear empties only the text box. It does not clear Recent Results and it does not delete a saved list. Share is a separate action you start. It sends the current result and the link to this page through the browser share sheet. If this browser has no share sheet, Share copies both. Closing the share sheet does nothing else. If sharing fails for another reason, the page says share failed and copies both when the clipboard allows it.</p>
     </section>
 
     <section class="content-section card-guide">
@@ -333,7 +333,7 @@
       <p>Three different machines get called random. A pseudorandom number generator, the kind behind <code>Math.random()</code>, keeps a hidden state and emits a sequence that looks mixed. It is fast enough for a classroom order, and the sequence is fixed once that state is fixed. A cryptographically secure generator, the kind behind <code>crypto.getRandomValues()</code>, is still an algorithm, but the browser fills it from the operating system so that earlier outputs are not a practical way to guess the next one. A true random generator measures a physical process, such as electrical noise or atmospheric radio noise. This page does not read a hardware noise source of its own.</p>
       <p>The shuffle here is two functions in <code>random-engine.js</code>. <code>randomInt()</code> draws one 32-bit unsigned value. When Web Crypto is available, that value comes from <code>crypto.getRandomValues()</code>. The function then sets a cutoff at the largest multiple of the requested range that is still less than or equal to 4,294,967,296, which is 2^32, and it discards draws that land on or above that cutoff. That rejection sampling step stops the modulo from handing extra hits to the low end of the range. <code>randomShuffle()</code> copies the list and walks Fisher-Yates from the last index down to 1, swapping index <code>i</code> with <code>randomInt(0, i)</code>. If Web Crypto is missing, <code>secureRandom32()</code> uses <code>Math.floor(Math.random() * 4294967296)</code> and <code>randomInt()</code> takes that <code>Math.random()</code> fallback.</p>
       <p>In a fair shuffle of <code>n</code> distinct items, each item stays in its original slot with probability <code>1/n</code>. The chance that at least one item stays put is about 63.2% once the list is long, because the probability approaches <code>1 - 1/e</code>. A specific pair of neighbors stays next to each other, in either order, with probability <code>2/n</code>. One name sitting where it started, or two tasks staying side by side, is ordinary output from a uniform shuffle. It is not evidence that the button repeated itself.</p>
-      <p>The published check of this engine is the <a href="/methodology/list-shuffle-distribution-test/">list shuffle distribution test</a>. It ran 100,000 Fisher-Yates shuffles of the labels A through J, using Node.js cryptographic random bytes, on September 23, 2026. Each item-position cell was expected 10,000 times. The largest gap from that count was 281, or 2.81% of 10,000, and every row and column still totals 100,000. The <a href="/methodology/">methodology page</a> describes the shared approach. The test page records the grid, the command <code>npm run test:distribution</code>, and the limits of that run. It is a regression check. It does not certify the operating system, every browser, every list length, or the completeness of a contest entry list.</p>
+      <p>The published check of this engine is the <a href="/methodology/list-shuffle-distribution-test/">list shuffle distribution test</a>. It ran 100,000 Fisher-Yates shuffles of the labels A through J, using Node.js cryptographic random bytes, on September 23, 2026. Each item-position cell was expected 10,000 times. The largest gap from that count was 281, or 2.81% of 10,000, and every row and column still totals 100,000. The <a href="/methodology/">methodology page</a> describes the shared approach. The test page records the grid, the command <code>npm run test:distribution</code>, and the limits of that run. That gap is ordinary sampling variation. The test does not prove the shuffle is absolutely fair, and it is not an independent certification of randomness. It does not certify the operating system, every browser, every list length, or the completeness of a contest entry list.</p>
       <p>The result fits classrooms, casual draws, and everyday ordering. It is not a certified source for regulated gambling, paid lotteries, or third-party audited giveaways.</p>
     </section>
 
@@ -379,12 +379,12 @@
           </tr>
           <tr>
             <th scope="row">Local storage</th>
-            <td>Recent Results keeps the last 10 results in <code>localStorage</code>. My Lists uses the same browser storage. The shuffle does not upload the pasted list. Hosting, analytics, advertising, and security providers may still receive technical request data.</td>
+            <td>Recent Results stores a short summary of each of the last 10 results in <code>localStorage</code>, not the full list. My Lists stores saved lists in the same browser storage. The shuffle does not upload the pasted list. Share can send the current result and the page link only when you choose Share. Hosting and analytics providers, including Google Analytics, may still receive technical request data. This page does not load advertising tags.</td>
           </tr>
         </tbody>
       </table>
       </div>
-      <p>Shuffling runs in the browser on the device you are using. The lines you paste are not sent to a LetsRandomize store. Recent Results and any list you save with My Lists remain in <code>localStorage</code> on this device until you clear them or clear site data. Clearing Recent Results does not delete saved lists, and Clear on the text box does not either.</p>
+      <p>Shuffling runs in the browser on the device you are using. When Web Crypto is available, the shuffle reads <code>crypto.getRandomValues()</code>. When it is not, the same shuffle uses <code>Math.random()</code>. The lines you paste are not sent to a LetsRandomize store. Recent Results keeps a short summary of the last 10 results, and any list you save with My Lists remains in <code>localStorage</code> on this device until you delete it or clear site data. Clearing Recent Results does not delete saved lists. Clear on the text box empties only that box. Share sends the result off this page only when you start a share. Hosting and analytics providers, including Google Analytics, may still receive technical request data. This page does not load advertising tags.</p>
     </section>
 
     <section class="content-section card-guide">
@@ -468,7 +468,7 @@
       </div>
       <div class="faq-item">
         <h3 class="faq-question" tabindex="0" role="button" aria-expanded="false">Does this page upload my list?<span class="faq-icon" aria-hidden="true"></span></h3>
-        <div class="faq-answer"><div class="faq-answer-inner">No. Shuffling runs in your browser, and the pasted list is not uploaded. Recent Results keeps the last 10 results in localStorage on this device. Lists saved with My Lists stay in localStorage on this device until you delete them or clear site data. Hosting, analytics, advertising, and security providers may still receive technical request data.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">No. Shuffling runs in your browser, and the pasted list is not uploaded. The shuffle uses crypto.getRandomValues() when Web Crypto is available, and Math.random() when it is not. Recent Results stores a short summary of each of the last 10 results in localStorage on this device, not the full list. Lists saved with My Lists stay in localStorage on this device until you delete them or clear site data. Clear empties only the text box. It does not clear Recent Results and it does not delete a saved list. Share is a separate action you start, and it can send the current result and this page's link to an app you pick. Hosting and analytics providers, including Google Analytics, may still receive technical request data. This page does not load advertising tags.</div></div>
       </div>
       <div class="faq-item">
         <h3 class="faq-question" tabindex="0" role="button" aria-expanded="false">How does Pick N Items handle a bad count?<span class="faq-icon" aria-hidden="true"></span></h3>
@@ -588,8 +588,15 @@
     tasks: 'Reply to emails\nFinish report\nUpdate spreadsheet\nTeam meeting prep\nCode review\nWrite documentation\nClean inbox\nPlan next sprint',
     colors: 'Red\nOrange\nYellow\nGreen\nBlue\nIndigo\nViolet\nPink'
   };
+  function setListInput(value) {
+    var box = document.getElementById('list-input');
+    box.value = value;
+    box.dispatchEvent(new Event('input', { bubbles: true }));
+    return box;
+  }
+
   window.listPreset = function(key) {
-    document.getElementById('list-input').value = presets[key];
+    setListInput(presets[key]);
     document.getElementById('list-mode').value = 'shuffle';
     document.getElementById('pick-count-group').style.display = 'none';
     document.getElementById('generate-btn').click();
@@ -645,8 +652,7 @@
   });
 
   document.getElementById('clear-input-btn').addEventListener('click', function() {
-    var box = document.getElementById('list-input');
-    box.value = '';
+    var box = setListInput('');
     box.focus();
   });
 
@@ -705,10 +711,57 @@
     generateBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
+  function writeClipboard(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(function() {
+        return true;
+      }, function() {
+        return fallback();
+      });
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function markCopied(btn) {
+    if (!btn) return;
+    var orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = orig;
+      btn.classList.remove('copied');
+    }, 1500);
+  }
+
   document.getElementById('copy-result-btn').addEventListener('click', function() {
     var text = currentResultText();
     if (!text) { App.showToast('Randomize a list first.'); return; }
-    App.copyToClipboard(text, this);
+    var btn = this;
+    writeClipboard(text).then(function(ok) {
+      if (!ok) {
+        App.showToast('Failed to copy', 'error');
+        return;
+      }
+      App.showToast('Copied to clipboard!');
+      markCopied(btn);
+      App.trackEvent('copy_result_clicked', {
+        tool_name: 'list_randomizer',
+        copy_target: 'result-content'
+      });
+    });
   });
 
   document.getElementById('download-btn').addEventListener('click', function() {
@@ -729,15 +782,28 @@
     var text = currentResultText();
     if (!text) { App.showToast('Randomize a list first.'); return; }
     var pageUrl = window.location.href;
-    if (navigator.share) {
-      navigator.share({
-        title: 'List Randomizer',
-        text: text,
-        url: pageUrl
-      }).catch(function() {});
-    } else {
-      App.copyToClipboard(text + '\n\n' + pageUrl, this);
+    var combined = text + '\n\n' + pageUrl;
+    var shareFn = navigator.share;
+    if (typeof shareFn !== 'function') {
+      writeClipboard(combined).then(function(ok) {
+        if (ok) App.showToast('Copied the result and page link.');
+        else App.showToast('Could not copy the result and page link.', 'error');
+      });
+      return;
     }
+    Promise.resolve(shareFn.call(navigator, {
+      title: 'List Randomizer',
+      text: text,
+      url: pageUrl
+    })).then(function() {
+      App.showToast('Shared.');
+    }, function(err) {
+      if (err && err.name === 'AbortError') return;
+      writeClipboard(combined).then(function(ok) {
+        if (ok) App.showToast('Share failed. Copied the result and page link.');
+        else App.showToast('Share failed. Could not copy the result and page link.', 'error');
+      });
+    });
   });
 
   document.querySelectorAll('.faq-section .faq-question').forEach(function(q) {
