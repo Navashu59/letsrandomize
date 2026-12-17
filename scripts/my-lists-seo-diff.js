@@ -6,8 +6,10 @@ const path = require('node:path');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
+// list-randomizer is omitted on purpose. Its title, description, headings, and
+// JSON-LD were rewritten on 2026-12-17. This freeze still guards the other
+// My Lists tools against accidental SEO drift.
 const PAGES = [
-  'public/tools/list-randomizer/index.html',
   'public/tools/random-team-generator/index.html',
   'public/tools/spin-the-wheel/index.html'
 ];
