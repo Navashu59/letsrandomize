@@ -1,50 +1,94 @@
 {
   "slug": "tools/random-card-picker",
-  "title": "Random Card Generator & Picker - Draw Playing Cards",
-  "meta_description": "Draw 1 to 13 playing cards with or without replacement. Add jokers, track the remaining deck, and reset at any time.",
-  "h1": "Random Card Generator and Picker",
-  "intro": "Draw one or more playing cards with optional jokers and replacement.",
+  "title": "Random Card Picker: Draw Random Playing Cards Online",
+  "meta_description": "Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup.",
+  "h1": "Random Card Picker",
+  "intro": "A random card picker deals 1 to 13 cards from a 52-card deck, or 54 with jokers. Return cards to the deck starts unchecked. Shuffles use crypto.getRandomValues() when the browser has it, rejection sampling, and Fisher-Yates. Free, no signup.",
   "sections": [
     {
-      "h2": "How do I draw a random playing card?",
-      "content": "Click Generate to draw one card. The result includes its rank and suit.",
+      "h2": "How to Use This Random Card Picker",
+      "content": "Choose a count from 1 to 13, leave Return cards to the deck off for a dealt hand, and click Generate. The page shows card faces and keeps the written names for Copy, Share, and Recent Results. Include two jokers adds Red Joker and Black Joker and reshuffles. Reset Deck, a reload, or toggling jokers builds a new deck. The remaining-count line drops only on draws without replacement.",
       "key_points": []
     },
     {
-      "h2": "Does the card return to the deck?",
-      "content": "Yes. Each click is an independent draw from all 52 cards, so the same card can appear twice. This is sampling with replacement, not a dealt hand.",
+      "h2": "Are Online Random Card Generators Truly Random?",
+      "content": "The crypto path uses crypto.getRandomValues(), rejection sampling inside the integer draw, and Fisher-Yates. Math.random() is the fallback when Web Crypto is missing. The page is for games, classrooms, and casual choices. It is not a certified device for regulated gambling.",
       "key_points": []
     },
     {
-      "h2": "When should I use a deck shuffler instead?",
-      "content": "Use a full deck shuffler when order matters, when cards must not repeat, or when you need to deal several cards from one deck.",
+      "h2": "Drawing With vs. Without Replacement",
+      "content": "With Return cards to the deck checked, one click can repeat a card because each pick comes from the full deck. With it unchecked, names do not repeat until the deck is reset. Asking for more cards than remain shows the toast Reset the deck or choose fewer cards.",
+      "key_points": []
+    },
+    {
+      "h2": "Card Drawing Probability Table",
+      "content": "From a full 52-card deck: a specific card is 1/52, a suit is 13/52, a rank is 4/52, red or black is 26/52, and a face card is 12/52. Two hearts in a row without replacement is (13/52)×(12/51) = 1/17. A specific card with two jokers is 1/54.",
+      "key_points": []
+    },
+    {
+      "h2": "What Can You Use a Random Card Picker For?",
+      "content": "Use it for card-game practice, a single-card demonstration, classroom probability, suit-based groups, writing prompts, and tabletop scenes. It does not score hands. Generate deals at most 13 cards per click.",
+      "key_points": []
+    },
+    {
+      "h2": "The Standard 52-Card Deck Explained",
+      "content": "Four suits and thirteen ranks. Hearts and diamonds are red. Clubs and spades are black. Face cards are jack, queen, and king. The ace is not assigned high or low. Jokers are optional.",
+      "key_points": []
+    },
+    {
+      "h2": "When to Use Another Randomizer",
+      "content": "Use the number generator for a custom range, the coin flip simulator for two outcomes, the decision maker for typed options, and the dice roller for dice. Regulated gambling needs the official process for that activity.",
+      "key_points": []
+    },
+    {
+      "h2": "Conclusion",
+      "content": "This random card picker deals 1 to 13 cards from 52, or from 54 with jokers, and it holds cards out until you reset.",
       "key_points": []
     }
   ],
   "key_takeaways": [],
   "faq": [
     {
+      "question": "How can I generate random playing cards?",
+      "answer": "Set How many? to a whole number from 1 to 13 and click Generate. Space also draws when the tool is on screen and focus is not in a field, button, or link. The 1 Card, 2 Blackjack, and 5 Poker buttons only change that count; they do not score a hand."
+    },
+    {
+      "question": "What is the best way to randomize cards?",
+      "answer": "Leave Return cards to the deck unchecked so Generate deals from one Fisher-Yates shuffle and removes those cards. Check the box only when each card should be an independent draw and repeats are allowed. A physical deck, or the process required by the organizer, is the right choice for a wager or a regulated draw."
+    },
+    {
+      "question": "Are online random card generators truly random?",
+      "answer": "This page uses crypto.getRandomValues() when the browser provides it, rejects values that would bias the range, and shuffles with Fisher-Yates. That is a cryptographically secure pseudorandom path, not a hardware true random generator, and not a certified gambling device. If Web Crypto is missing, the engine falls back to Math.random()."
+    },
+    {
+      "question": "What happens when not enough cards remain?",
+      "answer": "Generate does not draw. It shows the message \"Reset the deck or choose fewer cards.\" Lower How many?, click Reset Deck, or check Return cards to the deck."
+    },
+    {
+      "question": "Can the same card appear twice in one draw?",
+      "answer": "Yes, when Return cards to the deck is checked. Each card in that click is picked separately from the full deck, so one draw can repeat a name. With the box unchecked, the cards come from the shuffled deck and names do not repeat until Reset Deck, a reload, or a joker toggle builds a new deck."
+    },
+    {
+      "question": "Are my draws saved?",
+      "answer": "Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, advertising, and security providers may still receive technical request data."
+    },
+    {
       "question": "Does this deck include jokers?",
-      "answer": "Optional. Include two jokers adds a red and black joker."
-    },
-    {
-      "question": "Can the same card be drawn twice?",
-      "answer": "Only in replacement mode. Otherwise, a card stays out until reset."
-    },
-    {
-      "question": "Can I draw several cards without replacement?",
-      "answer": "Yes. Draw up to 13 cards with replacement turned off."
+      "answer": "Only when Include two jokers is checked. That adds Red Joker and Black Joker and reshuffles a 54-card deck. Unchecking the box reshuffles a 52-card deck. Jokers have no suit."
     }
   ],
   "internal_links": {
-    "tool_cta": "tools/random-decision-maker",
+    "tool_cta": "tools/dice-roller",
     "related_guides": [
-      "tools/random-decision-maker",
-      "tools/random-number-generator",
-      "tools/coin-flip-simulator"
+      "methodology",
+      "about",
+      "guides/how-to-create-balanced-teams",
+      "guides/probability-of-coin-flips",
+      "use-cases/classroom-randomizer",
+      "tools/dice-roller"
     ]
   },
-  "word_count_target": "Approximately 400 words",
+  "word_count_target": "Approximately 1400 words",
   "intent": "interactive:generate",
   "page_type": "tool",
   "generated_from": "keyword_map.json"
