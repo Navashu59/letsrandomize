@@ -35,3 +35,5 @@ jobs:
       - run: npm run test:random-number
       - run: npm run test:random-password-math
       - run: npm run test:random-password
+      - run: npm run test:pro-38c
+      - run: npm run test:pro-e2e

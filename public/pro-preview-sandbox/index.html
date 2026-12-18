@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>LetsRandomize Pro Preview Sandbox</title>
+<link rel="stylesheet" href="/assets/css/pro-preview.css?v=20261218">
+</head>
+<body class="lr-sandbox-body">
+  <div class="lr-sandbox-bar">
+    <p>Data stays in this browser only; cloud sync is not available yet. Use Export Backup JSON inside the preview to keep a local copy.</p>
+    <div class="lr-sandbox-actions">
+      <a href="/pro/">Back to Pro</a>
+      <a id="lr-sandbox-notify" href="/pro/#optional-notify">Optional launch note</a>
+      <button type="button" id="lr-sandbox-feedback">Feedback</button>
+    </div>
+  </div>
+  <p id="lr-sandbox-off" class="lr-sandbox-off" hidden>The Pro preview is turned off.</p>
+  <iframe id="proFrame" title="LetsRandomize Pro local preview" data-src="/pro-preview-sandbox/app/index.html"></iframe>
+  <aside id="lr-sandbox-drawer" class="lr-sandbox-drawer" hidden>
+    <h2>Optional preview feedback</h2>
+    <p>Three choices only. Names, lists, emails, and passwords are not included.</p>
+    <form id="lr-sandbox-form">
+      <label for="lr-use">Primary use</label>
+      <select id="lr-use" name="primary_use_case">
+        <option value="">Choose one</option>
+        <option value="list_fair_rounds">Same list across multiple days</option>
+        <option value="team_rosters">Rosters with absent members</option>
+        <option value="wheel_present">Live draws and present mode</option>
+        <option value="number_presets">Repeated number ranges</option>
+        <option value="multi_workspace">Several groups or workspaces</option>
+        <option value="other">Something else</option>
+      </select>
+      <label for="lr-rating">How useful was the preview? (1–5)</label>
+      <select id="lr-rating" name="value_rating">
+        <option value="">Choose one</option>
+        <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option>
+      </select>
+      <label for="lr-wtp">Would you pay $7.35/month later?</label>
+      <select id="lr-wtp" name="wtp_735">
+        <option value="">Choose one</option>
+        <option value="yes_735">Yes, $7.35/month</option>
+        <option value="maybe">Maybe</option>
+        <option value="no_too_high">No, price is too high</option>
+        <option value="no_need">No, I do not need it</option>
+      </select>
+      <button class="lr-sandbox-submit" type="submit">Submit choices</button>
+      <p id="lr-sandbox-feedback-status"></p>
+    </form>
+  </aside>
+  <script src="/assets/js/pro-config.js?v=20261218"></script>
+  <script src="/assets/js/pro-preview.js?v=20261218"></script>
+  <script src="/assets/js/app.js?v=20261218"></script>
+  <script src="/assets/js/pro-sandbox.js?v=20261218"></script>
+</body>
+</html>

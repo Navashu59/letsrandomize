@@ -13,3 +13,16 @@
 
 /tools/*
   Cache-Control: public, max-age=3600
+
+# Sandbox responses stay private. The app path is the only SAMEORIGIN exception.
+/pro-preview-sandbox/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, private
+  Vary: Cookie
+
+/pro-preview-sandbox/app/*
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: frame-ancestors 'self'
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: no-store, private
+  Vary: Cookie

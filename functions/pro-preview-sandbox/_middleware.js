@@ -1,0 +1,225 @@
+/**
+ * Phase 1 server-side gate for /pro-preview-sandbox and every subpath.
+ * Fail closed when PRO_PREVIEW_INVITE_TOKEN and PRO_PREVIEW_PASSCODES are unset.
+ * A valid POST sets an HttpOnly, Secure, SameSite=Lax HMAC session cookie.
+ * Unauthorized responses never call next(), so the frozen 38C file is not read.
+ */
+
+var COOKIE_NAME = 'lr_pro_preview_session';
+var MAX_AGE_SEC = 60 * 60 * 12;
+
+function bytesToHex(buffer) {
+  var bytes = new Uint8Array(buffer);
+  var hex = '';
+  for (var i = 0; i < bytes.length; i++) {
+    hex += bytes[i].toString(16).padStart(2, '0');
+  }
+  return hex;
+}
+
+function timingSafeEqual(left, right) {
+  var a = String(left || '');
+  var b = String(right || '');
+  var length = Math.max(a.length, b.length);
+  var diff = a.length ^ b.length;
+  for (var i = 0; i < length; i++) {
+    diff |= (a.charCodeAt(i) || 0) ^ (b.charCodeAt(i) || 0);
+  }
+  return diff === 0;
+}
+
+async function digestHex(value) {
+  var buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(String(value)));
+  return bytesToHex(buf);
+}
+
+async function hmacHex(secret, message) {
+  var key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(secret),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  var sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(message));
+  return bytesToHex(sig);
+}
+
+function configuredCodes(env) {
+  var codes = [];
+  var token = String((env && env.PRO_PREVIEW_INVITE_TOKEN) || '').trim();
+  if (token) codes.push(token);
+  String((env && env.PRO_PREVIEW_PASSCODES) || '').split(',').forEach(function (part) {
+    var value = part.trim();
+    if (value) codes.push(value);
+  });
+  return codes;
+}
+
+function signingSecret(env) {
+  var explicit = String((env && env.PRO_PREVIEW_SESSION_SECRET) || '').trim();
+  if (explicit) return explicit;
+  var codes = configuredCodes(env);
+  return codes[0] || '';
+}
+
+function readCookie(header) {
+  if (!header) return '';
+  var parts = String(header).split(';');
+  for (var i = 0; i < parts.length; i++) {
+    var part = parts[i];
+    var idx = part.indexOf('=');
+    if (idx < 0) continue;
+    if (part.slice(0, idx).trim() === COOKIE_NAME) {
+      return decodeURIComponent(part.slice(idx + 1).trim());
+    }
+  }
+  return '';
+}
+
+async function cookieValid(token, secret) {
+  if (!token || !secret) return false;
+  var bits = String(token).split('.');
+  if (bits.length !== 3 || bits[0] !== 'v1') return false;
+  var exp = Number(bits[1]);
+  var now = Math.floor(Date.now() / 1000);
+  if (!isFinite(exp) || exp < now || exp > now + (MAX_AGE_SEC * 2)) return false;
+  var expected = await hmacHex(secret, 'v1.' + bits[1]);
+  return timingSafeEqual(expected, bits[2]);
+}
+
+async function codeAccepted(input, codes) {
+  var given = await digestHex('lr-pro-passcode:' + String(input || ''));
+  var ok = false;
+  for (var i = 0; i < codes.length; i++) {
+    var digest = await digestHex('lr-pro-passcode:' + codes[i]);
+    if (timingSafeEqual(given, digest)) ok = true;
+  }
+  return ok;
+}
+
+function securityHeaders(pathname) {
+  var headers = new Headers();
+  headers.set('Cache-Control', 'no-store, private');
+  headers.set('Vary', 'Cookie');
+  headers.set('X-Content-Type-Options', 'nosniff');
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  if (pathname.indexOf('/pro-preview-sandbox/app/') === 0) {
+    headers.set('X-Frame-Options', 'SAMEORIGIN');
+    headers.set('Content-Security-Policy', "frame-ancestors 'self'");
+  } else {
+    headers.set('X-Frame-Options', 'DENY');
+    headers.set('Content-Security-Policy', "frame-ancestors 'none'");
+  }
+  return headers;
+}
+
+function applySecurity(response, pathname) {
+  var headers = securityHeaders(pathname);
+  response.headers.forEach(function (value, key) {
+    if (!headers.has(key)) headers.set(key, value);
+  });
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers: headers });
+}
+
+function gateHtml(status, message) {
+  var safe = String(message || '').replace(/[&<>"]/g, function (ch) {
+    return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch];
+  });
+  return '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1">' +
+    '<meta name="robots" content="noindex, nofollow">' +
+    '<title>Pro preview access</title>' +
+    '<style>body{margin:0;font-family:system-ui,sans-serif;background:#f8fafc;color:#111827}' +
+    '.card{max-width:420px;margin:12vh auto;background:#fff;border:1px solid #e5e7eb;border-radius:16px;padding:28px}' +
+    'h1{font-size:1.25rem;margin:0 0 8px}p{color:#4b5563;font-size:.95rem}label{display:block;font-weight:600;margin:16px 0 6px}' +
+    'input{width:100%;padding:10px 12px;border:1px solid #d1d5db;border-radius:8px;box-sizing:border-box}' +
+    'button{margin-top:14px;background:#111827;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:600;cursor:pointer}' +
+    '.err{color:#9f1239;font-size:.88rem}</style></head><body><main class="card">' +
+    '<h1>LetsRandomize Pro preview</h1>' +
+    '<p>This invite-only validation preview checks an invite code on the server. No email, account, or payment is required.</p>' +
+    (safe ? '<p class="err">' + safe + '</p>' : '') +
+    '<form method="post"><label for="passcode">Invite code</label>' +
+    '<input id="passcode" name="passcode" type="password" autocomplete="current-password" required>' +
+    '<button type="submit">Continue</button></form></main></body></html>';
+}
+
+function gateResponse(status, message, pathname) {
+  var headers = securityHeaders(pathname);
+  headers.set('Content-Type', 'text/html; charset=utf-8');
+  return new Response(gateHtml(status, message), { status: status, headers: headers });
+}
+
+function originAllowed(request) {
+  var origin = request.headers.get('origin');
+  if (!origin) return true;
+  try {
+    return new URL(origin).host === new URL(request.url).host;
+  } catch (e) {
+    return false;
+  }
+}
+
+async function submittedCode(request) {
+  var type = String(request.headers.get('content-type') || '');
+  if (type.indexOf('application/json') !== -1) {
+    var body = await request.json();
+    return String((body && (body.passcode || body.token)) || '');
+  }
+  var form = await request.formData();
+  return String(form.get('passcode') || form.get('token') || '');
+}
+
+function sessionCookie(value) {
+  return COOKIE_NAME + '=' + value +
+    '; HttpOnly; Secure; SameSite=Lax; Path=/pro-preview-sandbox; Max-Age=' + MAX_AGE_SEC;
+}
+
+export async function onRequest(context) {
+  var request = context.request;
+  var env = context.env || {};
+  var url = new URL(request.url);
+  var pathname = url.pathname || '/';
+  if (pathname.indexOf('/pro-preview-sandbox') !== 0) {
+    return gateResponse(403, 'This preview is not available.', pathname);
+  }
+  if (pathname.indexOf('..') !== -1) {
+    return gateResponse(403, 'This preview is not available.', pathname);
+  }
+
+  var codes = configuredCodes(env);
+  var secret = signingSecret(env);
+  if (!codes.length || !secret) {
+    return gateResponse(403, 'This preview is not available.', pathname);
+  }
+
+  var existing = readCookie(request.headers.get('cookie'));
+  if (await cookieValid(existing, secret)) {
+    var downstream = await context.next();
+    return applySecurity(downstream, pathname);
+  }
+
+  if (request.method === 'POST') {
+    if (!originAllowed(request)) {
+      return gateResponse(401, 'That invite code was not accepted.', pathname);
+    }
+    var code = '';
+    try {
+      code = await submittedCode(request);
+    } catch (e) {
+      code = '';
+    }
+    if (await codeAccepted(code, codes)) {
+      var exp = Math.floor(Date.now() / 1000) + MAX_AGE_SEC;
+      var signed = await hmacHex(secret, 'v1.' + exp);
+      var headers = securityHeaders(pathname);
+      headers.set('Location', '/pro-preview-sandbox/');
+      headers.append('Set-Cookie', sessionCookie('v1.' + exp + '.' + signed));
+      return new Response(null, { status: 303, headers: headers });
+    }
+    return gateResponse(401, 'That invite code was not accepted.', pathname);
+  }
+
+  return gateResponse(401, '', pathname);
+}

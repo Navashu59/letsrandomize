@@ -417,4 +417,22 @@ const App = (function() {
 
 if (typeof window !== 'undefined') {
   window.App = App;
+  try {
+    if (window.LRProPreview && typeof window.LRProPreview.boot === 'function') {
+      window.LRProPreview.boot();
+    } else if (!document.querySelector('script[data-lr-pro-loader]')) {
+      var proConfig = document.createElement('script');
+      proConfig.src = '/assets/js/pro-config.js?v=20261218';
+      proConfig.setAttribute('data-lr-pro-loader', '1');
+      proConfig.onload = function () {
+        var proScript = document.createElement('script');
+        proScript.src = '/assets/js/pro-preview.js?v=20261218';
+        proScript.onload = function () {
+          if (window.LRProPreview && typeof window.LRProPreview.boot === 'function') window.LRProPreview.boot();
+        };
+        document.body.appendChild(proScript);
+      };
+      document.body.appendChild(proConfig);
+    }
+  } catch (e) {}
 }

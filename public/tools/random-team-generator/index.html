@@ -26,6 +26,7 @@
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
 <link rel="stylesheet" href="/assets/css/lr-lists.css?v=20261210">
+<link rel="stylesheet" href="/assets/css/pro-preview.css?v=20261218">
 <script type="application/ld+json">
 [{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Team Generator","url":"https://letsrandomize.org/tools/random-team-generator/","description":"Split a list of names into random teams or groups by team count or target group size, with optional team names and captains.","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-14","dateModified":"2026-12-09"},{"@context":"https://schema.org","@type":"HowTo","name":"How to Split Names into Random Teams","description":"Paste names, choose a team count or target group size, then generate and copy random teams.","step":[{"@type":"HowToStep","name":"Enter and Check Names","text":"Paste one person per line, remove absent people and accidental duplicates, and distinguish people who share a name."},{"@type":"HowToStep","name":"Choose Team Count or People per Team","text":"Choose a fixed number of teams or a target number of people per team."},{"@type":"HowToStep","name":"Generate and Copy Teams","text":"Click Generate Teams, then copy the formatted result or CSV text."}],"totalTime":"PT1M","tool":[{"@type":"HowToTool","name":"Online random team generator"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Random Team Generator","item":"https://letsrandomize.org/tools/random-team-generator/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I choose exactly seven, nine, or eleven teams?","acceptedAnswer":{"@type":"Answer","text":"The Number of Teams menu offers 2, 3, 4, 5, 6, 8, 10, and 12 teams. The People per Team option calculates a team count from your list and target size, which may result in seven, nine, or eleven groups, but it does not let you request those exact counts directly."}},{"@type":"Question","name":"What if I choose more teams than there are names?","acceptedAnswer":{"@type":"Answer","text":"The generator reduces the team count to the number of names, so it does not create empty teams. Enter at least two names to generate a result."}},{"@type":"Question","name":"Can I keep two people together or apart?","acceptedAnswer":{"@type":"Answer","text":"No. This generator shuffles every line and does not provide keep-together or keep-apart rules. If you need those constraints, arrange the final teams manually."}},{"@type":"Question","name":"Will Regenerate avoid the same teammates?","acceptedAnswer":{"@type":"Answer","text":"No. Regenerate Teams shuffles the full list again. People who were teammates before may be placed together again."}},{"@type":"Question","name":"What if two people have the same name?","acceptedAnswer":{"@type":"Answer","text":"Each nonblank line is treated as one entry. Add a last initial or another label to distinguish people who share the same name, and remove accidental duplicate lines before generating."}},{"@type":"Question","name":"Does Share Page Link send my team assignments?","acceptedAnswer":{"@type":"Answer","text":"No. On supported devices it shares a general message and this page's URL; otherwise it copies the link. Use Copy All Teams or Copy CSV Text to send the actual names and assignments."}}]}]
 </script>
@@ -133,6 +134,8 @@
       </div>
     </div>
 
+    <div id="lr-pro-reco" data-tool="random-team-generator" hidden></div>
+
     <div class="history-panel" id="history-panel">
       <div style="font-size:1rem;font-weight:600;margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between;">Recent Results <button class="clear-btn">Clear</button></div>
       <div class="history-list"></div>
@@ -226,6 +229,8 @@
 </footer>
 
 <script src="/assets/js/random-engine.js?v=20260724"></script>
+<script src="/assets/js/pro-config.js?v=20261218"></script>
+<script src="/assets/js/pro-preview.js?v=20261218"></script>
 <script src="/assets/js/app.js?v=20260724"></script>
 <script src="/assets/js/lr-lists.js?v=20261216"></script>
 <script>
