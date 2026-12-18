@@ -81,6 +81,22 @@ async function eventsOf(page) {
   });
 }
 
+function collectEventNames() {
+  return collects.flatMap((hit) => {
+    const blob = hit.url + '\n' + hit.post;
+    return [...blob.matchAll(/(?:^|[?&\n])en=([^&\n]+)/g)].map((match) => decodeURIComponent(match[1]));
+  });
+}
+
+async function waitForCollect(page, name, timeoutMs = 8000) {
+  const start = Date.now();
+  while (Date.now() - start < timeoutMs) {
+    if (collectEventNames().includes(name)) return true;
+    await page.waitForTimeout(150);
+  }
+  return false;
+}
+
 function assertNoSentinel(blob, label) {
   const hits = SENTINELS.filter((token) => blob.includes(token));
   record(label, hits.length === 0, hits.join(',') || 'clean');
@@ -271,6 +287,8 @@ try {
   record('pro page fires view, pricing, CTA, and notify events', ['pro_page_view', 'pro_pricing_viewed', 'pro_sandbox_cta_click', 'pro_optional_notify_clicked'].every((name) => names.includes(name)), names.join(','));
   const notify = proEvents.find((event) => event.name === 'pro_optional_notify_clicked');
   record('notify event carries location only', notify && notify.params.location === 'pro_page' && !JSON.stringify(notify.params).includes('secret.user'), JSON.stringify(notify && notify.params));
+  const notifySent = await waitForCollect(desktop, 'pro_optional_notify_clicked');
+  record('notify collect is flushed before the next navigation', notifySent, notifySent ? 'seen' : collectEventNames().join(','));
 
   await desktop.goto(base + '/pro/?utm_campaign=pro_38e_recruited', { waitUntil: 'load' });
   const recruited = await desktop.evaluate(() => window.LRProPreview.cohort());
@@ -474,10 +492,7 @@ try {
   await desktop.waitForTimeout(1500);
   const collectBlob = collects.map((hit) => hit.url + '\n' + hit.post).join('\n');
   assertNoSentinel(collectBlob, 'GA collect payloads contain no PII');
-  const collectEvents = collects.flatMap((hit) => {
-    const blob = hit.url + '\n' + hit.post;
-    return [...blob.matchAll(/(?:^|[?&\n])en=([^&\n]+)/g)].map((match) => decodeURIComponent(match[1]));
-  });
+  const collectEvents = collectEventNames();
   const wanted = ['pro_entry_impression', 'pro_entry_click', 'pro_reco_dismissed', 'pro_page_view', 'pro_pricing_viewed', 'pro_sandbox_cta_click', 'pro_sandbox_entered', 'pro_usage_depth', 'pro_feature_used', 'pro_return_day_use', 'pro_feedback_submitted', 'pro_optional_notify_clicked'];
   if (gtagStatus.loaded) {
     record('gtag.js loaded and collect requests include Pro events', wanted.every((name) => collectEvents.includes(name)), 'events=' + [...new Set(collectEvents)].join(','));
