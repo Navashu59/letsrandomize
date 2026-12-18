@@ -43,9 +43,12 @@ record(
 );
 
 const headersFile = fs.readFileSync(path.join(PUBLIC, '_headers'), 'utf8');
+const proConfigHeaderBlock = (headersFile.split('/assets/js/pro-config.js')[1] || '').split(/\n\s*\n/)[0];
+const proConfigDetach = proConfigHeaderBlock.indexOf('! Cache-Control');
+const proConfigCache = proConfigHeaderBlock.indexOf('Cache-Control: public, max-age=60, must-revalidate');
 record(
   '_headers keeps global DENY and scopes SAMEORIGIN to the app',
-  headersFile.includes('X-Frame-Options: DENY') && headersFile.includes('/assets/js/pro-config.js') && headersFile.includes('max-age=60') && headersFile.includes('/pro-preview-sandbox/app/*') && headersFile.includes('X-Frame-Options: SAMEORIGIN') && headersFile.includes("frame-ancestors 'self'"),
+  headersFile.includes('X-Frame-Options: DENY') && headersFile.includes('/assets/js/pro-config.js') && headersFile.includes('max-age=60') && proConfigDetach !== -1 && proConfigCache !== -1 && proConfigDetach < proConfigCache && headersFile.includes('/pro-preview-sandbox/app/*') && headersFile.includes('X-Frame-Options: SAMEORIGIN') && headersFile.includes("frame-ancestors 'self'"),
   'headers file present'
 );
 
