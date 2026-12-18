@@ -2,69 +2,167 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-    
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="icon" href="/favicon.ico" sizes="any">
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Free Random Number Generator: Custom Range & No Repeats</title>
-<meta name="description" content="Generate random integers in a custom range. Pick one or many, draw without repeats in one batch, then sort and copy your results.">
+<title>Random Number Generator — Custom Range, No Repeats & Decimals</title>
+<meta name="description" content="Free online random number generator. Pick up to 1,000 whole numbers or decimals, avoid repeats within or across draws, sort, copy, and export your results.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://letsrandomize.org/tools/random-number-generator/">
-<meta property="og:title" content="Free Random Number Generator: Custom Range & No Repeats">
-<meta property="og:description" content="Pick one or multiple random integers in an inclusive range. Choose count, no-repeat draws, and sorting for games, raffles, and simple sampling.">
+<meta property="og:title" content="Random Number Generator — Custom Range, No Repeats &amp; Decimals">
+<meta property="og:description" content="Free online random number generator. Pick up to 1,000 whole numbers or decimals, avoid repeats within or across draws, sort, copy, and export your results.">
 <meta property="og:type" content="website">
-    <meta property="og:image" content="https://letsrandomize.org/og-image.png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Random Number Generator - Pick Integers in a Custom Range">
+<meta property="og:image" content="https://letsrandomize.org/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Random Number Generator — Custom Range, No Repeats &amp; Decimals">
 <meta property="og:url" content="https://letsrandomize.org/tools/random-number-generator/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Free Random Number Generator: Custom Range & No Repeats">
-<meta name="twitter:description" content="Pick one or multiple random integers in an inclusive range. Choose count, no-repeat draws, and sorting for games, raffles, and simple sampling.">
+<meta name="twitter:title" content="Random Number Generator — Custom Range, No Repeats &amp; Decimals">
+<meta name="twitter:description" content="Free online random number generator. Pick up to 1,000 whole numbers or decimals, avoid repeats within or across draws, sort, copy, and export your results.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
 <script type="application/ld+json">
-[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Number Generator","url":"https://letsrandomize.org/tools/random-number-generator/","description":"Generate one or multiple random integers in a custom range, with no-repeat and sorting options.","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-14","dateModified":"2026-12-07"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Random Number Generator","item":"https://letsrandomize.org/tools/random-number-generator/"}]},{"@context":"https://schema.org","@type":"HowTo","name":"How to Generate Random Numbers in a Custom Range","description":"Choose an inclusive integer range and count, then generate, sort, and copy random numbers.","totalTime":"PT1M","step":[{"@type":"HowToStep","name":"Set an Inclusive Integer Range","text":"Enter whole-number minimum and maximum values. Both endpoints are included."},{"@type":"HowToStep","name":"Choose Count, Repeats, and Sort Order","text":"Choose 1 to 1,000 numbers, the repeat option, and a display sort order before generating."},{"@type":"HowToStep","name":"Generate Your Numbers","text":"Click Generate Numbers to draw integers from your range."},{"@type":"HowToStep","name":"Copy the Result","text":"Copy the current result as a comma-separated list."}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Are the minimum and maximum included?","acceptedAnswer":{"@type":"Answer","text":"Yes. A range of 1 to 100 can return 1, 100, or any whole number between them. The tool generates integers, including zero and negative integers when they are in your range."}},{"@type":"Question","name":"Can I generate decimal numbers?","acceptedAnswer":{"@type":"Answer","text":"No. This page generates whole numbers. Enter whole-number minimum and maximum values; decimal entries are not a supported way to request decimal results."}},{"@type":"Question","name":"How many numbers can I generate at once?","acceptedAnswer":{"@type":"Answer","text":"Choose a Count from 1 to 1,000. If you enter a count above 1,000, the tool uses 1,000. Copy produces a comma-separated list of the numbers in your result."}},{"@type":"Question","name":"What happens if I request more unique numbers than the range contains?","acceptedAnswer":{"@type":"Answer","text":"The tool shows a notice and reduces Count to the number of available integers. For example, a unique draw from 1 to 5 can return at most five numbers."}},{"@type":"Question","name":"Do unique numbers stay unique across separate draws?","acceptedAnswer":{"@type":"Answer","text":"No. Unique numbers only prevents duplicates within one generated result. Clicking Generate Numbers or Generate Again starts a new draw, so a number from an earlier result may appear again."}},{"@type":"Question","name":"Does sorting change which numbers are selected?","acceptedAnswer":{"@type":"Answer","text":"No. Ascending and Descending only change the order in which the selected numbers are displayed. Choose None to keep the original draw order."}},{"@type":"Question","name":"Can I use the lottery presets for a complete ticket?","acceptedAnswer":{"@type":"Answer","text":"The Powerball, Mega Millions, and EuroMillions buttons generate main numbers only. Set a separate range and Count for the red Powerball, Mega Ball, or Lucky Stars, then check the current official game rules. Random picks do not improve your odds."}},{"@type":"Question","name":"Is this suitable for secure or certified drawings?","acceptedAnswer":{"@type":"Answer","text":"The tool uses browser cryptographic randomness when available and falls back to Math.random() otherwise. It is suitable for casual games and simple draws, but it is not an audited lottery, compliance, or security system."}}]}]
+[
+  {
+    "@context": "https://schema.org",
+    "@type": ["SoftwareApplication", "WebApplication"],
+    "name": "Random Number Generator",
+    "url": "https://letsrandomize.org/tools/random-number-generator/",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free browser random number generator for up to 1,000 whole numbers or decimals in a custom range. Avoid repeats in one draw or across a round, sort without drawing again, and copy or download the full list.",
+    "featureList": [
+      "Whole numbers or 1 to 6 decimal places",
+      "1 to 1,000 numbers per draw",
+      "Allow repeats, unique numbers in one draw, or unique numbers across a round",
+      "Sort the current result without drawing again",
+      "Copy, copy lines, TXT, and CSV for the complete result",
+      "Continuous round capped at 50,000 draws and cleared on reload"
+    ],
+    "author": {
+      "@type": "Person",
+      "name": "Sam Parker",
+      "url": "https://letsrandomize.org/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "LetsRandomize",
+      "url": "https://letsrandomize.org/"
+    },
+    "datePublished": "2026-02-14",
+    "dateModified": "2026-12-17"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://letsrandomize.org/"},
+      {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://letsrandomize.org/tools/"},
+      {"@type": "ListItem", "position": 3, "name": "Random Number Generator", "item": "https://letsrandomize.org/tools/random-number-generator/"}
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "How to Use This Random Number Generator",
+    "description": "Set a range and number type, choose a count and repeat mode, then generate, sort, copy, or download the numbers.",
+    "totalTime": "PT1M",
+    "tool": [{"@type": "HowToTool", "name": "Online random number generator"}],
+    "step": [
+      {"@type": "HowToStep", "name": "Set the Range and Number Type", "text": "Enter the minimum and maximum, including negatives if you need them. Leave Number type on Whole numbers, or choose Decimals and set 1 to 6 decimal places."},
+      {"@type": "HowToStep", "name": "Choose Count and Repeat Mode", "text": "Enter a count from 1 to 1,000. Allow repeats, keep one result free of repeats, or keep a round free of repeats across draws."},
+      {"@type": "HowToStep", "name": "Sort, Copy, or Download the Result", "text": "Generate the numbers, then change sort order without drawing again. Copy the full list, copy one number per line, or download TXT or CSV."}
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "How do I pick one number from 1 to 100?", "acceptedAnswer": {"@type": "Answer", "text": "Set Minimum to 1, Maximum to 100, Number type to Whole numbers, Count to 1, and Repeat mode to Allow repeats. Then press Generate Numbers. Both 1 and 100 can be drawn."}},
+      {"@type": "Question", "name": "How do I draw unique raffle tickets?", "acceptedAnswer": {"@type": "Answer", "text": "Enter the ticket range, set Count to the number of winners, and choose No repeats in each draw. For five winners from tickets 1 to 500, use Minimum 1, Maximum 500, Whole numbers, and Count 5. A later draw can use those ticket numbers again."}},
+      {"@type": "Question", "name": "How do I generate numbers with a fixed decimal precision?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Decimals and set 1 to 6 decimal places. For values from 0.00 to 1.00 at 2 places, enter those bounds with two digits after the decimal point. The selected precision is the grid the draw uses."}},
+      {"@type": "Question", "name": "Which repeat mode should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Use Allow repeats when the same value may appear again, including a single pick or separate rolls. Use No repeats in each draw for one unique list, such as a raffle. Use No repeats across draws when later clicks should skip numbers already drawn in the same round, such as a multi-click giveaway."}},
+      {"@type": "Question", "name": "How many numbers can I generate at once?", "acceptedAnswer": {"@type": "Answer", "text": "Enter a whole number from 1 to 1,000. Any other count is rejected, and the number you typed stays in the box."}},
+      {"@type": "Question", "name": "What if I ask for more unique numbers than are available?", "acceptedAnswer": {"@type": "Answer", "text": "The Count you typed stays in the box, and nothing new is drawn. Use maximum sets a single unique batch to the size of the range. Draw remaining sets a continuous round to the numbers still left."}},
+      {"@type": "Question", "name": "How do I copy, download, or share the current result?", "acceptedAnswer": {"@type": "Answer", "text": "Copy gives a comma-separated list. Copy lines puts one number on each line. TXT and CSV download the complete current result. Share includes the full list for 50 numbers or fewer. A longer result is shared as a short summary, and Copy or Download still provides the full list."}},
+      {"@type": "Question", "name": "Do lottery presets fill in a complete ticket?", "acceptedAnswer": {"@type": "Answer", "text": "No. The presets set main numbers only. They do not add a bonus ball, and a random line does not improve your odds. The Lottery Main Numbers section lists the official ranges."}}
+    ]
+  }
+]
 </script>
-<style>.data-table{width:100%;border-collapse:collapse}.data-table thead{background:#f1f5f9}.data-table th,.data-table td{padding:0.65rem 0.8rem;text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0}.data-table th{font-weight:600;border-bottom-width:2px}.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}.eeat-byline .author{font-weight:500;color:#444}.eeat-byline .sep{color:#ccc}
-.single-number {
-  display: inline-block;
-  font-size: 3.5rem;
-  font-weight: 700;
-  color: #2563eb;
-  text-shadow: 0 2px 4px rgba(37, 99, 235, 0.2);
-  animation: pulse 1s ease-in-out;
+<style>
+[hidden]{display:none !important}
+.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}
+.eeat-byline .author{font-weight:500;color:#444}
+.eeat-byline .sep{color:#ccc}
+.data-table{width:100%;border-collapse:collapse}
+.data-table thead{background:#f1f5f9}
+.data-table th,.data-table td{padding:0.65rem 0.8rem;text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0}
+.data-table th{font-weight:600;border-bottom-width:2px}
+.footer-col .footer-heading{color:#fff;font-size:0.9rem;font-weight:600;margin:0 0 0.75rem}
+.field-error{margin:0.35rem 0 0;min-height:0;color:#b91c1c;font-size:0.82rem;line-height:1.4}
+.field-error:empty{display:none}
+.option-group input[aria-invalid="true"],.option-group select[aria-invalid="true"]{border-color:#dc2626;background:#fef2f2}
+.rng-form{display:flex;flex-direction:column;gap:0.25rem}
+.rng-hint,.rng-preset-note{margin:0.35rem 0 0;color:#6b7280;font-size:0.82rem;line-height:1.45}
+.rng-form-error{margin:0.75rem 0 0;color:#9a3412;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:0.55rem 0.75rem;font-size:0.85rem}
+.rng-form-error:empty,.rng-preset-note:empty{display:none}
+.rng-fix{margin:0.4rem 0 0}
+.rng-banner,.rng-round{margin:0.85rem 0 0;padding:0.75rem 0.9rem;border-radius:10px;font-size:0.9rem;line-height:1.45}
+.rng-banner{border:1px solid #f59e0b;background:#fffbeb;color:#78350f}
+.rng-banner p,.rng-round p{margin:0 0 0.45rem}
+.rng-banner p:last-child,.rng-round p:last-child{margin-bottom:0}
+.rng-round{border:1px solid #e5e7eb;background:#f8fafc;color:#1f2937}
+.rng-inline-actions{display:flex;flex-wrap:wrap;gap:0.5rem}
+.rng-presets{display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;margin-top:0.85rem}
+.rng-presets .preset-label{font-size:0.85rem;color:#6b7280}
+.preset-btn{padding:0.5rem 0.85rem;border:2px solid #e5e7eb;border-radius:10px;background:#f9fafb;cursor:pointer;font-size:0.9rem;font-weight:600;color:#1f2937;min-height:44px}
+.preset-btn:hover{border-color:#10b981}
+.rng-lottery{margin-top:0.85rem;border:1px solid #e5e7eb;border-radius:10px;padding:0.65rem 0.85rem;background:#fff}
+.rng-lottery summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.rng-lottery p{margin:0.55rem 0;font-size:0.85rem;color:#4b5563}
+.rng-lottery .rng-presets{margin-top:0.35rem}
+.rng-summary{margin:0 0 0.55rem;font-size:0.95rem;font-weight:650;color:#111827;line-height:1.4}
+.rng-stale,.rng-preview-note{margin:0 0 0.55rem;padding:0.5rem 0.7rem;border-radius:8px;font-size:0.85rem;line-height:1.4}
+.rng-stale{color:#92400e;background:#fffbeb;border:1px solid #fcd34d}
+.rng-preview-note{color:#9a3412;background:#ffedd5;border:1px solid #fdba74}
+.rng-result-scroll{max-height:320px;overflow:auto;-webkit-overflow-scrolling:touch;padding:0.15rem}
+#result-display{margin-top:0.85rem}
+.rng-actions{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.85rem;justify-content:flex-start}
+.rng-actions .btn{min-height:44px}
+#session-counter{text-align:center;margin-top:0.55rem;font-size:0.8rem;color:#6b7280}
+.single-number{display:inline-block;font-size:clamp(2.4rem,8vw,3.5rem);font-weight:700;color:#2563eb}
+.number-badge{display:inline-block;padding:6px 12px;margin:4px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;border-radius:12px;font-weight:600;font-size:1.05rem;word-break:break-word}
+.faq-section .faq-question{border:0;font:inherit;color:inherit}
+.faq-question .faq-icon{width:0.45rem;height:0.45rem;border-right:2px solid #9ca3af;border-bottom:2px solid #9ca3af;transform:rotate(45deg);margin-left:0.75rem;flex-shrink:0;display:inline-block}
+.faq-question.active .faq-icon{transform:rotate(225deg)}
+.faq-question:focus-visible,.preset-btn:focus-visible,.rng-actions .btn:focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.rng-history-item{padding:0.65rem 0.75rem;background:#f9fafb;border-radius:8px;border:1px solid #e5e7eb}
+.rng-history-meta{display:flex;flex-wrap:wrap;gap:0.35rem 0.6rem;align-items:center;font-size:0.8rem;color:#6b7280;margin-bottom:0.35rem}
+.rng-preview-badge{display:inline-block;font-size:0.72rem;font-weight:700;letter-spacing:0.02em;text-transform:uppercase;color:#9a3412;background:#ffedd5;border-radius:999px;padding:0.1rem 0.45rem}
+.rng-history-nums{font-weight:600;color:#111827;word-break:break-word}
+.rng-history-note{margin:0.35rem 0 0;font-size:0.8rem;color:#9a3412}
+.rng-history-actions{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:0.45rem}
+.rng-history-actions button,#rng-clear-history{min-height:44px}
+#rng-clear-history{font-size:0.8rem;color:#9ca3af;cursor:pointer;background:none;border:none;font-weight:500}
+#rng-clear-history:hover{color:#ef4444}
+.rng-history-full{margin-top:0.35rem;font-size:0.85rem;word-break:break-word}
+@media (max-width:640px){
+  .generator-card{padding:1rem}
+  .rng-actions .btn{flex:1 1 calc(50% - 0.5rem)}
 }
-.number-badge {
-  display: inline-block;
-  padding: 6px 12px;
-  margin: 4px;
-  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-  color: white;
-  border-radius: 12px;
-  font-weight: 600;
-  font-size: 1.1rem;
-  box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
-  transition: transform 0.2s ease;
-}
-.number-badge:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
-}
-.preset-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-}
-@keyframes pulse {
-  0% { transform: scale(1); }
-  50% { transform: scale(1.05); }
-  100% { transform: scale(1); }
-}</style>
+</style>
 </head>
 <body>
-
 <header class="site-header">
   <div class="container">
     <a href="/" class="site-logo"><span>&#9858;</span> LetsRandomize</a>
@@ -83,169 +181,262 @@
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/</span>Random Number Generator</nav>
     <h1>Random Number Generator</h1>
-    <div class="eeat-byline"><span class="author">By Sam Parker</span><span class="sep">|</span><time datetime="2026-12-07">Updated Dec 7, 2026</time></div>
-    <p>Pick one or multiple random integers between a minimum and maximum, including both endpoints. Choose how many to draw, allow repeats or draw without repeats, and sort or copy the result. Try the 1–100 and 1–10 shortcuts or enter your own range.</p>
-    <div style="margin:12px 0 0;padding:12px 14px;border:1px solid #d1fae5;border-radius:10px;background:#ecfdf5;color:#1f2937;">
-      <strong>Quick answer:</strong> To pick a number from <strong>1–100</strong>, leave Count at 1 and click Generate Numbers. To draw several different numbers, set Count and turn on <strong>Unique numbers only</strong>; uniqueness applies to that result, not future clicks.
-    </div>
+    <p id="opening-answer">Use this free online random number generator to pick a single number or generate up to 1,000 whole numbers or decimals in a custom range, including negative values. Generate numbers without repeats within a batch or across multiple draws in the same round, sort your results, and copy or download the complete list as TXT or CSV. Randomization runs locally in your browser, with no sign-up required.</p>
+    <div class="eeat-byline"><span class="author">By Sam Parker</span><span class="sep">|</span><time datetime="2026-12-17">Updated Dec 17, 2026</time></div>
   </div>
 </section>
 
 <main class="page-section">
   <div class="container" style="max-width:800px;">
-
     <div class="generator-card">
-      <div class="generator-options">
-        <div class="option-group">
-          <label for="num-min">Minimum</label>
-          <input type="number" id="num-min" value="1">
+      <form id="rng-form" class="rng-form" novalidate>
+        <div class="generator-options">
+          <div class="option-group">
+            <label for="num-min">Minimum</label>
+            <input type="text" inputmode="decimal" id="num-min" name="min" value="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="false" aria-describedby="num-min-error">
+            <p id="num-min-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="option-group">
+            <label for="num-max">Maximum</label>
+            <input type="text" inputmode="decimal" id="num-max" name="max" value="100" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="false" aria-describedby="num-max-error">
+            <p id="num-max-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="option-group">
+            <label for="num-type">Number type</label>
+            <select id="num-type" name="type" aria-invalid="false" aria-describedby="num-type-error">
+              <option value="whole" selected>Whole numbers</option>
+              <option value="decimal">Decimals</option>
+            </select>
+            <p id="num-type-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="option-group" id="decimals-group" hidden>
+            <label for="num-decimals">Decimal places (1–6)</label>
+            <select id="num-decimals" name="decimals" aria-invalid="false" aria-describedby="num-decimals-error">
+              <option value="1">1</option>
+              <option value="2" selected>2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+            </select>
+            <p id="num-decimals-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="option-group">
+            <label for="num-count">Count</label>
+            <input type="text" inputmode="numeric" id="num-count" name="count" value="1" autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid="false" aria-describedby="num-count-error">
+            <p id="num-count-hint" class="rng-hint">Whole number from 1 to 1,000.</p>
+            <p id="num-count-error" class="field-error" aria-live="polite"></p>
+            <p id="count-fix-wrap" class="rng-fix" hidden><button type="button" class="btn btn-secondary btn-sm" id="count-fix-btn">Use maximum</button></p>
+          </div>
+          <div class="option-group">
+            <label for="num-repeat">Repeat mode</label>
+            <select id="num-repeat" name="repeat" aria-invalid="false" aria-describedby="num-repeat-error num-repeat-hint">
+              <option value="allow" selected>Allow repeats</option>
+              <option value="batch">No repeats in each draw</option>
+              <option value="across">No repeats across draws</option>
+            </select>
+            <p id="num-repeat-hint" class="rng-hint">Each draw is independent, so the same number can appear more than once.</p>
+            <p id="num-repeat-error" class="field-error" aria-live="polite"></p>
+          </div>
+          <div class="option-group">
+            <label for="num-sort">Sort</label>
+            <select id="num-sort" name="sort">
+              <option value="original" selected>Original order</option>
+              <option value="asc">Ascending</option>
+              <option value="desc">Descending</option>
+            </select>
+            <p class="rng-hint">Sort changes the current list only. It does not draw again.</p>
+          </div>
         </div>
-        <div class="option-group">
-          <label for="num-max">Maximum</label>
-          <input type="number" id="num-max" value="100">
+        <div class="rng-presets" role="group" aria-label="Quick ranges">
+          <span class="preset-label">Quick ranges</span>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="10">1–10</button>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="20">1–20</button>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="50">1–50</button>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="100">1–100</button>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="1000">1–1,000</button>
         </div>
-        <div class="option-group">
-          <label for="num-count">Count</label>
-          <input type="number" id="num-count" value="1" min="1" max="1000">
+        <p id="preset-note" class="rng-preset-note" aria-live="polite"></p>
+        <div id="round-banner" class="rng-banner" hidden role="alert">
+          <p id="round-banner-text"></p>
+          <div class="rng-inline-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="round-apply">Start new round</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="round-keep">Keep current round</button>
+          </div>
         </div>
-        <div class="option-group">
-          <label for="num-sort">Sort</label>
-          <select id="num-sort">
-            <option value="none">None</option>
-            <option value="asc">Ascending</option>
-            <option value="desc">Descending</option>
-          </select>
+        <div id="round-panel" class="rng-round" hidden>
+          <p id="round-reload-note">Continuous round progress resets if you reload this page.</p>
+          <p id="round-remaining" aria-live="polite">No numbers drawn in this round yet.</p>
+          <p id="round-message"></p>
+          <div class="rng-inline-actions">
+            <button type="button" class="btn btn-secondary btn-sm" id="round-reset" hidden>Reset round</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="round-restart" hidden>Start new round</button>
+          </div>
+          <div id="round-reset-confirm" hidden>
+            <p>Reset this round? Numbers already drawn can be drawn again.</p>
+            <div class="rng-inline-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="round-reset-yes">Confirm reset</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="round-reset-no">Cancel</button>
+            </div>
+          </div>
         </div>
-      </div>
-      <div class="checkbox-group mb-3">
-        <label class="checkbox-label"><input type="checkbox" id="num-unique"> Unique numbers only</label>
-      </div>
-
-      <button class="btn btn-primary btn-block" id="generate-btn">Generate Numbers</button>
-      <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
-        <span style="font-size:0.85rem;color:#6b7280;">Quick:</span>
-        <button type="button" class="preset-btn" onclick="setPreset(1,100,1,'none',false)" style="padding:0.5rem 1rem;border:2px solid #e5e7eb;border-radius:10px;background:linear-gradient(135deg, #f9fafb, #f3f4f6);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(0,0,0,0.05);">1-100</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1,10,1,'none',false)" style="padding:0.5rem 1rem;border:2px solid #e5e7eb;border-radius:10px;background:linear-gradient(135deg, #f9fafb, #f3f4f6);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(0,0,0,0.05);">1-10</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1,49,6,'asc',true)" style="padding:0.5rem 1rem;border:2px solid #10b981;border-radius:10px;background:linear-gradient(135deg, #d1fae5, #a7f3d0);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(16,185,129,0.1);color:#065f46;">Lottery 6/49</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1,6,1,'none',false)" style="padding:0.5rem 1rem;border:2px solid #f59e0b;border-radius:10px;background:linear-gradient(135deg, #fef3c7, #fde68a);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(245,158,11,0.1);color:#92400e;">Dice D6</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1,69,5,'asc',true)" style="padding:0.5rem 1rem;border:2px solid #8b5cf6;border-radius:10px;background:linear-gradient(135deg, #ede9fe, #ddd6fe);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(139,92,246,0.1);color:#5b21b6;">Powerball main numbers</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1,70,5,'asc',true)" style="padding:0.5rem 1rem;border:2px solid #ec4899;border-radius:10px;background:linear-gradient(135deg, #fce7f3, #fbcfe8);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(236,72,153,0.1);color:#9d174d;">Mega Millions main numbers</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1,50,5,'asc',true)" style="padding:0.5rem 1rem;border:2px solid #06b6d4;border-radius:10px;background:linear-gradient(135deg, #cffafe, #a5f3fc);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(6,182,212,0.1);color:#0e7490;">EuroMillions main numbers</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1,20,1,'none',false)" style="padding:0.5rem 1rem;border:2px solid #f97316;border-radius:10px;background:linear-gradient(135deg, #ffedd5, #fed7aa);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(249,115,22,0.1);color:#9a3412;">D20 RPG</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1,2,1,'none',false)" style="padding:0.5rem 1rem;border:2px solid #64748b;border-radius:10px;background:linear-gradient(135deg, #f1f5f9, #e2e8f0);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(100,116,139,0.1);color:#334155;">Coin Flip</button>
-        <button type="button" class="preset-btn" onclick="setPreset(1900,2026,1,'none',false)" style="padding:0.5rem 1rem;border:2px solid #14b8a6;border-radius:10px;background:linear-gradient(135deg, #ccfbf1, #99f6e4);cursor:pointer;font-size:0.9rem;font-weight:500;transition:all 0.2s ease;box-shadow:0 2px 4px rgba(20,184,166,0.1);color:#0f766e;">Random Year</button>
-      </div>
+        <p id="form-error" class="rng-form-error" aria-live="polite"></p>
+        <button class="btn btn-primary btn-block" id="generate-btn" type="submit" style="margin-top:0.9rem;">Generate Numbers</button>
+      </form>
 
       <div class="result-display" id="result-display" style="display:none;">
-        <div id="result-content" class="result-text large"></div>
-        <span id="result-copy-text" hidden></span>
-        <div class="result-actions">
-          <button class="btn btn-primary" id="again-btn" style="font-size:0.95rem;padding:8px 20px;">&#8635; Generate Again</button>
-          <button class="copy-btn" data-copy-target="result-copy-text">Copy</button>
-          <button class="copy-btn" id="share-btn">Share</button>
+        <p id="result-stale" class="rng-stale" hidden></p>
+        <p id="result-preview-note" class="rng-preview-note" hidden></p>
+        <p id="result-summary" class="rng-summary"></p>
+        <div id="result-scroll" class="rng-result-scroll" tabindex="0" role="region" aria-label="Generated numbers">
+          <div id="result-content" class="result-text large"></div>
         </div>
-        <div id="session-counter" style="text-align:center;margin-top:8px;font-size:0.8rem;color:#888;"></div>
+        <span id="result-copy-text" hidden></span>
+        <div class="rng-actions result-actions">
+          <button type="button" class="btn btn-secondary btn-sm" id="copy-result-btn">Copy</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="copy-lines-btn">Copy lines</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="download-txt-btn">Download .txt</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="download-csv-btn">Download .csv</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="share-btn">Share</button>
+        </div>
+        <div id="session-counter" data-count="0"></div>
       </div>
+      <details class="rng-lottery">
+        <summary>More presets — Lottery main numbers</summary>
+        <p>Main numbers only. No bonus ball. These presets do not improve your odds. Each one sets whole numbers, the main-number range, the count, no repeats in each draw, and ascending order. Generate Numbers still has to be clicked.</p>
+        <div class="rng-presets">
+          <button type="button" class="preset-btn" data-lottery="powerball">Powerball (5 of 1–69)</button>
+          <button type="button" class="preset-btn" data-lottery="mega">Mega Millions (5 of 1–70)</button>
+          <button type="button" class="preset-btn" data-lottery="euro">EuroMillions (5 of 1–50)</button>
+          <button type="button" class="preset-btn" data-lottery="lotto649">Lottery 6/49 (6 of 1–49)</button>
+        </div>
+      </details>
     </div>
 
-    <div class="history-panel" id="history-panel">
-      <div style="font-size:1rem;font-weight:600;margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between;">Recent Results <button class="clear-btn">Clear</button></div>
-      <div class="history-list"></div>
+    <div class="history-panel" id="rng-history">
+      <div class="history-heading">Recent results <button type="button" class="rng-clear-btn" id="rng-clear-history">Clear</button></div>
+      <p class="history-note">Saved on this device for this page only. The list below is separate from a continuous round, which still resets on reload.</p>
+      <div class="history-list" id="rng-history-list"></div>
     </div>
 
     <div class="how-to">
-      <h2>How to Generate Random Numbers in a Custom Range</h2>
+      <h2>How to Use This Random Number Generator</h2>
       <div class="steps">
-        <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Set an Inclusive Integer Range</h3><p>Enter whole numbers in Minimum and Maximum. Both endpoints can be selected: a range of 1 to 100 includes 1 and 100. Zero and negative integers also work.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-content"><h3>Choose Count, Repeats, and Sort Order</h3><p>Set Count from 1 to 1,000. Turn on Unique numbers only to avoid repeats within this result, or leave it off to allow duplicates. Choose the sort order before generating.</p></div></div>
-        <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Generate Your Numbers</h3><p>Click Generate Numbers. If Minimum is greater than Maximum, the tool swaps them before drawing.</p></div></div>
-        <div class="step"><div class="step-num">4</div><div class="step-content"><h3>Copy the Result</h3><p>Click Copy to save the result as a comma-separated list. To change its display order, choose a Sort option and generate a new result.</p></div></div>
+        <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Set the Range and Number Type</h3><p>Type a minimum and a maximum. Both ends are included, and negative values are allowed. Whole numbers is the default. Choose Decimals only when you need 1 to 6 decimal places, and keep the inputs within that precision.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><h3>Choose Count and Repeat Mode</h3><p>Count accepts a whole number from 1 to 1,000. Allow repeats when the same value may show up twice. No repeats in each draw keeps one result unique. No repeats across draws holds numbers back for later clicks in the same round.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Sort, Copy, or Download the Result</h3><p>Press Generate Numbers, then use Ascending, Descending, or Original order. Sorting does not draw again. Copy gives a comma-separated list. Copy lines puts one number on each line. TXT and CSV download the complete result.</p></div></div>
       </div>
     </div>
 
     <section class="content-section" style="margin-top:2rem;">
-      <h2>Generate Multiple Random Numbers Without Repeats</h2>
-      <p>Set Count above 1 to create a list. Use Unique numbers only when each number should appear once in that list, such as drawing ticket numbers or selecting IDs from a numbered group. Leave it off when repeats are allowed, such as rolling a die several times.</p>
-      <h3>What happens when Count exceeds the range?</h3>
-      <p>A range of 1 to 5 contains five available integers. If you request ten with Unique numbers only enabled, the tool displays a notice and returns five. Without that option, ten draws are possible because numbers can repeat. The maximum Count for one result is 1,000.</p>
-      <h3>Are numbers excluded from later draws?</h3>
-      <p>No. The no-repeat setting applies only within the current result. Generate Again starts a new draw and may pick a number shown earlier. For a continuing draw that removes prior winners, use a tool with an elimination mode.</p>
-      <p>Sorting changes display order, not the numbers selected. Copy returns the current result as comma-separated values for a spreadsheet or document.</p>
+      <h2>How to Generate Random Numbers Without Repeats</h2>
+      <p>Repeat mode is one control with three behaviors. Allow repeats draws each number on its own, which is the right choice for several die rolls. The other two modes remove a value after it is picked so it cannot appear again in that batch or round.</p>
+      <h3>No Repeats in One Draw</h3>
+      <p>No repeats in each draw builds one unique list and then forgets it. The next click may use those numbers again. If Count is larger than the number of values in the range, the page leaves your Count as typed, explains the maximum, and offers Use maximum. Nothing is drawn until a valid count succeeds.</p>
+      <h3>No Repeats Across Draws in One Round</h3>
+      <p>No repeats across draws keeps one round for later clicks. You can draw a first prize with Count set to 1, change Count to 2, and draw two more prizes from what is left. Changing Count does not restart the round. Changing Sort only reorders the list on screen and in Copy, Share, and the downloads.</p>
+      <p>The round panel shows Remaining and Drawn. Reset round clears that progress and keeps the same range. When the pool is finished, or when the round hits its 50,000-draw session limit, Start new round clears the progress. Those two endings use different messages: one says every number in the pool was drawn, and the other says the 50,000-draw session limit was reached while values remain.</p>
+      <p>Changing the minimum, maximum, number type, or decimal places, or leaving No repeats across draws, does not discard a round that already has drawn numbers. A confirmation asks you to start a new round or keep the current one. Keep current round puts the active range back into the form. Reloading the page clears the round even if you never press Reset.</p>
     </section>
 
     <section class="content-section" style="margin-top:2rem;">
-      <h2>Common Random Number Ranges</h2>
-      <p>Use the 1–100 or 1–10 shortcut above for a single pick. For another task, enter the range and Count shown below. These are examples of settings, not separate generators.</p>
+      <h2>Common Random Number Ranges and Presets</h2>
+      <p>Quick ranges set only the minimum and maximum. They leave Count, repeat mode, sort, number type, and decimal places alone, and they do not generate a result. If a continuous round is already in progress, a quick range that would change the pool waits for confirmation.</p>
+      <p>The table lists complete settings for five common tasks. Type those values into the form yourself. The Quick range buttons, 1–10, 1–20, 1–50, 1–100, and 1–1,000, still change only Minimum and Maximum.</p>
+      <h3>Common Ranges and Task Examples</h3>
       <div style="overflow-x:auto;">
-        <table class="data-table" style="width:100%;border-collapse:collapse;margin:1rem 0;">
-          <thead><tr><th>Task</th><th>Minimum</th><th>Maximum</th><th>Count</th><th>Unique?</th></tr></thead>
+        <table class="data-table">
+          <thead><tr><th>Task</th><th>Minimum</th><th>Maximum</th><th>Type / Precision</th><th>Count</th><th>Repeat mode</th></tr></thead>
           <tbody>
-            <tr><td>Pick a number from 1 to 100</td><td>1</td><td>100</td><td>1</td><td>Optional</td></tr>
-            <tr><td>Pick a number from 1 to 10</td><td>1</td><td>10</td><td>1</td><td>Optional</td></tr>
-            <tr><td>Roll a six-sided die three times</td><td>1</td><td>6</td><td>3</td><td>No</td></tr>
-            <tr><td>Draw five different raffle ticket IDs</td><td>1</td><td>500</td><td>5</td><td>Yes</td></tr>
+            <tr><td>Single pick from 1 to 100</td><td>1</td><td>100</td><td>Whole numbers</td><td>1</td><td>Allow repeats</td></tr>
+            <tr><td>Batch raffle ticket draw without repeats</td><td>1</td><td>500</td><td>Whole numbers</td><td>5</td><td>No repeats in each draw</td></tr>
+            <tr><td>Negative-to-positive range</td><td>-20</td><td>20</td><td>Whole numbers</td><td>10</td><td>Allow repeats</td></tr>
+            <tr><td>Fixed-precision decimal sampling</td><td>0.00</td><td>1.00</td><td>Decimals (2 places)</td><td>10</td><td>Allow repeats</td></tr>
+            <tr><td>Continuous multi-click giveaway</td><td>1</td><td>50</td><td>Whole numbers</td><td>1 or more per click</td><td>No repeats across draws</td></tr>
           </tbody>
         </table>
       </div>
-      <p>For a simple sample from a numbered list, use 1 through the number of entries and enable Unique numbers only. This selects distinct IDs; it does not run stratified sampling or provide an audited draw record.</p>
+      <p>The decimal row uses 2 places, so enter 0.00 and 1.00 and leave Decimal places on 2. The giveaway row keeps one round across clicks, and Count can stay at 1 or rise for a later click.</p>
+      <h3>Lottery Main Numbers</h3>
+      <p>The lottery presets are main numbers only. They were checked against operator rules in December 2026. <a href="https://www.powerball.com/faqs">Powerball</a> asks for five numbers from 1 to 69, plus a separate red Powerball from 1 to 26 that this preset does not pick. <a href="https://www.megamillions.com/how-to-play/">Mega Millions</a> asks for five numbers from 1 to 70, plus a Mega Ball from 1 to 24. <a href="https://irish.national-lottery.com/euromillions/faqs">EuroMillions</a> asks for five numbers from 1 to 50, plus two Lucky Stars from 1 to 12. Lottery 6/49 fills six numbers from 1 to 49, the player-chosen pool used by 6/49 games, and does not add a bonus number. A generated line has the same chance as any other line.</p>
     </section>
 
     <section class="content-section" style="margin-top:2rem;">
-      <h2>Generate Lottery-Style Number Picks</h2>
-      <p>Enable Unique numbers only for each pool. The Powerball, Mega Millions, and EuroMillions shortcuts above generate <strong>main numbers only</strong>. Change the range and Count for any separately selected bonus pool. Game rules can change, so confirm them with the lottery operator before using a pick.</p>
-      <div style="overflow-x:auto;">
-        <table class="data-table" style="width:100%;border-collapse:collapse;margin:1rem 0;">
-          <thead><tr><th>Game</th><th>Main-number settings</th><th>Separate number settings</th></tr></thead>
-          <tbody>
-            <tr><td><a href="https://www.powerball.com/faqs/">Powerball (US)</a></td><td>5 different numbers, 1–69</td><td>1 red Powerball, 1–26</td></tr>
-            <tr><td><a href="https://www.megamillions.com/how-to-play/">Mega Millions (US)</a></td><td>5 different numbers, 1–70</td><td>1 Mega Ball, 1–24</td></tr>
-            <tr><td><a href="https://www.euro-millions.com/how-to-play">EuroMillions</a></td><td>5 different numbers, 1–50</td><td>2 different Lucky Stars, 1–12</td></tr>
-            <tr><td><a href="https://help.thelott.com/hc/en-us/articles/4416863329689-How-do-I-play-the-Oz-Lotto-game">Oz Lotto (AU)</a></td><td>7 different numbers, 1–47</td><td>Three supplementary numbers are drawn by the lottery; players do not choose them.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p>These settings are for number ideas, not official ticket creation. Every valid combination has the same chance of winning; generating a new set does not improve the game's odds.</p>
+      <h2>Are Online Random Number Generators Truly Random?</h2>
+      <h3>Pseudorandom, Browser Crypto, and Physical Sources</h3>
+      <p>A pseudo-random number generator, or PRNG, produces a sequence from a seed. The same seed repeats the sequence. Math.random in the browser is that kind of generator. It is fine for casual picks and a poor fit for security.</p>
+      <p>When this browser exposes Web Crypto, each sample on this page comes from crypto.getRandomValues. That interface is a cryptographically secure PRNG, often called a CSPRNG, seeded by the operating system. It is not a physical true random number generator. A hardware TRNG measures a noisy process such as thermal noise. This page does not contain that hardware, and it does not claim a certified or audited draw.</p>
+      <p>If Web Crypto is missing, sampling falls back to Math.random. The numbers still land inside the range you set, including both ends, but the source is the weaker PRNG. Read <a href="/guides/how-random-number-generators-work/">how random number generators work</a> for a longer comparison of these sources. Do not use the output as a password, a PIN, or an official lottery ticket.</p>
     </section>
 
     <section class="content-section" style="margin-top:2rem;">
-      <h2>How This Generator Chooses Numbers</h2>
-      <p>When your browser supports it, the tool uses the Web Crypto API to draw values and map them into the inclusive integer range you enter. If browser cryptographic randomness is unavailable, it falls back to Math.random(). The no-repeat option shuffles the available integers and returns the requested number from that batch.</p>
-      <p>This is useful for games, classrooms, raffle-style picks, practice data, and simple sampling. It is not a certified lottery or audited compliance tool, and the comma-separated output is not a ready-made password or PIN. See <a href="/guides/how-random-number-generators-work/">how random number generators work</a> for a fuller explanation of pseudo-random, cryptographic, and physical randomness.</p>
+      <h2>Number Limits, Precision, and Privacy</h2>
+      <h3>Limits for One Draw and One Round</h3>
+      <p>Count must be a whole number from 1 to 1,000. Any other count, including 1,001, is rejected and is not clamped. Whole-number bounds, and decimal bounds after scaling, must be safe integers from -9,007,199,254,740,991 to 9,007,199,254,740,991. After decimal scaling, a range may contain at most 4,294,967,296 possible values. Decimal mode allows 1 to 6 places, and a bound with more digits than that precision is rejected rather than rounded. A continuous round stops at 50,000 drawn numbers even when the pool is larger, and reloading the page clears the round.</p>
+      <h3>What This Page Stores</h3>
+      <p>Recent results use a localStorage key that belongs to this page and keep up to ten draws. A draw that does not fit the storage cap is stored as a Preview and labeled incomplete. Copy, Copy lines, TXT, and CSV export the complete current result. Share sends that full list when the result has 50 numbers or fewer. From 51 numbers up, Share sends a summary with the first 8 numbers, the total count, and the note Use Copy or Download for the full list. The continuous round stays in memory for this tab only. Google Analytics receives the tool name and a use count, not the numbers drawn. There is no sign-up.</p>
     </section>
 
-    <section class="faq-section">
+    <section class="faq-section" data-faq-managed="page">
       <h2>Frequently Asked Questions</h2>
-      <div class="faq-item"><button class="faq-question">Are the minimum and maximum included? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. A range of 1 to 100 can return 1, 100, or any whole number between them. The tool generates integers, including zero and negative integers when they are in your range.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Can I generate decimal numbers? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. This page generates whole numbers. Enter whole-number minimum and maximum values; decimal entries are not a supported way to request decimal results.</div></div></div>
-      <div class="faq-item"><button class="faq-question">How many numbers can I generate at once? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Choose a Count from 1 to 1,000. If you enter a count above 1,000, the tool uses 1,000. Copy produces a comma-separated list of the numbers in your result.</div></div></div>
-      <div class="faq-item"><button class="faq-question">What happens if I request more unique numbers than the range contains? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">The tool shows a notice and reduces Count to the number of available integers. For example, a unique draw from 1 to 5 can return at most five numbers.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Do unique numbers stay unique across separate draws? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. Unique numbers only prevents duplicates within one generated result. Clicking Generate Numbers or Generate Again starts a new draw, so a number from an earlier result may appear again.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Does sorting change which numbers are selected? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. Ascending and Descending only change the order in which the selected numbers are displayed. Choose None to keep the original draw order.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Can I use the lottery presets for a complete ticket? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">The Powerball, Mega Millions, and EuroMillions buttons generate main numbers only. Set a separate range and Count for the red Powerball, Mega Ball, or Lucky Stars, then check the current official game rules. Random picks do not improve your odds.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Is this suitable for secure or certified drawings? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">The tool uses browser cryptographic randomness when available and falls back to Math.random() otherwise. It is suitable for casual games and simple draws, but it is not an audited lottery, compliance, or security system.</div></div></div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-1" aria-expanded="false" aria-controls="faq-a-1">How do I pick one number from 1 to 100?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-answer-inner">Set Minimum to 1, Maximum to 100, Number type to Whole numbers, Count to 1, and Repeat mode to Allow repeats. Then press Generate Numbers. Both 1 and 100 can be drawn.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">How do I draw unique raffle tickets?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-answer-inner">Enter the ticket range, set Count to the number of winners, and choose No repeats in each draw. For five winners from tickets 1 to 500, use Minimum 1, Maximum 500, Whole numbers, and Count 5. A later draw can use those ticket numbers again.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">How do I generate numbers with a fixed decimal precision?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-answer-inner">Choose Decimals and set 1 to 6 decimal places. For values from 0.00 to 1.00 at 2 places, enter those bounds with two digits after the decimal point. The selected precision is the grid the draw uses.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">Which repeat mode should I use?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-answer-inner">Use Allow repeats when the same value may appear again, including a single pick or separate rolls. Use No repeats in each draw for one unique list, such as a raffle. Use No repeats across draws when later clicks should skip numbers already drawn in the same round, such as a multi-click giveaway.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">How many numbers can I generate at once?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-answer-inner">Enter a whole number from 1 to 1,000. Any other count is rejected, and the number you typed stays in the box.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-6" aria-expanded="false" aria-controls="faq-a-6">What if I ask for more unique numbers than are available?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-answer-inner">The Count you typed stays in the box, and nothing new is drawn. Use maximum sets a single unique batch to the size of the range. Draw remaining sets a continuous round to the numbers still left.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-7" aria-expanded="false" aria-controls="faq-a-7">How do I copy, download, or share the current result?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-answer-inner">Copy gives a comma-separated list. Copy lines puts one number on each line. TXT and CSV download the complete current result. Share includes the full list for 50 numbers or fewer. A longer result is shared as a short summary, and Copy or Download still provides the full list.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-8" aria-expanded="false" aria-controls="faq-a-8">Do lottery presets fill in a complete ticket?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-8" role="region" aria-labelledby="faq-q-8"><div class="faq-answer-inner">No. The presets set main numbers only. They do not add a bonus ball, and a random line does not improve your odds. The Lottery Main Numbers section lists the official ranges.</div></div>
+      </div>
     </section>
 
     <section class="related-section">
-      <h2 class="section-title">Related Tools and Guides</h2>
+      <h2>Related Random Tools and Guides</h2>
       <div class="related-grid">
-        <a href="/tools/list-randomizer/" class="card tool-card"><div class="tool-card-icon">&#128256;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">List Randomizer</span><p>Shuffle names or other written entries.</p></a>
-        <a href="/tools/spin-the-wheel/" class="card tool-card"><div class="tool-card-icon">&#127905;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">Spin the Wheel</span><p>Pick from choices with a visible spinner.</p></a>
-        <a href="/tools/random-team-generator/" class="card tool-card"><div class="tool-card-icon">&#128101;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">Team Generator</span><p>Split a roster into groups.</p></a>
-        <a href="/guides/how-random-number-generators-work/" class="card tool-card"><div class="tool-card-icon">&#128214;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">How RNGs Work</span><p>Learn about random-number sources.</p></a>
+        <a href="/tools/list-randomizer/" class="card tool-card"><div class="tool-card-icon">&#128256;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">Shuffle a list of names</span><p>Use the list randomizer when the entries are words, not a numeric range.</p></a>
+        <a href="/tools/spin-the-wheel/" class="card tool-card"><div class="tool-card-icon">&#127905;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">Spin a wheel of choices</span><p>Pick from written options with a visible spin.</p></a>
+        <a href="/tools/dice-roller/" class="card tool-card"><div class="tool-card-icon">&#127922;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">Roll dice</span><p>Roll standard dice and read a total.</p></a>
+        <a href="/tools/coin-flip-simulator/" class="card tool-card"><div class="tool-card-icon">&#129689;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">Flip a coin</span><p>Get heads or tails instead of a custom range.</p></a>
+        <a href="/tools/random-team-generator/" class="card tool-card"><div class="tool-card-icon">&#128101;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">Split people into teams</span><p>Assign a roster to groups.</p></a>
+        <a href="/tools/random-date-generator/" class="card tool-card"><div class="tool-card-icon">&#128197;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">Pick a random date</span><p>Choose a date inside a calendar range.</p></a>
+        <a href="/guides/how-random-number-generators-work/" class="card tool-card"><div class="tool-card-icon">&#128214;</div><span style="display:block;font-size:0.95rem;font-weight:600;margin-bottom:0.25rem;color:#111827;">How random number generators work</span><p>Compare pseudo-random, cryptographic, and physical sources.</p></a>
       </div>
     </section>
 
-    <div class="author-byline"><div class="author-avatar">SP</div><div>By Sam Parker &middot; Updated Dec 7, 2026</div></div>
+    <div class="author-byline"><div class="author-avatar">SP</div><div>By Sam Parker &middot; Updated <time datetime="2026-12-17">Dec 17, 2026</time></div></div>
   </div>
 </main>
 
 <footer class="site-footer">
   <div class="container">
     <div class="footer-grid">
-      <div class="footer-col"><h4>Generators</h4><a href="/tools/random-name-generator/">Name Generator</a><a href="/tools/random-team-generator/">Team Generator</a><a href="/tools/random-password-generator/">Password Generator</a><a href="/tools/random-number-generator/">Number Generator</a></div>
-      <div class="footer-col"><h4>More Tools</h4><a href="/tools/random-word-generator/">Word Generator</a><a href="/tools/list-randomizer/">List Randomizer</a><a href="/tools/spin-the-wheel/">Spin the Wheel</a><a href="/tools/random-color-generator/">Color Generator</a></div>
-      <div class="footer-col"><h4>Info</h4><a href="/about/">About</a><a href="/methodology/">Methodology</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a></div>
-      <div class="footer-col"><h4>LetsRandomize</h4><p style="font-size:0.8rem;color:#9ca3af;">Free random generators. No sign-up.</p></div>
+      <div class="footer-col"><p class="footer-heading">Generators</p><a href="/tools/random-name-generator/">Name Generator</a><a href="/tools/random-team-generator/">Team Generator</a><a href="/tools/random-password-generator/">Password Generator</a><a href="/tools/random-number-generator/">Number Generator</a></div>
+      <div class="footer-col"><p class="footer-heading">More Tools</p><a href="/tools/random-word-generator/">Word Generator</a><a href="/tools/list-randomizer/">List Randomizer</a><a href="/tools/spin-the-wheel/">Spin the Wheel</a><a href="/tools/random-color-generator/">Color Generator</a></div>
+      <div class="footer-col"><p class="footer-heading">Info</p><a href="/about/">About</a><a href="/methodology/">Methodology</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a></div>
+      <div class="footer-col"><p class="footer-heading">LetsRandomize</p><p style="font-size:0.8rem;color:#9ca3af;">Free random generators. No sign-up.</p></div>
     </div>
     <div class="footer-bottom">&copy; 2026 LetsRandomize.org &middot; Sam Parker</div>
   </div>
@@ -255,108 +446,964 @@
 <script src="/assets/js/app.js?v=20260724"></script>
 <script>
 (function() {
-  var generateBtn = document.getElementById('generate-btn');
-  var resultDisplay = document.getElementById('result-display');
-  var resultContent = document.getElementById('result-content');
+  'use strict';
 
-  window.setPreset = function(min, max, count, sort, unique) {
-    document.getElementById('num-min').value = min;
-    document.getElementById('num-max').value = max;
-    document.getElementById('num-count').value = count;
-    document.getElementById('num-sort').value = sort;
-    document.getElementById('num-unique').checked = unique;
-    generateBtn.click();
+  var MAX_GRID = 4294967296;
+  var MAX_ROUND = 50000;
+  var MAX_COUNT = 1000;
+  var SAFE = 9007199254740991n;
+  var HISTORY_KEY = 'lr_rng_page_history_v1';
+  var historyCap = 50000;
+  var historySeq = 0;
+
+  var LOTTERIES = {
+    powerball: { min: '1', max: '69', count: '5' },
+    mega: { min: '1', max: '70', count: '5' },
+    euro: { min: '1', max: '50', count: '5' },
+    lotto649: { min: '1', max: '49', count: '6' }
   };
 
-  generateBtn.addEventListener('click', function() {
-    App.animateGenerate(this);
-    var minRaw = document.getElementById('num-min').value.trim();
-    var maxRaw = document.getElementById('num-max').value.trim();
-    var countRaw = document.getElementById('num-count').value.trim();
-    var min = Number(minRaw);
-    var max = Number(maxRaw);
-    var count = Number(countRaw);
-    var sort = document.getElementById('num-sort').value;
-    var unique = document.getElementById('num-unique').checked;
-
-    if (!minRaw || !maxRaw || !Number.isSafeInteger(min) || !Number.isSafeInteger(max)) {
-      App.showToast('Enter valid whole-number min and max values.'); return;
-    }
-    if (!countRaw || !Number.isInteger(count) || count < 1 || count > 1000) {
-      App.showToast('Enter a count from 1 to 1000.'); return;
-    }
-    if (min > max) { var t = min; min = max; max = t; }
-
-    var range = max - min + 1;
-    if (!Number.isSafeInteger(range) || range > 4294967296) {
-      App.showToast('Choose a range of at most 4,294,967,296 integers.'); return;
-    }
-    if (unique && count > range) {
-      App.showToast('Count (' + count + ') exceeds unique range (' + range + '). Reducing count.');
-      count = range;
-    }
-
-    var numbers = [];
-    if (unique) {
-      // Partial Fisher-Yates: store only swapped offsets, not the full range.
-      var swaps = new Map();
-      for (var i = 0; i < count; i++) {
-        var last = range - 1 - i;
-        var picked = RandomEngine.randomInt(0, last);
-        var selected = swaps.has(picked) ? swaps.get(picked) : picked;
-        var tail = swaps.has(last) ? swaps.get(last) : last;
-        swaps.set(picked, tail);
-        swaps.delete(last);
-        numbers.push(min + selected);
-      }
-    } else {
-      for (var j = 0; j < count; j++) {
-        numbers.push(RandomEngine.randomInt(min, max));
-      }
-    }
-
-    if (sort === 'asc') numbers.sort(function(a, b) { return a - b; });
-    else if (sort === 'desc') numbers.sort(function(a, b) { return b - a; });
-
-    if (count === 1) {
-      resultContent.className = 'result-text large';
-      // Add visual flair for single number
-      resultContent.innerHTML = '<span class="single-number">' + numbers[0] + '</span>';
-    } else {
-      resultContent.className = 'result-text';
-      // Add visual styling for multiple numbers
-      var numbersHtml = numbers.map(function(num, index) {
-        return '<span class="number-badge">' + num + '</span>';
-      }).join(' ');
-      resultContent.innerHTML = numbersHtml;
-    }
-
-    document.getElementById('result-copy-text').textContent = numbers.join(', ');
-    resultDisplay.style.display = 'block';
-    App.flashResult(resultDisplay);
-    App.addToHistory(numbers.join(', '));
-    App.trackToolUse('random_number_generator');
-  });
+  var form = document.getElementById('rng-form');
+  var minInput = document.getElementById('num-min');
+  var maxInput = document.getElementById('num-max');
+  var typeSelect = document.getElementById('num-type');
+  var decimalsSelect = document.getElementById('num-decimals');
+  var decimalsGroup = document.getElementById('decimals-group');
+  var countInput = document.getElementById('num-count');
+  var repeatSelect = document.getElementById('num-repeat');
+  var repeatHint = document.getElementById('num-repeat-hint');
+  var sortSelect = document.getElementById('num-sort');
+  var generateBtn = document.getElementById('generate-btn');
+  var countFixWrap = document.getElementById('count-fix-wrap');
+  var countFixBtn = document.getElementById('count-fix-btn');
+  var formError = document.getElementById('form-error');
+  var presetNote = document.getElementById('preset-note');
+  var banner = document.getElementById('round-banner');
+  var bannerText = document.getElementById('round-banner-text');
+  var roundPanel = document.getElementById('round-panel');
+  var roundRemaining = document.getElementById('round-remaining');
+  var roundMessage = document.getElementById('round-message');
+  var roundReset = document.getElementById('round-reset');
+  var roundRestart = document.getElementById('round-restart');
+  var resetConfirm = document.getElementById('round-reset-confirm');
+  var resultDisplay = document.getElementById('result-display');
+  var resultStaleNote = document.getElementById('result-stale');
+  var resultPreviewNote = document.getElementById('result-preview-note');
+  var resultSummary = document.getElementById('result-summary');
+  var resultContent = document.getElementById('result-content');
+  var resultCopyText = document.getElementById('result-copy-text');
+  var sessionCounter = document.getElementById('session-counter');
+  var historyList = document.getElementById('rng-history-list');
 
   var sessionCount = 0;
-  var sessionCounter = document.getElementById('session-counter');
+  var round = null;
+  var lastDraw = null;
+  var resultStale = false;
+  var resetConfirming = false;
 
-  document.getElementById('again-btn').addEventListener('click', function() {
-    generateBtn.click();
-    generateBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  function fmt(n) {
+    return Number(n).toLocaleString('en-US');
+  }
+
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function(ch) {
+      return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+    });
+  }
+
+  function parseBound(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ok: false, reason: 'empty' };
+    if (!/^[+-]?(?:\d+(?:\.\d+)?|\.\d+)$/.test(s)) return { ok: false, reason: 'format' };
+    var neg = s.charAt(0) === '-';
+    var body = s.replace(/^[+-]/, '');
+    var parts = body.split('.');
+    var intPart = parts[0] || '0';
+    var fracPart = parts.length === 2 ? parts[1] : '';
+    var digits = (intPart + fracPart).replace(/^0+(?=\d)/, '');
+    var bi = BigInt(digits || '0');
+    if (neg && bi !== 0n) bi = -bi;
+    return { ok: true, bi: bi, places: fracPart.length, raw: s };
+  }
+
+  function scaleTo(parsed, d) {
+    if (!parsed || !parsed.ok) return { ok: false, reason: parsed && parsed.reason ? parsed.reason : 'format' };
+    if (parsed.places > d) return { ok: false, reason: 'precision', places: parsed.places };
+    var scaled = parsed.bi * (10n ** BigInt(d - parsed.places));
+    if (scaled > SAFE || scaled < -SAFE) return { ok: false, reason: 'unsafe' };
+    return { ok: true, scaled: Number(scaled) };
+  }
+
+  function buildGrid(minRaw, maxRaw, d) {
+    var minP = parseBound(minRaw);
+    var maxP = parseBound(maxRaw);
+    if (!minP.ok) return { ok: false, field: 'min', reason: minP.reason };
+    if (!maxP.ok) return { ok: false, field: 'max', reason: maxP.reason };
+    var minS = scaleTo(minP, d);
+    if (!minS.ok) return { ok: false, field: 'min', reason: minS.reason, places: minS.places };
+    var maxS = scaleTo(maxP, d);
+    if (!maxS.ok) return { ok: false, field: 'max', reason: maxS.reason, places: maxS.places };
+    if (minS.scaled > maxS.scaled) return { ok: false, field: 'max', reason: 'order' };
+    var width = BigInt(maxS.scaled) - BigInt(minS.scaled) + 1n;
+    if (width > BigInt(MAX_GRID)) return { ok: false, field: 'max', reason: 'width' };
+    return { ok: true, minScaled: minS.scaled, maxScaled: maxS.scaled, width: Number(width), decimals: d };
+  }
+
+  function formatScaled(scaled, d) {
+    var n = BigInt(scaled);
+    var neg = n < 0n;
+    if (neg) n = -n;
+    if (d === 0) return (neg ? '-' : '') + n.toString();
+    var s = n.toString();
+    if (s.length <= d) s = '0'.repeat(d + 1 - s.length) + s;
+    return (neg ? '-' : '') + s.slice(0, s.length - d) + '.' + s.slice(s.length - d);
+  }
+
+  function drawOffsets(count, state) {
+    var out = [];
+    for (var i = 0; i < count; i++) {
+      var last = state.range - 1 - state.drawn;
+      if (last < 0) throw new Error('round underflow');
+      var picked = RandomEngine.randomInt(0, last);
+      var selected = state.swaps.has(picked) ? state.swaps.get(picked) : picked;
+      var tail = state.swaps.has(last) ? state.swaps.get(last) : last;
+      state.swaps.set(picked, tail);
+      state.swaps.delete(last);
+      state.drawn += 1;
+      out.push(selected);
+    }
+    return out;
+  }
+
+  function takeSamples(grid, count, mode, state) {
+    if (mode === 'allow') {
+      var allow = [];
+      for (var i = 0; i < count; i++) allow.push(RandomEngine.randomInt(grid.minScaled, grid.maxScaled));
+      return allow;
+    }
+    var holder = state || { range: grid.width, drawn: 0, swaps: new Map() };
+    var offsets = drawOffsets(count, holder);
+    var unique = [];
+    for (var j = 0; j < offsets.length; j++) unique.push(grid.minScaled + offsets[j]);
+    return unique;
+  }
+
+  function parseCount(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ok: false, reason: 'empty' };
+    if (!/^\d+$/.test(s)) return { ok: false, reason: 'integer' };
+    var n = Number(s);
+    if (!Number.isSafeInteger(n) || n < 1 || n > MAX_COUNT) return { ok: false, reason: 'range' };
+    return { ok: true, count: n };
+  }
+
+  function countMessage(reason) {
+    if (reason === 'empty') return 'Enter a count from 1 to 1,000.';
+    if (reason === 'integer') return 'Count must be a whole number from 1 to 1,000.';
+    return 'Count must be from 1 to 1,000. This page does not raise that limit.';
+  }
+
+  function boundMessage(field, reason, d) {
+    var name = field === 'min' ? 'Minimum' : 'Maximum';
+    if (reason === 'empty') return 'Enter a ' + (field === 'min' ? 'minimum' : 'maximum') + '.';
+    if (reason === 'format') return name + ' must be a plain number, such as 1, -5, or 1.20.';
+    if (reason === 'precision') {
+      if (d === 0) return name + ' has more decimal places than whole numbers allow. Choose Decimals or enter a whole number.';
+      return name + ' has more decimal places than the ' + d + ' you selected. Increase decimal places or change the ' + (field === 'min' ? 'minimum' : 'maximum') + '.';
+    }
+    if (reason === 'unsafe') return name + ' is outside the exact range this page can sample. Use a value from -9,007,199,254,740,991 to 9,007,199,254,740,991 at this precision.';
+    if (reason === 'order') return 'Maximum must be greater than or equal to minimum.';
+    if (reason === 'width') return 'This range has more than 4,294,967,296 possible values. Narrow the range. The page will not sample a wider grid.';
+    return name + ' is not valid.';
+  }
+
+  function selectedDecimals() {
+    if (typeSelect.value !== 'decimal') return 0;
+    return /^[1-6]$/.test(decimalsSelect.value) ? Number(decimalsSelect.value) : null;
+  }
+
+  function currentGrid() {
+    if (typeSelect.value !== 'whole' && typeSelect.value !== 'decimal') return { ok: false, field: 'type', reason: 'type' };
+    var d = selectedDecimals();
+    if (d == null) return { ok: false, field: 'decimals', reason: 'decimals' };
+    return buildGrid(minInput.value, maxInput.value, d);
+  }
+
+  function sameBound(a, b, d) {
+    if (String(a).trim() === String(b).trim()) return true;
+    var pa = parseBound(a);
+    var pb = parseBound(b);
+    if (!pa.ok || !pb.ok) return false;
+    var sa = scaleTo(pa, d);
+    var sb = scaleTo(pb, d);
+    if (!sa.ok || !sb.ok) return false;
+    return sa.scaled === sb.scaled;
+  }
+
+  function snapshotParams() {
+    return {
+      min: minInput.value,
+      max: maxInput.value,
+      numberType: typeSelect.value,
+      decimals: decimalsSelect.value,
+      repeatMode: repeatSelect.value,
+      count: countInput.value,
+      sort: sortSelect.value
+    };
+  }
+
+  function listProtectedChanges() {
+    if (!round || round.drawn <= 0) return [];
+    var p = round.params;
+    var changes = [];
+    if (typeSelect.value !== p.numberType) {
+      changes.push('number type');
+      if (minInput.value.trim() !== String(p.min).trim()) changes.push('minimum');
+      if (maxInput.value.trim() !== String(p.max).trim()) changes.push('maximum');
+    } else {
+      var d = typeSelect.value === 'decimal' ? Number(decimalsSelect.value) : 0;
+      if (!sameBound(minInput.value, p.min, d)) changes.push('minimum');
+      if (!sameBound(maxInput.value, p.max, d)) changes.push('maximum');
+      if (typeSelect.value === 'decimal' && String(decimalsSelect.value) !== String(p.decimals)) changes.push('decimal places');
+    }
+    if (repeatSelect.value !== p.repeatMode) changes.push('repeat mode');
+    return changes;
+  }
+
+  function setField(id, message) {
+    var input = document.getElementById(id);
+    var err = document.getElementById(id + '-error');
+    if (input) input.setAttribute('aria-invalid', message ? 'true' : 'false');
+    if (err) err.textContent = message || '';
+  }
+
+  function clearErrors() {
+    ['num-min', 'num-max', 'num-type', 'num-decimals', 'num-count', 'num-repeat'].forEach(function(id) {
+      setField(id, '');
+    });
+    countFixWrap.hidden = true;
+    countFixBtn.removeAttribute('data-count');
+  }
+
+  function setFormError(message) {
+    formError.textContent = message || '';
+  }
+
+  function setPresetNote(message) {
+    presetNote.textContent = message || '';
+  }
+
+  function syncDecimals() {
+    var decimal = typeSelect.value === 'decimal';
+    decimalsGroup.hidden = !decimal;
+  }
+
+  function syncRepeatHint() {
+    var hints = {
+      allow: 'Each draw is independent, so the same number can appear more than once.',
+      batch: 'Numbers in this result are all different. The next result can use them again.',
+      across: 'Drawn numbers stay out of later results in this round. Progress resets if you reload the page.'
+    };
+    repeatHint.textContent = hints[repeatSelect.value] || hints.allow;
+  }
+
+  function syncBanner() {
+    var changes = listProtectedChanges();
+    if (!changes.length) {
+      banner.hidden = true;
+      bannerText.textContent = '';
+      updateRoundPanel();
+      return;
+    }
+    banner.hidden = false;
+    bannerText.textContent = 'Applying the new ' + changes.join(', ') + ' will start a new round. Drawn: ' + fmt(round.drawn) + '. The current round stays in place until you choose Start new round or Keep current round.';
+    updateRoundPanel();
+  }
+
+  function updateRoundPanel() {
+    var show = repeatSelect.value === 'across' || (round && round.drawn > 0);
+    roundPanel.hidden = !show;
+    if (!show) {
+      resetConfirming = false;
+      resetConfirm.hidden = true;
+      return;
+    }
+    var pending = !banner.hidden;
+    if (!round) {
+      roundRemaining.textContent = 'No numbers drawn in this round yet.';
+      roundMessage.textContent = '';
+      roundReset.hidden = true;
+      roundRestart.hidden = true;
+      resetConfirming = false;
+      resetConfirm.hidden = true;
+      return;
+    }
+    var poolLeft = round.width - round.drawn;
+    var capLeft = MAX_ROUND - round.drawn;
+    roundRemaining.textContent = 'Remaining: ' + fmt(poolLeft) + ' of ' + fmt(round.width) + ' · Drawn: ' + fmt(round.drawn);
+    var exhaustedPool = poolLeft <= 0;
+    var exhaustedCap = capLeft <= 0 && poolLeft > 0;
+    if (exhaustedPool) roundMessage.textContent = 'All ' + fmt(round.width) + ' numbers in this round have been drawn';
+    else if (exhaustedCap) roundMessage.textContent = '50,000-draw session limit reached for this round. Start a new round to continue.';
+    else if (capLeft < poolLeft) roundMessage.textContent = 'Session limit: ' + fmt(capLeft) + ' draws left before the 50,000-draw cap for this round.';
+    else roundMessage.textContent = '';
+    var exhausted = exhaustedPool || exhaustedCap;
+    if (pending || round.drawn <= 0 || exhausted) resetConfirming = false;
+    roundReset.hidden = pending || round.drawn <= 0 || exhausted || resetConfirming;
+    roundRestart.hidden = pending || !exhausted;
+    resetConfirm.hidden = !resetConfirming;
+  }
+
+  function sortLabel() {
+    if (sortSelect.value === 'asc') return 'Ascending';
+    if (sortSelect.value === 'desc') return 'Descending';
+    return 'Original order';
+  }
+
+  function buildSummary(draw) {
+    var n = draw.preview ? draw.original.length : draw.count;
+    var noun;
+    if (draw.preview) {
+      noun = 'Preview of ' + draw.original.length + ' saved numbers';
+    } else if (draw.decimals > 0) {
+      var places = draw.decimals + ' decimal place' + (draw.decimals === 1 ? '' : 's');
+      noun = draw.unique
+        ? (n + ' unique number' + (n === 1 ? '' : 's') + ' with ' + places)
+        : (n + ' number' + (n === 1 ? '' : 's') + ' with ' + places + ', repeats allowed');
+    } else if (draw.unique) {
+      noun = n + ' unique whole number' + (n === 1 ? '' : 's');
+    } else {
+      noun = n + ' whole number' + (n === 1 ? '' : 's') + ', repeats allowed';
+    }
+    return noun + ' · ' + draw.minText + ' to ' + draw.maxText + ' · ' + sortLabel();
+  }
+
+  function ordered(draw) {
+    var items = [];
+    for (var i = 0; i < draw.original.length; i++) items.push({ text: draw.original[i], scaled: draw.scaled[i] });
+    if (sortSelect.value === 'asc') items.sort(function(a, b) { return a.scaled - b.scaled; });
+    else if (sortSelect.value === 'desc') items.sort(function(a, b) { return b.scaled - a.scaled; });
+    var out = [];
+    for (var j = 0; j < items.length; j++) out.push(items[j].text);
+    return out;
+  }
+
+  function renderLast() {
+    if (!lastDraw) {
+      resultDisplay.style.display = 'none';
+      return;
+    }
+    var values = ordered(lastDraw);
+    resultSummary.textContent = buildSummary(lastDraw);
+    resultStaleNote.hidden = !resultStale;
+    resultStaleNote.textContent = resultStale ? 'Previous result. This summary describes the last valid draw, not the values that just failed.' : '';
+    resultPreviewNote.hidden = !lastDraw.preview;
+    resultPreviewNote.textContent = lastDraw.preview ? 'Preview. This saved entry does not hold the full list.' : '';
+    if (values.length === 1) {
+      resultContent.className = 'result-text large';
+      resultContent.innerHTML = '<span class="single-number">' + escapeHtml(values[0]) + '</span>';
+    } else {
+      resultContent.className = 'result-text';
+      var html = '';
+      for (var i = 0; i < values.length; i++) html += '<span class="number-badge">' + escapeHtml(values[i]) + '</span>';
+      resultContent.innerHTML = html;
+    }
+    resultCopyText.textContent = values.join(', ');
+    resultDisplay.style.display = 'block';
+  }
+
+  function markStale() {
+    if (!lastDraw) return;
+    resultStale = true;
+    renderLast();
+  }
+
+  function updateSession() {
+    sessionCounter.setAttribute('data-count', String(sessionCount));
+    sessionCounter.textContent = sessionCount > 0 ? 'Results this session: ' + sessionCount : '';
+  }
+
+  function validateAll() {
+    var errors = {};
+    var fix = null;
+    if (typeSelect.value !== 'whole' && typeSelect.value !== 'decimal') errors['num-type'] = 'Choose whole numbers or decimals.';
+    var d = 0;
+    if (typeSelect.value === 'decimal') {
+      if (!/^[1-6]$/.test(decimalsSelect.value)) errors['num-decimals'] = 'Choose 1 to 6 decimal places.';
+      else d = Number(decimalsSelect.value);
+    }
+    if (repeatSelect.value !== 'allow' && repeatSelect.value !== 'batch' && repeatSelect.value !== 'across') {
+      errors['num-repeat'] = 'Choose a repeat mode.';
+    }
+    var count = parseCount(countInput.value);
+    if (!count.ok) errors['num-count'] = countMessage(count.reason);
+    var grid = null;
+    if (!errors['num-type'] && !errors['num-decimals']) {
+      var built = buildGrid(minInput.value, maxInput.value, d);
+      if (!built.ok) errors['num-' + built.field] = boundMessage(built.field, built.reason, d);
+      else grid = built;
+    }
+    if (grid && count.ok && repeatSelect.value !== 'allow') {
+      var mode = repeatSelect.value;
+      if (mode === 'batch' && count.count > grid.width) {
+        errors['num-count'] = 'Count is ' + fmt(count.count) + ', but this range has only ' + fmt(grid.width) + ' unique values. Nothing was drawn.';
+        fix = { label: 'Use maximum (' + fmt(grid.width) + ')', count: grid.width };
+      } else if (mode === 'across') {
+        if (!round || round.drawn === 0) {
+          if (count.count > grid.width) {
+            errors['num-count'] = 'Count is ' + fmt(count.count) + ', but this range has only ' + fmt(grid.width) + ' unique values. Nothing was drawn.';
+            fix = { label: 'Draw remaining (' + fmt(grid.width) + ')', count: grid.width };
+          }
+        } else {
+          var poolLeft = round.width - round.drawn;
+          var capLeft = MAX_ROUND - round.drawn;
+          if (poolLeft <= 0) {
+            errors['num-count'] = 'All ' + fmt(round.width) + ' numbers in this round have been drawn';
+          } else if (capLeft <= 0) {
+            errors['num-count'] = '50,000-draw session limit reached for this round. Start a new round to continue.';
+          } else if (count.count > poolLeft && poolLeft <= capLeft) {
+            errors['num-count'] = 'Count is ' + fmt(count.count) + ', but only ' + fmt(poolLeft) + ' numbers remain in this round. Nothing was drawn.';
+            fix = { label: 'Draw remaining (' + fmt(poolLeft) + ')', count: poolLeft };
+          } else if (count.count > capLeft) {
+            errors['num-count'] = 'Count is ' + fmt(count.count) + ', but only ' + fmt(capLeft) + ' draws remain before the 50,000-draw session limit. The pool is not empty. Nothing was drawn.';
+            fix = { label: 'Draw remaining (' + fmt(capLeft) + ')', count: capLeft };
+          }
+        }
+      }
+    }
+    var ok = Object.keys(errors).length === 0;
+    return { ok: ok, errors: errors, fix: ok ? null : fix, grid: grid, count: count.ok ? count.count : null, decimals: d };
+  }
+
+  function showValidation(result) {
+    clearErrors();
+    Object.keys(result.errors).forEach(function(id) { setField(id, result.errors[id]); });
+    if (result.fix) {
+      countFixWrap.hidden = false;
+      countFixBtn.textContent = result.fix.label;
+      countFixBtn.setAttribute('data-count', String(result.fix.count));
+    }
+  }
+
+  function generate() {
+    resetConfirming = false;
+    if (listProtectedChanges().length) {
+      syncBanner();
+      setFormError('Choose Start new round or Keep current round before generating. The current round was not changed.');
+      markStale();
+      return;
+    }
+    var result = validateAll();
+    if (!result.ok) {
+      showValidation(result);
+      setFormError('');
+      markStale();
+      return;
+    }
+    clearErrors();
+    setFormError('');
+    setPresetNote('');
+    var mode = repeatSelect.value;
+    var grid = result.grid;
+    if (mode === 'across') {
+      if (!round || round.drawn === 0) {
+        round = {
+          range: grid.width,
+          width: grid.width,
+          minScaled: grid.minScaled,
+          decimals: grid.decimals,
+          drawn: 0,
+          swaps: new Map(),
+          params: snapshotParams()
+        };
+      } else {
+        round.params.count = countInput.value;
+        round.params.sort = sortSelect.value;
+        grid = { ok: true, minScaled: round.minScaled, maxScaled: round.minScaled + round.width - 1, width: round.width, decimals: round.decimals };
+      }
+    }
+    var sampleMode = mode === 'allow' ? 'allow' : (mode === 'batch' ? 'batch' : 'across');
+    var scaled = takeSamples(grid, result.count, sampleMode, mode === 'across' ? round : null);
+    var texts = [];
+    for (var i = 0; i < scaled.length; i++) texts.push(formatScaled(scaled[i], grid.decimals));
+    lastDraw = {
+      original: texts,
+      scaled: scaled.slice(),
+      decimals: grid.decimals,
+      minText: (mode === 'across' && round) ? String(round.params.min).trim() : minInput.value.trim(),
+      maxText: (mode === 'across' && round) ? String(round.params.max).trim() : maxInput.value.trim(),
+      count: result.count,
+      unique: mode !== 'allow',
+      repeatMode: mode,
+      timestamp: new Date().toISOString(),
+      preview: false
+    };
+    resultStale = false;
+    sessionCount += 1;
+    renderLast();
+    updateSession();
+    updateRoundPanel();
+    saveHistoryFromDraw(lastDraw);
+    App.animateGenerate(generateBtn);
+    App.flashResult(resultDisplay);
+    App.trackToolUse('random_number_generator');
+  }
+
+  function writeClipboard(text) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return !!ok;
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      return navigator.clipboard.writeText(text).then(function() { return true; }, function() { return fallback(); });
+    }
+    return Promise.resolve(fallback());
+  }
+
+  function markCopied(btn) {
+    if (!btn) return;
+    var orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(function() {
+      btn.textContent = orig;
+      btn.classList.remove('copied');
+    }, 1500);
+  }
+
+  function copyText(text, target, btn) {
+    writeClipboard(text).then(function(ok) {
+      if (!ok) {
+        App.showToast('Failed to copy', 'error');
+        return;
+      }
+      App.showToast('Copied to clipboard!');
+      markCopied(btn);
+      App.trackEvent('copy_result_clicked', {
+        tool_name: 'random_number_generator',
+        copy_target: target
+      });
+    });
+  }
+
+  function currentValues() {
+    return lastDraw ? ordered(lastDraw) : null;
+  }
+
+  function downloadFile(filename, mime, text) {
+    var blob = new Blob([text], { type: mime });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function shareMessage(values, summary) {
+    var list = values.join(', ');
+    if (values.length > 50) {
+      list = values.slice(0, 8).join(', ') + ' … and ' + (values.length - 8) + ' more. ' + fmt(values.length) + ' numbers total. Use Copy or Download for the full list.';
+    }
+    return summary + '\n' + list + '\n' + window.location.href;
+  }
+
+  function loadHistory() {
+    try {
+      var raw = localStorage.getItem(HISTORY_KEY);
+      var parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function shrinkEntry(entry) {
+    var copy = {
+      id: entry.id,
+      timestamp: entry.timestamp,
+      summary: entry.summary,
+      original: (entry.original || []).slice(0, 8),
+      decimals: entry.decimals,
+      minText: entry.minText,
+      maxText: entry.maxText,
+      unique: entry.unique,
+      repeatMode: entry.repeatMode,
+      totalCount: entry.totalCount,
+      preview: true,
+      note: 'Preview. This saved entry does not hold the full list.'
+    };
+    return copy;
+  }
+
+  function persistHistory(items) {
+    var list = items.slice(0, 10);
+    function pack(rows) { return JSON.stringify(rows); }
+    if (list.length && pack(list).length > historyCap) list[0] = shrinkEntry(list[0]);
+    while (list.length > 1 && pack(list).length > historyCap) list.pop();
+    try {
+      localStorage.setItem(HISTORY_KEY, pack(list));
+    } catch (e) {
+      if (list.length) list[0] = shrinkEntry(list[0]);
+      while (list.length > 1) {
+        try {
+          localStorage.setItem(HISTORY_KEY, pack(list));
+          return;
+        } catch (e2) {
+          list.pop();
+        }
+      }
+      try { localStorage.setItem(HISTORY_KEY, pack(list)); } catch (e3) {}
+    }
+  }
+
+  function saveHistoryFromDraw(draw) {
+    historySeq += 1;
+    var entry = {
+      id: String(Date.now()) + '-' + historySeq,
+      timestamp: draw.timestamp,
+      summary: buildSummary(draw),
+      original: ordered(draw).slice(),
+      decimals: draw.decimals,
+      minText: draw.minText,
+      maxText: draw.maxText,
+      unique: draw.unique,
+      repeatMode: draw.repeatMode,
+      totalCount: draw.original.length,
+      preview: false
+    };
+    var items = loadHistory();
+    items.unshift(entry);
+    persistHistory(items);
+    renderHistory();
+  }
+
+  function renderHistory() {
+    var items = loadHistory();
+    if (!items.length) {
+      historyList.innerHTML = '<div class="history-empty">No history yet. Generate something!</div>';
+      return;
+    }
+    historyList.innerHTML = items.map(function(entry) {
+      var shown = entry.original.slice(0, 8).map(escapeHtml).join(', ');
+      var more = !entry.preview && entry.original.length > 8;
+      var badge = entry.preview ? '<span class="rng-preview-badge">Preview</span>' : '';
+      var note = entry.preview ? '<p class="rng-history-note">Preview. This saved entry does not hold the full list.</p>' : '';
+      var expand = more ? '<button type="button" class="btn btn-secondary btn-sm rng-history-expand">Show all (' + entry.original.length + ')</button>' : '';
+      var copyLabel = entry.preview ? 'Copy preview' : 'Copy';
+      var full = more ? '<div class="rng-history-full" hidden>' + entry.original.map(escapeHtml).join(', ') + '</div>' : '';
+      var time = '';
+      try { time = new Date(entry.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); } catch (e) { time = ''; }
+      return '<article class="rng-history-item" data-id="' + escapeHtml(entry.id) + '">' +
+        '<div class="rng-history-meta"><span>' + escapeHtml(time) + '</span><span>' + escapeHtml(entry.summary) + '</span>' + badge + '</div>' +
+        '<div class="rng-history-nums">' + shown + (entry.original.length > 8 ? '…' : '') + '</div>' +
+        note + full +
+        '<div class="rng-history-actions">' + expand +
+        '<button type="button" class="btn btn-secondary btn-sm rng-history-copy">' + copyLabel + '</button></div></article>';
+    }).join('');
+  }
+
+  function findHistory(id) {
+    var items = loadHistory();
+    for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
+    return null;
+  }
+
+  function applyNewRound() {
+    var grid = currentGrid();
+    if (!grid.ok) {
+      showValidation(validateAll());
+      setFormError('Fix the highlighted settings before starting a new round. The current round was kept.');
+      return;
+    }
+    round = null;
+    banner.hidden = true;
+    bannerText.textContent = '';
+    resetConfirming = false;
+    clearErrors();
+    setFormError('');
+    setPresetNote('New round ready. The previous round was cleared. Click Generate Numbers for the first draw.');
+    updateRoundPanel();
+    renderLast();
+  }
+
+  function keepRound() {
+    if (!round) return;
+    var p = round.params;
+    minInput.value = p.min;
+    maxInput.value = p.max;
+    typeSelect.value = p.numberType;
+    decimalsSelect.value = p.decimals;
+    repeatSelect.value = p.repeatMode;
+    syncDecimals();
+    syncRepeatHint();
+    clearErrors();
+    setFormError('');
+    setPresetNote('');
+    banner.hidden = true;
+    bannerText.textContent = '';
+    resetConfirming = false;
+    updateRoundPanel();
+    renderLast();
+  }
+
+  function clearProgress() {
+    if (!round || listProtectedChanges().length) return;
+    round.drawn = 0;
+    round.swaps = new Map();
+    resetConfirming = false;
+    updateRoundPanel();
+  }
+
+  function askReset() {
+    if (!round || round.drawn <= 0 || listProtectedChanges().length) return;
+    var poolLeft = round.width - round.drawn;
+    var capLeft = MAX_ROUND - round.drawn;
+    if (poolLeft <= 0 || capLeft <= 0) {
+      clearProgress();
+      return;
+    }
+    resetConfirming = true;
+    updateRoundPanel();
+  }
+
+  function cancelReset() {
+    resetConfirming = false;
+    updateRoundPanel();
+  }
+
+  function onProtectedEdit() {
+    syncDecimals();
+    syncRepeatHint();
+    setFormError('');
+    syncBanner();
+  }
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    generate();
   });
 
-  var origClick = generateBtn.onclick;
-  generateBtn.addEventListener('click', function() {
-    sessionCount++;
-    if (sessionCount > 1) {
-      sessionCounter.textContent = 'Results this session: ' + sessionCount;
+  minInput.addEventListener('input', onProtectedEdit);
+  maxInput.addEventListener('input', onProtectedEdit);
+  typeSelect.addEventListener('change', onProtectedEdit);
+  decimalsSelect.addEventListener('change', onProtectedEdit);
+  repeatSelect.addEventListener('change', onProtectedEdit);
+  countInput.addEventListener('input', function() {
+    if (round && banner.hidden) round.params.count = countInput.value;
+    setField('num-count', '');
+    countFixWrap.hidden = true;
+  });
+  sortSelect.addEventListener('change', function() {
+    if (round && banner.hidden) round.params.sort = sortSelect.value;
+    renderLast();
+  });
+
+  countFixBtn.addEventListener('click', function() {
+    var n = countFixBtn.getAttribute('data-count');
+    if (!n) return;
+    countInput.value = n;
+    clearErrors();
+    if (listProtectedChanges().length) {
+      syncBanner();
+      return;
+    }
+    if (round) round.params.count = n;
+    generate();
+  });
+
+  document.getElementById('round-apply').addEventListener('click', applyNewRound);
+  document.getElementById('round-keep').addEventListener('click', keepRound);
+  roundReset.addEventListener('click', askReset);
+  roundRestart.addEventListener('click', clearProgress);
+  document.getElementById('round-reset-yes').addEventListener('click', clearProgress);
+  document.getElementById('round-reset-no').addEventListener('click', cancelReset);
+
+  document.querySelectorAll('[data-quick-min]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      minInput.value = btn.getAttribute('data-quick-min');
+      maxInput.value = btn.getAttribute('data-quick-max');
+      setField('num-min', '');
+      setField('num-max', '');
+      syncBanner();
+      if (banner.hidden) setPresetNote('Minimum and maximum are set to ' + minInput.value + ' and ' + maxInput.value + '. Count, repeat mode, sort, number type, and decimal places were left as they are.');
+      else setPresetNote('');
+    });
+  });
+
+  document.querySelectorAll('[data-lottery]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var spec = LOTTERIES[btn.getAttribute('data-lottery')];
+      if (!spec) return;
+      minInput.value = spec.min;
+      maxInput.value = spec.max;
+      countInput.value = spec.count;
+      typeSelect.value = 'whole';
+      repeatSelect.value = 'batch';
+      sortSelect.value = 'asc';
+      syncDecimals();
+      syncRepeatHint();
+      clearErrors();
+      syncBanner();
+      if (banner.hidden) {
+        if (round) {
+          round.params.count = countInput.value;
+          round.params.sort = sortSelect.value;
+        }
+        setPresetNote('Lottery preset set whole numbers, the main-number range, count, no repeats in each draw, and ascending order. Main numbers only. This does not improve your odds. Click Generate Numbers for a draw.');
+        renderLast();
+      } else {
+        setPresetNote('');
+      }
+    });
+  });
+
+  document.getElementById('copy-result-btn').addEventListener('click', function() {
+    var values = currentValues();
+    if (!values) { App.showToast('Generate numbers first.'); return; }
+    copyText(values.join(', '), 'result-comma', this);
+  });
+  document.getElementById('copy-lines-btn').addEventListener('click', function() {
+    var values = currentValues();
+    if (!values) { App.showToast('Generate numbers first.'); return; }
+    copyText(values.join('\n'), 'result-lines', this);
+  });
+  document.getElementById('download-txt-btn').addEventListener('click', function() {
+    var values = currentValues();
+    if (!values) { App.showToast('Generate numbers first.'); return; }
+    downloadFile('random-numbers.txt', 'text/plain;charset=utf-8', values.join('\n') + '\n');
+  });
+  document.getElementById('download-csv-btn').addEventListener('click', function() {
+    var values = currentValues();
+    if (!values) { App.showToast('Generate numbers first.'); return; }
+    downloadFile('random-numbers.csv', 'text/csv;charset=utf-8', 'number\n' + values.join('\n') + '\n');
+  });
+  document.getElementById('share-btn').addEventListener('click', function() {
+    var values = currentValues();
+    if (!values) { App.showToast('Generate numbers first.'); return; }
+    var summary = buildSummary(lastDraw);
+    var message = shareMessage(values, summary);
+    var shareFn = navigator.share;
+    if (typeof shareFn !== 'function') {
+      writeClipboard(message).then(function(ok) {
+        App.showToast(ok ? 'Copied the summary, result, and page link.' : 'Could not copy the result and page link.', ok ? 'success' : 'error');
+      });
+      return;
+    }
+    Promise.resolve(shareFn.call(navigator, {
+      title: 'Random Number Generator',
+      text: message,
+      url: window.location.href
+    })).then(function() {
+      App.showToast('Shared.');
+    }, function(err) {
+      if (err && err.name === 'AbortError') return;
+      writeClipboard(message).then(function(ok) {
+        App.showToast(ok ? 'Share failed. Copied the summary, result, and page link.' : 'Share failed.', ok ? 'success' : 'error');
+      });
+    });
+  });
+
+  document.getElementById('rng-clear-history').addEventListener('click', function(e) {
+    e.preventDefault();
+    e.stopPropagation();
+    try { localStorage.removeItem(HISTORY_KEY); } catch (err) {}
+    renderHistory();
+  });
+
+  historyList.addEventListener('click', function(e) {
+    var btn = e.target.closest('button');
+    if (!btn) return;
+    var item = btn.closest('[data-id]');
+    if (!item) return;
+    var entry = findHistory(item.getAttribute('data-id'));
+    if (!entry) return;
+    if (btn.classList.contains('rng-history-expand')) {
+      var full = item.querySelector('.rng-history-full');
+      if (!full) return;
+      var open = full.hasAttribute('hidden');
+      if (open) full.removeAttribute('hidden');
+      else full.setAttribute('hidden', '');
+      btn.textContent = open ? 'Show less' : 'Show all (' + entry.original.length + ')';
+      return;
+    }
+    if (btn.classList.contains('rng-history-copy')) {
+      copyText(entry.original.join(', '), entry.preview ? 'history-preview' : 'history-result', btn);
     }
   });
 
-  document.getElementById('share-btn').addEventListener('click', function() {
-    App.shareResult('Random numbers: ' + document.getElementById('result-copy-text').textContent, 'Random Numbers');
+  document.querySelectorAll('[data-faq-managed="page"] .faq-question').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('[data-faq-managed="page"] .faq-question').forEach(function(other) {
+        other.setAttribute('aria-expanded', 'false');
+        other.classList.remove('active');
+        var panel = document.getElementById(other.getAttribute('aria-controls'));
+        if (panel) panel.style.maxHeight = null;
+      });
+      if (!expanded) {
+        btn.setAttribute('aria-expanded', 'true');
+        btn.classList.add('active');
+        var openPanel = document.getElementById(btn.getAttribute('aria-controls'));
+        if (openPanel) openPanel.style.maxHeight = openPanel.scrollHeight + 'px';
+      }
+    });
   });
+
+  renderHistory();
+  syncDecimals();
+  syncRepeatHint();
+  updateRoundPanel();
+
+  window.__rng = {
+    parseBound: parseBound,
+    scaleTo: scaleTo,
+    buildGrid: buildGrid,
+    formatScaled: formatScaled,
+    drawOffsets: drawOffsets,
+    takeSamples: takeSamples,
+    MAX_GRID: MAX_GRID,
+    MAX_ROUND: MAX_ROUND,
+    MAX_COUNT: MAX_COUNT,
+    historyKey: HISTORY_KEY,
+    getSessionCount: function() { return sessionCount; },
+    getRound: function() {
+      if (!round) return null;
+      return {
+        drawn: round.drawn,
+        width: round.width,
+        minScaled: round.minScaled,
+        decimals: round.decimals,
+        swaps: round.swaps.size,
+        min: round.params.min,
+        max: round.params.max,
+        repeatMode: round.params.repeatMode,
+        count: round.params.count,
+        sort: round.params.sort
+      };
+    },
+    getLastDraw: function() {
+      if (!lastDraw) return null;
+      return {
+        original: lastDraw.original.slice(),
+        scaled: lastDraw.scaled.slice(),
+        preview: !!lastDraw.preview,
+        count: lastDraw.count
+      };
+    },
+    setHistoryCap: function(n) { historyCap = n; }
+  };
 })();
 </script>
 </body>

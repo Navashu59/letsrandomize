@@ -1,0 +1,213 @@
+{
+  "title": "Random Number Generator — Custom Range, No Repeats & Decimals",
+  "description": "Free online random number generator. Pick up to 1,000 whole numbers or decimals, avoid repeats within or across draws, sort, copy, and export your results.",
+  "canonical": "https://letsrandomize.org/tools/random-number-generator/",
+  "h1": [
+    "Random Number Generator"
+  ],
+  "h2": [
+    "How to Use This Random Number Generator",
+    "How to Generate Random Numbers Without Repeats",
+    "Common Random Number Ranges and Presets",
+    "Are Online Random Number Generators Truly Random?",
+    "Number Limits, Precision, and Privacy",
+    "Frequently Asked Questions",
+    "Related Random Tools and Guides"
+  ],
+  "h3": [
+    "Set the Range and Number Type",
+    "Choose Count and Repeat Mode",
+    "Sort, Copy, or Download the Result",
+    "No Repeats in One Draw",
+    "No Repeats Across Draws in One Round",
+    "Common Ranges and Task Examples",
+    "Lottery Main Numbers",
+    "Pseudorandom, Browser Crypto, and Physical Sources",
+    "Limits for One Draw and One Round",
+    "What This Page Stores",
+    "How do I pick one number from 1 to 100?",
+    "How do I draw unique raffle tickets?",
+    "How do I generate numbers with a fixed decimal precision?",
+    "Which repeat mode should I use?",
+    "How many numbers can I generate at once?",
+    "What if I ask for more unique numbers than are available?",
+    "How do I copy, download, or share the current result?",
+    "Do lottery presets fill in a complete ticket?"
+  ],
+  "jsonLd": [
+    [
+      {
+        "@context": "https://schema.org",
+        "@type": [
+          "SoftwareApplication",
+          "WebApplication"
+        ],
+        "name": "Random Number Generator",
+        "url": "https://letsrandomize.org/tools/random-number-generator/",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Free browser random number generator for up to 1,000 whole numbers or decimals in a custom range. Avoid repeats in one draw or across a round, sort without drawing again, and copy or download the full list.",
+        "featureList": [
+          "Whole numbers or 1 to 6 decimal places",
+          "1 to 1,000 numbers per draw",
+          "Allow repeats, unique numbers in one draw, or unique numbers across a round",
+          "Sort the current result without drawing again",
+          "Copy, copy lines, TXT, and CSV for the complete result",
+          "Continuous round capped at 50,000 draws and cleared on reload"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Sam Parker",
+          "url": "https://letsrandomize.org/about/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LetsRandomize",
+          "url": "https://letsrandomize.org/"
+        },
+        "datePublished": "2026-02-14",
+        "dateModified": "2026-12-17"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://letsrandomize.org/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tools",
+            "item": "https://letsrandomize.org/tools/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Random Number Generator",
+            "item": "https://letsrandomize.org/tools/random-number-generator/"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to Use This Random Number Generator",
+        "description": "Set a range and number type, choose a count and repeat mode, then generate, sort, copy, or download the numbers.",
+        "totalTime": "PT1M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "Online random number generator"
+          }
+        ],
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Set the Range and Number Type",
+            "text": "Enter the minimum and maximum, including negatives if you need them. Leave Number type on Whole numbers, or choose Decimals and set 1 to 6 decimal places."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Choose Count and Repeat Mode",
+            "text": "Enter a count from 1 to 1,000. Allow repeats, keep one result free of repeats, or keep a round free of repeats across draws."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Sort, Copy, or Download the Result",
+            "text": "Generate the numbers, then change sort order without drawing again. Copy the full list, copy one number per line, or download TXT or CSV."
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "How do I pick one number from 1 to 100?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Set Minimum to 1, Maximum to 100, Number type to Whole numbers, Count to 1, and Repeat mode to Allow repeats. Then press Generate Numbers. Both 1 and 100 can be drawn."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I draw unique raffle tickets?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Enter the ticket range, set Count to the number of winners, and choose No repeats in each draw. For five winners from tickets 1 to 500, use Minimum 1, Maximum 500, Whole numbers, and Count 5. A later draw can use those ticket numbers again."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I generate numbers with a fixed decimal precision?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Choose Decimals and set 1 to 6 decimal places. For values from 0.00 to 1.00 at 2 places, enter those bounds with two digits after the decimal point. The selected precision is the grid the draw uses."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Which repeat mode should I use?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Use Allow repeats when the same value may appear again, including a single pick or separate rolls. Use No repeats in each draw for one unique list, such as a raffle. Use No repeats across draws when later clicks should skip numbers already drawn in the same round, such as a multi-click giveaway."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many numbers can I generate at once?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Enter a whole number from 1 to 1,000. Any other count is rejected, and the number you typed stays in the box."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if I ask for more unique numbers than are available?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The Count you typed stays in the box, and nothing new is drawn. Use maximum sets a single unique batch to the size of the range. Draw remaining sets a continuous round to the numbers still left."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I copy, download, or share the current result?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Copy gives a comma-separated list. Copy lines puts one number on each line. TXT and CSV download the complete current result. Share includes the full list for 50 numbers or fewer. A longer result is shared as a short summary, and Copy or Download still provides the full list."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Do lottery presets fill in a complete ticket?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The presets set main numbers only. They do not add a bonus ball, and a random line does not improve your odds. The Lottery Main Numbers section lists the official ranges."
+            }
+          }
+        ]
+      }
+    ]
+  ],
+  "keyInternalLinks": [
+    "/guides/how-random-number-generators-work/",
+    "/tools/coin-flip-simulator/",
+    "/tools/dice-roller/",
+    "/tools/list-randomizer/",
+    "/tools/random-date-generator/",
+    "/tools/random-team-generator/",
+    "/tools/spin-the-wheel/"
+  ]
+}

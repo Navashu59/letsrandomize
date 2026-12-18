@@ -13,6 +13,8 @@ const ROOT = path.join(__dirname, '..');
 // hide a copy change.
 // Yes or No Generator is frozen the same way against
 // scripts/baselines/yes-or-no-generator-seo.json.
+// Random Number Generator is frozen the same way against
+// scripts/baselines/random-number-generator-seo.json.
 const PAGES = [
   'public/tools/random-team-generator/index.html',
   'public/tools/spin-the-wheel/index.html'
@@ -21,6 +23,8 @@ const LIST_PAGE = 'public/tools/list-randomizer/index.html';
 const LIST_BASELINE = path.join(ROOT, 'scripts/baselines/list-randomizer-seo.json');
 const YES_PAGE = 'public/tools/yes-or-no-generator/index.html';
 const YES_BASELINE = path.join(ROOT, 'scripts/baselines/yes-or-no-generator-seo.json');
+const RNG_PAGE = 'public/tools/random-number-generator/index.html';
+const RNG_BASELINE = path.join(ROOT, 'scripts/baselines/random-number-generator-seo.json');
 
 const APPROVED_WHEEL_SAVE_FAQ =
   "Yes. Click Save list above the entries to keep this wheel's options in this browser on this device, and reopen them later from My lists. Saved lists stay in your browser only — they are not uploaded and do not sync to other devices. To keep a copy, open Manage lists & backup and download a .json backup. Clearing your browser's site data deletes saved lists unless you exported them first.";
@@ -78,6 +82,14 @@ if (process.argv.includes('--write-yes-or-no-baseline')) {
   fs.mkdirSync(path.dirname(YES_BASELINE), { recursive: true });
   fs.writeFileSync(YES_BASELINE, JSON.stringify(extractListSeo(html), null, 2) + '\n');
   console.log('Wrote ' + path.relative(ROOT, YES_BASELINE));
+  process.exit(0);
+}
+
+if (process.argv.includes('--write-random-number-baseline')) {
+  const html = fs.readFileSync(path.join(ROOT, RNG_PAGE), 'utf8');
+  fs.mkdirSync(path.dirname(RNG_BASELINE), { recursive: true });
+  fs.writeFileSync(RNG_BASELINE, JSON.stringify(extractListSeo(html), null, 2) + '\n');
+  console.log('Wrote ' + path.relative(ROOT, RNG_BASELINE));
   process.exit(0);
 }
 
@@ -242,33 +254,37 @@ report.push({
   ok: true
 });
 
-const yesHtml = fs.readFileSync(path.join(ROOT, YES_PAGE), 'utf8');
-const yesCurrent = extractListSeo(yesHtml);
-assert.ok(fs.existsSync(YES_BASELINE), 'missing yes-or-no SEO baseline ' + YES_BASELINE);
-const yesBaseline = JSON.parse(fs.readFileSync(YES_BASELINE, 'utf8'));
-assert.equal(yesCurrent.title, yesBaseline.title, YES_PAGE + ' title drifted from the approved baseline');
-assert.equal(yesCurrent.description, yesBaseline.description, YES_PAGE + ' description drifted from the approved baseline');
-assert.equal(yesCurrent.canonical, yesBaseline.canonical, YES_PAGE + ' canonical drifted from the approved baseline');
-assert.equal(JSON.stringify(yesCurrent.h1), JSON.stringify(yesBaseline.h1), YES_PAGE + ' H1 drifted from the approved baseline');
-assert.equal(JSON.stringify(yesCurrent.h2), JSON.stringify(yesBaseline.h2), YES_PAGE + ' H2 drifted from the approved baseline');
-assert.equal(JSON.stringify(yesCurrent.h3), JSON.stringify(yesBaseline.h3), YES_PAGE + ' H3 drifted from the approved baseline');
-assert.equal(JSON.stringify(yesCurrent.jsonLd), JSON.stringify(yesBaseline.jsonLd), YES_PAGE + ' JSON-LD drifted from the approved baseline');
-assert.deepEqual(yesCurrent.keyInternalLinks, yesBaseline.keyInternalLinks, YES_PAGE + ' key internal links drifted from the approved baseline');
-report.push({
-  file: YES_PAGE,
-  comparedAgainst: 'scripts/baselines/yes-or-no-generator-seo.json',
-  checks: {
-    title: true,
-    description: true,
-    canonical: true,
-    h1: true,
-    h2: true,
-    h3: true,
-    jsonLd: true,
-    keyInternalLinks: true
-  },
-  ok: true
-});
+function assertFrozen(page, html, baselinePath, label) {
+  const current = extractListSeo(html);
+  assert.ok(fs.existsSync(baselinePath), 'missing ' + label + ' SEO baseline ' + baselinePath);
+  const baseline = JSON.parse(fs.readFileSync(baselinePath, 'utf8'));
+  assert.equal(current.title, baseline.title, page + ' title drifted from the approved baseline');
+  assert.equal(current.description, baseline.description, page + ' description drifted from the approved baseline');
+  assert.equal(current.canonical, baseline.canonical, page + ' canonical drifted from the approved baseline');
+  assert.equal(JSON.stringify(current.h1), JSON.stringify(baseline.h1), page + ' H1 drifted from the approved baseline');
+  assert.equal(JSON.stringify(current.h2), JSON.stringify(baseline.h2), page + ' H2 drifted from the approved baseline');
+  assert.equal(JSON.stringify(current.h3), JSON.stringify(baseline.h3), page + ' H3 drifted from the approved baseline');
+  assert.equal(JSON.stringify(current.jsonLd), JSON.stringify(baseline.jsonLd), page + ' JSON-LD drifted from the approved baseline');
+  assert.deepEqual(current.keyInternalLinks, baseline.keyInternalLinks, page + ' key internal links drifted from the approved baseline');
+  report.push({
+    file: page,
+    comparedAgainst: path.relative(ROOT, baselinePath),
+    checks: {
+      title: true,
+      description: true,
+      canonical: true,
+      h1: true,
+      h2: true,
+      h3: true,
+      jsonLd: true,
+      keyInternalLinks: true
+    },
+    ok: true
+  });
+}
+
+assertFrozen(YES_PAGE, fs.readFileSync(path.join(ROOT, YES_PAGE), 'utf8'), YES_BASELINE, 'yes-or-no');
+assertFrozen(RNG_PAGE, fs.readFileSync(path.join(ROOT, RNG_PAGE), 'utf8'), RNG_BASELINE, 'random-number-generator');
 
 const outDir = path.join(ROOT, 'docs');
 fs.mkdirSync(outDir, { recursive: true });
@@ -283,5 +299,5 @@ fs.writeFileSync(
 
 console.log(
   'SEO diff vs ' + baseRef +
-    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta. list-randomizer matches scripts/baselines/list-randomizer-seo.json. yes-or-no-generator matches scripts/baselines/yes-or-no-generator-seo.json.'
+    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta. list-randomizer matches scripts/baselines/list-randomizer-seo.json. yes-or-no-generator matches scripts/baselines/yes-or-no-generator-seo.json. random-number-generator matches scripts/baselines/random-number-generator-seo.json.'
 );
