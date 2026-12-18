@@ -42,11 +42,19 @@ try {
       document.getElementById('num-min').value = String(min);
       document.getElementById('num-max').value = String(max);
       document.getElementById('num-count').value = String(count);
-      document.getElementById('num-unique').checked = unique;
+      document.getElementById('num-type').value = 'whole';
+      document.getElementById('num-repeat').value = unique ? 'batch' : 'allow';
       document.getElementById('generate-btn').click();
+      var copy = document.getElementById('result-copy-text').textContent;
       return {
-        values: document.getElementById('result-copy-text').textContent.split(', ').map(Number),
-        toast: document.querySelector('.toast-container .toast:last-child')?.textContent || ''
+        values: copy ? copy.split(', ').map(Number) : [],
+        toast: document.querySelector('.toast-container .toast:last-child')?.textContent || '',
+        error: [
+          document.getElementById('num-min-error').textContent,
+          document.getElementById('num-max-error').textContent,
+          document.getElementById('num-count-error').textContent,
+          document.getElementById('form-error').textContent
+        ].join(' ')
       };
     }, { min, max, count, unique });
   }
@@ -58,8 +66,8 @@ try {
     assert(result.values.every(value => value >= min && value <= max));
     assert(Date.now() - start < 2000, 'sampling took too long');
   }
-  assert.match((await draw(0, 4294967296, 4)).toast, /range/i);
-  assert.match((await draw('1.5', 10, 2)).toast, /whole-number/i);
+  assert.match((await draw(0, 4294967296, 4)).error, /range/i);
+  assert.match((await draw('1.5', 10, 2)).error, /whole number/i);
   const frequencies = [0, 0, 0];
   for (let i = 0; i < 600; i++) frequencies[(await draw(0, 2, 1)).values[0]]++;
   assert(frequencies.every(n => n > 140 && n < 260), JSON.stringify(frequencies));

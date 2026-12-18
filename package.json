@@ -15,6 +15,7 @@
     "test:wheel-skip": "node scripts/wheel-skip-and-lists-e2e.mjs",
     "test:list-randomizer": "node scripts/list-randomizer-qa.mjs",
     "test:yes-or-no": "node scripts/yes-or-no-e2e.mjs",
+    "test:random-number": "node scripts/random-number-generator-e2e.mjs",
     "build:my-lists": "node scripts/build-my-lists.js",
     "check:my-lists-build": "node scripts/check-my-lists-build.js",
     "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine && npm run test:memory-challenge && npm run test:my-lists && npm run test:my-lists-seo && npm run check:my-lists-build"
