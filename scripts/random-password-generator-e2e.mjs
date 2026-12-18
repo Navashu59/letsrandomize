@@ -103,6 +103,7 @@ page.on('request', (request) => {
   outgoing.push({
     url: request.url(),
     method: request.method(),
+    headers: request.headers(),
     postData: request.postData() || ''
   });
 });
@@ -384,25 +385,105 @@ try {
     assert.equal(namedEvents(await gaEvents(page), 'tool_used').length, 0);
   });
 
-  await check('privacy: passwords and custom symbols never stored or transmitted', async () => {
-    const marker = 'UNIQUE_SYMBOL_MARKER_<>&';
-    await page.locator('#pwd-custom-symbols').fill('!@#$%^&*()_+-=[]{}|;:,.<>?');
+  await check('privacy: real custom symbols and passwords never stored or transmitted', async () => {
+    const symbols = '!~^%|';
+    await page.locator('#pwd-symbols').check();
+    await page.locator('#pwd-custom-symbols').fill(symbols);
+    assert.equal(await page.inputValue('#pwd-custom-symbols'), symbols);
+    await page.evaluate(() => { if (window.dataLayer) window.dataLayer.length = 0; });
     await page.locator('#generate-btn').click();
+    await page.waitForFunction((mark) => {
+      const list = window.PasswordPage.getPasswords();
+      return list.length === 1 && [...list[0]].every((ch) => ('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789' + mark).includes(ch));
+    }, symbols);
     const secret = (await passwordsOnPage(page))[0];
+    await page.locator('.pwd-copy-btn').click();
+    await page.waitForFunction(() => document.getElementById('pwd-status').textContent === 'Copied password to clipboard.');
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), secret);
     const store = await page.evaluate(async () => {
       const local = JSON.stringify(localStorage);
       const session = JSON.stringify(sessionStorage);
       const cookies = document.cookie;
       const href = location.href;
-      const idb = indexedDB.databases ? await indexedDB.databases() : [];
+      const idb = [];
+      const dbs = indexedDB.databases ? await indexedDB.databases() : [];
+      for (const info of dbs) {
+        if (!info || !info.name) continue;
+        const db = await new Promise((resolve, reject) => {
+          const req = indexedDB.open(info.name);
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+        for (const storeName of db.objectStoreNames) {
+          const values = await new Promise((resolve) => {
+            const tx = db.transaction(storeName, 'readonly');
+            const req = tx.objectStore(storeName).getAll();
+            req.onsuccess = () => resolve(req.result);
+            req.onerror = () => resolve([]);
+          });
+          idb.push({ name: info.name, store: storeName, values });
+        }
+        db.close();
+      }
       return { local, session, cookies, href, idb: JSON.stringify(idb) };
     });
-    const blob = JSON.stringify(outgoing) + JSON.stringify(store) + JSON.stringify(await gaEvents(page));
-    assert.equal(payloadHasSecret(blob, [secret, marker]), false);
+    const events = await gaEvents(page);
+    const blob = JSON.stringify(outgoing) + JSON.stringify(store) + JSON.stringify(events);
+    assert.equal(payloadHasSecret(blob, [secret, symbols]), false);
     assert.equal(store.href.includes(secret), false);
+    assert.equal(store.href.includes(symbols), false);
+    assert.equal(store.local.includes(symbols), false);
+    assert.equal(store.session.includes(symbols), false);
+    assert.equal(store.cookies.includes(symbols), false);
     const html = fs.readFileSync(path.join(PUBLIC, 'tools/random-password-generator/index.html'), 'utf8');
     assert.equal(html.includes('random-engine.js'), false);
     assert.equal(/Math\.random\s*\(/.test(html), false);
+    assert.equal(html.includes(symbols), false);
+  });
+
+  await check('ligatures disabled and hero byline contrast', async () => {
+    const style = await page.evaluate(() => {
+      function rgb(node) {
+        return getComputedStyle(node).color;
+      }
+      return {
+        liga: getComputedStyle(document.querySelector('.pwd-value')).fontVariantLigatures,
+        inputLiga: getComputedStyle(document.querySelector('#pwd-custom-symbols')).fontVariantLigatures,
+        features: getComputedStyle(document.querySelector('.pwd-value')).fontFeatureSettings,
+        inputFeatures: getComputedStyle(document.querySelector('#pwd-custom-symbols')).fontFeatureSettings,
+        byline: rgb(document.querySelector('.tool-hero .eeat-byline')),
+        author: rgb(document.querySelector('.tool-hero .eeat-byline .author')),
+        sep: rgb(document.querySelector('.tool-hero .eeat-byline .sep')),
+        time: rgb(document.querySelector('.tool-hero .eeat-byline time'))
+      };
+    });
+    assert.equal(style.liga, 'none');
+    assert.equal(style.inputLiga, 'none');
+    assert.match(style.features, /liga/i);
+    assert.match(style.inputFeatures, /liga/i);
+    function parseRgb(value) {
+      const m = value.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      assert.ok(m, value);
+      return [Number(m[1]), Number(m[2]), Number(m[3])];
+    }
+    function lum(rgb) {
+      const lin = rgb.map((c) => {
+        const s = c / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      });
+      return 0.2126 * lin[0] + 0.7152 * lin[1] + 0.0722 * lin[2];
+    }
+    function contrast(fg, bg) {
+      const lighter = Math.max(lum(fg), lum(bg));
+      const darker = Math.min(lum(fg), lum(bg));
+      return (lighter + 0.05) / (darker + 0.05);
+    }
+    const stops = [[17, 24, 39], [30, 58, 95], [6, 78, 59]];
+    for (const color of [style.byline, style.author, style.sep, style.time]) {
+      const rgb = parseRgb(color);
+      assert.ok(rgb.every((channel) => channel >= 226), color);
+      for (const stop of stops) assert.ok(contrast(rgb, stop) >= 7, color + ' vs ' + stop);
+    }
   });
 
   await check('Web Crypto missing shows error and no Math.random fallback', async () => {
