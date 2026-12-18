@@ -141,17 +141,21 @@ const App = (function() {
   }
 
   // --- Copy to Clipboard ---
-  function copyToClipboard(text, btn) {
-    if (!text) return;
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(text).then(function() {
-        onCopySuccess(btn);
-      }).catch(function() {
-        fallbackCopy(text, btn);
-      });
-    } else {
-      fallbackCopy(text, btn);
+  function copyToClipboard(text, btn, onDone) {
+    function finish(ok) {
+      if (typeof onDone === 'function') onDone(!!ok);
+      return !!ok;
     }
+    if (!text) return Promise.resolve(finish(false));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function() {
+        onCopySuccess(btn);
+        return finish(true);
+      }).catch(function() {
+        return finish(fallbackCopy(text, btn));
+      });
+    }
+    return Promise.resolve(finish(fallbackCopy(text, btn)));
   }
 
   function fallbackCopy(text, btn) {
@@ -161,13 +165,19 @@ const App = (function() {
     ta.style.left = '-9999px';
     document.body.appendChild(ta);
     ta.select();
+    var copied = false;
     try {
-      document.execCommand('copy');
-      onCopySuccess(btn);
+      copied = document.execCommand('copy') === true;
     } catch (e) {
-      showToast('Failed to copy', 'error');
+      copied = false;
     }
     document.body.removeChild(ta);
+    if (copied) {
+      onCopySuccess(btn);
+      return true;
+    }
+    showToast('Failed to copy', 'error');
+    return false;
   }
 
   function onCopySuccess(btn) {
@@ -370,10 +380,12 @@ const App = (function() {
         var target = e.target.getAttribute('data-copy-target');
         var el = document.getElementById(target);
         if (el) {
-          copyToClipboard(el.textContent.trim(), e.target);
-          trackEvent('copy_result_clicked', {
-            tool_name: getToolName(),
-            copy_target: target || 'unknown'
+          copyToClipboard(el.textContent.trim(), e.target, function(ok) {
+            if (!ok) return;
+            trackEvent('copy_result_clicked', {
+              tool_name: getToolName(),
+              copy_target: target || 'unknown'
+            });
           });
         }
       }

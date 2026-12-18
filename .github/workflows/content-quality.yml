@@ -35,3 +35,4 @@ jobs:
       - run: npm run test:random-number
       - run: npm run test:random-password-math
       - run: npm run test:random-password
+      - run: npm run test:random-team

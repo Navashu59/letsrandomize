@@ -9,11 +9,11 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free Random Team Generator: Split Names into Even Teams</title>
-<meta name="description" content="Paste names and make random teams by team count or people per team. Get even group sizes, add team names or captains, and copy the results.">
+<meta name="description" content="Paste names by line, comma, or tab and split them into random teams, groups, or pairs. Choose 2 to 50 teams or a group size. Sizes differ by at most one person.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://letsrandomize.org/tools/random-team-generator/">
 <meta property="og:title" content="Free Random Team Generator: Split Names into Even Teams">
-<meta property="og:description" content="Paste names and split them into random teams with even group sizes. Choose team count or people per team, then copy the results.">
+<meta property="og:description" content="Paste names by line, comma, or tab and split them into random teams, groups, or pairs. Choose 2 to 50 teams or a group size. Sizes differ by at most one person.">
 <meta property="og:type" content="website">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -22,14 +22,115 @@
 <meta property="og:url" content="https://letsrandomize.org/tools/random-team-generator/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Free Random Team Generator: Split Names into Even Teams">
-<meta name="twitter:description" content="Paste names and split them into random teams with even group sizes. Choose team count or people per team, then copy the results.">
+<meta name="twitter:description" content="Paste names by line, comma, or tab and split them into random teams, groups, or pairs. Choose 2 to 50 teams or a group size. Sizes differ by at most one person.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
 <link rel="stylesheet" href="/assets/css/lr-lists.css?v=20261210">
 <script type="application/ld+json">
-[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Team Generator","url":"https://letsrandomize.org/tools/random-team-generator/","description":"Split a list of names into random teams or groups by team count or target group size, with optional team names and captains.","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-14","dateModified":"2026-12-09"},{"@context":"https://schema.org","@type":"HowTo","name":"How to Split Names into Random Teams","description":"Paste names, choose a team count or target group size, then generate and copy random teams.","step":[{"@type":"HowToStep","name":"Enter and Check Names","text":"Paste one person per line, remove absent people and accidental duplicates, and distinguish people who share a name."},{"@type":"HowToStep","name":"Choose Team Count or People per Team","text":"Choose a fixed number of teams or a target number of people per team."},{"@type":"HowToStep","name":"Generate and Copy Teams","text":"Click Generate Teams, then copy the formatted result or CSV text."}],"totalTime":"PT1M","tool":[{"@type":"HowToTool","name":"Online random team generator"}]},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Random Team Generator","item":"https://letsrandomize.org/tools/random-team-generator/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"Can I choose exactly seven, nine, or eleven teams?","acceptedAnswer":{"@type":"Answer","text":"The Number of Teams menu offers 2, 3, 4, 5, 6, 8, 10, and 12 teams. The People per Team option calculates a team count from your list and target size, which may result in seven, nine, or eleven groups, but it does not let you request those exact counts directly."}},{"@type":"Question","name":"What if I choose more teams than there are names?","acceptedAnswer":{"@type":"Answer","text":"The generator reduces the team count to the number of names, so it does not create empty teams. Enter at least two names to generate a result."}},{"@type":"Question","name":"Can I keep two people together or apart?","acceptedAnswer":{"@type":"Answer","text":"No. This generator shuffles every line and does not provide keep-together or keep-apart rules. If you need those constraints, arrange the final teams manually."}},{"@type":"Question","name":"Will Regenerate avoid the same teammates?","acceptedAnswer":{"@type":"Answer","text":"No. Regenerate Teams shuffles the full list again. People who were teammates before may be placed together again."}},{"@type":"Question","name":"What if two people have the same name?","acceptedAnswer":{"@type":"Answer","text":"Each nonblank line is treated as one entry. Add a last initial or another label to distinguish people who share the same name, and remove accidental duplicate lines before generating."}},{"@type":"Question","name":"Does Share Page Link send my team assignments?","acceptedAnswer":{"@type":"Answer","text":"No. On supported devices it shares a general message and this page's URL; otherwise it copies the link. Use Copy All Teams or Copy CSV Text to send the actual names and assignments."}}]}]
+[
+  {
+    "@context": "https://schema.org",
+    "@type": ["SoftwareApplication", "WebApplication"],
+    "name": "Random Team Generator",
+    "url": "https://letsrandomize.org/tools/random-team-generator/",
+    "description": "Paste names by line, comma, or tab and split them into random teams, groups, or pairs. Choose 2 to 50 teams or a group size. Sizes differ by at most one person.",
+    "applicationCategory": "UtilityApplication",
+    "operatingSystem": "Any",
+    "browserRequirements": "Requires JavaScript",
+    "isAccessibleForFree": true,
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+    "featureList": [
+      "Split 2 to 500 names into random teams, groups, or pairs",
+      "Choose any whole team count from 2 to 50, or 2 to 20 people per team",
+      "Accept names separated by line breaks, commas, or tabs",
+      "Optional team names and random captain labels",
+      "Copy a readable roster or CSV text"
+    ],
+    "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},
+    "publisher": {"@type": "Organization", "name": "LetsRandomize", "url": "https://letsrandomize.org/"},
+    "datePublished": "2026-02-14",
+    "dateModified": "2026-12-18"
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    "name": "How to Split Names into Random Teams",
+    "description": "Paste names, choose a team count or target group size, then generate and copy random teams.",
+    "step": [
+      {"@type": "HowToStep", "name": "Enter names on lines, commas, or tabs", "text": "Paste names separated by line breaks, commas, or tabs. Blank entries are dropped. Add a last initial when two people share a name."},
+      {"@type": "HowToStep", "name": "Choose team count or people per team", "text": "Choose Number of Teams for any whole number from 2 to 50, or People per Team from 2 to 20. People per Team calculates how many groups to make."},
+      {"@type": "HowToStep", "name": "Generate, copy, or regenerate", "text": "Click Generate Teams to shuffle the names and deal them in turn. Copy All Teams copies a readable roster. Copy CSV Text copies spreadsheet rows. Changing names or settings clears the previous result."}
+    ],
+    "totalTime": "PT1M",
+    "tool": [{"@type": "HowToTool", "name": "Online random team generator"}]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {"@type": "ListItem", "position": 1, "name": "Home", "item": "https://letsrandomize.org/"},
+      {"@type": "ListItem", "position": 2, "name": "Tools", "item": "https://letsrandomize.org/tools/"},
+      {"@type": "ListItem", "position": 3, "name": "Random Team Generator", "item": "https://letsrandomize.org/tools/random-team-generator/"}
+    ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Can I choose exactly seven, nine, or eleven teams?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Number of Teams accepts any whole number from 2 to 50, including 7, 9, and 11. If you ask for more teams than names, the generator uses one team per name and does not create empty teams."}},
+      {"@type": "Question", "name": "Can I paste comma-separated or tab-separated names?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Names can be separated by line breaks, commas, or tabs. Blank entries are dropped, and spaces around each name are removed. A comma starts a new name, so write Jordan Smith as one entry if the comma is part of the person's name."}},
+      {"@type": "Question", "name": "How do I split a list of names into two teams?", "acceptedAnswer": {"@type": "Answer", "text": "Paste the names, leave Split Method on Choose number of teams, set Number of Teams to 2, and click Generate Teams. Ten names become two teams of five. The assignment is random, and the two sides differ by at most one person."}},
+      {"@type": "Question", "name": "What if I choose more teams than there are names?", "acceptedAnswer": {"@type": "Answer", "text": "The generator lowers the team count to the number of names, shows a notice, and does not create empty teams. Enter at least two names to generate a result."}},
+      {"@type": "Question", "name": "How are odd-sized pairs handled?", "acceptedAnswer": {"@type": "Answer", "text": "Choose People per Team and enter 2. With 21 names the tool makes 11 groups: ten pairs and one person alone. If you would rather have one group of three and nine pairs, set Number of Teams to 10 instead."}},
+      {"@type": "Question", "name": "Can I keep two people together or apart?", "acceptedAnswer": {"@type": "Answer", "text": "No. This generator shuffles every parsed name and does not provide keep-together or keep-apart rules. If you need those constraints, arrange the final teams manually."}},
+      {"@type": "Question", "name": "Will Regenerate avoid the same teammates?", "acceptedAnswer": {"@type": "Answer", "text": "No. Regenerate Teams shuffles the full list again. People who were teammates before may be placed together again."}},
+      {"@type": "Question", "name": "What if two people have the same name?", "acceptedAnswer": {"@type": "Answer", "text": "Each parsed name is one entry. Duplicate names stay in the list and a notice appears. Add a last initial or another label if two different people share a name, and remove accidental repeats before generating."}},
+      {"@type": "Question", "name": "Where are names and recent results stored?", "acceptedAnswer": {"@type": "Answer", "text": "Names are split in your browser. Recent Results keeps the last 10 team summaries, including names, in this browser's local storage until you click Clear. Save List stores a roster on this device only when you choose to save it. This tool does not upload the names. Loading the page still makes normal requests for HTML, scripts, styles, and analytics."}},
+      {"@type": "Question", "name": "Does Share Page Link send my team assignments?", "acceptedAnswer": {"@type": "Answer", "text": "No. On supported devices it shares a general message and this page's URL; otherwise it copies the link. Use Copy All Teams or Copy CSV Text to send the actual names and assignments."}}
+    ]
+  }
+]
 </script>
-<style>.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}.eeat-byline .author{font-weight:500;color:#444}.eeat-byline .sep{color:#ccc}.data-table{max-width:100%;table-layout:fixed}.data-table th,.data-table td{box-sizing:border-box;overflow-wrap:anywhere}.helper-note{font-size:0.85rem;color:#6b7280;margin-top:0.35rem}.team-extra-options{display:grid;gap:0.75rem;margin:0.75rem 0 0}.team-extra-options textarea{min-height:72px}.is-hidden{display:none!important}@media(max-width:600px){.data-table{font-size:0.82rem}.data-table th,.data-table td{padding:0.45rem!important}}</style>
+<style>
+.tool-hero{padding:1.35rem 0}
+.tool-hero h1{margin-bottom:0.35rem}
+.tool-hero .eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#f8fafc;margin:8px 0 0;flex-wrap:wrap}
+.tool-hero .eeat-byline .author,
+.tool-hero .eeat-byline time,
+.tool-hero .eeat-byline .sep{font-weight:500;color:#f8fafc}
+.quick-answer{margin-top:0.85rem;padding:12px 14px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;max-width:760px;color:#1e3a5f;line-height:1.5}
+.quick-answer strong{color:#1e3a5f}
+.helper-note,.parse-status,.dup-notice,.limit-notice,.field-error,.stale-note,.storage-note{font-size:0.85rem;line-height:1.45;margin-top:0.35rem}
+.helper-note,.parse-status,.storage-note{color:#4b5563}
+.dup-notice,.limit-notice,.stale-note{color:#92400e;background:#fffbeb;border:1px solid #fcd34d;border-radius:8px;padding:0.5rem 0.7rem}
+.field-error{color:#9a3412}
+.parse-status:empty,.dup-notice:empty,.limit-notice:empty,.stale-note:empty{display:none}
+.field-error{min-height:1.25rem}
+.field-error:empty{visibility:hidden}
+.team-extra-options{display:grid;gap:0.75rem;margin:0.75rem 0 0}
+.team-extra-options textarea{min-height:72px}
+.is-hidden{display:none!important}
+.team-presets{margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center}
+.preset-btn{padding:0.5rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;background:#f9fafb;cursor:pointer;font-size:0.85rem;color:#1f2937;min-height:44px}
+.team-card-title{font-size:1rem;font-weight:700;margin:0 0 0.5rem;overflow-wrap:anywhere;word-break:break-word}
+.team-card,.team-member,.history-item span{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.history-item{align-items:flex-start;gap:0.75rem}
+.history-item span{flex:1 1 auto}
+.history-panel .clear-btn{min-height:44px;min-width:44px;padding:0.35rem 0.7rem}
+.option-group input,.option-group select,.option-group textarea,#generate-btn,.copy-btn,#again-btn,.lr-lists-btn{min-height:44px}
+.faq-section .faq-question{border:0;font:inherit;color:inherit;min-height:44px}
+.faq-question:focus-visible,.preset-btn:focus-visible,.copy-btn:focus-visible,#generate-btn:focus-visible,#again-btn:focus-visible,.clear-btn:focus-visible,.option-group input:focus-visible,.option-group select:focus-visible,.option-group textarea:focus-visible,.lr-lists-btn:focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.data-table{max-width:100%;table-layout:fixed}
+.data-table th,.data-table td{box-sizing:border-box;overflow-wrap:anywhere}
+@media(max-width:600px){
+  .tool-hero{padding:0.9rem 0}
+  .tool-hero h1{font-size:1.35rem}
+  .tool-hero p{font-size:0.92rem}
+  .quick-answer{margin-top:0.65rem;padding:10px 12px;font-size:0.88rem}
+  .data-table{font-size:0.82rem}
+  .data-table th,.data-table td{padding:0.45rem!important}
+}
+</style>
 </head>
 <body>
 
@@ -53,10 +154,10 @@
       <a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/</span>Random Team Generator
     </nav>
     <h1>Random Team Generator: Split Names into Even Teams</h1>
-    <div class="eeat-byline"><span class="author">By Sam Parker</span><span class="sep">|</span><time datetime="2026-12-07">Updated Dec 7, 2026</time></div>
-    <p>Paste one name per line, choose the number of teams or a target number of people per team, and generate random groups. Names are shuffled and assigned so team sizes differ by at most one person. Add team names or random captains, then copy the assignments.</p>
-    <div style="margin-top:1rem;padding:14px 16px;border:1px solid #dbeafe;border-radius:10px;background:#eff6ff;max-width:760px;">
-      <strong>Quick answer:</strong> For <strong>10 names</strong>, choose <strong>2 teams</strong> to make two groups of five. For <strong>27 names</strong> with <strong>4 people per team</strong>, the tool makes seven groups: six of four and one of three. It balances group size, not skill.
+    <div class="eeat-byline"><span class="author">By Sam Parker</span><span class="sep">|</span><time datetime="2026-12-18">Updated Dec 18, 2026</time></div>
+    <p id="opening-answer">Paste names on separate lines, or as a comma-separated or tab-separated list. Choose any team count from 2 to 50, or a target group size, then generate. Names are shuffled and dealt so team sizes differ by at most one person. This page splits by count. It does not rank skill.</p>
+    <div class="quick-answer">
+      <strong>Quick answer:</strong> To split a list of names into two teams, enter the names and choose 2 teams. For 10 names that makes two groups of five. For 27 names with 4 people per team, the tool makes seven groups: six of four and one of three.
     </div>
   </div>
 </section>
@@ -66,8 +167,12 @@
 
     <div class="generator-card">
       <div class="option-group mb-3">
-        <label for="players-input">Player Names (one per line)</label>
-        <textarea id="players-input" rows="8" placeholder="Alice&#10;Bob&#10;Charlie&#10;Diana&#10;Eve&#10;Frank&#10;Grace&#10;Hank"></textarea>
+        <label for="players-input">Player Names</label>
+        <textarea id="players-input" rows="8" placeholder="Alice&#10;Bob&#10;Charlie&#10;Diana&#10;Eve&#10;Frank&#10;Grace&#10;Hank" aria-describedby="parse-status dup-notice limit-notice"></textarea>
+        <p class="helper-note">Separate names with line breaks, commas, or tabs. A comma starts a new name.</p>
+        <p class="parse-status" id="parse-status" aria-live="polite">0 names ready</p>
+        <p class="dup-notice" id="dup-notice" hidden></p>
+        <p class="limit-notice" id="limit-notice" hidden></p>
       </div>
       <div class="generator-options">
         <div class="option-group">
@@ -77,22 +182,17 @@
             <option value="size">Choose people per team</option>
           </select>
         </div>
-        <div class="option-group">
+        <div class="option-group" id="team-count-group">
           <label for="team-count">Number of Teams</label>
-          <select id="team-count">
-            <option value="2" selected>2 Teams</option>
-            <option value="3">3 Teams</option>
-            <option value="4">4 Teams</option>
-            <option value="5">5 Teams</option>
-            <option value="6">6 Teams</option>
-            <option value="8">8 Teams</option>
-            <option value="10">10 Teams</option>
-            <option value="12">12 Teams</option>
-          </select>
+          <input type="number" id="team-count" value="2" min="2" max="50" step="1" inputmode="numeric" aria-describedby="team-count-error">
+          <p class="helper-note">Any whole number from 2 to 50, including 7, 9, and 11.</p>
+          <p class="field-error" id="team-count-error" hidden></p>
         </div>
         <div class="option-group is-hidden" id="people-per-team-group">
           <label for="people-per-team">People per Team</label>
-          <input type="number" id="people-per-team" value="4" min="2" max="20">
+          <input type="number" id="people-per-team" value="4" min="2" max="20" step="1" inputmode="numeric" aria-describedby="people-per-team-error">
+          <p class="helper-note">Any whole number from 2 to 20.</p>
+          <p class="field-error" id="people-per-team-error" hidden></p>
         </div>
         <div class="option-group">
           <label for="team-mode">Team Setup</label>
@@ -104,99 +204,144 @@
       </div>
       <div class="team-extra-options">
         <div class="option-group">
-          <label for="team-names-input">Optional Team Names (one per line)</label>
+          <label for="team-names-input">Optional Team Names</label>
           <textarea id="team-names-input" rows="3" placeholder="Red Team&#10;Blue Team&#10;Green Team"></textarea>
-          <p class="helper-note">Leave blank to use Team 1, Team 2, and so on. Custom names make copied results easier to paste into class, chat, or a spreadsheet.</p>
+          <p class="helper-note">Leave blank to use Team 1, Team 2, and so on. Separate custom names with line breaks, commas, or tabs.</p>
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block" id="generate-btn">Generate Teams</button>
-      <div style="margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center;">
-        <span style="font-size:0.85rem;color:#6b7280;">Quick:</span>
-        <button type="button" class="preset-btn" onclick="teamPreset(10,2)" style="padding:0.35rem 0.75rem;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;cursor:pointer;font-size:0.85rem;">PE example (10 names, 2 teams)</button>
-        <button type="button" class="preset-btn" onclick="teamPreset(10,2)" style="padding:0.35rem 0.75rem;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;cursor:pointer;font-size:0.85rem;">Basketball example (5v5)</button>
-        <button type="button" class="preset-btn" onclick="teamPreset(12,4)" style="padding:0.35rem 0.75rem;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;cursor:pointer;font-size:0.85rem;">Project example (12 names, 4 teams)</button>
-        <button type="button" class="preset-btn" onclick="teamPreset(16,4)" style="padding:0.35rem 0.75rem;border:1px solid #e5e7eb;border-radius:6px;background:#f9fafb;cursor:pointer;font-size:0.85rem;">Office example (16 names, 4 teams)</button>
+      <p class="field-error" id="form-error" hidden></p>
+      <button class="btn btn-primary btn-block" id="generate-btn" type="button">Generate Teams</button>
+      <div class="team-presets">
+        <span style="font-size:0.85rem;color:#4b5563;">Quick:</span>
+        <button type="button" class="preset-btn" data-preset="pe">PE example (20 names, 4 teams)</button>
+        <button type="button" class="preset-btn" data-preset="basketball">Basketball example (5v5)</button>
+        <button type="button" class="preset-btn" data-preset="project">Project example (12 names, 4 teams)</button>
+        <button type="button" class="preset-btn" data-preset="pairs">Pairs example (9 names, groups of 2)</button>
       </div>
 
       <p class="helper-note">Example buttons replace the names above with sample names and generate new teams.</p>
+      <p class="storage-note">Each successful generation saves a short team summary, including names, in Recent Results on this device. Use Clear to wipe that list.</p>
 
-      <div id="result-display" style="display:none;margin-top:1rem;">
+      <p class="stale-note" id="stale-note" hidden></p>
+      <div id="result-display" style="display:none;margin-top:1rem;" aria-live="polite">
         <div id="teams-output" class="teams-display"></div>
         <div class="result-actions" style="margin-top:1rem;">
-          <button class="btn btn-primary" id="again-btn" style="font-size:0.95rem;padding:8px 20px;">&#8635; Regenerate Teams</button>
-          <button class="copy-btn" id="copy-teams-btn">Copy All Teams</button>
-          <button class="copy-btn" id="copy-csv-btn">Copy CSV Text</button>
-          <button class="copy-btn" id="share-btn">Share Page Link</button>
+          <button class="btn btn-primary" id="again-btn" type="button" style="font-size:0.95rem;padding:8px 20px;">&#8635; Regenerate Teams</button>
+          <button class="copy-btn" id="copy-teams-btn" type="button">Copy All Teams</button>
+          <button class="copy-btn" id="copy-csv-btn" type="button">Copy CSV Text</button>
+          <button class="copy-btn" id="share-btn" type="button">Share Page Link</button>
         </div>
-        <div id="session-counter" style="text-align:center;margin-top:8px;font-size:0.8rem;color:#888;"></div>
+        <div id="session-counter" style="text-align:center;margin-top:8px;font-size:0.8rem;color:#4b5563;"></div>
       </div>
     </div>
 
     <div class="history-panel" id="history-panel">
-      <div style="font-size:1rem;font-weight:600;margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between;">Recent Results <button class="clear-btn">Clear</button></div>
+      <div style="font-size:1rem;font-weight:600;margin-bottom:0.75rem;display:flex;align-items:center;justify-content:space-between;gap:0.75rem;">Recent Results <button class="clear-btn" id="clear-history-btn" type="button">Clear</button></div>
+      <p class="storage-note">Recent Results stores the last 10 summaries in this browser's local storage. Clear removes those summaries from this device.</p>
       <div class="history-list"></div>
     </div>
 
-    <section class="content-section"><h2>Set the team rule before generating</h2>
-      <p>Remove absent names and accidental duplicates, choose the number of teams or target group size, and generate once. The tool balances group sizes by at most one person; it does not measure skill. Avoid repeated rerolls merely to obtain a preferred result. If a conflict, accessibility need, or pre-announced rule requires an adjustment, explain it before changing assignments. For competitive play where skill matters, use the <a href="/guides/how-to-create-balanced-teams/">balanced teams guide</a> to choose a seeded or draft method.</p>
-      <p>When the total number of people does not divide evenly, decide in advance whether one extra player is acceptable or whether you need substitutes. A class discussion can usually accept a group with one extra person; a sport with fixed team sizes may require a different plan.</p>
-    </section>
     <div class="how-to">
       <h2>How to Split Names into Random Teams</h2>
       <div class="steps">
-        <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Enter and Check Names</h3><p>Paste one person on each line. Remove absent people and accidental duplicate lines. If two people share a name, add a last initial so the results are clear.</p></div></div>
-        <div class="step"><div class="step-num">2</div><div class="step-content"><h3>Choose Team Count or People per Team</h3><p>Choose Number of Teams when you know how many groups you need. Choose People per Team when you know the target group size; the tool calculates how many groups to make. People per Team accepts values from 2 to 20.</p></div></div>
-        <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Generate and Copy Teams</h3><p>Click Generate Teams to shuffle the names and distribute them in turn. Use Copy All Teams for a readable list or Copy CSV Text for rows you can paste into a spreadsheet.</p></div></div>
+        <div class="step"><div class="step-num">1</div><div class="step-content"><h3>Enter names on lines, commas, or tabs</h3><p>Paste names separated by line breaks, commas, or tabs. Blank entries are dropped. Add a last initial when two people share a name.</p></div></div>
+        <div class="step"><div class="step-num">2</div><div class="step-content"><h3>Choose team count or people per team</h3><p>Choose Number of Teams for any whole number from 2 to 50, or People per Team from 2 to 20. People per Team calculates how many groups to make.</p></div></div>
+        <div class="step"><div class="step-num">3</div><div class="step-content"><h3>Generate, copy, or regenerate</h3><p>Click Generate Teams to shuffle the names and deal them in turn. Copy All Teams copies a readable roster. Copy CSV Text copies spreadsheet rows. Changing names or settings clears the previous result.</p></div></div>
       </div>
     </div>
 
     <section class="content-section" style="margin-top:2rem;">
-      <h2>How Are Uneven Teams Handled?</h2>
-      <p>The generator shuffles the list, then assigns each person to the next team in turn. Everyone is included, and team sizes differ by at most one. People per Team is a target maximum, not a promise that every group will have exactly that many people.</p>
-      <h3>27 People in Groups of Four</h3>
-      <p>Choose People per Team and enter 4. The tool creates seven groups: six groups of four and one group of three. If you instead choose a fixed number of teams, the roster is distributed as evenly as possible across that number.</p>
-      <h3>Make Pairs from an Odd-Sized List</h3>
-      <p>With 21 names, People per Team set to 2 creates eleven groups: ten pairs and one person alone. If you prefer one group of three and nine pairs, choose 10 in Number of Teams. Decide which result suits your activity before generating.</p>
+      <h2>How Uneven Teams, Groups, and Pairs Are Split</h2>
+      <p>The generator shuffles the list, then assigns each person to the next team in turn. Everyone is included, and team sizes differ by at most one. People per Team is a target size. The tool first calculates how many groups that target needs, then splits the roster as evenly as possible across those groups.</p>
+      <h3>The remainder rule</h3>
+      <p>When N names are split into T teams, write N ÷ T = q remainder r. Then r teams receive q + 1 members and T − r teams receive q members. That is the size pattern produced by dealing the shuffled names in turn.</p>
+      <h3>Worked examples</h3>
+      <p>Ten names and 2 teams: 10 ÷ 2 = 5 remainder 0, so both teams have five people. Twenty-seven names with 4 people per team need seven groups, because 27 ÷ 4 rounds up to 7. Then 27 ÷ 7 = 3 remainder 6, so six teams have four people and one team has three.</p>
+      <h3>Odd-sized pairs</h3>
+      <p>To randomly divide names into pairs, set People per Team to 2. With 21 names, 21 ÷ 2 rounds up to 11 groups. Then 21 ÷ 11 = 1 remainder 10, so ten pairs form and one person is alone. If you prefer one group of three and nine pairs, choose 10 teams instead: 21 ÷ 10 = 2 remainder 1.</p>
+    </section>
+
+    <section class="content-section" style="margin-top:2rem;">
+      <h2>Input Rules, Limits, and Local Storage</h2>
+      <p>The list needs at least 2 names and accepts up to 500 names. Each name can be up to 120 characters. Longer names, a longer list, a blank team count, or a People per Team value outside 2 to 20 stop generation and show a notice. The page does not quietly shorten a name or drop extra names.</p>
+      <p>Duplicate names stay in the list. A live count shows how many names were parsed, and a notice appears when the same name is entered more than once. If two different people share a name, add a last initial so the copied roster is clear.</p>
+      <p>Splitting runs in your browser. Recent Results keeps the last 10 team summaries, including names, in this browser's local storage until you click Clear. Save List stores a roster on this device only when you choose to save it. This tool does not upload the names. Loading the page still makes normal requests for HTML, scripts, styles, and analytics. If you only need a shuffled order, use the <a href="/tools/list-randomizer/">list randomizer</a>. If you want to draw one name at a time, use <a href="/tools/spin-the-wheel/">Spin the Wheel</a>.</p>
     </section>
 
     <section class="content-section" style="margin-top:2rem;">
       <h2>Random Teams vs Skill-Balanced Teams</h2>
-      <h3>What This Tool Balances</h3>
+      <h3>What this tool balances</h3>
       <p>Every name is shuffled before assignment, and the teams are kept as close in size as possible. The generator does not compare skill, age, role, position, or prior teammates. Random teams may therefore be uneven in experience even when they contain the same number of people.</p>
-      <h3>When Manual Skill Balancing Is Needed</h3>
-      <p>For competitive play or a class with specific grouping needs, review the result and make any skill or role adjustments yourself. This page does not offer skill ratings, fixed player assignments, keep-together rules, or a snake draft. For methods that use those considerations, read <a href="/guides/how-to-create-balanced-teams/">how to create balanced teams</a>.</p>
+      <h3>When manual skill balancing is needed</h3>
+      <p>For competitive play, review the result and make any skill or role adjustments yourself. This page does not offer skill ratings, fixed player assignments, keep-together rules, or a snake draft. For methods that use those considerations, read <a href="/guides/how-to-create-balanced-teams/">how to create balanced teams</a>.</p>
     </section>
 
     <section class="content-section" style="margin-top:2rem;">
-      <h2>Team Names, Random Captains, and Results</h2>
-      <h3>Add Custom Team Names</h3>
-      <p>Enter one optional team name per line before generating. Names are used in order; if you enter fewer names than teams, the rest are called Team 1, Team 2, and so on. Custom names also appear in copied results.</p>
-      <h3>What Random Captains Does</h3>
-      <p>Choose Mark Random Captains to label the first randomly assigned member of each team as captain. This does not make captains pick players, fix a captain to a particular team, or balance skill levels.</p>
-      <h3>Copy Teams, Copy CSV, or Share a Link</h3>
-      <p>Copy All Teams copies a readable roster. Copy CSV Text copies team, member, and role columns for a spreadsheet; it does not download a file. Share Page Link opens the device's share menu with a general message and this page's URL when supported; otherwise it copies the page URL. It never includes team assignments. To send the assignments, paste one of the copied lists into your message.</p>
-      <p>Regenerate Teams starts a fresh shuffle of the same input. Former teammates can be placed together again; the tool does not track or prevent repeat pairings across rounds.</p>
+      <h2>Team Names, Captains, Copying, and Sharing</h2>
+      <h3>Add custom team names</h3>
+      <p>Enter optional team names before generating. Names are used in order. If you enter fewer names than teams, the rest are called Team 1, Team 2, and so on. Custom names also appear in copied results.</p>
+      <h3>What random captains does</h3>
+      <p>Choose Mark Random Captains to label the first randomly assigned member of each team as captain. This does not make captains pick players, fix a captain to a particular team, or balance skill levels. The captain labels on the cards match Copy All Teams and Copy CSV Text. Changing Team Setup clears the previous result so a captain badge cannot stay on screen after the copied text has dropped it.</p>
+      <h3>Copy teams, CSV text, or share a link</h3>
+      <p>Copy All Teams copies a readable roster. Copy CSV Text copies team, member, and role columns for a spreadsheet; it does not download a file. If the browser cannot copy, the page says the copy failed and does not claim success. Share Page Link opens the device's share menu with a general message and this page's URL when supported; otherwise it copies the page URL. It never includes team assignments.</p>
+      <p>Regenerate Teams starts a fresh shuffle of the same input. Former teammates can be placed together again. Editing names or settings after a result appears clears that result, so an old roster cannot be copied after the inputs have changed.</p>
     </section>
 
     <section class="content-section" style="margin-top:2rem;">
-      <h2>Examples for Class, Sports, and Work</h2>
-      <h3>Classroom Project Groups</h3>
-      <p>For 24 students in four project groups, paste the current class list and choose 4 in Number of Teams. Each group has six students. Remove absent students first, and use <a href="/guides/random-team-generator-for-classroom/">the classroom grouping guide</a> when you need to consider learning needs or repeated pairings.</p>
-      <h3>Pickup Sports Teams</h3>
-      <p>For a casual basketball game with 10 players, choose 2 teams to make two groups of five. The split is random and even by size; review positions or skill manually if competitive balance matters.</p>
-      <h3>Workshop or Office Groups</h3>
+      <h2>Examples for Sports, Pairs, and Work Groups</h2>
+      <h3>Pickup sports teams</h3>
+      <p>For a casual basketball game with 10 players, choose 2 teams to make two groups of five. The split is random and even by size. Review positions or skill manually if competitive balance matters.</p>
+      <h3>Discussion pairs</h3>
+      <p>To randomize a list of names into pairs, paste the roster and set People per Team to 2. An odd leftover person forms a one-person group unless you choose a team count that creates one group of three.</p>
+      <h3>Workshop or office groups</h3>
       <p>For 15 attendees in three breakout groups, choose 3 teams to make groups of five. Add optional team names, then use Copy All Teams to paste the assignments into a chat or meeting tool. This page does not assign people inside those services.</p>
+      <h3>Classroom grouping</h3>
+      <p>This page can split a class list the same way it splits any other roster. For absent students, accommodations, and repeat pairings, use the <a href="/guides/random-team-generator-for-classroom/">classroom grouping guide</a> rather than treating a general split as a teaching plan.</p>
     </section>
 
-    <section class="faq-section">
+    <section class="faq-section" data-faq-managed="page">
       <h2>Frequently Asked Questions</h2>
-      <div class="faq-item"><button class="faq-question">Can I choose exactly seven, nine, or eleven teams? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">The Number of Teams menu offers 2, 3, 4, 5, 6, 8, 10, and 12 teams. The People per Team option calculates a team count from your list and target size, which may result in seven, nine, or eleven groups, but it does not let you request those exact counts directly.</div></div></div>
-      <div class="faq-item"><button class="faq-question">What if I choose more teams than there are names? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">The generator reduces the team count to the number of names, so it does not create empty teams. Enter at least two names to generate a result.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Can I keep two people together or apart? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. This generator shuffles every line and does not provide keep-together or keep-apart rules. If you need those constraints, arrange the final teams manually.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Will Regenerate avoid the same teammates? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. Regenerate Teams shuffles the full list again. People who were teammates before may be placed together again.</div></div></div>
-      <div class="faq-item"><button class="faq-question">What if two people have the same name? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Each nonblank line is treated as one entry. Add a last initial or another label to distinguish people who share the same name, and remove accidental duplicate lines before generating.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Does Share Page Link send my team assignments? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. On supported devices it shares a general message and this page's URL; otherwise it copies the link. Use Copy All Teams or Copy CSV Text to send the actual names and assignments.</div></div></div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-1" aria-expanded="false" aria-controls="faq-a-1">Can I choose exactly seven, nine, or eleven teams?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-answer-inner">Yes. Number of Teams accepts any whole number from 2 to 50, including 7, 9, and 11. If you ask for more teams than names, the generator uses one team per name and does not create empty teams.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">Can I paste comma-separated or tab-separated names?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-answer-inner">Yes. Names can be separated by line breaks, commas, or tabs. Blank entries are dropped, and spaces around each name are removed. A comma starts a new name, so write Jordan Smith as one entry if the comma is part of the person's name.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">How do I split a list of names into two teams?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-answer-inner">Paste the names, leave Split Method on Choose number of teams, set Number of Teams to 2, and click Generate Teams. Ten names become two teams of five. The assignment is random, and the two sides differ by at most one person.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">What if I choose more teams than there are names?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-answer-inner">The generator lowers the team count to the number of names, shows a notice, and does not create empty teams. Enter at least two names to generate a result.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">How are odd-sized pairs handled?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-answer-inner">Choose People per Team and enter 2. With 21 names the tool makes 11 groups: ten pairs and one person alone. If you would rather have one group of three and nine pairs, set Number of Teams to 10 instead.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-6" aria-expanded="false" aria-controls="faq-a-6">Can I keep two people together or apart?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-answer-inner">No. This generator shuffles every parsed name and does not provide keep-together or keep-apart rules. If you need those constraints, arrange the final teams manually.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-7" aria-expanded="false" aria-controls="faq-a-7">Will Regenerate avoid the same teammates?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-answer-inner">No. Regenerate Teams shuffles the full list again. People who were teammates before may be placed together again.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-8" aria-expanded="false" aria-controls="faq-a-8">What if two people have the same name?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-8" role="region" aria-labelledby="faq-q-8"><div class="faq-answer-inner">Each parsed name is one entry. Duplicate names stay in the list and a notice appears. Add a last initial or another label if two different people share a name, and remove accidental repeats before generating.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-9" aria-expanded="false" aria-controls="faq-a-9">Where are names and recent results stored?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-9" role="region" aria-labelledby="faq-q-9"><div class="faq-answer-inner">Names are split in your browser. Recent Results keeps the last 10 team summaries, including names, in this browser's local storage until you click Clear. Save List stores a roster on this device only when you choose to save it. This tool does not upload the names. Loading the page still makes normal requests for HTML, scripts, styles, and analytics.</div></div>
+      </div>
+      <div class="faq-item">
+        <h3><button class="faq-question" type="button" id="faq-q-10" aria-expanded="false" aria-controls="faq-a-10">Does Share Page Link send my team assignments?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-10" role="region" aria-labelledby="faq-q-10"><div class="faq-answer-inner">No. On supported devices it shares a general message and this page's URL; otherwise it copies the link. Use Copy All Teams or Copy CSV Text to send the actual names and assignments.</div></div>
+      </div>
     </section>
 
     <section class="related-section">
@@ -209,7 +354,7 @@
       </div>
     </section>
 
-    <div class="author-byline"><div class="author-avatar">SP</div><div>By Sam Parker &middot; Updated Dec 7, 2026</div></div>
+    <div class="author-byline"><div class="author-avatar">SP</div><div>By Sam Parker &middot; Updated Dec 18, 2026</div></div>
   </div>
 </main>
 
@@ -226,7 +371,7 @@
 </footer>
 
 <script src="/assets/js/random-engine.js?v=20260724"></script>
-<script src="/assets/js/app.js?v=20260724"></script>
+<script src="/assets/js/app.js?v=20261218"></script>
 <script src="/assets/js/lr-lists.js?v=20261216"></script>
 <script>
 (function() {
@@ -237,65 +382,261 @@
   var copyCsvBtn = document.getElementById('copy-csv-btn');
   var shareBtn = document.getElementById('share-btn');
   var splitMethod = document.getElementById('split-method');
-  var teamCountGroup = document.getElementById('team-count').parentElement;
+  var teamCountGroup = document.getElementById('team-count-group');
   var peoplePerTeamGroup = document.getElementById('people-per-team-group');
+  var playersInput = document.getElementById('players-input');
+  var teamNamesInput = document.getElementById('team-names-input');
+  var teamCountInput = document.getElementById('team-count');
+  var peoplePerTeamInput = document.getElementById('people-per-team');
+  var teamModeInput = document.getElementById('team-mode');
+  var parseStatus = document.getElementById('parse-status');
+  var dupNotice = document.getElementById('dup-notice');
+  var limitNotice = document.getElementById('limit-notice');
+  var formError = document.getElementById('form-error');
+  var staleNote = document.getElementById('stale-note');
+  var teamCountError = document.getElementById('team-count-error');
+  var peoplePerTeamError = document.getElementById('people-per-team-error');
+  var sessionCounter = document.getElementById('session-counter');
   var teamColors = ['#10b981','#3b82f6','#f59e0b','#ef4444','#8b5cf6','#ec4899','#14b8a6','#f97316'];
   var lastTeams = [];
   var lastTeamNames = [];
+  var lastMode = 'equal';
+  var lastNotice = '';
+  var sessionCount = 0;
+  var applyingPreset = false;
+  var MAX_NAMES = 500;
+  var MAX_NAME_LENGTH = 120;
   var lrListsApi = window.LRLists && LRLists.mount({
     toolName: 'random_team_generator',
     textarea: '#players-input',
     labelEl: 'label[for="players-input"]'
   });
 
-  function getCustomTeamNames(count) {
-    var rawNames = document.getElementById('team-names-input').value.trim();
-    var custom = rawNames ? rawNames.split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; }) : [];
-    var names = [];
-    for (var i = 0; i < count; i++) {
-      names.push(custom[i] || ('Team ' + (i + 1)));
+  function parseFlexible(raw) {
+    return String(raw || '').split(/[\n\r,\t]+/).map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+  }
+
+  function parseLines(raw) {
+    return String(raw || '').split(/\r?\n/).map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
+  }
+
+  function attendanceHost() {
+    return document.querySelector('.lr-lists-attendance');
+  }
+
+  function attendanceActive() {
+    var host = attendanceHost();
+    return !!(host && !host.hidden);
+  }
+
+  function getParsedNames() {
+    if (attendanceActive()) return parseLines(playersInput.value);
+    return parseFlexible(playersInput.value);
+  }
+
+  function getPlayersForGenerate() {
+    var parsed = getParsedNames();
+    if (attendanceActive() && lrListsApi && typeof lrListsApi.getPresentItems === 'function') {
+      return lrListsApi.getPresentItems();
     }
+    return parsed;
+  }
+
+  function duplicateGroups(names) {
+    var counts = Object.create(null);
+    names.forEach(function(name) { counts[name] = (counts[name] || 0) + 1; });
+    return Object.keys(counts).filter(function(name) { return counts[name] > 1; }).map(function(name) {
+      return { value: name, count: counts[name] };
+    });
+  }
+
+  function setHiddenText(el, text) {
+    if (!text) {
+      el.hidden = true;
+      el.textContent = '';
+      return;
+    }
+    el.hidden = false;
+    el.textContent = text;
+  }
+
+  function refreshParseUi() {
+    var names = getParsedNames();
+    var statusText = names.length + (names.length === 1 ? ' name ready' : ' names ready');
+    if (parseStatus.textContent !== statusText) parseStatus.textContent = statusText;
+    var dups = duplicateGroups(names);
+    if (dups.length) {
+      var first = dups[0];
+      setHiddenText(dupNotice, dups.length === 1
+        ? '"' + first.value + '" appears ' + first.count + ' times. Duplicate names stay in the list.'
+        : dups.length + ' names are repeated. Duplicate names stay in the list.');
+    } else {
+      setHiddenText(dupNotice, '');
+    }
+    var tooLong = names.filter(function(name) { return name.length > MAX_NAME_LENGTH; });
+    if (names.length > MAX_NAMES) {
+      setHiddenText(limitNotice, 'This list has ' + names.length + ' names. Generation accepts at most 500 names. Extra names are not dropped automatically.');
+    } else if (tooLong.length) {
+      setHiddenText(limitNotice, tooLong.length === 1
+        ? 'One name is longer than 120 characters. Shorten it before generating. The page does not trim names automatically.'
+        : tooLong.length + ' names are longer than 120 characters. Shorten them before generating. The page does not trim names automatically.');
+    } else {
+      setHiddenText(limitNotice, '');
+    }
+  }
+
+  function parseWholeNumber(value) {
+    var text = String(value == null ? '' : value).trim();
+    if (!text) return null;
+    if (!/^-?\d+$/.test(text)) return null;
+    return parseInt(text, 10);
+  }
+
+  function validateTeamCount(showSync) {
+    var parsed = parseWholeNumber(teamCountInput.value);
+    if (parsed === null || parsed < 2 || parsed > 50) {
+      setHiddenText(teamCountError, 'Enter a whole number of teams from 2 to 50.');
+      return null;
+    }
+    setHiddenText(teamCountError, '');
+    if (showSync) teamCountInput.value = String(parsed);
+    return parsed;
+  }
+
+  function validatePeoplePerTeam(showSync) {
+    var parsed = parseWholeNumber(peoplePerTeamInput.value);
+    if (parsed === null || parsed < 2 || parsed > 20) {
+      setHiddenText(peoplePerTeamError, 'Enter a whole number of people per team from 2 to 20.');
+      return null;
+    }
+    setHiddenText(peoplePerTeamError, '');
+    if (showSync) peoplePerTeamInput.value = String(parsed);
+    return parsed;
+  }
+
+  function getCustomTeamNames(count) {
+    var custom = parseFlexible(teamNamesInput.value);
+    var names = [];
+    for (var i = 0; i < count; i++) names.push(custom[i] || ('Team ' + (i + 1)));
     return names;
   }
 
-  function getTeamCount(playersLength) {
-    if (splitMethod.value === 'size') {
-      var peoplePerTeam = parseInt(document.getElementById('people-per-team').value, 10) || 2;
-      peoplePerTeam = Math.max(2, Math.min(20, peoplePerTeam));
-      return Math.max(1, Math.ceil(playersLength / peoplePerTeam));
-    }
-    return parseInt(document.getElementById('team-count').value, 10) || 2;
+  function formatTeamsText() {
+    var text = '';
+    lastTeams.forEach(function(team, idx) {
+      text += (lastTeamNames[idx] || ('Team ' + (idx + 1))) + ':\n';
+      team.forEach(function(member, memberIdx) {
+        text += '  ' + member + (lastMode === 'captains' && memberIdx === 0 ? ' (Captain)' : '') + '\n';
+      });
+      text += '\n';
+    });
+    return text.trim();
   }
 
-  splitMethod.addEventListener('change', function() {
-    var bySize = this.value === 'size';
-    teamCountGroup.classList.toggle('is-hidden', bySize);
-    peoplePerTeamGroup.classList.toggle('is-hidden', !bySize);
-  });
+  function csvCell(value) {
+    var text = String(value);
+    if (/^[\t\r\n]/.test(text) || /^[ \t\r\n]*[=+\-@]/.test(text)) text = "'" + text;
+    return '"' + text.replace(/"/g, '""') + '"';
+  }
 
-  var sampleNames = ['Alice','Bob','Charlie','Diana','Eve','Frank','Grace','Hank','Ivy','Jack','Kate','Leo','Mia','Noah','Olivia','Pete','Quinn','Rosa','Sam','Tina'];
-  window.teamPreset = function(count, teams) {
-    document.getElementById('players-input').value = sampleNames.slice(0, count).join('\n');
-    splitMethod.value = 'teams';
-    teamCountGroup.classList.remove('is-hidden');
-    peoplePerTeamGroup.classList.add('is-hidden');
-    document.getElementById('team-count').value = teams;
-    generateBtn.click();
-  };
+  function formatCsvText() {
+    var rows = ['team,member,role'];
+    lastTeams.forEach(function(team, idx) {
+      var teamName = lastTeamNames[idx] || ('Team ' + (idx + 1));
+      team.forEach(function(member, memberIdx) {
+        var role = lastMode === 'captains' && memberIdx === 0 ? 'captain' : 'member';
+        rows.push([teamName, member, role].map(csvCell).join(','));
+      });
+    });
+    return rows.join('\n');
+  }
 
-  generateBtn.addEventListener('click', function() {
-    App.animateGenerate(this);
-    var raw = document.getElementById('players-input').value.trim();
-    if (!raw) { App.showToast('Please enter player names first.'); return; }
-    var players = lrListsApi && typeof lrListsApi.getPresentItems === 'function'
-      ? lrListsApi.getPresentItems()
-      : raw.split('\n').map(function(s) { return s.trim(); }).filter(function(s) { return s.length > 0; });
-    if (players.length < 2) { App.showToast('Please enter at least 2 players.'); return; }
+  function clearResults(message) {
+    lastTeams = [];
+    lastTeamNames = [];
+    lastMode = 'equal';
+    lastNotice = '';
+    teamsOutput.innerHTML = '';
+    resultDisplay.style.display = 'none';
+    if (message) setHiddenText(staleNote, message);
+    else setHiddenText(staleNote, '');
+  }
 
-    var numTeams = getTeamCount(players.length);
-    if (numTeams > players.length) numTeams = players.length;
+  function invalidateResults() {
+    if (!lastTeams.length && resultDisplay.style.display === 'none') return;
+    clearResults('Names or settings changed. Generate teams again to copy a current result.');
+  }
+
+  function showFormError(message) {
+    setHiddenText(formError, message || '');
+    if (message) App.showToast(message, 'error');
+  }
+
+  function renderTeams(teams, teamNames, mode) {
+    teamsOutput.innerHTML = teams.map(function(team, idx) {
+      var captain = mode === 'captains' ? ' <span class="captain-badge" style="font-size:0.75rem;background:#b45309;color:#fff;padding:0.1rem 0.4rem;border-radius:9999px;margin-left:0.35rem;">Captain</span>' : '';
+      return '<div class="team-card" style="border-color:' + teamColors[idx % teamColors.length] + '">' +
+        '<div class="team-card-title" style="color:' + teamColors[idx % teamColors.length] + '">' + App.escapeHtml(teamNames[idx]) + '</div>' +
+        team.map(function(p, pi) {
+          return '<div class="team-member">' + App.escapeHtml(p) + (pi === 0 ? captain : '') + '</div>';
+        }).join('') +
+        '</div>';
+    }).join('');
+  }
+
+  function generateTeams() {
+    App.animateGenerate(generateBtn);
+    setHiddenText(formError, '');
+    refreshParseUi();
+    var parsed = getParsedNames();
+    if (!parsed.length) {
+      if (lastTeams.length) invalidateResults();
+      showFormError('Please enter player names first.');
+      return false;
+    }
+    if (parsed.length > MAX_NAMES) {
+      if (lastTeams.length) invalidateResults();
+      showFormError('This list has more than 500 names. Remove extra names before generating.');
+      return false;
+    }
+    if (parsed.some(function(name) { return name.length > MAX_NAME_LENGTH; })) {
+      if (lastTeams.length) invalidateResults();
+      showFormError('One or more names are longer than 120 characters. Shorten them before generating.');
+      return false;
+    }
+    var players = getPlayersForGenerate();
+    if (players.length < 2) {
+      if (lastTeams.length) invalidateResults();
+      showFormError('Please enter at least 2 players.');
+      return false;
+    }
+
+    var requestedTeams;
+    var notice = '';
+    if (splitMethod.value === 'size') {
+      var peoplePerTeam = validatePeoplePerTeam(true);
+      if (peoplePerTeam === null) {
+        if (lastTeams.length) invalidateResults();
+        showFormError('Enter a whole number of people per team from 2 to 20.');
+        return false;
+      }
+      requestedTeams = Math.max(1, Math.ceil(players.length / peoplePerTeam));
+    } else {
+      requestedTeams = validateTeamCount(true);
+      if (requestedTeams === null) {
+        if (lastTeams.length) invalidateResults();
+        showFormError('Enter a whole number of teams from 2 to 50.');
+        return false;
+      }
+    }
+
+    var numTeams = requestedTeams;
+    if (numTeams > players.length) {
+      numTeams = players.length;
+      notice = 'Only ' + players.length + ' names were entered, so ' + players.length + ' teams were made instead of ' + requestedTeams + '.';
+    }
+
     var teamNames = getCustomTeamNames(numTeams);
-
     var shuffled = RandomEngine.randomShuffle(players);
     var teams = [];
     for (var i = 0; i < numTeams; i++) teams.push([]);
@@ -303,20 +644,14 @@
       teams[idx % numTeams].push(player);
     });
 
-    var mode = document.getElementById('team-mode').value;
-    teamsOutput.innerHTML = teams.map(function(team, idx) {
-      var captain = mode === 'captains' ? ' <span style="font-size:0.75rem;background:#f59e0b;color:#fff;padding:0.1rem 0.4rem;border-radius:9999px;margin-left:0.35rem;">Captain</span>' : '';
-      return '<div class="team-card" style="border-color:' + teamColors[idx % teamColors.length] + '">' +
-        '<h3 style="color:' + teamColors[idx % teamColors.length] + '">' + App.escapeHtml(teamNames[idx]) + '</h3>' +
-        team.map(function(p, pi) {
-          return '<div class="team-member">' + App.escapeHtml(p) + (pi === 0 ? captain : '') + '</div>';
-        }).join('') +
-        '</div>';
-    }).join('');
-
+    var mode = teamModeInput.value;
+    renderTeams(teams, teamNames, mode);
     resultDisplay.style.display = 'block';
     lastTeams = teams;
     lastTeamNames = teamNames;
+    lastMode = mode;
+    lastNotice = notice;
+    setHiddenText(staleNote, notice);
     var summary = teams.map(function(t, i) { return teamNames[i] + ': ' + t.join(', '); }).join(' | ');
     App.addToHistory(summary);
     App.trackToolUse('random_team_generator', {
@@ -326,59 +661,154 @@
       list_size_bucket: App.getListSizeBucket(players.length)
     });
     if (lrListsApi) lrListsApi.notifyUsed();
+    sessionCount += 1;
+    if (sessionCount > 1) sessionCounter.textContent = 'Teams generated this session: ' + sessionCount;
+    return true;
+  }
+
+  function copyWithTracking(text, btn, target) {
+    if (!lastTeams.length) {
+      App.showToast('Generate teams first.', 'error');
+      return;
+    }
+    App.copyToClipboard(text, btn, function(ok) {
+      if (!ok) return;
+      App.trackEvent('copy_result_clicked', {
+        tool_name: 'random_team_generator',
+        copy_target: target
+      });
+    });
+  }
+
+  splitMethod.addEventListener('change', function() {
+    var bySize = this.value === 'size';
+    teamCountGroup.classList.toggle('is-hidden', bySize);
+    peoplePerTeamGroup.classList.toggle('is-hidden', !bySize);
+    if (!applyingPreset) invalidateResults();
+  });
+
+  [playersInput, teamNamesInput, teamCountInput, peoplePerTeamInput, teamModeInput].forEach(function(el) {
+    el.addEventListener('input', function() {
+      refreshParseUi();
+      if (!applyingPreset) invalidateResults();
+    });
+    el.addEventListener('change', function() {
+      refreshParseUi();
+      if (!applyingPreset) invalidateResults();
+    });
+  });
+
+
+  var sampleNames = ['Alice','Bob','Charlie','Diana','Eve','Frank','Grace','Hank','Ivy','Jack','Kate','Leo','Mia','Noah','Olivia','Pete','Quinn','Rosa','Sam','Tina'];
+  var presets = {
+    pe: { count: 20, teams: 4 },
+    basketball: { count: 10, teams: 2 },
+    project: { count: 12, teams: 4 },
+    pairs: { count: 9, size: 2 }
+  };
+
+  window.teamPreset = function(count, teams) {
+    applyingPreset = true;
+    playersInput.value = sampleNames.slice(0, count).join('\n');
+    splitMethod.value = 'teams';
+    teamCountGroup.classList.remove('is-hidden');
+    peoplePerTeamGroup.classList.add('is-hidden');
+    teamCountInput.value = String(teams);
+    refreshParseUi();
+    applyingPreset = false;
+    generateBtn.click();
+  };
+
+  document.querySelectorAll('.preset-btn').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var preset = presets[btn.getAttribute('data-preset')];
+      if (!preset) return;
+      applyingPreset = true;
+      playersInput.value = sampleNames.slice(0, preset.count).join('\n');
+      teamModeInput.value = 'equal';
+      if (preset.size) {
+        splitMethod.value = 'size';
+        teamCountGroup.classList.add('is-hidden');
+        peoplePerTeamGroup.classList.remove('is-hidden');
+        peoplePerTeamInput.value = String(preset.size);
+      } else {
+        splitMethod.value = 'teams';
+        teamCountGroup.classList.remove('is-hidden');
+        peoplePerTeamGroup.classList.add('is-hidden');
+        teamCountInput.value = String(preset.teams);
+      }
+      refreshParseUi();
+      applyingPreset = false;
+      generateBtn.click();
+    });
+  });
+
+  generateBtn.addEventListener('click', function() {
+    generateTeams();
   });
 
   copyBtn.addEventListener('click', function() {
-    var text = '';
-    lastTeams.forEach(function(team, idx) {
-      text += (lastTeamNames[idx] || ('Team ' + (idx + 1))) + ':\n';
-      team.forEach(function(member, memberIdx) {
-        text += '  ' + member + (document.getElementById('team-mode').value === 'captains' && memberIdx === 0 ? ' (Captain)' : '') + '\n';
-      });
-      text += '\n';
-    });
-    App.copyToClipboard(text.trim(), this);
+    copyWithTracking(formatTeamsText(), this, 'teams');
   });
 
   copyCsvBtn.addEventListener('click', function() {
     if (!lastTeams.length) {
-      App.showToast('Generate teams first.');
+      App.showToast('Generate teams first.', 'error');
       return;
     }
-    function csvCell(value) {
-      var text = String(value);
-      if (/^[\t\r\n]/.test(text) || /^[ \t\r\n]*[=+\-@]/.test(text)) text = "'" + text;
-      return '"' + text.replace(/"/g, '""') + '"';
-    }
-    var rows = ['team,member,role'];
-    lastTeams.forEach(function(team, idx) {
-      var teamName = lastTeamNames[idx] || ('Team ' + (idx + 1));
-      team.forEach(function(member, memberIdx) {
-        var role = document.getElementById('team-mode').value === 'captains' && memberIdx === 0 ? 'captain' : 'member';
-        rows.push([teamName, member, role].map(csvCell).join(','));
-      });
-    });
-    App.copyToClipboard(rows.join('\n'), this);
+    copyWithTracking(formatCsvText(), this, 'csv');
   });
-
-  var sessionCount = 0;
-  var sessionCounter = document.getElementById('session-counter');
 
   document.getElementById('again-btn').addEventListener('click', function() {
     generateBtn.click();
     generateBtn.scrollIntoView({ behavior: 'smooth', block: 'center' });
   });
 
-  generateBtn.addEventListener('click', function() {
-    sessionCount++;
-    if (sessionCount > 1) {
-      sessionCounter.textContent = 'Teams generated this session: ' + sessionCount;
-    }
-  });
-
   shareBtn.addEventListener('click', function() {
     App.shareResult('Check out my random teams!', 'Random Teams from LetsRandomize');
   });
+
+  document.querySelectorAll('[data-faq-managed="page"] .faq-question').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('[data-faq-managed="page"] .faq-question').forEach(function(other) {
+        other.setAttribute('aria-expanded', 'false');
+        other.classList.remove('active');
+        var panel = document.getElementById(other.getAttribute('aria-controls'));
+        if (panel) panel.style.maxHeight = null;
+      });
+      if (!expanded) {
+        btn.setAttribute('aria-expanded', 'true');
+        btn.classList.add('active');
+        var openPanel = document.getElementById(btn.getAttribute('aria-controls'));
+        if (openPanel) openPanel.style.maxHeight = openPanel.scrollHeight + 'px';
+      }
+    });
+  });
+
+  var attendanceObserverTarget = attendanceHost();
+  if (attendanceObserverTarget && window.MutationObserver) {
+    var observer = new MutationObserver(function() { refreshParseUi(); });
+    observer.observe(attendanceObserverTarget, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+  }
+
+  playersInput.addEventListener('input', refreshParseUi);
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.lr-lists-chip, [data-att="all-present"]')) {
+      refreshParseUi();
+      invalidateResults();
+    }
+  });
+  refreshParseUi();
+
+  window.TeamPage = {
+    parseFlexible: parseFlexible,
+    getLastTeams: function() { return lastTeams.map(function(team) { return team.slice(); }); },
+    getLastTeamNames: function() { return lastTeamNames.slice(); },
+    getLastMode: function() { return lastMode; },
+    formatTeamsText: formatTeamsText,
+    formatCsvText: formatCsvText
+  };
 })();
 </script>
 </body>
