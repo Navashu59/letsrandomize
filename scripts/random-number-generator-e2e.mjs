@@ -275,6 +275,33 @@ try {
   assert.equal(await page.locator('#round-restart').isVisible(), false);
   assert.equal(head.reloadNote, 'Continuous round progress resets if you reload this page.');
   assert.deepEqual(head.outline.filter((row) => row[0] === 'H2').map((row) => row[1]), EXPECTED_H2);
+  assert.equal(head.outline.some((row) => row[0] === 'H3' && row[1] === 'Common Ranges and Task Examples'), true);
+  assert.equal(head.outline.some((row) => row[0] === 'H3' && row[1] === 'Lottery Main Numbers'), true);
+  assert.equal(head.outline.some((row) => row[0] === 'H3' && row[1] === 'Quick Ranges'), false);
+  const taskRows = await page.locator('.content-section table.data-table tbody tr').evaluateAll((rows) => rows.map((row) => [...row.children].map((cell) => cell.textContent.trim())));
+  assert.deepEqual(taskRows, [
+    ['Single pick from 1 to 100', '1', '100', 'Whole numbers', '1', 'Allow repeats'],
+    ['Batch raffle ticket draw without repeats', '1', '500', 'Whole numbers', '5', 'No repeats in each draw'],
+    ['Negative-to-positive range', '-20', '20', 'Whole numbers', '10', 'Allow repeats'],
+    ['Fixed-precision decimal sampling', '0.00', '1.00', 'Decimals (2 places)', '10', 'Allow repeats'],
+    ['Continuous multi-click giveaway', '1', '50', 'Whole numbers', '1 or more per click', 'No repeats across draws']
+  ]);
+  const rangesCopy = await page.locator('.content-section').filter({ hasText: 'Common Random Number Ranges and Presets' }).innerText();
+  assert.match(rangesCopy, /Quick ranges set only the minimum and maximum/);
+  assert.match(rangesCopy, /leave Count, repeat mode, sort, number type, and decimal places alone/);
+  assert.match(rangesCopy, /do not generate a result/);
+  assert.match(rangesCopy, /Decimals \(2 places\)/);
+  const limitsCopy = await page.locator('.content-section').filter({ hasText: 'Number Limits, Precision, and Privacy' }).innerText();
+  assert.match(limitsCopy, /1 to 1,000/);
+  assert.match(limitsCopy, /1,001/);
+  assert.match(limitsCopy, /not clamped/);
+  assert.match(limitsCopy, /4,294,967,296/);
+  assert.match(limitsCopy, /1 to 6 places/);
+  assert.match(limitsCopy, /50,000/);
+  assert.match(limitsCopy, /reloading the page clears the round/);
+  assert.match(limitsCopy, /Preview/);
+  assert.match(limitsCopy, /50 numbers or fewer/);
+  assert.match(limitsCopy, /Use Copy or Download for the full list/);
   assert.equal(head.faqs.length, 8);
   assert.deepEqual(head.faqs.map((item) => ({ q: item.q, a: item.a })), head.faqLd);
   head.faqs.forEach((item) => {
@@ -292,7 +319,10 @@ try {
 
   await page.locator('#faq-q-3').click();
   assert.equal(await page.locator('#faq-q-3').getAttribute('aria-expanded'), 'true');
-  assert.match(await page.locator('#faq-a-3').innerText(), /1,001 does not silently change/);
+  assert.match(await page.locator('#faq-a-3').innerText(), /0\.00 to 1\.00 at 2 places/);
+  await page.locator('#faq-q-5').click();
+  assert.equal(await page.locator('#faq-q-5').getAttribute('aria-expanded'), 'true');
+  assert.match(await page.locator('#faq-a-5').innerText(), /1 to 1,000/);
 
   await clearLayer(page);
   await page.locator('#num-min').fill('');

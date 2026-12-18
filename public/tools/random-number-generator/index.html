@@ -87,14 +87,14 @@
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "mainEntity": [
-      {"@type": "Question", "name": "Are the minimum and maximum included?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Both ends of the range can be drawn. A whole-number range of 1 to 10 can return 1 or 10. With 2 decimal places, 1.00 and 10.00 can both appear. When minimum and maximum are equal, every generated value is that number."}},
-      {"@type": "Question", "name": "Can this page generate decimal numbers?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Set Number type to Decimals and choose 1 to 6 decimal places. Each draw uses that exact grid of values. If a minimum or maximum has more decimal places than you selected, the page shows an error instead of rounding it."}},
-      {"@type": "Question", "name": "How many numbers can I generate at once?", "acceptedAnswer": {"@type": "Answer", "text": "Enter a whole number from 1 to 1,000. An empty count, zero, a decimal, or a count above 1,000 is rejected. Entering 1,001 does not silently change the count to 1,000."}},
-      {"@type": "Question", "name": "What if I ask for more unique numbers than are available?", "acceptedAnswer": {"@type": "Answer", "text": "The count you typed stays in the box and nothing new is drawn. For one unique batch, Use maximum sets the count to the size of the range. In a continuous round, Draw remaining sets it to the number still available."}},
-      {"@type": "Question", "name": "Can later clicks skip numbers that already appeared?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Choose No repeats across draws. The round remembers what it has drawn until the pool is finished, you press Reset round, or you reload the page. Reloading clears that progress. A round also stops after 50,000 numbers when the pool is larger. The message says whether every number in the pool was drawn or the 50,000-draw session limit was reached."}},
-      {"@type": "Question", "name": "Does sorting draw a new set of numbers?", "acceptedAnswer": {"@type": "Answer", "text": "No. Ascending, Descending, and Original order only rearrange the current result. Copy, Copy lines, Share, TXT, and CSV all use that same order. Original order puts back the exact sequence from the draw."}},
-      {"@type": "Question", "name": "Do lottery presets fill in a complete ticket?", "acceptedAnswer": {"@type": "Answer", "text": "No. Powerball, Mega Millions, EuroMillions, and Lottery 6/49 set main numbers only. They do not add a bonus ball, and a random line does not improve your odds. Check the official game rules before you play."}},
-      {"@type": "Question", "name": "Is an online generator the same as a true random source?", "acceptedAnswer": {"@type": "Answer", "text": "No. With Web Crypto, this page samples crypto.getRandomValues, which is a browser cryptographic generator. If Web Crypto is unavailable, it uses Math.random, a pseudo-random generator. It is not a physical true random number generator and it is not a certified lottery draw."}}
+      {"@type": "Question", "name": "How do I pick one number from 1 to 100?", "acceptedAnswer": {"@type": "Answer", "text": "Set Minimum to 1, Maximum to 100, Number type to Whole numbers, Count to 1, and Repeat mode to Allow repeats. Then press Generate Numbers. Both 1 and 100 can be drawn."}},
+      {"@type": "Question", "name": "How do I draw unique raffle tickets?", "acceptedAnswer": {"@type": "Answer", "text": "Enter the ticket range, set Count to the number of winners, and choose No repeats in each draw. For five winners from tickets 1 to 500, use Minimum 1, Maximum 500, Whole numbers, and Count 5. A later draw can use those ticket numbers again."}},
+      {"@type": "Question", "name": "How do I generate numbers with a fixed decimal precision?", "acceptedAnswer": {"@type": "Answer", "text": "Choose Decimals and set 1 to 6 decimal places. For values from 0.00 to 1.00 at 2 places, enter those bounds with two digits after the decimal point. The selected precision is the grid the draw uses."}},
+      {"@type": "Question", "name": "Which repeat mode should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Use Allow repeats when the same value may appear again, including a single pick or separate rolls. Use No repeats in each draw for one unique list, such as a raffle. Use No repeats across draws when later clicks should skip numbers already drawn in the same round, such as a multi-click giveaway."}},
+      {"@type": "Question", "name": "How many numbers can I generate at once?", "acceptedAnswer": {"@type": "Answer", "text": "Enter a whole number from 1 to 1,000. Any other count is rejected, and the number you typed stays in the box."}},
+      {"@type": "Question", "name": "What if I ask for more unique numbers than are available?", "acceptedAnswer": {"@type": "Answer", "text": "The Count you typed stays in the box, and nothing new is drawn. Use maximum sets a single unique batch to the size of the range. Draw remaining sets a continuous round to the numbers still left."}},
+      {"@type": "Question", "name": "How do I copy, download, or share the current result?", "acceptedAnswer": {"@type": "Answer", "text": "Copy gives a comma-separated list. Copy lines puts one number on each line. TXT and CSV download the complete current result. Share includes the full list for 50 numbers or fewer. A longer result is shared as a short summary, and Copy or Download still provides the full list."}},
+      {"@type": "Question", "name": "Do lottery presets fill in a complete ticket?", "acceptedAnswer": {"@type": "Answer", "text": "No. The presets set main numbers only. They do not add a bonus ball, and a random line does not improve your odds. The Lottery Main Numbers section lists the official ranges."}}
     ]
   }
 ]
@@ -342,19 +342,21 @@
     <section class="content-section" style="margin-top:2rem;">
       <h2>Common Random Number Ranges and Presets</h2>
       <p>Quick ranges set only the minimum and maximum. They leave Count, repeat mode, sort, number type, and decimal places alone, and they do not generate a result. If a continuous round is already in progress, a quick range that would change the pool waits for confirmation.</p>
-      <h3>Quick Ranges</h3>
+      <p>The table lists complete settings for five common tasks. Type those values into the form yourself. The Quick range buttons, 1–10, 1–20, 1–50, 1–100, and 1–1,000, still change only Minimum and Maximum.</p>
+      <h3>Common Ranges and Task Examples</h3>
       <div style="overflow-x:auto;">
         <table class="data-table">
-          <thead><tr><th>Quick range</th><th>Minimum</th><th>Maximum</th><th>What else changes</th></tr></thead>
+          <thead><tr><th>Task</th><th>Minimum</th><th>Maximum</th><th>Type / Precision</th><th>Count</th><th>Repeat mode</th></tr></thead>
           <tbody>
-            <tr><td>1–10</td><td>1</td><td>10</td><td>Nothing</td></tr>
-            <tr><td>1–20</td><td>1</td><td>20</td><td>Nothing</td></tr>
-            <tr><td>1–50</td><td>1</td><td>50</td><td>Nothing</td></tr>
-            <tr><td>1–100</td><td>1</td><td>100</td><td>Nothing</td></tr>
-            <tr><td>1–1,000</td><td>1</td><td>1,000</td><td>Nothing</td></tr>
+            <tr><td>Single pick from 1 to 100</td><td>1</td><td>100</td><td>Whole numbers</td><td>1</td><td>Allow repeats</td></tr>
+            <tr><td>Batch raffle ticket draw without repeats</td><td>1</td><td>500</td><td>Whole numbers</td><td>5</td><td>No repeats in each draw</td></tr>
+            <tr><td>Negative-to-positive range</td><td>-20</td><td>20</td><td>Whole numbers</td><td>10</td><td>Allow repeats</td></tr>
+            <tr><td>Fixed-precision decimal sampling</td><td>0.00</td><td>1.00</td><td>Decimals (2 places)</td><td>10</td><td>Allow repeats</td></tr>
+            <tr><td>Continuous multi-click giveaway</td><td>1</td><td>50</td><td>Whole numbers</td><td>1 or more per click</td><td>No repeats across draws</td></tr>
           </tbody>
         </table>
       </div>
+      <p>The decimal row uses 2 places, so enter 0.00 and 1.00 and leave Decimal places on 2. The giveaway row keeps one round across clicks, and Count can stay at 1 or rise for a later click.</p>
       <h3>Lottery Main Numbers</h3>
       <p>The lottery presets are main numbers only. They were checked against operator rules in December 2026. <a href="https://www.powerball.com/faqs">Powerball</a> asks for five numbers from 1 to 69, plus a separate red Powerball from 1 to 26 that this preset does not pick. <a href="https://www.megamillions.com/how-to-play/">Mega Millions</a> asks for five numbers from 1 to 70, plus a Mega Ball from 1 to 24. <a href="https://irish.national-lottery.com/euromillions/faqs">EuroMillions</a> asks for five numbers from 1 to 50, plus two Lucky Stars from 1 to 12. Lottery 6/49 fills six numbers from 1 to 49, the player-chosen pool used by 6/49 games, and does not add a bonus number. A generated line has the same chance as any other line.</p>
     </section>
@@ -370,44 +372,44 @@
     <section class="content-section" style="margin-top:2rem;">
       <h2>Number Limits, Precision, and Privacy</h2>
       <h3>Limits for One Draw and One Round</h3>
-      <p>One click draws 1 to 1,000 numbers. Counts outside that, including 1,001, are rejected rather than clamped. Whole numbers and decimal grid points must be safe integers, from -9,007,199,254,740,991 to 9,007,199,254,740,991. The number of possible values, after decimal scaling, cannot exceed 4,294,967,296. A wider grid is rejected so the sampler does not switch to a weaker method. Decimal mode supports 1 to 6 places. Extra digits in an input are an error, not a silent round. A continuous round stops at 50,000 drawn numbers even when the pool is larger.</p>
+      <p>Count must be a whole number from 1 to 1,000. Any other count, including 1,001, is rejected and is not clamped. Whole-number bounds, and decimal bounds after scaling, must be safe integers from -9,007,199,254,740,991 to 9,007,199,254,740,991. After decimal scaling, a range may contain at most 4,294,967,296 possible values. Decimal mode allows 1 to 6 places, and a bound with more digits than that precision is rejected rather than rounded. A continuous round stops at 50,000 drawn numbers even when the pool is larger, and reloading the page clears the round.</p>
       <h3>What This Page Stores</h3>
-      <p>Sampling runs in this browser. The continuous round lives in memory for this tab and is cleared when you reload. Recent results use a localStorage key that belongs to this page, keeping up to ten draws. A draw that does not fit the storage cap is stored as a Preview and labeled as incomplete. Copy stays on this device. Share sends text only after you press Share. This page loads Google Analytics, which receives the tool name and a use count, not the numbers drawn. There is no sign-up.</p>
+      <p>Recent results use a localStorage key that belongs to this page and keep up to ten draws. A draw that does not fit the storage cap is stored as a Preview and labeled incomplete. Copy, Copy lines, TXT, and CSV export the complete current result. Share sends that full list when the result has 50 numbers or fewer. From 51 numbers up, Share sends a summary with the first 8 numbers, the total count, and the note Use Copy or Download for the full list. The continuous round stays in memory for this tab only. Google Analytics receives the tool name and a use count, not the numbers drawn. There is no sign-up.</p>
     </section>
 
     <section class="faq-section" data-faq-managed="page">
       <h2>Frequently Asked Questions</h2>
       <div class="faq-item">
-        <h3><button class="faq-question" type="button" id="faq-q-1" aria-expanded="false" aria-controls="faq-a-1">Are the minimum and maximum included?<span class="faq-icon" aria-hidden="true"></span></button></h3>
-        <div class="faq-answer" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-answer-inner">Yes. Both ends of the range can be drawn. A whole-number range of 1 to 10 can return 1 or 10. With 2 decimal places, 1.00 and 10.00 can both appear. When minimum and maximum are equal, every generated value is that number.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-1" aria-expanded="false" aria-controls="faq-a-1">How do I pick one number from 1 to 100?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-1" role="region" aria-labelledby="faq-q-1"><div class="faq-answer-inner">Set Minimum to 1, Maximum to 100, Number type to Whole numbers, Count to 1, and Repeat mode to Allow repeats. Then press Generate Numbers. Both 1 and 100 can be drawn.</div></div>
       </div>
       <div class="faq-item">
-        <h3><button class="faq-question" type="button" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">Can this page generate decimal numbers?<span class="faq-icon" aria-hidden="true"></span></button></h3>
-        <div class="faq-answer" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-answer-inner">Yes. Set Number type to Decimals and choose 1 to 6 decimal places. Each draw uses that exact grid of values. If a minimum or maximum has more decimal places than you selected, the page shows an error instead of rounding it.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-2" aria-expanded="false" aria-controls="faq-a-2">How do I draw unique raffle tickets?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-2" role="region" aria-labelledby="faq-q-2"><div class="faq-answer-inner">Enter the ticket range, set Count to the number of winners, and choose No repeats in each draw. For five winners from tickets 1 to 500, use Minimum 1, Maximum 500, Whole numbers, and Count 5. A later draw can use those ticket numbers again.</div></div>
       </div>
       <div class="faq-item">
-        <h3><button class="faq-question" type="button" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">How many numbers can I generate at once?<span class="faq-icon" aria-hidden="true"></span></button></h3>
-        <div class="faq-answer" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-answer-inner">Enter a whole number from 1 to 1,000. An empty count, zero, a decimal, or a count above 1,000 is rejected. Entering 1,001 does not silently change the count to 1,000.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-3" aria-expanded="false" aria-controls="faq-a-3">How do I generate numbers with a fixed decimal precision?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-3" role="region" aria-labelledby="faq-q-3"><div class="faq-answer-inner">Choose Decimals and set 1 to 6 decimal places. For values from 0.00 to 1.00 at 2 places, enter those bounds with two digits after the decimal point. The selected precision is the grid the draw uses.</div></div>
       </div>
       <div class="faq-item">
-        <h3><button class="faq-question" type="button" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">What if I ask for more unique numbers than are available?<span class="faq-icon" aria-hidden="true"></span></button></h3>
-        <div class="faq-answer" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-answer-inner">The count you typed stays in the box and nothing new is drawn. For one unique batch, Use maximum sets the count to the size of the range. In a continuous round, Draw remaining sets it to the number still available.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-4" aria-expanded="false" aria-controls="faq-a-4">Which repeat mode should I use?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-4" role="region" aria-labelledby="faq-q-4"><div class="faq-answer-inner">Use Allow repeats when the same value may appear again, including a single pick or separate rolls. Use No repeats in each draw for one unique list, such as a raffle. Use No repeats across draws when later clicks should skip numbers already drawn in the same round, such as a multi-click giveaway.</div></div>
       </div>
       <div class="faq-item">
-        <h3><button class="faq-question" type="button" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">Can later clicks skip numbers that already appeared?<span class="faq-icon" aria-hidden="true"></span></button></h3>
-        <div class="faq-answer" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-answer-inner">Yes. Choose No repeats across draws. The round remembers what it has drawn until the pool is finished, you press Reset round, or you reload the page. Reloading clears that progress. A round also stops after 50,000 numbers when the pool is larger. The message says whether every number in the pool was drawn or the 50,000-draw session limit was reached.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-5" aria-expanded="false" aria-controls="faq-a-5">How many numbers can I generate at once?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-5" role="region" aria-labelledby="faq-q-5"><div class="faq-answer-inner">Enter a whole number from 1 to 1,000. Any other count is rejected, and the number you typed stays in the box.</div></div>
       </div>
       <div class="faq-item">
-        <h3><button class="faq-question" type="button" id="faq-q-6" aria-expanded="false" aria-controls="faq-a-6">Does sorting draw a new set of numbers?<span class="faq-icon" aria-hidden="true"></span></button></h3>
-        <div class="faq-answer" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-answer-inner">No. Ascending, Descending, and Original order only rearrange the current result. Copy, Copy lines, Share, TXT, and CSV all use that same order. Original order puts back the exact sequence from the draw.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-6" aria-expanded="false" aria-controls="faq-a-6">What if I ask for more unique numbers than are available?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-6" role="region" aria-labelledby="faq-q-6"><div class="faq-answer-inner">The Count you typed stays in the box, and nothing new is drawn. Use maximum sets a single unique batch to the size of the range. Draw remaining sets a continuous round to the numbers still left.</div></div>
       </div>
       <div class="faq-item">
-        <h3><button class="faq-question" type="button" id="faq-q-7" aria-expanded="false" aria-controls="faq-a-7">Do lottery presets fill in a complete ticket?<span class="faq-icon" aria-hidden="true"></span></button></h3>
-        <div class="faq-answer" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-answer-inner">No. Powerball, Mega Millions, EuroMillions, and Lottery 6/49 set main numbers only. They do not add a bonus ball, and a random line does not improve your odds. Check the official game rules before you play.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-7" aria-expanded="false" aria-controls="faq-a-7">How do I copy, download, or share the current result?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-7" role="region" aria-labelledby="faq-q-7"><div class="faq-answer-inner">Copy gives a comma-separated list. Copy lines puts one number on each line. TXT and CSV download the complete current result. Share includes the full list for 50 numbers or fewer. A longer result is shared as a short summary, and Copy or Download still provides the full list.</div></div>
       </div>
       <div class="faq-item">
-        <h3><button class="faq-question" type="button" id="faq-q-8" aria-expanded="false" aria-controls="faq-a-8">Is an online generator the same as a true random source?<span class="faq-icon" aria-hidden="true"></span></button></h3>
-        <div class="faq-answer" id="faq-a-8" role="region" aria-labelledby="faq-q-8"><div class="faq-answer-inner">No. With Web Crypto, this page samples crypto.getRandomValues, which is a browser cryptographic generator. If Web Crypto is unavailable, it uses Math.random, a pseudo-random generator. It is not a physical true random number generator and it is not a certified lottery draw.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-8" aria-expanded="false" aria-controls="faq-a-8">Do lottery presets fill in a complete ticket?<span class="faq-icon" aria-hidden="true"></span></button></h3>
+        <div class="faq-answer" id="faq-a-8" role="region" aria-labelledby="faq-q-8"><div class="faq-answer-inner">No. The presets set main numbers only. They do not add a bonus ball, and a random line does not improve your odds. The Lottery Main Numbers section lists the official ranges.</div></div>
       </div>
     </section>
 
