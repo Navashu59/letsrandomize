@@ -1,8 +1,9 @@
 /**
- * Phase 1 server-side gate for /pro-preview-sandbox and every subpath.
- * Fail closed when PRO_PREVIEW_INVITE_TOKEN and PRO_PREVIEW_PASSCODES are unset.
- * A valid POST sets an HttpOnly, Secure, SameSite=Lax HMAC session cookie.
- * Unauthorized responses never call next(), so the frozen 38C file is not read.
+ * Server-side gate for /pro-preview-sandbox and every subpath.
+ * PRO_PREVIEW_STAGE is the only release switch. The browser config cannot override it.
+ * Unset stage is invite_only. Unknown values and "closed" return 403 and never call next().
+ * invite_only still fails closed when no invite secret is configured.
+ * public serves the preview with no invite code. Responses stay no-store and noindex.
  */
 
 var COOKIE_NAME = 'lr_pro_preview_session';
@@ -103,9 +104,9 @@ function securityHeaders(pathname) {
   headers.set('Cache-Control', 'no-store, private');
   headers.set('Vary', 'Cookie');
   headers.set('X-Content-Type-Options', 'nosniff');
-  headers.set('X-Robots-Tag', 'noindex, nofollow');
+  headers.set('X-Robots-Tag', 'noindex, nofollow, noarchive');
   headers.set('Referrer-Policy', 'strict-origin-when-cross-origin');
-  if (pathname.indexOf('/pro-preview-sandbox/app/') === 0) {
+  if (pathname === '/pro-preview-sandbox/app' || pathname.indexOf('/pro-preview-sandbox/app/') === 0) {
     headers.set('X-Frame-Options', 'SAMEORIGIN');
     headers.set('Content-Security-Policy', "frame-ancestors 'self'");
   } else {
@@ -176,15 +177,40 @@ function sessionCookie(value) {
     '; HttpOnly; Secure; SameSite=Lax; Path=/pro-preview-sandbox; Max-Age=' + MAX_AGE_SEC;
 }
 
+function normalizePath(pathname) {
+  var path = String(pathname || '/');
+  try { path = decodeURIComponent(path); } catch (e) {}
+  if (path.charAt(0) !== '/') path = '/' + path;
+  path = path.replace(/\/{2,}/g, '/');
+  return path;
+}
+
+function previewStage(env) {
+  var raw = String((env && env.PRO_PREVIEW_STAGE) || '').trim().toLowerCase();
+  if (!raw) return 'invite_only';
+  if (raw === 'invite_only' || raw === 'public' || raw === 'closed') return raw;
+  return 'invalid';
+}
+
+function inSandbox(pathname) {
+  return pathname === '/pro-preview-sandbox' || pathname.indexOf('/pro-preview-sandbox/') === 0;
+}
+
 export async function onRequest(context) {
   var request = context.request;
   var env = context.env || {};
   var url = new URL(request.url);
-  var pathname = url.pathname || '/';
-  if (pathname.indexOf('/pro-preview-sandbox') !== 0) {
+  var pathname = normalizePath(url.pathname || '/');
+  if (!inSandbox(pathname) || pathname.indexOf('..') !== -1) {
     return gateResponse(403, 'This preview is not available.', pathname);
   }
-  if (pathname.indexOf('..') !== -1) {
+
+  var stage = previewStage(env);
+  if (stage === 'public') {
+    var opened = await context.next();
+    return applySecurity(opened, pathname);
+  }
+  if (stage !== 'invite_only') {
     return gateResponse(403, 'This preview is not available.', pathname);
   }
 

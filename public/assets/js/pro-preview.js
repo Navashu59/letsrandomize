@@ -19,7 +19,7 @@
     pro_page_view: ['entry_surface', 'source_tool', 'traffic_cohort'],
     pro_pricing_viewed: ['entry_surface', 'traffic_cohort'],
     pro_sandbox_cta_click: ['cta_location', 'traffic_cohort'],
-    pro_optional_notify_clicked: ['location', 'traffic_cohort']
+    pro_optional_notify_clicked: ['location', 'signal_type', 'traffic_cohort']
   };
 
   var ENUMS = {
@@ -28,7 +28,8 @@
     entry_surface: ['nav', 'home', 'tool_card', 'direct', 'external'],
     source_tool: ['list-randomizer', 'random-team-generator', 'spin-the-wheel', 'random-number-generator', ''],
     cta_location: ['hero', 'pricing', 'bottom'],
-    location: ['pro_page', 'sandbox']
+    location: ['pro_page', 'sandbox'],
+    signal_type: ['anonymous_demand_count_only']
   };
 
   var TOOL_COPY = {
@@ -387,26 +388,17 @@
     if (form) {
       form.addEventListener('submit', function (event) {
         event.preventDefault();
-        var emailInput = document.getElementById('lp-email');
-        var email = emailInput ? emailInput.value.trim() : '';
-        if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
-          if (emailInput) emailInput.focus();
-          return;
-        }
-        if (email && once('notify:pro_page')) {
-          track('pro_optional_notify_clicked', { location: 'pro_page' });
+        if (once('notify:pro_page')) {
+          track('pro_optional_notify_clicked', { location: 'pro_page', signal_type: 'anonymous_demand_count_only' });
         }
         var success = document.getElementById('lp-form-success');
         if (success) {
           success.hidden = false;
           var msg = success.querySelector('p');
           if (msg) {
-            msg.textContent = email
-              ? 'Optional launch note kept in this browser tab only. It is not sent to analytics or a server.'
-              : 'Nothing was sent. Open the free preview whenever you want — email is never required.';
+            msg.textContent = 'This click is an anonymous demand count only. It is not an email subscription. No email address was collected or saved.';
           }
         }
-        form.reset();
       });
     }
   }

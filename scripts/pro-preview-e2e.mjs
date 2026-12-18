@@ -2,7 +2,7 @@
 /**
  * Browser checks for 38E surfaces, dismiss memory, sandbox telemetry,
  * GA4 payloads, and the feature switch. Screenshots land in
- * /opt/cursor/artifacts/38e.
+ * /opt/cursor/artifacts/38e-fix.
  */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -13,7 +13,7 @@ import { onRequest } from '../functions/pro-preview-sandbox/_middleware.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PUBLIC = path.resolve(__dirname, '../public');
-const SHOTS = '/opt/cursor/artifacts/38e';
+const SHOTS = '/opt/cursor/artifacts/38e-fix';
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const SENTINELS = ['NavaSecretPII_Alice', 'nava.secret@example.test', '§SECRET_SYM§', 'secret.user@example.test'];
@@ -269,24 +269,27 @@ try {
     el.addEventListener('click', (event) => event.preventDefault(), true);
   });
   await heroCta.click();
-  await desktop.locator('#lp-email').fill('secret.user@example.test');
-  await desktop.locator('#lp-optional-form button[type="submit"]').click();
+  const emailFields = await desktop.locator('#lp-optional-form input[type="email"], #lp-email').count();
+  await desktop.locator('#optional-notify').scrollIntoViewIfNeeded();
+  await shot(desktop, 'desktop-pro-anonymous');
+  await desktop.locator('#lp-demand-count').click();
   const formState = await desktop.evaluate(() => ({
     success: document.getElementById('lp-form-success').innerText,
-    emailLeft: document.getElementById('lp-email').value,
-    stored: JSON.stringify(localStorage) + JSON.stringify(sessionStorage)
+    note: document.getElementById('lp-demand-note').innerText,
+    stored: JSON.stringify(localStorage) + JSON.stringify(sessionStorage),
+    emailInputs: document.querySelectorAll('input[type="email"]').length
   }));
   record(
-    'optional email stays out of storage and the success message',
-    formState.success.includes('not sent') && formState.emailLeft === '' && !formState.stored.includes('secret.user@example.test'),
-    formState.success.slice(0, 120)
+    'pro page has no email field and the demand button is anonymous',
+    emailFields === 0 && formState.emailInputs === 0 && formState.note.includes('not an email subscription') && formState.note.includes('No email address is collected or saved') && formState.success.includes('not an email subscription') && formState.success.includes('No email address was collected or saved') && !formState.stored.includes('@'),
+    formState.success.slice(0, 160)
   );
 
   const proEvents = await eventsOf(desktop);
   const names = proEvents.map((event) => event.name);
   record('pro page fires view, pricing, CTA, and notify events', ['pro_page_view', 'pro_pricing_viewed', 'pro_sandbox_cta_click', 'pro_optional_notify_clicked'].every((name) => names.includes(name)), names.join(','));
   const notify = proEvents.find((event) => event.name === 'pro_optional_notify_clicked');
-  record('notify event carries location only', notify && notify.params.location === 'pro_page' && !JSON.stringify(notify.params).includes('secret.user'), JSON.stringify(notify && notify.params));
+  record('notify event is an anonymous demand count', notify && notify.params.location === 'pro_page' && notify.params.signal_type === 'anonymous_demand_count_only' && !JSON.stringify(notify.params).includes('@'), JSON.stringify(notify && notify.params));
   const notifySent = await waitForCollect(desktop, 'pro_optional_notify_clicked');
   record('notify collect is flushed before the next navigation', notifySent, notifySent ? 'seen' : collectEventNames().join(','));
 
@@ -390,11 +393,7 @@ try {
     const earlier = new Date(Date.now() - 8 * 86400000);
     const pad = (value) => String(value).padStart(2, '0');
     const stamp = earlier.getFullYear() + '-' + pad(earlier.getMonth() + 1) + '-' + pad(earlier.getDate());
-    meta.milestones = meta.milestones || {};
-    meta.milestones.real_task = true;
-    meta.first_seen_date = stamp;
-    meta.first_real_task_date = stamp;
-    meta.runs_seen = 0;
+    meta.valid_action_dates = [stamp];
     meta.last_return_day = '';
     localStorage.setItem('lr_pro_telemetry_meta_v1', JSON.stringify(meta));
   });
@@ -405,8 +404,12 @@ try {
     E.runTool(tool.id);
   });
   await desktop.evaluate(() => window.LRProSandbox.poll());
-  const returnEvent = (await eventsOf(desktop)).find((event) => event.name === 'pro_return_day_use');
-  record('return-day event uses a day count and no list contents', !!returnEvent && returnEvent.params.days_since_first >= 7 && returnEvent.params.cross_week === true && !JSON.stringify(returnEvent.params).includes('NavaSecret'), JSON.stringify(returnEvent && returnEvent.params));
+  const returnEvent = (await eventsOf(desktop)).find((event) => event.name === 'pro_returning_day_active');
+  const taskEvent = (await eventsOf(desktop)).find((event) => event.name === 'pro_task_completed');
+  record('return-day event requires a new action and stays inferred', !!returnEvent && returnEvent.params.days_since_first >= 7 && returnEvent.params.is_inferred === true && returnEvent.params.evidence_type === 'session_delta_proxy' && returnEvent.params.session_new_actions >= 1 && !JSON.stringify(returnEvent.params).includes('NavaSecret'), JSON.stringify(returnEvent && returnEvent.params));
+  record('task completion is an inferred session delta', !!taskEvent && taskEvent.params.is_inferred === true && taskEvent.params.classification_method === 'inferred_proxy' && taskEvent.params.session_new_actions >= 3, JSON.stringify(taskEvent && taskEvent.params));
+  await waitForCollect(desktop, 'pro_task_completed');
+  await waitForCollect(desktop, 'pro_returning_day_active');
   await desktop.waitForTimeout(1000);
   await shot(desktop, 'desktop-sandbox-feedback');
 
@@ -440,6 +443,9 @@ try {
   await shot(mobile, 'mobile-tool-list-randomizer');
   await mobile.goto(base + '/pro/', { waitUntil: 'load' });
   await shot(mobile, 'mobile-pro-hero');
+  await mobile.locator('#optional-notify').scrollIntoViewIfNeeded();
+  await shot(mobile, 'mobile-pro-anonymous');
+  record('mobile pro page has no email input', await mobile.locator('input[type="email"]').count() === 0, '');
   await mobile.goto(base + '/pro-preview-sandbox/', { waitUntil: 'load' });
   await mobile.frameLocator('#proFrame').locator('body').waitFor({ timeout: 15000 });
   await shot(mobile, 'mobile-sandbox');
@@ -493,7 +499,7 @@ try {
   const collectBlob = collects.map((hit) => hit.url + '\n' + hit.post).join('\n');
   assertNoSentinel(collectBlob, 'GA collect payloads contain no PII');
   const collectEvents = collectEventNames();
-  const wanted = ['pro_entry_impression', 'pro_entry_click', 'pro_reco_dismissed', 'pro_page_view', 'pro_pricing_viewed', 'pro_sandbox_cta_click', 'pro_sandbox_entered', 'pro_usage_depth', 'pro_feature_used', 'pro_return_day_use', 'pro_feedback_submitted', 'pro_optional_notify_clicked'];
+  const wanted = ['pro_entry_impression', 'pro_entry_click', 'pro_reco_dismissed', 'pro_page_view', 'pro_pricing_viewed', 'pro_sandbox_cta_click', 'pro_sandbox_entered', 'pro_usage_depth', 'pro_feature_used', 'pro_task_completed', 'pro_returning_day_active', 'pro_feedback_submitted', 'pro_optional_notify_clicked'];
   if (gtagStatus.loaded) {
     record('gtag.js loaded and collect requests include Pro events', wanted.every((name) => collectEvents.includes(name)), 'events=' + [...new Set(collectEvents)].join(','));
   } else {
@@ -503,6 +509,160 @@ try {
   record('desktop page errors', pageErrors.length === 0, pageErrors.join(' | '));
 
   await context.close();
+
+  function historicalState() {
+    return {
+      version: 3,
+      activeWorkspaceId: 'ws-prior',
+      sharedLists: [{
+        id: 'list-prior',
+        name: 'Prior roster',
+        createdInWorkspaceId: 'ws-prior',
+        items: ['One', 'Two', 'Three', 'Four'].map((label, index) => ({
+          entryId: 'ent-' + (index + 1),
+          label,
+          globalAway: false,
+          weight: 1
+        }))
+      }],
+      toolPresets: [],
+      workspaces: [{
+        id: 'ws-prior',
+        name: 'Prior class',
+        createdAt: '2026-12-01T00:00:00.000Z',
+        updatedAt: '2026-12-01T00:00:00.000Z',
+        lastMode: 'dashboard',
+        focusToolInstanceId: 'tool-prior',
+        soundEnabled: false,
+        toolInstances: [{
+          id: 'tool-prior',
+          toolTypeId: 'random-number-generator',
+          title: 'Numbers',
+          size: 'M',
+          order: 0,
+          presetId: null,
+          sources: [],
+          localSkippedEntryIds: [],
+          config: { min: 1, max: 50, count: 1, noRepeat: false },
+          runStatesByScope: {},
+          lastResult: null
+        }],
+        history: [1, 2, 3].map((n) => ({
+          id: 'hist-prior-' + n,
+          at: '2026-12-01T00:00:0' + n + '.000Z',
+          workspaceId: 'ws-prior',
+          toolInstanceId: 'tool-prior',
+          toolTypeId: 'random-number-generator',
+          title: 'Numbers',
+          summary: 'prior-run',
+          payload: {}
+        }))
+      }]
+    };
+  }
+
+  function classifiedReal(events) {
+    return events.some((event) => event.name === 'pro_task_completed' || (event.name === 'pro_usage_depth' && event.params.usage_depth === 'real_task') || event.name === 'pro_returning_day_active');
+  }
+
+  async function openSeededSandbox(seed, meta) {
+    const isolated = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await isolated.newPage();
+    await page.addInitScript(({ state, metaState, dwell }) => {
+      localStorage.setItem('lrpro38c.v1', JSON.stringify(state));
+      if (metaState) localStorage.setItem('lr_pro_telemetry_meta_v1', JSON.stringify(metaState));
+      sessionStorage.setItem('lr_pro_sandbox_started_at', String(Date.now() - dwell));
+    }, { state: seed, metaState: meta || null, dwell: 120000 });
+    await page.goto(base + '/pro-preview-sandbox/', { waitUntil: 'load' });
+    await page.frameLocator('#proFrame').locator('body').waitFor({ timeout: 15000 });
+    const frame = page.frames().find((item) => item.url().includes('/pro-preview-sandbox/app/'));
+    await page.evaluate(() => window.LRProSandbox.poll());
+    return { isolated, page, frame };
+  }
+
+  const dwellCase = await openSeededSandbox(historicalState(), null);
+  try {
+    await dwellCase.page.evaluate(() => {
+      sessionStorage.setItem('lr_pro_sandbox_started_at', String(Date.now() - 120000));
+      document.dispatchEvent(new Event('visibilitychange'));
+      return window.LRProSandbox.poll();
+    });
+    const dwellEvents = await eventsOf(dwellCase.page);
+    record(
+      'counterexample: historical history plus 90s dwell does not classify a real task',
+      !classifiedReal(dwellEvents) && !JSON.stringify(dwellEvents).includes('prior-run') && !JSON.stringify(dwellEvents).includes('One'),
+      dwellEvents.map((event) => event.name).join(',')
+    );
+  } finally {
+    await dwellCase.isolated.close();
+  }
+
+  const refreshCase = await openSeededSandbox(historicalState(), null);
+  try {
+    await refreshCase.frame.evaluate(() => {
+      const engine = window.LRProEngine;
+      engine.runTool('tool-prior');
+      engine.runTool('tool-prior');
+      engine.runTool('tool-prior');
+    });
+    await refreshCase.page.evaluate(() => window.LRProSandbox.poll());
+    const beforeReload = await eventsOf(refreshCase.page);
+    record('counterexample setup: three new runs can complete an inferred task', beforeReload.some((event) => event.name === 'pro_task_completed'), beforeReload.map((event) => event.name).join(','));
+    await refreshCase.page.reload({ waitUntil: 'load' });
+    await refreshCase.page.frames().find((item) => item.url().includes('/pro-preview-sandbox/app/')).locator('body').waitFor({ timeout: 15000 });
+    await refreshCase.page.evaluate(() => window.LRProSandbox.poll());
+    const afterReload = await eventsOf(refreshCase.page);
+    record(
+      'counterexample: refresh after prior activity does not fire pro_task_completed',
+      !afterReload.some((event) => event.name === 'pro_task_completed') && !afterReload.some((event) => event.name === 'pro_usage_depth' && event.params.usage_depth === 'real_task'),
+      afterReload.map((event) => event.name).join(',')
+    );
+  } finally {
+    await refreshCase.isolated.close();
+  }
+
+  const browseCase = await openSeededSandbox(historicalState(), null);
+  try {
+    await browseCase.page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'));
+      window.dispatchEvent(new Event('storage'));
+      return window.LRProSandbox.poll();
+    });
+    const browseEvents = await eventsOf(browseCase.page);
+    record(
+      'counterexample: viewing an existing workspace does not fire pro_task_completed',
+      !browseEvents.some((event) => event.name === 'pro_task_completed') && !browseEvents.some((event) => event.name === 'pro_usage_depth' && event.params.usage_depth === 'real_task'),
+      browseEvents.map((event) => event.name).join(',')
+    );
+  } finally {
+    await browseCase.isolated.close();
+  }
+
+  const returnCase = await openSeededSandbox(historicalState(), {
+    valid_action_dates: ['2026-12-01'],
+    milestones: {},
+    last_return_day: ''
+  });
+  try {
+    const opened = await eventsOf(returnCase.page);
+    record(
+      'counterexample: a later-day reopen with no new action does not fire pro_returning_day_active',
+      !opened.some((event) => event.name === 'pro_returning_day_active') && !opened.some((event) => event.name === 'pro_task_completed'),
+      opened.map((event) => event.name).join(',')
+    );
+    await returnCase.frame.evaluate(() => window.LRProEngine.runTool('tool-prior'));
+    await returnCase.page.evaluate(() => window.LRProSandbox.poll());
+    const acted = await eventsOf(returnCase.page);
+    const active = acted.find((event) => event.name === 'pro_returning_day_active');
+    record(
+      'counterexample: a new action on the later day fires pro_returning_day_active',
+      !!active && active.params.is_inferred === true && active.params.evidence_type === 'session_delta_proxy' && active.params.session_new_actions >= 1 && !JSON.stringify(active.params).includes('prior-run'),
+      JSON.stringify(active && active.params)
+    );
+  } finally {
+    await returnCase.isolated.close();
+  }
+
 
   const gateContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   const gateServer = http.createServer(async (req, res) => {

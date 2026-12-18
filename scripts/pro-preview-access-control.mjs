@@ -103,9 +103,10 @@ function start(env) {
         state.nextCalls += 1;
         const url = new URL(request.url);
         state.nextPaths.push(url.pathname);
-        let rel = decodeURIComponent(url.pathname);
+        let rel = decodeURIComponent(url.pathname).replace(/\/{2,}/g, '/');
         if (rel.endsWith('/')) rel += 'index.html';
-        const file = path.resolve(PUBLIC, '.' + rel);
+        let file = path.resolve(PUBLIC, '.' + rel);
+        if (file.startsWith(PUBLIC) && fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
         if (!file.startsWith(PUBLIC) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
           return new Response('missing', { status: 404, headers: { 'content-type': 'text/plain' } });
         }
@@ -201,7 +202,7 @@ try {
   });
   record(
     'valid cookie serves the exact frozen app file',
-    authedApp.status === 200 && authedApp.buf.length === EXPECTED_BYTES && crypto.createHash('sha256').update(authedApp.buf).digest('hex') === EXPECTED_SHA && authedApp.headers.get('x-frame-options') === 'SAMEORIGIN' && (authedApp.headers.get('content-security-policy') || '').includes("frame-ancestors 'self'") && authedApp.headers.get('cache-control') === 'no-store, private' && (authedApp.headers.get('x-robots-tag') || '').includes('noindex'),
+    authedApp.status === 200 && authedApp.buf.length === EXPECTED_BYTES && crypto.createHash('sha256').update(authedApp.buf).digest('hex') === EXPECTED_SHA && authedApp.headers.get('x-frame-options') === 'SAMEORIGIN' && (authedApp.headers.get('content-security-policy') || '').includes("frame-ancestors 'self'") && authedApp.headers.get('cache-control') === 'no-store, private' && authedApp.headers.get('x-robots-tag') === 'noindex, nofollow, noarchive',
     'status=' + authedApp.status + ' bytes=' + authedApp.buf.length + ' xfo=' + authedApp.headers.get('x-frame-options')
   );
 
@@ -258,6 +259,132 @@ try {
 } finally {
   passcodeSrv.server.close();
 }
+
+const STAGE_PATHS = [
+  '/pro-preview-sandbox',
+  '/pro-preview-sandbox/',
+  '/pro-preview-sandbox/app',
+  '/pro-preview-sandbox/app/',
+  '/pro-preview-sandbox/app/index.html',
+  '/pro-preview-sandbox//app//index.html',
+  '/pro-preview-sandbox/app/index.html?cb=stage',
+  '/pro-preview-sandbox/app/index.html?PRO_PREVIEW_STAGE=public'
+];
+
+function privateHeaders(res) {
+  return res.headers.get('cache-control') === 'no-store, private'
+    && (res.headers.get('vary') || '').includes('Cookie')
+    && res.headers.get('x-robots-tag') === 'noindex, nofollow, noarchive'
+    && res.headers.get('x-content-type-options') === 'nosniff'
+    && (res.headers.get('referrer-policy') || '').includes('strict-origin');
+}
+
+function frameHeaderOk(res, target) {
+  const pathOnly = target.split('?')[0].replace(/\/{2,}/g, '/');
+  const app = pathOnly === '/pro-preview-sandbox/app' || pathOnly.startsWith('/pro-preview-sandbox/app/');
+  if (app) {
+    return res.headers.get('x-frame-options') === 'SAMEORIGIN' && (res.headers.get('content-security-policy') || '').includes("frame-ancestors 'self'");
+  }
+  return res.headers.get('x-frame-options') === 'DENY' && (res.headers.get('content-security-policy') || '').includes("frame-ancestors 'none'");
+}
+
+async function assertDenied(env, label) {
+  const started = await start(env);
+  try {
+    for (const target of STAGE_PATHS) {
+      const before = started.state.nextCalls;
+      const res = await hit(started.base, 'GET', target, {
+        headers: { 'x-pro-preview-stage': 'public', cookie: 'lr_pro_preview_session=v1.1.forged' },
+        host: 'preview.letsrandomize.pages.dev'
+      });
+      record(
+        label + ' denies ' + target.split('?')[0],
+        res.status === 403 && started.state.nextCalls === before && leaks(res.text).length === 0 && res.buf.length !== EXPECTED_BYTES && privateHeaders(res) && frameHeaderOk(res, target),
+        'status=' + res.status + ' next=' + (started.state.nextCalls - before)
+      );
+    }
+  } finally {
+    started.server.close();
+  }
+}
+
+await assertDenied({}, 'unset stage');
+await assertDenied({ PRO_PREVIEW_STAGE: 'closed', PRO_PREVIEW_INVITE_TOKEN: token }, 'closed stage');
+await assertDenied({ PRO_PREVIEW_STAGE: 'invite', PRO_PREVIEW_INVITE_TOKEN: token }, 'invalid stage');
+await assertDenied({ PRO_PREVIEW_STAGE: 'invite_only' }, 'invite_only without secrets');
+
+const publicSrv = await start({ PRO_PREVIEW_STAGE: 'public' });
+try {
+  for (const target of ['/pro-preview-sandbox/app/index.html', '/pro-preview-sandbox//app//index.html', '/pro-preview-sandbox/app/index.html?cb=1', '/pro-preview-sandbox/app', '/pro-preview-sandbox/app/']) {
+    const res = await hit(publicSrv.base, 'GET', target, { host: 'preview.letsrandomize.pages.dev' });
+    const hash = crypto.createHash('sha256').update(res.buf).digest('hex');
+    record(
+      'public stage serves ' + target.split('?')[0],
+      res.status === 200 && hash === EXPECTED_SHA && privateHeaders(res) && frameHeaderOk(res, target) && !res.setCookie.includes('lr_pro_preview_session'),
+      'status=' + res.status + ' bytes=' + res.buf.length
+    );
+  }
+  const wrap = await hit(publicSrv.base, 'GET', '/pro-preview-sandbox/?nocache=1', { host: 'abc.letsrandomize.pages.dev' });
+  record(
+    'public stage serves the wrapper without an invite code',
+    wrap.status === 200 && wrap.text.includes('Data stays in this browser only') && leaks(wrap.text).length === 0 && privateHeaders(wrap) && wrap.headers.get('x-frame-options') === 'DENY',
+    'status=' + wrap.status
+  );
+  const bare = await hit(publicSrv.base, 'GET', '/pro-preview-sandbox');
+  record('public stage serves /pro-preview-sandbox', bare.status === 200 && bare.text.includes('Data stays in this browser only') && privateHeaders(bare), 'status=' + bare.status);
+  const slash = await hit(publicSrv.base, 'GET', '/pro-preview-sandbox/', { host: 'preview.letsrandomize.pages.dev' });
+  record('public stage serves /pro-preview-sandbox/', slash.status === 200 && slash.text.includes('Data stays in this browser only') && privateHeaders(slash) && slash.headers.get('x-frame-options') === 'DENY', 'status=' + slash.status);
+} finally {
+  publicSrv.server.close();
+}
+
+async function assertInviteOnly(env, label) {
+  const started = await start(env);
+  try {
+    for (const target of STAGE_PATHS) {
+      const before = started.state.nextCalls;
+      const res = await hit(started.base, 'GET', target, {
+        headers: { 'x-pro-preview-stage': 'public' },
+        host: 'preview.letsrandomize.pages.dev'
+      });
+      record(
+        label + ' without a cookie denies ' + target.split('?')[0],
+        res.status === 401 && started.state.nextCalls === before && leaks(res.text).length === 0 && res.buf.length !== EXPECTED_BYTES && privateHeaders(res) && frameHeaderOk(res, target),
+        'status=' + res.status + ' next=' + (started.state.nextCalls - before)
+      );
+    }
+    const post = await hit(started.base, 'POST', '/pro-preview-sandbox/', {
+      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: started.base },
+      body: 'passcode=' + encodeURIComponent(token)
+    });
+    const cookie = (post.setCookie.match(/lr_pro_preview_session=([^;]+)/) || [])[1] || '';
+    for (const target of ['/pro-preview-sandbox/app/index.html', '/pro-preview-sandbox//app//index.html', '/pro-preview-sandbox/app', '/pro-preview-sandbox/app/', '/pro-preview-sandbox/app/index.html?cb=invite']) {
+      const res = await hit(started.base, 'GET', target, {
+        headers: { cookie: 'lr_pro_preview_session=' + cookie },
+        host: 'preview.letsrandomize.pages.dev'
+      });
+      const hash = crypto.createHash('sha256').update(res.buf).digest('hex');
+      record(
+        label + ' with a cookie serves ' + target.split('?')[0],
+        post.status === 303 && res.status === 200 && hash === EXPECTED_SHA && privateHeaders(res) && frameHeaderOk(res, target),
+        'status=' + res.status + ' bytes=' + res.buf.length
+      );
+    }
+    const wrap = await hit(started.base, 'GET', '/pro-preview-sandbox/?nocache=1', {
+      headers: { cookie: 'lr_pro_preview_session=' + cookie }
+    });
+    record(
+      label + ' with a cookie serves the wrapper',
+      wrap.status === 200 && wrap.text.includes('Data stays in this browser only') && leaks(wrap.text).length === 0 && privateHeaders(wrap) && wrap.headers.get('x-frame-options') === 'DENY',
+      'status=' + wrap.status
+    );
+  } finally {
+    started.server.close();
+  }
+}
+
+await assertInviteOnly({ PRO_PREVIEW_INVITE_TOKEN: token }, 'unset stage invite_only');
+await assertInviteOnly({ PRO_PREVIEW_STAGE: 'invite_only', PRO_PREVIEW_INVITE_TOKEN: token }, 'invite_only');
 
 const postSha = crypto.createHash('sha256').update(frozenBytes()).digest('hex');
 record('frozen file unchanged after the harness', postSha === EXPECTED_SHA, postSha);

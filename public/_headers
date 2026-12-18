@@ -16,13 +16,13 @@
 
 # Sandbox responses stay private. The app path is the only SAMEORIGIN exception.
 /pro-preview-sandbox/*
-  X-Robots-Tag: noindex, nofollow
+  X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-store, private
   Vary: Cookie
 
 /pro-preview-sandbox/app/*
   X-Frame-Options: SAMEORIGIN
   Content-Security-Policy: frame-ancestors 'self'
-  X-Robots-Tag: noindex, nofollow
+  X-Robots-Tag: noindex, nofollow, noarchive
   Cache-Control: no-store, private
   Vary: Cookie

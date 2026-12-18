@@ -1,5 +1,7 @@
 /* Sandbox shell: local-only notice, whitelist telemetry, optional closed feedback.
-   Reads counts and booleans from lrpro38c.v1. Never sends names, emails, or passwords. */
+   Reads counts and booleans from lrpro38c.v1. Never sends names, emails, passwords, or raw workspace JSON.
+   pro_task_completed and pro_returning_day_active are inferred proxies from this session's new history ids.
+   They are not a verified commercial real-task headcount. Pre-existing history and dwell time are not evidence. */
 (function (global) {
   'use strict';
 
@@ -7,6 +9,7 @@
   var META_KEY = 'lr_pro_telemetry_meta_v1';
   var SESSION_START = 'lr_pro_sandbox_started_at';
   var FEATURE_KEY = 'lr_pro_features_fired_v1';
+  var BASELINE_KEY = 'lr_pro_session_baseline_v1';
   var SAMPLE_SETS = [
     ['Avery', 'Casey', 'Chris', 'Jordan', 'Maya', 'Morgan', 'Priya', 'Riley'].join('|'),
     ['Avery', 'Chris', 'Jordan', 'Maya', 'Morgan', 'Priya'].join('|')
@@ -55,6 +58,9 @@
       },
       runs_seen: Number(meta.runs_seen) || 0,
       last_return_day: meta.last_return_day || '',
+      valid_action_dates: (Array.isArray(meta.valid_action_dates) ? meta.valid_action_dates : []).filter(function (day) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(String(day || ''));
+      }).slice(-8),
       feedback_at: Number(meta.feedback_at) || 0,
       cohort: meta.cohort === 'recruited' || meta.cohort === 'internal_qa' ? meta.cohort : 'organic'
     };
@@ -63,15 +69,19 @@
   }
   var EVENT_KEYS = {
     pro_sandbox_entered: ['is_returning_sandbox', 'days_since_first', 'traffic_cohort'],
-    pro_usage_depth: ['usage_depth', 'custom_list_bucket', 'run_count_bucket', 'used_pro_feature', 'traffic_cohort'],
+    pro_usage_depth: ['usage_depth', 'custom_list_bucket', 'run_count_bucket', 'used_pro_feature', 'classification_method', 'is_inferred', 'evidence_type', 'session_new_actions', 'traffic_cohort'],
     pro_feature_used: ['feature_name', 'traffic_cohort'],
-    pro_return_day_use: ['days_since_first', 'cross_week', 'traffic_cohort'],
+    pro_task_completed: ['classification_method', 'is_inferred', 'evidence_type', 'session_new_actions', 'traffic_cohort'],
+    pro_returning_day_active: ['days_since_first', 'classification_method', 'is_inferred', 'evidence_type', 'session_new_actions', 'traffic_cohort'],
     pro_feedback_submitted: ['primary_use_case', 'value_rating', 'wtp_735', 'usage_depth_at_submit', 'traffic_cohort'],
-    pro_optional_notify_clicked: ['location', 'traffic_cohort']
+    pro_optional_notify_clicked: ['location', 'signal_type', 'traffic_cohort']
   };
   var ENUMS = {
     usage_depth: ['sample_explore', 'custom_test', 'real_task'],
     usage_depth_at_submit: ['sample_explore', 'custom_test', 'real_task'],
+    classification_method: ['inferred_proxy'],
+    evidence_type: ['session_delta_proxy'],
+    signal_type: ['anonymous_demand_count_only'],
     custom_list_bucket: ['0', '1', '2_plus'],
     run_count_bucket: ['1_2', '3_9', '10_plus'],
     feature_name: ['shared_list', 'away_skip', 'preset', 'workspace', 'present_mode', 'undo', 'backup_export'],
@@ -198,23 +208,103 @@
     if (count >= 3) return '3_9';
     return '1_2';
   }
-  function dwellSeconds() {
-    var start = Date.now();
-    try { start = Number(sessionStorage.getItem(SESSION_START) || Date.now()); } catch (e) {}
-    return Math.max(0, Math.round((Date.now() - start) / 1000));
-  }
   function proFeature(info) {
     return !!(info.has_away_or_skip || info.has_shared_multi || info.has_focus || info.has_persisted_round || info.preset_count > 0 || info.workspace_count >= 2);
   }
-  function depthOf(info) {
+  /* real_task is only a session-delta proxy. Dwell and history that already existed at session start do not qualify. */
+  function depthOf(info, sessionNew) {
+    if (sessionNew >= 3) return 'real_task';
     var custom = info.custom_list_count > 0 || info.preset_count > 0 || info.workspace_count >= 2 || info.has_custom_number_config;
-    var realA = (info.custom_list_count > 0 && info.max_custom_items >= 4) || info.preset_count >= 1 || info.workspace_count >= 2;
-    var realB = info.run_count >= 3;
-    var realC = dwellSeconds() >= 90 || proFeature(info);
-    if (realA && realB && realC) return 'real_task';
-    if (custom) return 'custom_test';
-    if (info.run_count >= 1) return 'sample_explore';
+    if (custom && sessionNew >= 1) return 'custom_test';
+    if (sessionNew >= 1) return 'sample_explore';
     return '';
+  }
+  function historyIdsFromState(state) {
+    var ids = [];
+    if (!state || !Array.isArray(state.workspaces)) return ids;
+    state.workspaces.forEach(function (ws) {
+      (ws && ws.history || []).forEach(function (row) {
+        if (row && row.id) ids.push(String(row.id));
+      });
+    });
+    return ids;
+  }
+  function readState() {
+    try {
+      var raw = localStorage.getItem(STATE_KEY);
+      if (!raw) return null;
+      var parsed = JSON.parse(raw);
+      return parsed && typeof parsed === 'object' ? parsed : null;
+    } catch (e) { return null; }
+  }
+  var frameReady = false;
+  function itemSignatures(state) {
+    var sigs = [];
+    if (!state) return sigs;
+    (Array.isArray(state.sharedLists) ? state.sharedLists : []).forEach(function (list) {
+      sigs.push('list:' + String((list && list.id) || '') + ':' + ((list && list.items) || []).length);
+    });
+    (Array.isArray(state.workspaces) ? state.workspaces : []).forEach(function (ws) {
+      sigs.push('ws:' + String((ws && ws.id) || '') + ':' + ((ws && ws.toolInstances) || []).length + ':' + ((ws && ws.history) || []).length);
+    });
+    return sigs.sort();
+  }
+  /* Snapshot runs after the frozen app has loaded and before any user action in this tab.
+     It stores counts, ids, and signatures only. Labels and raw workspace JSON stay out of the snapshot. */
+  function snapshotBaseline() {
+    var state = readState();
+    var ids = historyIdsFromState(state);
+    var meta = readMeta();
+    var store = {
+      ready: true,
+      history_ids: ids,
+      history_count: ids.length,
+      workspace_count: state && Array.isArray(state.workspaces) ? state.workspaces.length : 0,
+      item_signatures: itemSignatures(state),
+      active_dates: (Array.isArray(meta.valid_action_dates) ? meta.valid_action_dates : []).filter(function (day) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(String(day || ''));
+      }),
+      session_new_actions: 0,
+      captured_on: today()
+    };
+    try { sessionStorage.setItem(BASELINE_KEY, JSON.stringify(store)); } catch (e) {}
+    return store;
+  }
+  /* First ready call snapshots ids already stored. Later calls count only ids that appeared after that snapshot. */
+  function noteSessionActions() {
+    var ids = historyIdsFromState(readState());
+    var store = null;
+    try { store = JSON.parse(sessionStorage.getItem(BASELINE_KEY) || ''); } catch (e) { store = null; }
+    if (!store || !store.ready || !Array.isArray(store.history_ids)) {
+      if (!frameReady) return { ready: false, history_ids: [], session_new_actions: 0 };
+      return snapshotBaseline();
+    }
+    var known = {};
+    store.history_ids.forEach(function (id) { known[id] = 1; });
+    var added = 0;
+    ids.forEach(function (id) {
+      if (!known[id]) {
+        known[id] = 1;
+        store.history_ids.push(id);
+        added += 1;
+      }
+    });
+    store.session_new_actions = (Number(store.session_new_actions) || 0) + added;
+    try { sessionStorage.setItem(BASELINE_KEY, JSON.stringify(store)); } catch (e3) {}
+    return store;
+  }
+  function priorValidDate(meta) {
+    var dates = Array.isArray(meta.valid_action_dates) ? meta.valid_action_dates : [];
+    var prior = dates.filter(function (day) { return day && day < today(); });
+    return prior.length ? prior[0] : '';
+  }
+  function inferred(sessionNew) {
+    return {
+      classification_method: 'inferred_proxy',
+      is_inferred: true,
+      evidence_type: 'session_delta_proxy',
+      session_new_actions: sessionNew
+    };
   }
 
   function firedFeature(name) {
@@ -231,16 +321,26 @@
     var info = readWhitelist();
     var meta = readMeta();
     meta.cohort = cohort();
-    var depth = depthOf(info);
+    var session = noteSessionActions();
+    var sessionNew = Number(session.session_new_actions) || 0;
+    var depth = depthOf(info, sessionNew);
     if (depth && !meta.milestones[depth]) {
       meta.milestones[depth] = true;
       if (depth === 'real_task' && !meta.first_real_task_date) meta.first_real_task_date = today();
-      track('pro_usage_depth', {
+      var payload = {
         usage_depth: depth,
         custom_list_bucket: bucketLists(info.custom_list_count),
-        run_count_bucket: bucketRuns(Math.max(1, info.run_count)),
+        run_count_bucket: bucketRuns(Math.max(1, sessionNew)),
         used_pro_feature: proFeature(info)
-      });
+      };
+      payload.classification_method = 'inferred_proxy';
+      payload.is_inferred = true;
+      payload.evidence_type = 'session_delta_proxy';
+      payload.session_new_actions = sessionNew;
+      track('pro_usage_depth', payload);
+    }
+    if (sessionNew >= 3 && !firedFeature('task_completed')) {
+      track('pro_task_completed', inferred(sessionNew));
     }
     var features = {
       shared_list: info.has_shared_multi,
@@ -254,16 +354,22 @@
     });
     var previousHistory = 0;
     try { previousHistory = Number(sessionStorage.getItem('lr_pro_prev_history') || 0); } catch (e) {}
-    if (previousHistory > info.history_count && !firedFeature('undo')) track('pro_feature_used', { feature_name: 'undo' });
+    if (previousHistory > info.history_count && sessionNew > 0 && !firedFeature('undo')) track('pro_feature_used', { feature_name: 'undo' });
     try { sessionStorage.setItem('lr_pro_prev_history', String(info.history_count)); } catch (e2) {}
-    if (meta.milestones.real_task && meta.first_real_task_date && meta.first_real_task_date !== today()) {
-      if (info.run_count > (Number(meta.runs_seen) || 0) && meta.last_return_day !== today()) {
-        var days = dayDiff(meta.first_seen_date || meta.first_real_task_date, today());
-        track('pro_return_day_use', { days_since_first: days, cross_week: dayDiff(meta.first_real_task_date, today()) >= 7 });
-        meta.last_return_day = today();
-      }
+    var prior = priorValidDate(meta);
+    if (sessionNew >= 1 && prior && meta.last_return_day !== today()) {
+      var days = dayDiff(prior, today());
+      var returning = inferred(sessionNew);
+      returning.days_since_first = days;
+      track('pro_returning_day_active', returning);
+      meta.last_return_day = today();
     }
-    meta.runs_seen = info.run_count;
+    if (sessionNew >= 1) {
+      var dates = Array.isArray(meta.valid_action_dates) ? meta.valid_action_dates.slice() : [];
+      if (dates.indexOf(today()) === -1) dates.push(today());
+      meta.valid_action_dates = dates;
+    }
+    meta.runs_seen = sessionNew;
     writeMeta(meta);
     return info;
   }
@@ -282,6 +388,11 @@
     frame.hidden = false;
     if (!frame.getAttribute('src')) frame.src = frame.getAttribute('data-src') || '/pro-preview-sandbox/app/index.html';
     frame.addEventListener('load', function () {
+      frameReady = true;
+      try {
+        var existing = JSON.parse(sessionStorage.getItem(BASELINE_KEY) || '');
+        if (!existing || !existing.ready) snapshotBaseline();
+      } catch (e0) { snapshotBaseline(); }
       try {
         if (sessionStorage.getItem('lr_pro_sandbox_entered')) return;
         sessionStorage.setItem('lr_pro_sandbox_entered', '1');
@@ -311,7 +422,7 @@
           if (sessionStorage.getItem('lr_pro_notify_sandbox')) return;
           sessionStorage.setItem('lr_pro_notify_sandbox', '1');
         } catch (e) {}
-        track('pro_optional_notify_clicked', { location: 'sandbox' });
+        track('pro_optional_notify_clicked', { location: 'sandbox', signal_type: 'anonymous_demand_count_only' });
       });
     }
     if (!form) return;
@@ -333,11 +444,12 @@
         return;
       }
       var info = readWhitelist();
+      var sessionNew = Number(noteSessionActions().session_new_actions) || 0;
       track('pro_feedback_submitted', {
         primary_use_case: useCase,
         value_rating: rating,
         wtp_735: wtp,
-        usage_depth_at_submit: depthOf(info) || 'sample_explore'
+        usage_depth_at_submit: depthOf(info, sessionNew) || 'sample_explore'
       });
       meta.feedback_at = Date.now();
       writeMeta(meta);

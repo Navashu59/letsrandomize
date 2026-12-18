@@ -230,15 +230,11 @@
     <section class="lp-block alt" id="optional-notify">
       <div class="lp-wrap">
         <form class="lp-form" id="lp-optional-form" novalidate>
-          <p class="lp-kicker">Optional note</p>
-          <h2>Open the preview now. Email is never required.</h2>
-          <p class="lp-sub">The sandbox link above is the way in. Leave an email only if you want a launch note. It stays in this tab and is not added to analytics.</p>
+          <p class="lp-kicker">Optional</p>
+          <h2>Open the preview now. No email is collected.</h2>
+          <p class="lp-sub">The sandbox link above is the way in. Anonymous multiple-choice feedback is inside the preview. The choice below is optional and is not sent. This page does not sign you up for anything.</p>
           <div class="lp-field">
-            <label for="lp-email">Optional email for a launch note</label>
-            <input id="lp-email" name="email" type="email" autocomplete="email" placeholder="Optional: you@example.com">
-          </div>
-          <div class="lp-field">
-            <label for="lp-task">What would you try it on? (not sent to analytics)</label>
+            <label for="lp-task">What would you try it on? Optional, and not sent.</label>
             <select id="lp-task" name="task">
               <option value="">Optional</option>
               <option value="list_fair_rounds">Same list across multiple days</option>
@@ -251,10 +247,10 @@
           <div class="lp-actions">
             <a class="lp-btn lp-btn-dark" data-sandbox-cta="bottom" href="/pro-preview-sandbox/">Open free interactive preview →</a>
           </div>
-          <button class="lp-btn lp-btn-ghost" type="submit" style="width:100%;margin-top:10px;">Save optional feedback on this device</button>
-          <p class="lp-note" style="margin-top:10px;">Do not type roster names or secrets here. The email field is not included in analytics events.</p>
+          <p class="lp-note" id="lp-demand-note">This button is for anonymous demand counting only. It is not an email subscription. No email address is collected or saved.</p>
+          <button class="lp-btn lp-btn-ghost" id="lp-demand-count" type="submit" style="width:100%;margin-top:10px;">Count this browser as interested</button>
           <div class="lp-success" id="lp-form-success" hidden>
-            <h3>Saved on this page only</h3>
+            <h3>Anonymous count only</h3>
             <p></p>
           </div>
         </form>
