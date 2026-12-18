@@ -8,6 +8,13 @@
 
 var COOKIE_NAME = 'lr_pro_preview_session';
 var MAX_AGE_SEC = 60 * 60 * 12;
+var MAX_BODY_BYTES = 4096;
+var MIN_PASSCODE_LEN = 12;
+var MIN_SECRET_LEN = 16;
+var RATE_LIMIT_MAX_FAILED = 5;
+var RATE_LIMIT_WINDOW_MS = 60 * 1000;
+var RATE_LIMIT_MAX_KEYS = 1000;
+var failedAttempts = new Map();
 
 function bytesToHex(buffer) {
   var bytes = new Uint8Array(buffer);
@@ -47,21 +54,21 @@ async function hmacHex(secret, message) {
 }
 
 function configuredCodes(env) {
-  var codes = [];
-  var token = String((env && env.PRO_PREVIEW_INVITE_TOKEN) || '').trim();
-  if (token) codes.push(token);
-  String((env && env.PRO_PREVIEW_PASSCODES) || '').split(',').forEach(function (part) {
+  var list = [];
+  var single = String((env && env.PRO_PREVIEW_INVITE_TOKEN) || '').trim();
+  if (single.length >= MIN_PASSCODE_LEN) list.push(single);
+  var multi = String((env && env.PRO_PREVIEW_PASSCODES) || '');
+  multi.split(',').forEach(function (part) {
     var value = part.trim();
-    if (value) codes.push(value);
+    if (value.length >= MIN_PASSCODE_LEN && list.indexOf(value) === -1) list.push(value);
   });
-  return codes;
+  return list;
 }
 
 function signingSecret(env) {
   var explicit = String((env && env.PRO_PREVIEW_SESSION_SECRET) || '').trim();
-  if (explicit) return explicit;
-  var codes = configuredCodes(env);
-  return codes[0] || '';
+  if (explicit.length >= MIN_SECRET_LEN) return explicit;
+  return '';
 }
 
 function readCookie(header) {
@@ -72,7 +79,7 @@ function readCookie(header) {
     var idx = part.indexOf('=');
     if (idx < 0) continue;
     if (part.slice(0, idx).trim() === COOKIE_NAME) {
-      return decodeURIComponent(part.slice(idx + 1).trim());
+      try { return decodeURIComponent(part.slice(idx + 1).trim()); } catch (e) { return ''; }
     }
   }
   return '';
@@ -163,12 +170,24 @@ function originAllowed(request) {
 }
 
 async function submittedCode(request) {
-  var type = String(request.headers.get('content-type') || '');
+  var contentLength = request.headers.get('content-length');
+  if (contentLength && Number(contentLength) > MAX_BODY_BYTES) {
+    throw new Error('BODY_TOO_LARGE');
+  }
+  var buf = await request.arrayBuffer();
+  if (buf.byteLength > MAX_BODY_BYTES) {
+    throw new Error('BODY_TOO_LARGE');
+  }
+  var type = (request.headers.get('content-type') || '').toLowerCase();
   if (type.indexOf('application/json') !== -1) {
-    var body = await request.json();
+    var body = JSON.parse(new TextDecoder().decode(buf) || '{}');
     return String((body && (body.passcode || body.token)) || '');
   }
-  var form = await request.formData();
+  if (type.indexOf('application/x-www-form-urlencoded') !== -1) {
+    var params = new URLSearchParams(new TextDecoder().decode(buf));
+    return String(params.get('passcode') || params.get('token') || '');
+  }
+  var form = await new Response(buf, { headers: request.headers }).formData();
   return String(form.get('passcode') || form.get('token') || '');
 }
 
@@ -196,6 +215,44 @@ function inSandbox(pathname) {
   return pathname === '/pro-preview-sandbox' || pathname.indexOf('/pro-preview-sandbox/') === 0;
 }
 
+function clientIp(request) {
+  var ip = String(request.headers.get('cf-connecting-ip') || '').trim();
+  return ip || 'unknown';
+}
+
+function pruneFailedAttempts(now) {
+  var cutoff = now - RATE_LIMIT_WINDOW_MS;
+  for (var entry of failedAttempts.entries()) {
+    var kept = entry[1].filter(function (ts) { return ts > cutoff; });
+    if (kept.length) failedAttempts.set(entry[0], kept);
+    else failedAttempts.delete(entry[0]);
+  }
+  while (failedAttempts.size > RATE_LIMIT_MAX_KEYS) {
+    var oldestKey = failedAttempts.keys().next().value;
+    if (oldestKey === undefined) break;
+    failedAttempts.delete(oldestKey);
+  }
+}
+
+function isRateLimited(ip) {
+  var now = Date.now();
+  pruneFailedAttempts(now);
+  var list = failedAttempts.get(ip);
+  return !!(list && list.length >= RATE_LIMIT_MAX_FAILED);
+}
+
+function recordFailedAttempt(ip) {
+  var now = Date.now();
+  pruneFailedAttempts(now);
+  var list = failedAttempts.get(ip) || [];
+  list.push(now);
+  failedAttempts.set(ip, list);
+}
+
+function clearFailedAttempts(ip) {
+  failedAttempts.delete(ip);
+}
+
 export async function onRequest(context) {
   var request = context.request;
   var env = context.env || {};
@@ -220,6 +277,10 @@ export async function onRequest(context) {
     return gateResponse(403, 'This preview is not available.', pathname);
   }
 
+  if (url.searchParams.has('code') || url.searchParams.has('passcode') || url.searchParams.has('token')) {
+    return gateResponse(401, 'Invite codes must be submitted in the form, not the URL.', pathname);
+  }
+
   var existing = readCookie(request.headers.get('cookie'));
   if (await cookieValid(existing, secret)) {
     var downstream = await context.next();
@@ -227,6 +288,13 @@ export async function onRequest(context) {
   }
 
   if (request.method === 'POST') {
+    var ip = clientIp(request);
+    if (isRateLimited(ip)) {
+      var limited = securityHeaders(pathname);
+      limited.set('Content-Type', 'text/plain; charset=utf-8');
+      limited.set('Retry-After', String(Math.ceil(RATE_LIMIT_WINDOW_MS / 1000)));
+      return new Response('Too many failed attempts. Please try again later.', { status: 429, headers: limited });
+    }
     if (!originAllowed(request)) {
       return gateResponse(401, 'That invite code was not accepted.', pathname);
     }
@@ -234,9 +302,15 @@ export async function onRequest(context) {
     try {
       code = await submittedCode(request);
     } catch (e) {
+      if (e && e.message === 'BODY_TOO_LARGE') {
+        var tooLarge = securityHeaders(pathname);
+        tooLarge.set('Content-Type', 'text/plain; charset=utf-8');
+        return new Response('Request body too large.', { status: 413, headers: tooLarge });
+      }
       code = '';
     }
     if (await codeAccepted(code, codes)) {
+      clearFailedAttempts(ip);
       var exp = Math.floor(Date.now() / 1000) + MAX_AGE_SEC;
       var signed = await hmacHex(secret, 'v1.' + exp);
       var headers = securityHeaders(pathname);
@@ -244,6 +318,7 @@ export async function onRequest(context) {
       headers.append('Set-Cookie', sessionCookie('v1.' + exp + '.' + signed));
       return new Response(null, { status: 303, headers: headers });
     }
+    recordFailedAttempt(ip);
     return gateResponse(401, 'That invite code was not accepted.', pathname);
   }
 

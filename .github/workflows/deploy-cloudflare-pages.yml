@@ -57,6 +57,15 @@ jobs:
       - name: Run random password e2e
         run: npm run test:random-password
 
+      - name: Run random team generator e2e
+        run: npm run test:random-team
+
+      - name: Run Pro 38C security acceptance
+        run: npm run test:pro-38c
+
+      - name: Run Pro 38E e2e
+        run: npm run test:pro-e2e
+
   deploy:
     name: Deploy public directory
     needs: quality

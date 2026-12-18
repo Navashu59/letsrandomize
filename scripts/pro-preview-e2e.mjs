@@ -121,8 +121,79 @@ async function installCls(page) {
   });
 }
 
+async function enableProViaRoute(target) {
+  await target.route('**/assets/js/pro-config.js*', (route) => route.fulfill({
+    contentType: 'application/javascript; charset=utf-8',
+    body: 'window.LR_PRO_CONFIG={enabled:true,phase1Gate:true,surfaces:{nav:true,home:true,tools:true,proPage:true,sandbox:true},dismissDays:14};'
+  }));
+}
+
 try {
+  // Stage 1 default-off verification using shipped pro-config.js (enabled: false)
+  const defaultOffCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await defaultOffCtx.route(/google-analytics\.com|analytics\.google\.com|googletagmanager\.com/, (route) => route.fulfill({ status: 204, body: '' }));
+  const defaultOffPage = await defaultOffCtx.newPage();
+  const defaultOffErrors = [];
+  defaultOffPage.on('pageerror', (error) => defaultOffErrors.push('pageerror:' + String(error)));
+  defaultOffPage.on('console', (msg) => {
+    if (msg.type() === 'error') defaultOffErrors.push('console:' + msg.text());
+  });
+  await defaultOffPage.addInitScript(() => {
+    window.__lrIntervalDelays = [];
+    const origSetInterval = window.setInterval;
+    window.setInterval = function (...args) {
+      window.__lrIntervalDelays.push(Number(args[1]) || 0);
+      return origSetInterval.apply(this, args);
+    };
+  });
+  await defaultOffPage.goto(base + '/', { waitUntil: 'load' });
+  const defHome = await defaultOffPage.evaluate(() => ({
+    enabled: !!(window.LR_PRO_CONFIG && window.LR_PRO_CONFIG.enabled),
+    pill: !!document.querySelector('.nav-pro-desktop'),
+    compact: !!document.querySelector('.nav-pro-compact'),
+    home: !!document.getElementById('lr-pro-home'),
+    h1: (document.querySelector('h1') && document.querySelector('h1').textContent) || '',
+    configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
+    previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
+  }));
+  await defaultOffPage.goto(base + '/tools/random-team-generator/', { waitUntil: 'load' });
+  const defTool = await defaultOffPage.evaluate(() => ({
+    hidden: document.getElementById('lr-pro-reco').hidden,
+    empty: document.getElementById('lr-pro-reco').innerHTML === '',
+    configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
+    previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
+  }));
+  await defaultOffPage.goto(base + '/pro/', { waitUntil: 'load' });
+  const defPro = await defaultOffPage.evaluate(() => ({
+    configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
+    previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
+  }));
+  await defaultOffPage.goto(base + '/pro-preview-sandbox/', { waitUntil: 'load' });
+  const defSandbox = await defaultOffPage.evaluate(() => ({
+    src: document.getElementById('proFrame').getAttribute('src'),
+    offVisible: document.getElementById('lr-sandbox-off').hidden === false,
+    intervals: window.__lrIntervalDelays.length,
+    pollIntervals: window.__lrIntervalDelays.filter((d) => d === 4000).length,
+    configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
+    previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
+  }));
+  record(
+    'default-off shipped config hides all Pro surfaces, dedupes scripts, and stops sandbox polling with zero errors',
+    defHome.enabled === false &&
+      !defHome.pill && !defHome.compact && !defHome.home &&
+      defHome.h1.includes('Randomize') &&
+      defHome.configScripts === 1 && defHome.previewScripts === 1 &&
+      defTool.hidden && defTool.empty && defTool.configScripts === 1 && defTool.previewScripts === 1 &&
+      defPro.configScripts === 1 && defPro.previewScripts === 1 &&
+      !defSandbox.src && defSandbox.offVisible && defSandbox.pollIntervals === 0 && defSandbox.intervals === 0 &&
+      defSandbox.configScripts === 1 && defSandbox.previewScripts === 1 &&
+      defaultOffErrors.length === 0,
+    JSON.stringify({ defHome, defTool, defPro, defSandbox, errors: defaultOffErrors })
+  );
+  await defaultOffCtx.close();
+
   const context = await browser.newContext();
+  await enableProViaRoute(context);
   await context.route(/google-analytics\.com|analytics\.google\.com|googletagmanager\.com\/g\/collect/, async (route) => {
     const url = route.request().url();
     if (/\/g\/collect|\/collect/.test(url)) {
@@ -568,6 +639,7 @@ try {
 
   async function openSeededSandbox(seed, meta) {
     const isolated = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await enableProViaRoute(isolated);
     const page = await isolated.newPage();
     await page.addInitScript(({ state, metaState, dwell }) => {
       localStorage.setItem('lrpro38c.v1', JSON.stringify(state));
@@ -684,7 +756,7 @@ try {
     });
     const response = await onRequest({
       request,
-      env: { PRO_PREVIEW_INVITE_TOKEN: 'phase1-shot-token' },
+      env: { PRO_PREVIEW_INVITE_TOKEN: 'phase1-shot-token', PRO_PREVIEW_SESSION_SECRET: 'phase1-e2e-session-secret-32b' },
       async next() {
         return new Response('LEAKED-38C-lrpro38c.v1', { status: 200 });
       }

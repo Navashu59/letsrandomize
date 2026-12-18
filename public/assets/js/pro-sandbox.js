@@ -459,10 +459,11 @@
   }
 
   function boot() {
+    mountFrame();
+    if (!sandboxOn()) return;
     try {
       if (!sessionStorage.getItem(SESSION_START)) sessionStorage.setItem(SESSION_START, String(Date.now()));
     } catch (e) {}
-    mountFrame();
     mountFeedback();
     global.addEventListener('storage', poll);
     document.addEventListener('visibilitychange', function () {

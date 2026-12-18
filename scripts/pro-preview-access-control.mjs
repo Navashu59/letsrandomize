@@ -45,7 +45,7 @@ record(
 const headersFile = fs.readFileSync(path.join(PUBLIC, '_headers'), 'utf8');
 record(
   '_headers keeps global DENY and scopes SAMEORIGIN to the app',
-  headersFile.includes('X-Frame-Options: DENY') && headersFile.includes('/pro-preview-sandbox/app/*') && headersFile.includes('X-Frame-Options: SAMEORIGIN') && headersFile.includes("frame-ancestors 'self'"),
+  headersFile.includes('X-Frame-Options: DENY') && headersFile.includes('/assets/js/pro-config.js') && headersFile.includes('max-age=60') && headersFile.includes('/pro-preview-sandbox/app/*') && headersFile.includes('X-Frame-Options: SAMEORIGIN') && headersFile.includes("frame-ancestors 'self'"),
   'headers file present'
 );
 
@@ -153,7 +153,8 @@ function leaks(text) {
 }
 
 const token = 'phase1-test-token';
-const { server, state, base } = await start({ PRO_PREVIEW_INVITE_TOKEN: token });
+const sessionSecret = 'phase1-session-signing-secret-32b';
+const { server, state, base } = await start({ PRO_PREVIEW_INVITE_TOKEN: token, PRO_PREVIEW_SESSION_SECRET: sessionSecret });
 try {
   const cases = [
     ['GET', '/pro-preview-sandbox/'],
@@ -245,11 +246,11 @@ try {
   closed.server.close();
 }
 
-const passcodeSrv = await start({ PRO_PREVIEW_PASSCODES: 'alpha, beta-code' });
+const passcodeSrv = await start({ PRO_PREVIEW_PASSCODES: 'alpha-invite-12, beta-invite-code', PRO_PREVIEW_SESSION_SECRET: sessionSecret });
 try {
   const post = await hit(passcodeSrv.base, 'POST', '/pro-preview-sandbox/', {
     headers: { 'content-type': 'application/json', origin: passcodeSrv.base },
-    body: JSON.stringify({ passcode: 'beta-code' })
+    body: JSON.stringify({ passcode: 'beta-invite-code' })
   });
   const cookie = (post.setCookie.match(/lr_pro_preview_session=([^;]+)/) || [])[1] || '';
   const page = await hit(passcodeSrv.base, 'GET', '/pro-preview-sandbox/app/index.html', {
@@ -383,8 +384,106 @@ async function assertInviteOnly(env, label) {
   }
 }
 
-await assertInviteOnly({ PRO_PREVIEW_INVITE_TOKEN: token }, 'unset stage invite_only');
-await assertInviteOnly({ PRO_PREVIEW_STAGE: 'invite_only', PRO_PREVIEW_INVITE_TOKEN: token }, 'invite_only');
+await assertInviteOnly({ PRO_PREVIEW_INVITE_TOKEN: token, PRO_PREVIEW_SESSION_SECRET: sessionSecret }, 'unset stage invite_only');
+await assertInviteOnly({ PRO_PREVIEW_STAGE: 'invite_only', PRO_PREVIEW_INVITE_TOKEN: token, PRO_PREVIEW_SESSION_SECRET: sessionSecret }, 'invite_only');
+
+// Stage 2 security hardening regressions (DS-02, DS-05, DS-06, DS-07, KM-18)
+const missingSecretSrv = await start({ PRO_PREVIEW_STAGE: 'invite_only', PRO_PREVIEW_INVITE_TOKEN: token });
+try {
+  const res = await hit(missingSecretSrv.base, 'GET', '/pro-preview-sandbox/app/index.html');
+  record(
+    'DS-02 invite_only without PRO_PREVIEW_SESSION_SECRET fails closed with 403',
+    res.status === 403 && missingSecretSrv.state.nextCalls === 0 && leaks(res.text).length === 0 && privateHeaders(res),
+    'status=' + res.status
+  );
+} finally {
+  missingSecretSrv.server.close();
+}
+
+const shortSecretSrv = await start({ PRO_PREVIEW_STAGE: 'invite_only', PRO_PREVIEW_INVITE_TOKEN: token, PRO_PREVIEW_SESSION_SECRET: 'too-short-123' });
+try {
+  const res = await hit(shortSecretSrv.base, 'GET', '/pro-preview-sandbox/app/index.html');
+  record(
+    'DS-02 invite_only with <16-char PRO_PREVIEW_SESSION_SECRET fails closed with 403',
+    res.status === 403 && shortSecretSrv.state.nextCalls === 0 && leaks(res.text).length === 0 && privateHeaders(res),
+    'status=' + res.status
+  );
+} finally {
+  shortSecretSrv.server.close();
+}
+
+const weakCodeSrv = await start({ PRO_PREVIEW_STAGE: 'invite_only', PRO_PREVIEW_PASSCODES: 'short,tiny11chars', PRO_PREVIEW_SESSION_SECRET: sessionSecret });
+try {
+  const res = await hit(weakCodeSrv.base, 'POST', '/pro-preview-sandbox/', {
+    headers: { 'content-type': 'application/x-www-form-urlencoded', origin: weakCodeSrv.base },
+    body: 'passcode=tiny11chars'
+  });
+  record(
+    'DS-02 weak passcodes (<12 chars) are ignored and fail closed with 403',
+    res.status === 403 && weakCodeSrv.state.nextCalls === 0 && leaks(res.text).length === 0,
+    'status=' + res.status
+  );
+} finally {
+  weakCodeSrv.server.close();
+}
+
+const hardSrv = await start({ PRO_PREVIEW_STAGE: 'invite_only', PRO_PREVIEW_INVITE_TOKEN: token, PRO_PREVIEW_SESSION_SECRET: sessionSecret });
+try {
+  const malformed = await hit(hardSrv.base, 'GET', '/pro-preview-sandbox/app/index.html', {
+    headers: { cookie: 'lr_pro_preview_session=%E0%A4%A' }
+  });
+  record(
+    'DS-05 malformed cookie fails closed with 401 (never 500)',
+    malformed.status === 401 && hardSrv.state.nextCalls === 0 && leaks(malformed.text).length === 0 && privateHeaders(malformed),
+    'status=' + malformed.status
+  );
+
+  const oversizedBody = 'passcode=' + 'a'.repeat(5000);
+  const oversized = await hit(hardSrv.base, 'POST', '/pro-preview-sandbox/', {
+    headers: { 'content-type': 'application/x-www-form-urlencoded', origin: hardSrv.base, 'cf-connecting-ip': '203.0.113.10' },
+    body: oversizedBody
+  });
+  record(
+    'DS-06 oversized POST body (>4096 bytes) rejected with 413/400',
+    (oversized.status === 413 || oversized.status === 400) && hardSrv.state.nextCalls === 0 && privateHeaders(oversized),
+    'status=' + oversized.status
+  );
+
+  const queryCode = await hit(hardSrv.base, 'GET', '/pro-preview-sandbox/?code=' + encodeURIComponent(token));
+  const queryPass = await hit(hardSrv.base, 'GET', '/pro-preview-sandbox/?passcode=' + encodeURIComponent(token));
+  const queryTok = await hit(hardSrv.base, 'GET', '/pro-preview-sandbox/?token=' + encodeURIComponent(token));
+  record(
+    'KM-18 query-string passcode (?code / ?passcode / ?token) rejected with 401',
+    queryCode.status === 401 && queryPass.status === 401 && queryTok.status === 401 && hardSrv.state.nextCalls === 0 && leaks(queryCode.text).length === 0,
+    'code=' + queryCode.status + ' passcode=' + queryPass.status + ' token=' + queryTok.status
+  );
+
+  let statuses = [];
+  let retryAfter = '';
+  let rateLimitedHeadersOk = false;
+  for (let i = 0; i < 6; i++) {
+    const attempt = await hit(hardSrv.base, 'POST', '/pro-preview-sandbox/', {
+      headers: { 'content-type': 'application/x-www-form-urlencoded', origin: hardSrv.base, 'cf-connecting-ip': '203.0.113.55' },
+      body: 'passcode=wrong-invite-code-' + i
+    });
+    statuses.push(attempt.status);
+    if (attempt.status === 429) {
+      retryAfter = attempt.headers.get('retry-after') || '';
+      rateLimitedHeadersOk = privateHeaders(attempt);
+    }
+  }
+  const otherIp = await hit(hardSrv.base, 'POST', '/pro-preview-sandbox/', {
+    headers: { 'content-type': 'application/x-www-form-urlencoded', origin: hardSrv.base, 'cf-connecting-ip': '203.0.113.56' },
+    body: 'passcode=wrong-invite-code-other'
+  });
+  record(
+    'DS-07 repeated wrong passcode POSTs (>5) return 429 with Retry-After without blocking other IPs',
+    statuses.slice(0, 5).every((s) => s === 401) && statuses[5] === 429 && Number(retryAfter) > 0 && rateLimitedHeadersOk && otherIp.status === 401,
+    'statuses=' + statuses.join(',') + ' retryAfter=' + retryAfter + ' otherIp=' + otherIp.status
+  );
+} finally {
+  hardSrv.server.close();
+}
 
 const postSha = crypto.createHash('sha256').update(frozenBytes()).digest('hex');
 record('frozen file unchanged after the harness', postSha === EXPECTED_SHA, postSha);
