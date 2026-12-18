@@ -6,7 +6,7 @@ const path = require('node:path');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
-// Team Generator and Spin the Wheel stay frozen against main.
+// Spin the Wheel stays frozen against main.
 // List Randomizer is frozen against the approved snapshot in
 // scripts/baselines/list-randomizer-seo.json (title, description, canonical,
 // H1–H3, JSON-LD, and key internal links). Do not regenerate that file to
@@ -17,8 +17,9 @@ const ROOT = path.join(__dirname, '..');
 // scripts/baselines/random-number-generator-seo.json.
 // Random Password Generator is frozen the same way against
 // scripts/baselines/random-password-generator-seo.json.
+// Random Team Generator is frozen the same way against
+// scripts/baselines/random-team-generator-seo.json.
 const PAGES = [
-  'public/tools/random-team-generator/index.html',
   'public/tools/spin-the-wheel/index.html'
 ];
 const LIST_PAGE = 'public/tools/list-randomizer/index.html';
@@ -29,6 +30,8 @@ const RNG_PAGE = 'public/tools/random-number-generator/index.html';
 const RNG_BASELINE = path.join(ROOT, 'scripts/baselines/random-number-generator-seo.json');
 const PWD_PAGE = 'public/tools/random-password-generator/index.html';
 const PWD_BASELINE = path.join(ROOT, 'scripts/baselines/random-password-generator-seo.json');
+const TEAM_PAGE = 'public/tools/random-team-generator/index.html';
+const TEAM_BASELINE = path.join(ROOT, 'scripts/baselines/random-team-generator-seo.json');
 
 const APPROVED_WHEEL_SAVE_FAQ =
   "Yes. Click Save list above the entries to keep this wheel's options in this browser on this device, and reopen them later from My lists. Saved lists stay in your browser only — they are not uploaded and do not sync to other devices. To keep a copy, open Manage lists & backup and download a .json backup. Clearing your browser's site data deletes saved lists unless you exported them first.";
@@ -102,6 +105,14 @@ if (process.argv.includes('--write-random-password-baseline')) {
   fs.mkdirSync(path.dirname(PWD_BASELINE), { recursive: true });
   fs.writeFileSync(PWD_BASELINE, JSON.stringify(extractListSeo(html), null, 2) + '\n');
   console.log('Wrote ' + path.relative(ROOT, PWD_BASELINE));
+  process.exit(0);
+}
+
+if (process.argv.includes('--write-random-team-baseline')) {
+  const html = fs.readFileSync(path.join(ROOT, TEAM_PAGE), 'utf8');
+  fs.mkdirSync(path.dirname(TEAM_BASELINE), { recursive: true });
+  fs.writeFileSync(TEAM_BASELINE, JSON.stringify(extractListSeo(html), null, 2) + '\n');
+  console.log('Wrote ' + path.relative(ROOT, TEAM_BASELINE));
   process.exit(0);
 }
 
@@ -298,6 +309,7 @@ function assertFrozen(page, html, baselinePath, label) {
 assertFrozen(YES_PAGE, fs.readFileSync(path.join(ROOT, YES_PAGE), 'utf8'), YES_BASELINE, 'yes-or-no');
 assertFrozen(RNG_PAGE, fs.readFileSync(path.join(ROOT, RNG_PAGE), 'utf8'), RNG_BASELINE, 'random-number-generator');
 assertFrozen(PWD_PAGE, fs.readFileSync(path.join(ROOT, PWD_PAGE), 'utf8'), PWD_BASELINE, 'random-password-generator');
+assertFrozen(TEAM_PAGE, fs.readFileSync(path.join(ROOT, TEAM_PAGE), 'utf8'), TEAM_BASELINE, 'random-team-generator');
 
 const outDir = path.join(ROOT, 'docs');
 fs.mkdirSync(outDir, { recursive: true });
@@ -312,5 +324,5 @@ fs.writeFileSync(
 
 console.log(
   'SEO diff vs ' + baseRef +
-    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta. list-randomizer matches scripts/baselines/list-randomizer-seo.json. yes-or-no-generator matches scripts/baselines/yes-or-no-generator-seo.json. random-number-generator matches scripts/baselines/random-number-generator-seo.json. random-password-generator matches scripts/baselines/random-password-generator-seo.json.'
+    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta. list-randomizer matches scripts/baselines/list-randomizer-seo.json. yes-or-no-generator matches scripts/baselines/yes-or-no-generator-seo.json. random-number-generator matches scripts/baselines/random-number-generator-seo.json. random-password-generator matches scripts/baselines/random-password-generator-seo.json. random-team-generator matches scripts/baselines/random-team-generator-seo.json.'
 );

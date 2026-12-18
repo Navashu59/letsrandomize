@@ -1,0 +1,233 @@
+{
+  "title": "Free Random Team Generator: Split Names into Even Teams",
+  "description": "Paste names by line, comma, or tab and split them into random teams, groups, or pairs. Choose 2 to 50 teams or a group size. Sizes differ by at most one person.",
+  "canonical": "https://letsrandomize.org/tools/random-team-generator/",
+  "h1": [
+    "Random Team Generator: Split Names into Even Teams"
+  ],
+  "h2": [
+    "How to Split Names into Random Teams",
+    "How Uneven Teams, Groups, and Pairs Are Split",
+    "Input Rules, Limits, and Local Storage",
+    "Random Teams vs Skill-Balanced Teams",
+    "Team Names, Captains, Copying, and Sharing",
+    "Examples for Sports, Pairs, and Work Groups",
+    "Frequently Asked Questions",
+    "Related Tools and Guides"
+  ],
+  "h3": [
+    "Enter names on lines, commas, or tabs",
+    "Choose team count or people per team",
+    "Generate, copy, or regenerate",
+    "The remainder rule",
+    "Worked examples",
+    "Odd-sized pairs",
+    "What this tool balances",
+    "When manual skill balancing is needed",
+    "Add custom team names",
+    "What random captains does",
+    "Copy teams, CSV text, or share a link",
+    "Pickup sports teams",
+    "Discussion pairs",
+    "Workshop or office groups",
+    "Classroom grouping",
+    "Can I choose exactly seven, nine, or eleven teams?",
+    "Can I paste comma-separated or tab-separated names?",
+    "How do I split a list of names into two teams?",
+    "What if I choose more teams than there are names?",
+    "How are odd-sized pairs handled?",
+    "Can I keep two people together or apart?",
+    "Will Regenerate avoid the same teammates?",
+    "What if two people have the same name?",
+    "Where are names and recent results stored?",
+    "Does Share Page Link send my team assignments?"
+  ],
+  "jsonLd": [
+    [
+      {
+        "@context": "https://schema.org",
+        "@type": [
+          "SoftwareApplication",
+          "WebApplication"
+        ],
+        "name": "Random Team Generator",
+        "url": "https://letsrandomize.org/tools/random-team-generator/",
+        "description": "Paste names by line, comma, or tab and split them into random teams, groups, or pairs. Choose 2 to 50 teams or a group size. Sizes differ by at most one person.",
+        "applicationCategory": "UtilityApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Split 2 to 500 names into random teams, groups, or pairs",
+          "Choose any whole team count from 2 to 50, or 2 to 20 people per team",
+          "Accept names separated by line breaks, commas, or tabs",
+          "Optional team names and random captain labels",
+          "Copy a readable roster or CSV text"
+        ],
+        "author": {
+          "@type": "Person",
+          "name": "Sam Parker",
+          "url": "https://letsrandomize.org/about/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LetsRandomize",
+          "url": "https://letsrandomize.org/"
+        },
+        "datePublished": "2026-02-14",
+        "dateModified": "2026-12-18"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "HowTo",
+        "name": "How to Split Names into Random Teams",
+        "description": "Paste names, choose a team count or target group size, then generate and copy random teams.",
+        "step": [
+          {
+            "@type": "HowToStep",
+            "name": "Enter names on lines, commas, or tabs",
+            "text": "Paste names separated by line breaks, commas, or tabs. Blank entries are dropped. Add a last initial when two people share a name."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Choose team count or people per team",
+            "text": "Choose Number of Teams for any whole number from 2 to 50, or People per Team from 2 to 20. People per Team calculates how many groups to make."
+          },
+          {
+            "@type": "HowToStep",
+            "name": "Generate, copy, or regenerate",
+            "text": "Click Generate Teams to shuffle the names and deal them in turn. Copy All Teams copies a readable roster. Copy CSV Text copies spreadsheet rows. Changing names or settings clears the previous result."
+          }
+        ],
+        "totalTime": "PT1M",
+        "tool": [
+          {
+            "@type": "HowToTool",
+            "name": "Online random team generator"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://letsrandomize.org/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tools",
+            "item": "https://letsrandomize.org/tools/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Random Team Generator",
+            "item": "https://letsrandomize.org/tools/random-team-generator/"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Can I choose exactly seven, nine, or eleven teams?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Number of Teams accepts any whole number from 2 to 50, including 7, 9, and 11. If you ask for more teams than names, the generator uses one team per name and does not create empty teams."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I paste comma-separated or tab-separated names?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Names can be separated by line breaks, commas, or tabs. Blank entries are dropped, and spaces around each name are removed. A comma starts a new name, so write Jordan Smith as one entry if the comma is part of the person's name."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do I split a list of names into two teams?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Paste the names, leave Split Method on Choose number of teams, set Number of Teams to 2, and click Generate Teams. Ten names become two teams of five. The assignment is random, and the two sides differ by at most one person."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if I choose more teams than there are names?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The generator lowers the team count to the number of names, shows a notice, and does not create empty teams. Enter at least two names to generate a result."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are odd-sized pairs handled?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Choose People per Team and enter 2. With 21 names the tool makes 11 groups: ten pairs and one person alone. If you would rather have one group of three and nine pairs, set Number of Teams to 10 instead."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I keep two people together or apart?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. This generator shuffles every parsed name and does not provide keep-together or keep-apart rules. If you need those constraints, arrange the final teams manually."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Will Regenerate avoid the same teammates?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Regenerate Teams shuffles the full list again. People who were teammates before may be placed together again."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What if two people have the same name?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Each parsed name is one entry. Duplicate names stay in the list and a notice appears. Add a last initial or another label if two different people share a name, and remove accidental repeats before generating."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where are names and recent results stored?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Names are split in your browser. Recent Results keeps the last 10 team summaries, including names, in this browser's local storage until you click Clear. Save List stores a roster on this device only when you choose to save it. This tool does not upload the names. Loading the page still makes normal requests for HTML, scripts, styles, and analytics."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does Share Page Link send my team assignments?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. On supported devices it shares a general message and this page's URL; otherwise it copies the link. Use Copy All Teams or Copy CSV Text to send the actual names and assignments."
+            }
+          }
+        ]
+      }
+    ]
+  ],
+  "keyInternalLinks": [
+    "/guides/how-to-create-balanced-teams/",
+    "/guides/random-team-generator-for-classroom/",
+    "/tools/list-randomizer/",
+    "/tools/spin-the-wheel/"
+  ]
+}

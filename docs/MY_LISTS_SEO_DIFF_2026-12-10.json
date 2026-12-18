@@ -2,19 +2,6 @@
   "comparedAgainst": "origin/main",
   "pages": [
     {
-      "file": "public/tools/random-team-generator/index.html",
-      "checks": {
-        "title": true,
-        "description": true,
-        "canonical": true,
-        "h1": true,
-        "h2": true,
-        "h3": true,
-        "jsonLd": true
-      },
-      "ok": true
-    },
-    {
       "file": "public/tools/spin-the-wheel/index.html",
       "checks": {
         "title": true,
@@ -61,6 +48,36 @@
     {
       "file": "public/tools/random-number-generator/index.html",
       "comparedAgainst": "scripts/baselines/random-number-generator-seo.json",
+      "checks": {
+        "title": true,
+        "description": true,
+        "canonical": true,
+        "h1": true,
+        "h2": true,
+        "h3": true,
+        "jsonLd": true,
+        "keyInternalLinks": true
+      },
+      "ok": true
+    },
+    {
+      "file": "public/tools/random-password-generator/index.html",
+      "comparedAgainst": "scripts/baselines/random-password-generator-seo.json",
+      "checks": {
+        "title": true,
+        "description": true,
+        "canonical": true,
+        "h1": true,
+        "h2": true,
+        "h3": true,
+        "jsonLd": true,
+        "keyInternalLinks": true
+      },
+      "ok": true
+    },
+    {
+      "file": "public/tools/random-team-generator/index.html",
+      "comparedAgainst": "scripts/baselines/random-team-generator-seo.json",
       "checks": {
         "title": true,
         "description": true,
