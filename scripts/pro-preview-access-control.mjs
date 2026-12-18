@@ -19,7 +19,7 @@ const FROZEN = path.join(PUBLIC, 'pro-preview-sandbox/app/index.html');
 const EXPECTED_SHA = 'a0d40bbd76007d4525f98dcce1814cbb3cbfd8b94d4c469d4c78b87fbb9be4bc';
 const EXPECTED_BYTES = 252518;
 const SENTINELS = ['lrpro38c.v1', 'Internal Prototype', 'LRProEngine'];
-const BASE = 'e8d267370dd5b5f10325d0a41e517fa8f34702e7';
+const BASE = '0efb4f3aa811a63b2d31f7d05b24179352f52066';
 
 const results = [];
 function record(name, pass, detail) {

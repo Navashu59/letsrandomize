@@ -165,6 +165,7 @@ try {
     el.addEventListener('click', (event) => event.preventDefault(), true);
   });
   await desktop.locator('.nav-pro-desktop').click();
+  await waitForCollect(desktop, 'pro_entry_click');
   const nav = await desktop.evaluate(() => {
     const pill = document.querySelector('.nav-pro-desktop');
     const compact = document.querySelector('.nav-pro-compact');
