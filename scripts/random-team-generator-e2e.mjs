@@ -359,28 +359,140 @@ try {
     execSync('node scripts/my-lists-seo-diff.js', { cwd: ROOT, stdio: 'inherit' });
   });
 
+  async function confirmPreset(target) {
+    await target.click('[data-preset="pe"]');
+    await target.locator('#preset-confirm').waitFor({ state: 'visible' });
+    await target.click('#preset-confirm-btn');
+  }
+
+  async function controlSnapshot(target) {
+    return target.evaluate(() => ({
+      names: document.getElementById('players-input').value,
+      method: document.getElementById('split-method').value,
+      teams: document.getElementById('team-count').value,
+      size: document.getElementById('people-per-team').value,
+      mode: document.getElementById('team-mode').value,
+      teamNames: document.getElementById('team-names-input').value,
+      html: document.getElementById('teams-output').innerHTML,
+      display: document.getElementById('result-display').style.display,
+      history: document.querySelectorAll('#history-panel .history-item').length
+    }));
+  }
+
+  async function checkPresetOverwrite(target, label) {
+    await target.goto(base + '/tools/random-team-generator/', { waitUntil: 'domcontentloaded' });
+    await target.waitForFunction(() => window.TeamPage);
+    await target.fill('#players-input', '   \n\t  ');
+    await target.click('[data-preset="basketball"]');
+    await target.locator('#result-display').waitFor({ state: 'visible' });
+    assert.equal(await target.locator('#preset-confirm').isVisible(), false, label + ' whitespace preset showed a confirmation');
+    assert.equal((await target.inputValue('#players-input')).split('\n').length, 10);
+
+    await target.goto(base + '/tools/random-team-generator/', { waitUntil: 'domcontentloaded' });
+    await target.fill('#players-input', '');
+    await target.click('[data-preset="pairs"]');
+    await target.locator('#result-display').waitFor({ state: 'visible' });
+    assert.equal(await target.locator('#preset-confirm').isVisible(), false, label + ' empty preset showed a confirmation');
+    assert.equal(await target.inputValue('#split-method'), 'size');
+    assert.equal((await target.inputValue('#players-input')).split('\n').length, 9);
+
+    await target.goto(base + '/tools/random-team-generator/', { waitUntil: 'domcontentloaded' });
+    await target.fill('#players-input', 'Nia\nOmar\nPriya\nQuinn');
+    await target.selectOption('#split-method', 'size');
+    await target.fill('#people-per-team', '5');
+    await target.selectOption('#split-method', 'teams');
+    await target.fill('#team-count', '3');
+    await target.selectOption('#team-mode', 'captains');
+    await target.fill('#team-names-input', 'Wolves\nHawks\nBears');
+    await target.click('#generate-btn');
+    await target.locator('.captain-badge').first().waitFor({ state: 'visible' });
+    const before = await controlSnapshot(target);
+    assert.ok(before.history >= 1, label + ' recent results missing');
+    await target.click('[data-preset="basketball"]');
+    await target.locator('#preset-confirm').waitFor({ state: 'visible' });
+    assert.deepEqual(await controlSnapshot(target), before, label + ' warning changed the current teams');
+    const confirmBox = await target.locator('#preset-confirm-btn').boundingBox();
+    const cancelBox = await target.locator('#preset-cancel-btn').boundingBox();
+    assert.ok(confirmBox && confirmBox.height >= 44 && confirmBox.width >= 44, label + ' confirm target ' + JSON.stringify(confirmBox));
+    assert.ok(cancelBox && cancelBox.height >= 44 && cancelBox.width >= 44, label + ' cancel target ' + JSON.stringify(cancelBox));
+    await target.click('#preset-cancel-btn');
+    assert.equal(await target.locator('#preset-confirm').isVisible(), false);
+    assert.deepEqual(await controlSnapshot(target), before, label + ' cancel changed names, settings, or results');
+
+    await target.click('[data-preset="project"]');
+    await target.locator('#preset-confirm').waitFor({ state: 'visible' });
+    await target.click('#preset-confirm-btn');
+    await target.locator('#preset-confirm').waitFor({ state: 'hidden' });
+    await target.locator('#result-display').waitFor({ state: 'visible' });
+    assert.equal((await target.inputValue('#players-input')).split('\n').length, 12);
+    assert.equal(await target.inputValue('#split-method'), 'teams');
+    assert.equal(await target.inputValue('#team-count'), '4');
+    assert.equal(await target.locator('.team-card').count(), 4);
+    assert.equal(await target.locator('.captain-badge').count(), 0);
+    assert.ok((await controlSnapshot(target)).history >= before.history + 1, label + ' confirmed example did not save a recent result');
+
+    const exampleNames = await target.inputValue('#players-input');
+    await target.click('[data-lr-action="save"]');
+    await target.locator('.lr-lists-popover input').waitFor({ state: 'visible' });
+    await target.fill('.lr-lists-popover input', 'Preset guard ' + label);
+    await target.click('.lr-lists-popover [data-act="save"]');
+    await target.locator('.lr-lists-source-bar').waitFor({ state: 'visible' });
+    assert.equal(await target.inputValue('#players-input'), exampleNames, label + ' saving a list changed the names');
+    await target.fill('#players-input', 'Changed after save');
+    await target.click('[data-lr-action="picker"]');
+    await target.locator('.lr-lists-picker [data-load]').waitFor({ state: 'visible' });
+    await target.click('.lr-lists-picker [data-load]');
+    await target.waitForFunction((names) => document.getElementById('players-input').value === names, exampleNames);
+    await target.click('#clear-history-btn');
+    await target.waitForFunction(() => document.querySelectorAll('#history-panel .history-item').length === 0);
+  }
+
   await check('presets demonstrate different scenarios', async () => {
     await page.goto(base + '/tools/random-team-generator/', { waitUntil: 'domcontentloaded' });
     await page.click('[data-preset="basketball"]');
     await page.locator('#result-display').waitFor({ state: 'visible' });
+    assert.equal(await page.locator('#preset-confirm').isVisible(), false);
     assert.equal((await page.inputValue('#players-input')).split('\n').length, 10);
     assert.equal(await page.inputValue('#team-count'), '2');
     assert.equal(await page.inputValue('#split-method'), 'teams');
-    await page.click('[data-preset="pe"]');
+    await confirmPreset(page);
     await page.locator('#result-display').waitFor({ state: 'visible' });
     assert.equal((await page.inputValue('#players-input')).split('\n').length, 20);
     assert.equal(await page.inputValue('#team-count'), '4');
     await page.click('[data-preset="pairs"]');
+    await page.locator('#preset-confirm').waitFor({ state: 'visible' });
+    await page.click('#preset-confirm-btn');
     await page.locator('#result-display').waitFor({ state: 'visible' });
     assert.equal(await page.inputValue('#split-method'), 'size');
     assert.equal(await page.inputValue('#people-per-team'), '2');
     assert.equal((await page.inputValue('#players-input')).split('\n').length, 9);
     assert.deepEqual(await teamSizes(page), [2, 2, 2, 2, 1]);
     await page.click('[data-preset="project"]');
+    await page.locator('#preset-confirm').waitFor({ state: 'visible' });
+    await page.click('#preset-confirm-btn');
     await page.locator('#result-display').waitFor({ state: 'visible' });
     assert.equal((await page.inputValue('#players-input')).split('\n').length, 12);
     assert.equal(await page.inputValue('#team-count'), '4');
     assert.equal(await page.inputValue('#split-method'), 'teams');
+  });
+
+  await check('preset overwrite confirmation on desktop', async () => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await checkPresetOverwrite(page, 'desktop');
+  });
+
+  await check('preset overwrite confirmation on mobile', async () => {
+    const mobile = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      isMobile: true,
+      hasTouch: true
+    });
+    const mobilePage = await mobile.newPage();
+    try {
+      await checkPresetOverwrite(mobilePage, 'mobile');
+    } finally {
+      await mobile.close();
+    }
   });
 
   await check('desktop and mobile screenshots, overflow, and touch targets', async () => {

@@ -112,6 +112,12 @@
 .is-hidden{display:none!important}
 .team-presets{margin-top:0.75rem;display:flex;flex-wrap:wrap;gap:0.5rem;align-items:center}
 .preset-btn{padding:0.5rem 0.75rem;border:1px solid #d1d5db;border-radius:6px;background:#f9fafb;cursor:pointer;font-size:0.85rem;color:#1f2937;min-height:44px}
+.preset-confirm{margin-top:0.75rem;padding:0.75rem 0.85rem;border:1px solid #fcd34d;border-radius:8px;background:#fffbeb;color:#78350f}
+.preset-confirm p{margin:0;font-size:0.9rem;line-height:1.45}
+.preset-confirm-actions{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.65rem}
+.preset-confirm-actions button{min-height:44px;min-width:44px;padding:0.5rem 0.85rem;border-radius:6px;cursor:pointer;font-size:0.9rem;font-weight:600}
+#preset-confirm-btn{background:#065f46;color:#fff;border:1px solid #065f46}
+#preset-cancel-btn{background:#fff;color:#1f2937;border:1px solid #d1d5db}
 .team-card-title{font-size:1rem;font-weight:700;margin:0 0 0.5rem;overflow-wrap:anywhere;word-break:break-word}
 .team-card,.team-member,.history-item span{overflow-wrap:anywhere;word-break:break-word;min-width:0}
 .history-item{align-items:flex-start;gap:0.75rem}
@@ -119,7 +125,7 @@
 .history-panel .clear-btn{min-height:44px;min-width:44px;padding:0.35rem 0.7rem}
 .option-group input,.option-group select,.option-group textarea,#generate-btn,.copy-btn,#again-btn,.lr-lists-btn{min-height:44px}
 .faq-section .faq-question{border:0;font:inherit;color:inherit;min-height:44px}
-.faq-question:focus-visible,.preset-btn:focus-visible,.copy-btn:focus-visible,#generate-btn:focus-visible,#again-btn:focus-visible,.clear-btn:focus-visible,.option-group input:focus-visible,.option-group select:focus-visible,.option-group textarea:focus-visible,.lr-lists-btn:focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.faq-question:focus-visible,.preset-btn:focus-visible,.copy-btn:focus-visible,#generate-btn:focus-visible,#again-btn:focus-visible,.clear-btn:focus-visible,#preset-confirm-btn:focus-visible,#preset-cancel-btn:focus-visible,.option-group input:focus-visible,.option-group select:focus-visible,.option-group textarea:focus-visible,.lr-lists-btn:focus-visible{outline:2px solid #10b981;outline-offset:2px}
 .data-table{max-width:100%;table-layout:fixed}
 .data-table th,.data-table td{box-sizing:border-box;overflow-wrap:anywhere}
 @media(max-width:600px){
@@ -218,6 +224,13 @@
         <button type="button" class="preset-btn" data-preset="basketball">Basketball example (5v5)</button>
         <button type="button" class="preset-btn" data-preset="project">Project example (12 names, 4 teams)</button>
         <button type="button" class="preset-btn" data-preset="pairs">Pairs example (9 names, groups of 2)</button>
+      </div>
+      <div id="preset-confirm" class="preset-confirm" hidden role="region" aria-live="polite" aria-label="Replace current names">
+        <p id="preset-confirm-text"></p>
+        <div class="preset-confirm-actions">
+          <button type="button" id="preset-confirm-btn">Replace and generate</button>
+          <button type="button" id="preset-cancel-btn">Cancel</button>
+        </div>
       </div>
 
       <p class="helper-note">Example buttons replace the names above with sample names and generate new teams.</p>
@@ -707,40 +720,70 @@
     pairs: { count: 9, size: 2 }
   };
 
-  window.teamPreset = function(count, teams) {
+  var presetConfirm = document.getElementById('preset-confirm');
+  var presetConfirmText = document.getElementById('preset-confirm-text');
+  var pendingPreset = null;
+
+  function hidePresetConfirm() {
+    pendingPreset = null;
+    presetConfirm.hidden = true;
+    presetConfirmText.textContent = '';
+  }
+
+  function applyPreset(preset) {
     applyingPreset = true;
-    playersInput.value = sampleNames.slice(0, count).join('\n');
-    splitMethod.value = 'teams';
-    teamCountGroup.classList.remove('is-hidden');
-    peoplePerTeamGroup.classList.add('is-hidden');
-    teamCountInput.value = String(teams);
+    playersInput.value = sampleNames.slice(0, preset.count).join('\n');
+    teamModeInput.value = 'equal';
+    if (preset.size) {
+      splitMethod.value = 'size';
+      teamCountGroup.classList.add('is-hidden');
+      peoplePerTeamGroup.classList.remove('is-hidden');
+      peoplePerTeamInput.value = String(preset.size);
+    } else {
+      splitMethod.value = 'teams';
+      teamCountGroup.classList.remove('is-hidden');
+      peoplePerTeamGroup.classList.add('is-hidden');
+      teamCountInput.value = String(preset.teams);
+    }
     refreshParseUi();
     applyingPreset = false;
+    hidePresetConfirm();
     generateBtn.click();
+  }
+
+  function requestPreset(key) {
+    var preset = presets[key];
+    if (!preset) return;
+    if (!String(playersInput.value || '').trim()) {
+      applyPreset(preset);
+      return;
+    }
+    pendingPreset = key;
+    var label = document.querySelector('.preset-btn[data-preset="' + key + '"]');
+    presetConfirmText.textContent = 'Loading ' + (label ? label.textContent : 'this example') + ' will replace the names currently in the box.';
+    presetConfirm.hidden = false;
+  }
+
+  window.teamPreset = function(count, teams) {
+    applyPreset({ count: count, teams: teams });
   };
 
   document.querySelectorAll('.preset-btn').forEach(function(btn) {
     btn.addEventListener('click', function() {
-      var preset = presets[btn.getAttribute('data-preset')];
-      if (!preset) return;
-      applyingPreset = true;
-      playersInput.value = sampleNames.slice(0, preset.count).join('\n');
-      teamModeInput.value = 'equal';
-      if (preset.size) {
-        splitMethod.value = 'size';
-        teamCountGroup.classList.add('is-hidden');
-        peoplePerTeamGroup.classList.remove('is-hidden');
-        peoplePerTeamInput.value = String(preset.size);
-      } else {
-        splitMethod.value = 'teams';
-        teamCountGroup.classList.remove('is-hidden');
-        peoplePerTeamGroup.classList.add('is-hidden');
-        teamCountInput.value = String(preset.teams);
-      }
-      refreshParseUi();
-      applyingPreset = false;
-      generateBtn.click();
+      requestPreset(btn.getAttribute('data-preset'));
     });
+  });
+
+  document.getElementById('preset-confirm-btn').addEventListener('click', function() {
+    if (!pendingPreset || !presets[pendingPreset]) {
+      hidePresetConfirm();
+      return;
+    }
+    applyPreset(presets[pendingPreset]);
+  });
+
+  document.getElementById('preset-cancel-btn').addEventListener('click', function() {
+    hidePresetConfirm();
   });
 
   generateBtn.addEventListener('click', function() {
