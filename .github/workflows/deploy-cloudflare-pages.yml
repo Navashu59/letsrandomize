@@ -51,6 +51,12 @@ jobs:
       - name: Run wheel skip regression
         run: npm run test:wheel-skip
 
+      - name: Run random password math tests
+        run: npm run test:random-password-math
+
+      - name: Run random password e2e
+        run: npm run test:random-password
+
   deploy:
     name: Deploy public directory
     needs: quality

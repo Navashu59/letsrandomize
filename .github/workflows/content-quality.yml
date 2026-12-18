@@ -33,3 +33,5 @@ jobs:
       - run: npm run test:list-randomizer
       - run: npm run test:yes-or-no
       - run: npm run test:random-number
+      - run: npm run test:random-password-math
+      - run: npm run test:random-password
