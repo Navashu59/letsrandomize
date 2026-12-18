@@ -136,6 +136,7 @@
 .rng-stale{color:#92400e;background:#fffbeb;border:1px solid #fcd34d}
 .rng-preview-note{color:#9a3412;background:#ffedd5;border:1px solid #fdba74}
 .rng-result-scroll{max-height:320px;overflow:auto;-webkit-overflow-scrolling:touch;padding:0.15rem}
+#result-display{margin-top:0.85rem}
 .rng-actions{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.85rem;justify-content:flex-start}
 .rng-actions .btn{min-height:44px}
 #session-counter{text-align:center;margin-top:0.55rem;font-size:0.8rem;color:#6b7280}
@@ -247,6 +248,15 @@
             <p class="rng-hint">Sort changes the current list only. It does not draw again.</p>
           </div>
         </div>
+        <div class="rng-presets" role="group" aria-label="Quick ranges">
+          <span class="preset-label">Quick ranges</span>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="10">1–10</button>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="20">1–20</button>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="50">1–50</button>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="100">1–100</button>
+          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="1000">1–1,000</button>
+        </div>
+        <p id="preset-note" class="rng-preset-note" aria-live="polite"></p>
         <div id="round-banner" class="rng-banner" hidden role="alert">
           <p id="round-banner-text"></p>
           <div class="rng-inline-actions">
@@ -262,28 +272,16 @@
             <button type="button" class="btn btn-secondary btn-sm" id="round-reset" hidden>Reset round</button>
             <button type="button" class="btn btn-secondary btn-sm" id="round-restart" hidden>Start new round</button>
           </div>
+          <div id="round-reset-confirm" hidden>
+            <p>Reset this round? Numbers already drawn can be drawn again.</p>
+            <div class="rng-inline-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="round-reset-yes">Confirm reset</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="round-reset-no">Cancel</button>
+            </div>
+          </div>
         </div>
         <p id="form-error" class="rng-form-error" aria-live="polite"></p>
         <button class="btn btn-primary btn-block" id="generate-btn" type="submit" style="margin-top:0.9rem;">Generate Numbers</button>
-        <div class="rng-presets" role="group" aria-label="Quick ranges">
-          <span class="preset-label">Quick ranges</span>
-          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="10">1–10</button>
-          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="20">1–20</button>
-          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="50">1–50</button>
-          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="100">1–100</button>
-          <button type="button" class="preset-btn" data-quick-min="1" data-quick-max="1000">1–1,000</button>
-        </div>
-        <p id="preset-note" class="rng-preset-note" aria-live="polite"></p>
-        <details class="rng-lottery">
-          <summary>More presets — Lottery main numbers</summary>
-          <p>Main numbers only. No bonus ball. These presets do not improve your odds. Each one sets whole numbers, the main-number range, the count, no repeats in each draw, and ascending order. Generate Numbers still has to be clicked.</p>
-          <div class="rng-presets">
-            <button type="button" class="preset-btn" data-lottery="powerball">Powerball (5 of 1–69)</button>
-            <button type="button" class="preset-btn" data-lottery="mega">Mega Millions (5 of 1–70)</button>
-            <button type="button" class="preset-btn" data-lottery="euro">EuroMillions (5 of 1–50)</button>
-            <button type="button" class="preset-btn" data-lottery="lotto649">Lottery 6/49 (6 of 1–49)</button>
-          </div>
-        </details>
       </form>
 
       <div class="result-display" id="result-display" style="display:none;">
@@ -303,6 +301,16 @@
         </div>
         <div id="session-counter" data-count="0"></div>
       </div>
+      <details class="rng-lottery">
+        <summary>More presets — Lottery main numbers</summary>
+        <p>Main numbers only. No bonus ball. These presets do not improve your odds. Each one sets whole numbers, the main-number range, the count, no repeats in each draw, and ascending order. Generate Numbers still has to be clicked.</p>
+        <div class="rng-presets">
+          <button type="button" class="preset-btn" data-lottery="powerball">Powerball (5 of 1–69)</button>
+          <button type="button" class="preset-btn" data-lottery="mega">Mega Millions (5 of 1–70)</button>
+          <button type="button" class="preset-btn" data-lottery="euro">EuroMillions (5 of 1–50)</button>
+          <button type="button" class="preset-btn" data-lottery="lotto649">Lottery 6/49 (6 of 1–49)</button>
+        </div>
+      </details>
     </div>
 
     <div class="history-panel" id="rng-history">
@@ -475,6 +483,7 @@
   var roundMessage = document.getElementById('round-message');
   var roundReset = document.getElementById('round-reset');
   var roundRestart = document.getElementById('round-restart');
+  var resetConfirm = document.getElementById('round-reset-confirm');
   var resultDisplay = document.getElementById('result-display');
   var resultStaleNote = document.getElementById('result-stale');
   var resultPreviewNote = document.getElementById('result-preview-note');
@@ -488,6 +497,7 @@
   var round = null;
   var lastDraw = null;
   var resultStale = false;
+  var resetConfirming = false;
 
   function fmt(n) {
     return Number(n).toLocaleString('en-US');
@@ -711,13 +721,19 @@
   function updateRoundPanel() {
     var show = repeatSelect.value === 'across' || (round && round.drawn > 0);
     roundPanel.hidden = !show;
-    if (!show) return;
+    if (!show) {
+      resetConfirming = false;
+      resetConfirm.hidden = true;
+      return;
+    }
     var pending = !banner.hidden;
     if (!round) {
       roundRemaining.textContent = 'No numbers drawn in this round yet.';
       roundMessage.textContent = '';
       roundReset.hidden = true;
       roundRestart.hidden = true;
+      resetConfirming = false;
+      resetConfirm.hidden = true;
       return;
     }
     var poolLeft = round.width - round.drawn;
@@ -730,8 +746,10 @@
     else if (capLeft < poolLeft) roundMessage.textContent = 'Session limit: ' + fmt(capLeft) + ' draws left before the 50,000-draw cap for this round.';
     else roundMessage.textContent = '';
     var exhausted = exhaustedPool || exhaustedCap;
-    roundReset.hidden = pending || round.drawn <= 0;
+    if (pending || round.drawn <= 0 || exhausted) resetConfirming = false;
+    roundReset.hidden = pending || round.drawn <= 0 || exhausted || resetConfirming;
     roundRestart.hidden = pending || !exhausted;
+    resetConfirm.hidden = !resetConfirming;
   }
 
   function sortLabel() {
@@ -866,6 +884,7 @@
   }
 
   function generate() {
+    resetConfirming = false;
     if (listProtectedChanges().length) {
       syncBanner();
       setFormError('Choose Start new round or Keep current round before generating. The current round was not changed.');
@@ -990,10 +1009,11 @@
     URL.revokeObjectURL(url);
   }
 
-  function shareFallbackText(values, summary) {
-    var list = values.length > 50
-      ? values.slice(0, 8).join(', ') + ' … and ' + (values.length - 8) + ' more. Use Copy or Download for the full list.'
-      : values.join(', ');
+  function shareMessage(values, summary) {
+    var list = values.join(', ');
+    if (values.length > 50) {
+      list = values.slice(0, 8).join(', ') + ' … and ' + (values.length - 8) + ' more. ' + fmt(values.length) + ' numbers total. Use Copy or Download for the full list.';
+    }
     return summary + '\n' + list + '\n' + window.location.href;
   }
 
@@ -1052,7 +1072,7 @@
       id: String(Date.now()) + '-' + historySeq,
       timestamp: draw.timestamp,
       summary: buildSummary(draw),
-      original: draw.original.slice(),
+      original: ordered(draw).slice(),
       decimals: draw.decimals,
       minText: draw.minText,
       maxText: draw.maxText,
@@ -1088,8 +1108,7 @@
         '<div class="rng-history-nums">' + shown + (entry.original.length > 8 ? '…' : '') + '</div>' +
         note + full +
         '<div class="rng-history-actions">' + expand +
-        '<button type="button" class="btn btn-secondary btn-sm rng-history-copy">' + copyLabel + '</button>' +
-        '<button type="button" class="btn btn-secondary btn-sm rng-history-use">Use this result</button></div></article>';
+        '<button type="button" class="btn btn-secondary btn-sm rng-history-copy">' + copyLabel + '</button></div></article>';
     }).join('');
   }
 
@@ -1097,31 +1116,6 @@
     var items = loadHistory();
     for (var i = 0; i < items.length; i++) if (items[i].id === id) return items[i];
     return null;
-  }
-
-  function reuseEntry(entry) {
-    var scaled = [];
-    for (var i = 0; i < entry.original.length; i++) {
-      var parsed = parseBound(entry.original[i]);
-      var scaledValue = scaleTo(parsed, entry.decimals);
-      scaled.push(scaledValue.ok ? scaledValue.scaled : 0);
-    }
-    lastDraw = {
-      original: entry.original.slice(),
-      scaled: scaled,
-      decimals: entry.decimals,
-      minText: entry.minText,
-      maxText: entry.maxText,
-      count: entry.original.length,
-      unique: !!entry.unique,
-      repeatMode: entry.repeatMode,
-      timestamp: entry.timestamp,
-      preview: !!entry.preview
-    };
-    resultStale = false;
-    sortSelect.value = 'original';
-    if (round && round.drawn > 0) round.params.sort = 'original';
-    renderLast();
   }
 
   function applyNewRound() {
@@ -1134,6 +1128,7 @@
     round = null;
     banner.hidden = true;
     bannerText.textContent = '';
+    resetConfirming = false;
     clearErrors();
     setFormError('');
     setPresetNote('New round ready. The previous round was cleared. Click Generate Numbers for the first draw.');
@@ -1149,8 +1144,6 @@
     typeSelect.value = p.numberType;
     decimalsSelect.value = p.decimals;
     repeatSelect.value = p.repeatMode;
-    countInput.value = p.count;
-    sortSelect.value = p.sort;
     syncDecimals();
     syncRepeatHint();
     clearErrors();
@@ -1158,6 +1151,7 @@
     setPresetNote('');
     banner.hidden = true;
     bannerText.textContent = '';
+    resetConfirming = false;
     updateRoundPanel();
     renderLast();
   }
@@ -1166,6 +1160,24 @@
     if (!round || listProtectedChanges().length) return;
     round.drawn = 0;
     round.swaps = new Map();
+    resetConfirming = false;
+    updateRoundPanel();
+  }
+
+  function askReset() {
+    if (!round || round.drawn <= 0 || listProtectedChanges().length) return;
+    var poolLeft = round.width - round.drawn;
+    var capLeft = MAX_ROUND - round.drawn;
+    if (poolLeft <= 0 || capLeft <= 0) {
+      clearProgress();
+      return;
+    }
+    resetConfirming = true;
+    updateRoundPanel();
+  }
+
+  function cancelReset() {
+    resetConfirming = false;
     updateRoundPanel();
   }
 
@@ -1211,8 +1223,10 @@
 
   document.getElementById('round-apply').addEventListener('click', applyNewRound);
   document.getElementById('round-keep').addEventListener('click', keepRound);
-  roundReset.addEventListener('click', clearProgress);
+  roundReset.addEventListener('click', askReset);
   roundRestart.addEventListener('click', clearProgress);
+  document.getElementById('round-reset-yes').addEventListener('click', clearProgress);
+  document.getElementById('round-reset-no').addEventListener('click', cancelReset);
 
   document.querySelectorAll('[data-quick-min]').forEach(function(btn) {
     btn.addEventListener('click', function() {
@@ -1277,24 +1291,23 @@
     var values = currentValues();
     if (!values) { App.showToast('Generate numbers first.'); return; }
     var summary = buildSummary(lastDraw);
-    var pageUrl = window.location.href;
-    var fullText = summary + '\n' + values.join(', ');
+    var message = shareMessage(values, summary);
     var shareFn = navigator.share;
     if (typeof shareFn !== 'function') {
-      writeClipboard(shareFallbackText(values, summary)).then(function(ok) {
+      writeClipboard(message).then(function(ok) {
         App.showToast(ok ? 'Copied the summary, result, and page link.' : 'Could not copy the result and page link.', ok ? 'success' : 'error');
       });
       return;
     }
     Promise.resolve(shareFn.call(navigator, {
       title: 'Random Number Generator',
-      text: fullText,
-      url: pageUrl
+      text: message,
+      url: window.location.href
     })).then(function() {
       App.showToast('Shared.');
     }, function(err) {
       if (err && err.name === 'AbortError') return;
-      writeClipboard(shareFallbackText(values, summary)).then(function(ok) {
+      writeClipboard(message).then(function(ok) {
         App.showToast(ok ? 'Share failed. Copied the summary, result, and page link.' : 'Share failed.', ok ? 'success' : 'error');
       });
     });
@@ -1325,9 +1338,7 @@
     }
     if (btn.classList.contains('rng-history-copy')) {
       copyText(entry.original.join(', '), entry.preview ? 'history-preview' : 'history-result', btn);
-      return;
     }
-    if (btn.classList.contains('rng-history-use')) reuseEntry(entry);
   });
 
   document.querySelectorAll('[data-faq-managed="page"] .faq-question').forEach(function(btn) {

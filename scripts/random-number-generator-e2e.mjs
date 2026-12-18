@@ -584,6 +584,7 @@ try {
   const firstPrize = await page.locator('#result-copy-text').innerText();
   assert.match(await page.locator('#round-remaining').innerText(), /Remaining: 99 of 100 · Drawn: 1/);
   assert.equal(await page.locator('#round-reset').isVisible(), true);
+  assert.equal(await page.locator('#round-reset-confirm').isVisible(), false);
   assert.equal(await page.locator('#round-restart').isVisible(), false);
   assert.equal(await page.locator('#decimals-group').isVisible(), false);
   await page.locator('#num-count').fill('2');
@@ -645,9 +646,10 @@ try {
   assert.equal(await page.evaluate(() => window.__rng.getRound().drawn), 5);
   assert.equal(namedEvents(await gaEvents(page), 'tool_used').length, 0);
   await page.locator('#round-keep').click();
-  assert.equal(await page.locator('#num-count').inputValue(), '1');
+  assert.equal(await page.locator('#num-count').inputValue(), '9');
+  assert.equal(await page.locator('#num-sort').inputValue(), 'asc');
   assert.equal(await page.locator('#num-max').inputValue(), '100');
-  assert.equal(await page.evaluate(() => window.__rng.getRound().count), '1');
+  assert.equal(await page.locator('#num-repeat').inputValue(), 'across');
 
   await resetPage(page);
   await page.locator('#num-min').fill('1');
@@ -657,6 +659,7 @@ try {
   for (let i = 0; i < 3; i++) await page.locator('#generate-btn').click();
   assert.match(await page.locator('#round-message').innerText(), new RegExp(POOL_EXHAUSTED));
   assert.equal(await page.locator('#round-restart').isVisible(), true);
+  assert.equal(await page.locator('#round-reset-confirm').isVisible(), false);
   assert.equal((await page.locator('#round-message').innerText()).includes('50,000'), false);
   const sessionAtPool = await page.evaluate(() => window.__rng.getSessionCount());
   await page.locator('#generate-btn').click();
@@ -696,6 +699,11 @@ try {
   assert.match(await page.locator('#num-count-error').innerText(), new RegExp(CAP_MESSAGE.replace(/[.]/g, '\\.')));
   assert.equal((await page.locator('#round-message').innerText()).includes('All 60,000'), false);
   assert.match(await page.locator('#round-remaining').innerText(), /Remaining: 10,000 of 60,000 · Drawn: 50,000/);
+  assert.equal(await page.locator('#round-reset-confirm').isVisible(), false);
+  await page.locator('#round-restart').click();
+  assert.equal(await page.evaluate(() => window.__rng.getRound().drawn), 0);
+  assert.match(await page.locator('#round-remaining').innerText(), /Remaining: 60,000 of 60,000 · Drawn: 0/);
+  assert.equal(await page.locator('#round-reset-confirm').isVisible(), false);
 
   await resetPage(page);
   await page.evaluate(() => window.__rng.setHistoryCap(180));
@@ -713,11 +721,39 @@ try {
   assert.equal(preview.total, 80);
   assert.match(await page.locator('#rng-history').innerText(), /Preview/);
   assert.match(await page.locator('#rng-history').innerText(), /does not hold the full list/);
-  await page.locator('.rng-history-use').first().click();
-  assert.match(await page.locator('#result-preview-note').innerText(), /does not hold the full list/);
-  const sessionAtPreview = await page.evaluate(() => window.__rng.getSessionCount());
-  await page.locator('.rng-history-use').first().click();
-  assert.equal(await page.evaluate(() => window.__rng.getSessionCount()), sessionAtPreview);
+  assert.equal(await page.locator('.rng-history-use').count(), 0);
+  assert.equal(await page.locator('.rng-history-copy').innerText(), 'Copy preview');
+  const beforePreview = await page.evaluate(() => ({
+    session: window.__rng.getSessionCount(),
+    draw: window.__rng.getLastDraw(),
+    round: window.__rng.getRound(),
+    min: document.getElementById('num-min').value,
+    max: document.getElementById('num-max').value,
+    count: document.getElementById('num-count').value,
+    sort: document.getElementById('num-sort').value,
+    repeat: document.getElementById('num-repeat').value,
+    type: document.getElementById('num-type').value
+  }));
+  await clearToasts(page);
+  await clearLayer(page);
+  await page.locator('.rng-history-copy').click();
+  await page.waitForFunction(() => [...document.querySelectorAll('.toast')].some((node) => node.textContent === 'Copied to clipboard!'));
+  const copiedPreview = await page.evaluate(() => window.__copyCalls.at(-1));
+  const storedPreview = await page.evaluate(() => JSON.parse(localStorage.getItem(window.__rng.historyKey))[0].original.join(', '));
+  assert.equal(copiedPreview, storedPreview);
+  assert.equal(copiedPreview.split(', ').length, 8);
+  assert.equal(namedEvents(await gaEvents(page), 'copy_result_clicked')[0].copy_target, 'history-preview');
+  assert.deepEqual(await page.evaluate(() => ({
+    session: window.__rng.getSessionCount(),
+    draw: window.__rng.getLastDraw(),
+    round: window.__rng.getRound(),
+    min: document.getElementById('num-min').value,
+    max: document.getElementById('num-max').value,
+    count: document.getElementById('num-count').value,
+    sort: document.getElementById('num-sort').value,
+    repeat: document.getElementById('num-repeat').value,
+    type: document.getElementById('num-type').value
+  })), beforePreview);
 
   await resetPage(page);
   await page.locator('#num-count').fill('12');
@@ -727,11 +763,27 @@ try {
   await page.locator('#generate-btn').click();
   const fullList = await page.locator('#result-copy-text').innerText();
   await page.locator('.rng-history-expand').click();
-  assert.match(await page.locator('.rng-history-full').innerText(), new RegExp(fullList.split(', ')[11]));
+  assert.equal(await page.locator('.rng-history-full').innerText(), fullList);
+  const beforeHistory = await page.evaluate(() => ({
+    session: window.__rng.getSessionCount(),
+    draw: window.__rng.getLastDraw(),
+    round: window.__rng.getRound(),
+    count: document.getElementById('num-count').value
+  }));
+  await clearToasts(page);
+  await page.locator('.rng-history-copy').first().click();
+  await page.waitForFunction(() => window.__copyCalls.at(-1) === document.getElementById('result-copy-text').textContent);
+  assert.equal(await page.evaluate(() => window.__copyCalls.at(-1)), fullList);
+  assert.deepEqual(await page.evaluate(() => ({
+    session: window.__rng.getSessionCount(),
+    draw: window.__rng.getLastDraw(),
+    round: window.__rng.getRound(),
+    count: document.getElementById('num-count').value
+  })), beforeHistory);
   await page.locator('#num-count').fill('1');
   for (let i = 0; i < 11; i++) await page.locator('#generate-btn').click();
   assert.equal(await page.locator('.rng-history-item').count(), 10);
-  await page.locator('.rng-history-use').first().click();
+  assert.equal(await page.locator('.rng-history-use').count(), 0);
   assert.equal(await page.evaluate(() => window.__rng.getSessionCount()), 12);
   await page.locator('#rng-clear-history').click();
   assert.match(await page.locator('#rng-history').innerText(), /No history yet/);
@@ -746,6 +798,153 @@ try {
   assert.equal(await page.evaluate(() => window.__rng.getRound()), null);
   assert.equal(await page.locator('.rng-history-item').count() > 0, true);
   assert.match(await page.locator('#round-reload-note').innerText(), /resets if you reload/);
+
+  await resetPage(page);
+  await page.evaluate(() => {
+    window.__seq = [8, 3, 5, 1];
+    RandomEngine.randomInt = (min, max) => {
+      const next = window.__seq.shift();
+      if (next < min || next > max) throw new Error('stub out of range ' + next);
+      return next;
+    };
+  });
+  await page.locator('#num-min').fill('1');
+  await page.locator('#num-max').fill('10');
+  await page.locator('#num-count').fill('4');
+  await page.locator('#num-repeat').selectOption('allow');
+  await page.locator('#num-sort').selectOption('asc');
+  await page.locator('#generate-btn').click();
+  assert.equal(await page.locator('#result-copy-text').innerText(), '1, 3, 5, 8');
+  assert.match(await page.locator('#result-summary').innerText(), /Ascending/);
+  const savedHistory = await page.evaluate(() => JSON.parse(localStorage.getItem(window.__rng.historyKey))[0]);
+  assert.deepEqual(savedHistory.original, ['1', '3', '5', '8']);
+  assert.match(savedHistory.summary, /Ascending/);
+  assert.match(await page.locator('.rng-history-item').first().innerText(), /1, 3, 5, 8/);
+  assert.match(await page.locator('.rng-history-item').first().innerText(), /Ascending/);
+  await clearToasts(page);
+  await page.locator('.rng-history-copy').first().click();
+  await page.waitForFunction(() => window.__copyCalls.at(-1) === '1, 3, 5, 8');
+  await page.locator('#num-sort').selectOption('desc');
+  assert.equal(await page.locator('#result-copy-text').innerText(), '8, 5, 3, 1');
+  const savedAfterSort = await page.evaluate(() => JSON.parse(localStorage.getItem(window.__rng.historyKey))[0]);
+  assert.deepEqual(savedAfterSort.original, ['1', '3', '5', '8']);
+  assert.match(savedAfterSort.summary, /Ascending/);
+  assert.match(await page.locator('.rng-history-nums').first().innerText(), /1, 3, 5, 8/);
+  assert.equal((await page.locator('.rng-history-nums').first().innerText()).includes('8, 5, 3, 1'), false);
+  assert.equal(await page.locator('.rng-history-use').count(), 0);
+
+  await resetPage(page);
+  await page.locator('#num-min').fill('1');
+  await page.locator('#num-max').fill('5');
+  await page.locator('#num-count').fill('3');
+  await page.locator('#num-repeat').selectOption('across');
+  await page.locator('#num-sort').selectOption('original');
+  await page.locator('#num-type').selectOption('whole');
+  await page.locator('#generate-btn').click();
+  assert.match(await page.locator('#round-remaining').innerText(), /Remaining: 2 of 5 · Drawn: 3/);
+  const sessionBeforeKeep = await page.evaluate(() => window.__rng.getSessionCount());
+  await page.locator('#num-max').fill('20');
+  assert.equal(await page.locator('#round-banner').isVisible(), true);
+  await page.locator('#num-count').fill('4');
+  await page.locator('#num-sort').selectOption('desc');
+  await page.locator('#round-keep').click();
+  assert.equal(await page.locator('#round-banner').isVisible(), false);
+  assert.equal(await page.locator('#num-min').inputValue(), '1');
+  assert.equal(await page.locator('#num-max').inputValue(), '5');
+  assert.equal(await page.locator('#num-type').inputValue(), 'whole');
+  assert.equal(await page.locator('#num-repeat').inputValue(), 'across');
+  assert.equal(await page.locator('#decimals-group').isVisible(), false);
+  assert.equal(await page.locator('#num-count').inputValue(), '4');
+  assert.equal(await page.locator('#num-sort').inputValue(), 'desc');
+  assert.equal(await page.evaluate(() => window.__rng.getRound().drawn), 3);
+  assert.equal(await page.evaluate(() => window.__rng.getSessionCount()), sessionBeforeKeep);
+  await clearLayer(page);
+  await page.locator('#generate-btn').click();
+  assert.match(await page.locator('#num-count-error').innerText(), /only 2 numbers remain/);
+  assert.equal(await page.locator('#count-fix-btn').innerText(), 'Draw remaining (2)');
+  assert.equal(await page.locator('#num-count').inputValue(), '4');
+  assert.equal(await page.evaluate(() => window.__rng.getRound().drawn), 3);
+  assert.equal(await page.evaluate(() => window.__rng.getSessionCount()), sessionBeforeKeep);
+  assert.equal(namedEvents(await gaEvents(page), 'tool_used').length, 0);
+
+  await resetPage(page);
+  await page.locator('#num-min').fill('1');
+  await page.locator('#num-max').fill('5');
+  await page.locator('#num-count').fill('1');
+  await page.locator('#num-repeat').selectOption('across');
+  await page.locator('#generate-btn').click();
+  const drawnBeforeReset = await page.evaluate(() => window.__rng.getRound().drawn);
+  await page.locator('#round-reset').click();
+  assert.equal(await page.locator('#round-reset-confirm').isVisible(), true);
+  assert.equal(await page.locator('#round-reset-yes').isVisible(), true);
+  assert.equal(await page.locator('#round-reset-no').isVisible(), true);
+  assert.equal(await page.evaluate(() => window.__rng.getRound().drawn), drawnBeforeReset);
+  await page.locator('#round-reset-no').click();
+  assert.equal(await page.locator('#round-reset-confirm').isVisible(), false);
+  assert.equal(await page.locator('#round-reset').isVisible(), true);
+  assert.equal(await page.evaluate(() => window.__rng.getRound().drawn), drawnBeforeReset);
+  assert.match(await page.locator('#round-remaining').innerText(), /Remaining: 4 of 5 · Drawn: 1/);
+  await page.locator('#round-reset').click();
+  await page.locator('#round-reset-yes').click();
+  assert.equal(await page.evaluate(() => window.__rng.getRound().drawn), 0);
+  assert.match(await page.locator('#round-remaining').innerText(), /Remaining: 5 of 5 · Drawn: 0/);
+  assert.equal(await page.locator('#round-reset-confirm').isVisible(), false);
+
+  await resetPage(page);
+  await page.locator('#num-count').fill('50');
+  await page.locator('#num-min').fill('1');
+  await page.locator('#num-max').fill('1000');
+  await page.locator('#num-repeat').selectOption('allow');
+  await page.locator('#generate-btn').click();
+  await clearLayer(page);
+  await clearToasts(page);
+  await page.evaluate(() => {
+    window.__shareCalls = [];
+    navigator.share = (data) => { window.__shareCalls.push(data); return Promise.resolve(); };
+  });
+  await page.locator('#share-btn').click();
+  await page.waitForFunction(() => window.__shareCalls.length === 1);
+  const native50 = await page.evaluate(() => window.__shareCalls[0].text);
+  const values50 = (await page.locator('#result-copy-text').innerText()).split(', ');
+  assert.equal(values50.length, 50);
+  await page.evaluate(() => { delete navigator.share; });
+  await clearToasts(page);
+  const copiesAt50 = await page.evaluate(() => window.__copyCalls.length);
+  await page.locator('#share-btn').click();
+  await page.waitForFunction((n) => window.__copyCalls.length > n, copiesAt50);
+  const fallback50 = await page.evaluate(() => window.__copyCalls.at(-1));
+  assert.equal(native50, fallback50);
+  assert.equal(native50.includes(values50.join(', ')), true);
+  assert.equal(native50.includes('Use Copy or Download for the full list.'), false);
+  assert.equal(native50.includes(page.url()), true);
+  assert.equal(namedEvents(await gaEvents(page), 'copy_result_clicked').length, 0);
+
+  await page.locator('#num-count').fill('51');
+  await page.locator('#generate-btn').click();
+  await clearLayer(page);
+  await clearToasts(page);
+  await page.evaluate(() => {
+    window.__shareCalls = [];
+    navigator.share = (data) => { window.__shareCalls.push(data); return Promise.resolve(); };
+  });
+  await page.locator('#share-btn').click();
+  await page.waitForFunction(() => window.__shareCalls.length === 1);
+  const native51 = await page.evaluate(() => window.__shareCalls[0].text);
+  const values51 = (await page.locator('#result-copy-text').innerText()).split(', ');
+  assert.equal(values51.length, 51);
+  await page.evaluate(() => { delete navigator.share; });
+  await clearToasts(page);
+  const copiesAt51 = await page.evaluate(() => window.__copyCalls.length);
+  await page.locator('#share-btn').click();
+  await page.waitForFunction((n) => window.__copyCalls.length > n, copiesAt51);
+  const fallback51 = await page.evaluate(() => window.__copyCalls.at(-1));
+  assert.equal(native51, fallback51);
+  assert.equal(native51.includes(values51.slice(0, 8).join(', ') + ' … and 43 more.'), true);
+  assert.equal(native51.includes('51 numbers total.'), true);
+  assert.equal(native51.includes('Use Copy or Download for the full list.'), true);
+  assert.equal(native51.includes(values51.join(', ')), false);
+  assert.equal(native51.includes(page.url()), true);
+  assert.equal(namedEvents(await gaEvents(page), 'copy_result_clicked').length, 0);
 
   await resetPage(page);
   await page.locator('#num-count').fill('1000');
@@ -767,24 +966,80 @@ try {
   await page.screenshot({ path: path.join(ARTIFACTS, 'rng-desktop-batch-1000.png') });
   console.log('BATCH_UI', batchMs + 'ms', scroll);
 
-  await page.locator('#num-count').fill('5');
+  await page.locator('#num-count').fill('6');
   await page.locator('#num-max').fill('50');
+  await page.locator('#num-sort').selectOption('asc');
+  await page.locator('#num-repeat').selectOption('batch');
   await page.locator('#generate-btn').click();
-  await page.locator('.generator-card').scrollIntoViewIfNeeded();
+  await page.locator('#rng-history').scrollIntoViewIfNeeded();
+  await page.screenshot({ path: path.join(ARTIFACTS, 'rng-history-sorted.png') });
+  assert.equal(await page.locator('.rng-history-use').count(), 0);
+  assert.match(await page.locator('.rng-history-item').first().innerText(), /Ascending/);
+
+  await page.locator('#generate-btn').evaluate((el) => {
+    el.scrollIntoView({ block: 'center', inline: 'nearest', behavior: 'instant' });
+  });
+  await page.waitForFunction(() => {
+    const rect = document.getElementById('generate-btn').getBoundingClientRect();
+    const result = document.getElementById('result-display').getBoundingClientRect();
+    return rect.top > 80 && rect.bottom < window.innerHeight && result.top >= rect.bottom - 1 && result.top < window.innerHeight;
+  });
   await page.screenshot({ path: path.join(ARTIFACTS, 'rng-desktop-1280x800.png') });
+  const desktopLayout = await page.evaluate(() => {
+    const gen = document.getElementById('generate-btn');
+    const result = document.getElementById('result-display');
+    const form = document.getElementById('rng-form');
+    const lottery = document.querySelector('details.rng-lottery');
+    const presets = [...document.querySelectorAll('.preset-btn, details.rng-lottery')];
+    const between = presets.filter((el) => (gen.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && (el.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING));
+    return {
+      resultFollowsForm: form.nextElementSibling === result,
+      generateIsLast: form.lastElementChild.id === 'generate-btn',
+      between: between.length,
+      lotteryAfter: (result.compareDocumentPosition(lottery) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0
+    };
+  });
+  assert.equal(desktopLayout.resultFollowsForm, true);
+  assert.equal(desktopLayout.generateIsLast, true);
+  assert.equal(desktopLayout.between, 0);
+  assert.equal(desktopLayout.lotteryAfter, true);
 
   await page.locator('#num-repeat').selectOption('across');
   await page.locator('#num-count').fill('1');
   await page.locator('#num-max').fill('40');
   await page.locator('#generate-btn').click();
-  await page.locator('button[data-quick-max="10"]').click();
-  await page.locator('#round-banner').scrollIntoViewIfNeeded();
-  await page.screenshot({ path: path.join(ARTIFACTS, 'rng-desktop-round-confirm.png') });
-  await page.locator('#round-keep').click();
-
+  await page.locator('#round-reset').click();
+  assert.equal(await page.locator('#round-reset-confirm').isVisible(), true);
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.locator('.generator-card').scrollIntoViewIfNeeded();
+  await page.locator('#round-panel').evaluate((el) => el.scrollIntoView({ block: 'start', inline: 'nearest' }));
+  await page.waitForFunction(() => {
+    const panel = document.getElementById('round-panel').getBoundingClientRect();
+    const gen = document.getElementById('generate-btn').getBoundingClientRect();
+    const result = document.getElementById('result-display').getBoundingClientRect();
+    return panel.top < 160 && gen.top > panel.top && result.top > gen.bottom && result.top < 844;
+  });
   await page.screenshot({ path: path.join(ARTIFACTS, 'rng-mobile-390x844.png') });
+  const mobileLayout = await page.evaluate(() => {
+    const gen = document.getElementById('generate-btn');
+    const result = document.getElementById('result-display');
+    const form = document.getElementById('rng-form');
+    const presets = [...document.querySelectorAll('.preset-btn, details.rng-lottery')];
+    const between = presets.filter((el) => (gen.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING) && (el.compareDocumentPosition(result) & Node.DOCUMENT_POSITION_FOLLOWING));
+    const genTop = gen.getBoundingClientRect().top;
+    const resultTop = result.getBoundingClientRect().top;
+    return {
+      resultFollowsForm: form.nextElementSibling === result,
+      between: between.length,
+      resultBelowGenerate: resultTop > genTop,
+      remaining: document.getElementById('round-remaining').textContent,
+      confirm: !document.getElementById('round-reset-confirm').hidden
+    };
+  });
+  assert.equal(mobileLayout.resultFollowsForm, true);
+  assert.equal(mobileLayout.between, 0);
+  assert.equal(mobileLayout.resultBelowGenerate, true);
+  assert.equal(mobileLayout.confirm, true);
+  assert.match(mobileLayout.remaining, /Remaining: 39 of 40 · Drawn: 1/);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1);
   assert.equal(overflow, false);
 
@@ -847,7 +1102,7 @@ try {
       'rng-desktop-1280x800.png',
       'rng-mobile-390x844.png',
       'rng-desktop-batch-1000.png',
-      'rng-desktop-round-confirm.png'
+      'rng-history-sorted.png'
     ]
   }, null, 2));
 } finally {
