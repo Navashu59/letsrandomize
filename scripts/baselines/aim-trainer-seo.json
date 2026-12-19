@@ -148,7 +148,7 @@
             "name": "Are my scores and Personal Bests saved privately?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Full round history, Personal Bests, and preferences stay in this browser's localStorage and are not uploaded to an account. Anonymous usage analytics, such as mode played, score bucket, input type, and arena view, may be recorded through Google Analytics 4 without raw click logs, full scores, or personal identifiers. Clearing site data resets the local records."
+              "text": "Your detailed aim history and personal bests are stored locally in your browser. We use Google Analytics 4 to measure tool usage, including training mode, score ranges, input type, and arena view. Analytics may use cookies or browser identifiers. We do not send your exact aim scores, individual target-click records, or personal best history as part of Aim Trainer analytics."
             }
           }
         ]

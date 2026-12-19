@@ -78,6 +78,10 @@
     return typeof value === 'number' && isFinite(value);
   }
 
+  function isNonNegInt(value) {
+    return isFiniteNumber(value) && value >= 0 && Math.floor(value) === value;
+  }
+
   function getMode(key) {
     if (key === 'tracking' || key === 'moving_targets') return MODES.moving;
     return MODES[key] || MODES.classic;
@@ -95,33 +99,43 @@
     return 1 / (1 + x * x);
   }
 
-  function isValidCompletedRound(round) {
-    if (!round || round.completed !== true) return false;
-    var mode = getMode(round.mode);
-    var n = round.N != null ? round.N : mode.n;
-    if (!(n > 0)) return false;
-    var h = round.H | 0;
-    var t = round.T | 0;
-    if (h + t !== n) return false;
-    var times = round.hitTimes || [];
-    if (times.length !== h) return false;
+  function validateCompletedRound(params) {
+    if (!params || typeof params !== 'object' || Array.isArray(params)) return { valid: false };
+    if (params.completed !== true) return { valid: false };
+    var modeKey = params.mode;
+    if (MODE_KEYS.indexOf(modeKey) === -1) return { valid: false };
+    var mode = MODES[modeKey];
+    var N = params.N;
+    var H = params.H;
+    var M = params.M;
+    var T = params.T;
+    if (!isNonNegInt(N) || !isNonNegInt(H) || !isNonNegInt(M) || !isNonNegInt(T)) return { valid: false };
+    if (N !== mode.n) return { valid: false };
+    if (H + T !== N) return { valid: false };
+    if (mode.timeoutMs === 0 && T !== 0) return { valid: false };
+    var hitTimes = params.hitTimes;
+    if (!Array.isArray(hitTimes) || hitTimes.length !== H) return { valid: false };
     var limit = mode.timeoutMs;
-    for (var i = 0; i < times.length; i++) {
-      var ht = times[i];
-      if (!isFiniteNumber(ht) || ht < 0) return false;
-      if (limit > 0 && ht > limit) return false;
+    for (var i = 0; i < hitTimes.length; i++) {
+      var ht = hitTimes[i];
+      if (!isFiniteNumber(ht) || ht < 0) return { valid: false };
+      if (limit > 0 && ht > limit) return { valid: false };
     }
-    return true;
+    return { valid: true, mode: mode, N: N, H: H, M: M, T: T, hitTimes: hitTimes };
+  }
+
+  function isValidCompletedRound(round) {
+    return validateCompletedRound(round).valid;
   }
 
   function scoreRound(input) {
+    var validated = validateCompletedRound(input);
     var mode = getMode(input && input.mode);
     var n = input && input.N != null ? input.N : mode.n;
     var h = input && input.H != null ? input.H : 0;
     var m = input && input.M != null ? input.M : 0;
     var t = input && input.T != null ? input.T : 0;
     var hitTimes = (input && input.hitTimes) || [];
-    var completed = !!(input && input.completed);
     var par = mode.par;
     var timeoutMs = mode.timeoutMs;
     var denom = h + m + t;
@@ -145,15 +159,19 @@
       k: curveK(par)
     };
 
-    if (!completed || !(n > 0) || h + t !== n) return invalid;
-    if (hitTimes.length !== h) return invalid;
-    var sum = 0;
-    for (var i = 0; i < hitTimes.length; i++) {
-      var ht = hitTimes[i];
-      if (!isFiniteNumber(ht) || ht < 0) return invalid;
-      if (timeoutMs > 0 && ht > timeoutMs) return invalid;
-      sum += ht;
-    }
+    if (!validated.valid) return invalid;
+
+    mode = validated.mode;
+    n = validated.N;
+    h = validated.H;
+    m = validated.M;
+    t = validated.T;
+    hitTimes = validated.hitTimes;
+    par = mode.par;
+    timeoutMs = mode.timeoutMs;
+    denom = h + m + t;
+    accuracy = denom > 0 ? h / denom : 0;
+    completion = n > 0 ? h / n : 0;
 
     if (h === 0) {
       return {
@@ -173,6 +191,11 @@
         par: par,
         k: curveK(par)
       };
+    }
+
+    var sum = 0;
+    for (var i = 0; i < hitTimes.length; i++) {
+      sum += hitTimes[i];
     }
 
     var effectiveAtt = (sum + t * timeoutMs) / n;
@@ -369,20 +392,56 @@
     return w + 'x' + h;
   }
 
-  function classifyResize(prev, next) {
-    if (!prev || !next) return { abort: false, reason: 'unknown' };
+  function classifyResize(initialSize, prevSize, nextSize) {
+    var initial, prev, next;
+    if (arguments.length < 3) {
+      initial = initialSize;
+      prev = initialSize;
+      next = prevSize;
+    } else {
+      initial = initialSize;
+      prev = prevSize;
+      next = nextSize;
+    }
+    if (!initial || !prev || !next) {
+      return { abort: false, mixed: false, arenaMixed: false, reason: 'unknown' };
+    }
+
+    var MINOR_W = 40;
+    var MINOR_H = 120;
+    var MAJOR_W = 80;
+    var MAJOR_H = 180;
+    var ASPECT_DELTA = 0.5;
+    var MOBILE_W = 2;
+    var MOBILE_H = 120;
+    var MIN_ARENA = 240;
+
     var dw = Math.abs((next.width || 0) - (prev.width || 0));
     var dh = Math.abs((next.height || 0) - (prev.height || 0));
     var prevAspect = prev.height ? prev.width / prev.height : 0;
     var nextAspect = next.height ? next.width / next.height : 0;
     var aspectDelta = Math.abs(nextAspect - prevAspect);
-    if (dw <= 40 && dh <= 120 && aspectDelta <= 0.5) {
-      return { abort: false, reason: 'chrome_jitter', dw: dw, dh: dh, aspectDelta: aspectDelta };
+
+    var cumDw = Math.abs((next.width || 0) - (initial.width || 0));
+    var cumDh = Math.abs((next.height || 0) - (initial.height || 0));
+    var initialAspect = initial.height ? initial.width / initial.height : 0;
+    var cumAspectDelta = Math.abs(nextAspect - initialAspect);
+
+    var bucketChanged = getArenaSizeBucket(initial.width, initial.height) !== getArenaSizeBucket(next.width, next.height);
+
+    if (!bucketChanged && dw <= MOBILE_W && dh <= MOBILE_H && cumDw <= MOBILE_W && cumDh <= MOBILE_H && aspectDelta <= ASPECT_DELTA && cumAspectDelta <= ASPECT_DELTA && (next.width || 0) >= MIN_ARENA && (next.height || 0) >= MIN_ARENA) {
+      return { abort: false, mixed: false, arenaMixed: false, reason: 'mobile_address_bar' };
     }
-    if (dw > 80 || dh > 180 || aspectDelta > 0.5) {
-      return { abort: true, reason: 'major_resize', dw: dw, dh: dh, aspectDelta: aspectDelta };
+    if (!bucketChanged && dw <= MINOR_W && dh <= MINOR_H && aspectDelta <= ASPECT_DELTA && cumDw <= MINOR_W && cumDh <= MINOR_H && cumAspectDelta <= ASPECT_DELTA) {
+      return { abort: false, mixed: false, arenaMixed: false, reason: 'chrome_jitter' };
     }
-    return { abort: true, reason: 'resize', dw: dw, dh: dh, aspectDelta: aspectDelta };
+    if (dw > MAJOR_W || dh > MAJOR_H || aspectDelta > ASPECT_DELTA || cumDw > MAJOR_W || cumDh > MAJOR_H || cumAspectDelta > ASPECT_DELTA) {
+      return { abort: true, mixed: false, arenaMixed: false, reason: 'major_resize' };
+    }
+    if (bucketChanged || dw > MINOR_W || dh > MINOR_H || cumDw > MINOR_W || cumDh > MINOR_H) {
+      return { abort: false, mixed: true, arenaMixed: true, reason: 'arena_mixed' };
+    }
+    return { abort: false, mixed: false, arenaMixed: false, reason: 'chrome_jitter' };
   }
 
   function makeBucketKey(parts) {
@@ -410,20 +469,85 @@
     return JSON.parse(JSON.stringify(value));
   }
 
+  function isString(value) {
+    return typeof value === 'string';
+  }
+
   function isPlainObject(value) {
     return !!value && typeof value === 'object' && !Array.isArray(value);
+  }
+
+  function isValidBestScoreEntry(entry) {
+    if (!isPlainObject(entry)) return false;
+    if (!isFiniteNumber(entry.score) || entry.score < 0 || entry.score > 1000) return false;
+    if (!isFiniteNumber(entry.accuracy) || entry.accuracy < 0 || entry.accuracy > 1) return false;
+    if (entry.effectiveAtt !== null && (!isFiniteNumber(entry.effectiveAtt) || entry.effectiveAtt <= 0)) return false;
+    if (!isNonNegInt(entry.hits) || !isNonNegInt(entry.misses) || !isNonNegInt(entry.timeouts)) return false;
+    if (!isString(entry.ts)) return false;
+    return true;
+  }
+
+  function isValidBestAttEntry(entry) {
+    if (!isPlainObject(entry)) return false;
+    if (!isFiniteNumber(entry.effectiveAtt) || entry.effectiveAtt <= 0) return false;
+    if (!isFiniteNumber(entry.score) || entry.score < 0 || entry.score > 1000) return false;
+    if (!isFiniteNumber(entry.accuracy) || entry.accuracy < 0 || entry.accuracy > 1) return false;
+    if (!isString(entry.ts)) return false;
+    return true;
   }
 
   function sanitizeStore(raw) {
     var store = defaultStore();
     if (!isPlainObject(raw) || raw.schemaVersion !== SCHEMA_VERSION) return store;
+
     if (isPlainObject(raw.prefs)) {
       store.prefs.soundEnabled = raw.prefs.soundEnabled === true;
-      if (MODE_KEYS.indexOf(raw.prefs.lastMode) !== -1) store.prefs.lastMode = raw.prefs.lastMode;
+      store.prefs.lastMode = MODE_KEYS.indexOf(raw.prefs.lastMode) !== -1 ? raw.prefs.lastMode : 'classic';
     }
-    if (isPlainObject(raw.bestScore)) store.bestScore = raw.bestScore;
-    if (isPlainObject(raw.bestEffectiveAtt)) store.bestEffectiveAtt = raw.bestEffectiveAtt;
-    if (isPlainObject(raw.recentRuns)) store.recentRuns = raw.recentRuns;
+
+    store.recentRuns = {};
+    if (isPlainObject(raw.recentRuns)) {
+      var bucketKeys = Object.keys(raw.recentRuns);
+      for (var i = 0; i < bucketKeys.length; i++) {
+        var key = bucketKeys[i];
+        var list = raw.recentRuns[key];
+        if (!Array.isArray(list)) {
+          store.recentRuns[key] = [];
+        } else {
+          var filtered = [];
+          for (var j = 0; j < list.length; j++) {
+            var entry = list[j];
+            if (isValidBestScoreEntry(entry)) {
+              filtered.push(entry);
+            }
+          }
+          store.recentRuns[key] = filtered;
+        }
+      }
+    }
+
+    store.bestScore = {};
+    if (isPlainObject(raw.bestScore)) {
+      var bestKeys = Object.keys(raw.bestScore);
+      for (var k = 0; k < bestKeys.length; k++) {
+        var bk = bestKeys[k];
+        if (isValidBestScoreEntry(raw.bestScore[bk])) {
+          store.bestScore[bk] = raw.bestScore[bk];
+        }
+      }
+    }
+
+    store.bestEffectiveAtt = {};
+    if (isPlainObject(raw.bestEffectiveAtt)) {
+      var attKeys = Object.keys(raw.bestEffectiveAtt);
+      for (var l = 0; l < attKeys.length; l++) {
+        var ak = attKeys[l];
+        if (isValidBestAttEntry(raw.bestEffectiveAtt[ak])) {
+          store.bestEffectiveAtt[ak] = raw.bestEffectiveAtt[ak];
+        }
+      }
+    }
+
     return store;
   }
 
@@ -639,6 +763,7 @@
     classifyResize: classifyResize,
     makeBucketKey: makeBucketKey,
     defaultStore: defaultStore,
+    sanitizeStore: sanitizeStore,
     loadStore: loadStore,
     saveStore: saveStore,
     readLegacyHistory: readLegacyHistory,

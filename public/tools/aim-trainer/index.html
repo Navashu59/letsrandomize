@@ -60,7 +60,7 @@
       {"@type": "Question", "name": "How is my aim score calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Your score runs from 0 to 1,000 using round(1000 × Accuracy × Completion × Speed Factor). Accuracy equals Hits ÷ (Hits + Blank Clicks + Timeouts), Completion equals Hits ÷ Total Targets, and Speed Factor uses a shifted inverse-square curve with a 150 ms floor and K = 1.5 × the mode PAR (300 ms Classic, 450 ms Precision, 250 ms Speed, 400 ms Moving Targets). A timed-out target counts as a miss and as the full timeout duration."}},
       {"@type": "Question", "name": "What is the difference between an aim test and a reaction time test?", "acceptedAnswer": {"@type": "Answer", "text": "A simple Reaction Time Test measures how quickly you click when a visual cue changes while your cursor stays still. An aim test measures Average Target Time, which includes spotting a new target, moving the cursor, fine-tuning aim, and pressing the button. Average Target Time here is normally slower than a pure visual reaction time."}},
       {"@type": "Question", "name": "Can I use this aim trainer on a phone or tablet?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The arena supports touch input with pointerdown detection, 44 px controls, and an expanded Focus Mode overlay. Touch Personal Bests are stored separately from mouse Personal Bests. Precision mode uses 30 px targets, which are intentionally challenging on a small touchscreen."}},
-      {"@type": "Question", "name": "Are my scores and Personal Bests saved privately?", "acceptedAnswer": {"@type": "Answer", "text": "Full round history, Personal Bests, and preferences stay in this browser's localStorage and are not uploaded to an account. Anonymous usage analytics, such as mode played, score bucket, input type, and arena view, may be recorded through Google Analytics 4 without raw click logs, full scores, or personal identifiers. Clearing site data resets the local records."}}
+      {"@type": "Question", "name": "Are my scores and Personal Bests saved privately?", "acceptedAnswer": {"@type": "Answer", "text": "Your detailed aim history and personal bests are stored locally in your browser. We use Google Analytics 4 to measure tool usage, including training mode, score ranges, input type, and arena view. Analytics may use cookies or browser identifiers. We do not send your exact aim scores, individual target-click records, or personal best history as part of Aim Trainer analytics."}}
     ]
   }
 ]
@@ -123,7 +123,7 @@
       <div class="aim-stat"><div class="aim-stat-value" id="liveHits">0</div><div class="aim-stat-label">Hits</div></div>
       <div class="aim-stat"><div class="aim-stat-value" id="liveMisses">0</div><div class="aim-stat-label">Misses</div></div>
       <div class="aim-stat"><div class="aim-stat-value" id="liveAccuracy">—</div><div class="aim-stat-label">Accuracy</div></div>
-      <div class="aim-stat"><div class="aim-stat-value" id="liveAvgTime">—</div><div class="aim-stat-label">Avg Time</div></div>
+      <div class="aim-stat"><div class="aim-stat-value" id="liveAvgTime">—</div><div class="aim-stat-label">Avg Hit Time</div></div>
     </div>
 
     <div class="aim-toolbar aim-toolbar-standard">
@@ -138,7 +138,7 @@
     </div>
     <p class="aim-banner" id="aim-banner" hidden></p>
     <p class="aim-precision-note" id="precision-note" hidden>Precision uses 30 px targets with an exact visual hitbox. Those targets are intentionally challenging on a small touchscreen.</p>
-    <p class="aim-compare-note">For comparable scores, keep browser zoom at 100% and use the same device, input method, and arena view. Full round history stays in this browser; anonymous score-bucket analytics may still be recorded.</p>
+    <p class="aim-compare-note">For comparable scores, keep browser zoom at 100% and use the same device, input method, and arena view. Full round history stays in this browser; Google Analytics 4 may still measure tool usage, including training mode, score ranges, input type, and arena view.</p>
   </div>
 
   <div class="aim-results" id="results" hidden>
@@ -296,13 +296,13 @@
     </div>
     <div class="faq-item">
       <h3>Are my scores and Personal Bests saved privately?</h3>
-      <p>Full round history, Personal Bests, and preferences stay in this browser's localStorage and are not uploaded to an account. Anonymous usage analytics, such as mode played, score bucket, input type, and arena view, may be recorded through Google Analytics 4 without raw click logs, full scores, or personal identifiers. Clearing site data resets the local records.</p>
+      <p>Your detailed aim history and personal bests are stored locally in your browser. We use Google Analytics 4 to measure tool usage, including training mode, score ranges, input type, and arena view. Analytics may use cookies or browser identifiers. We do not send your exact aim scores, individual target-click records, or personal best history as part of Aim Trainer analytics.</p>
     </div>
   </section>
 
   <section class="aim-article">
     <h2>Local Storage &amp; Privacy Notice</h2>
-    <p>Target generation, timing, scoring, and optional Web Audio sound effects run in your browser. Full v2 round history, Personal Bests, recent runs, and the sound preference are stored locally in this browser's localStorage under aimTrainer_v2 and are not uploaded to an account or synced across devices. Earlier v1 history in aimHistory, if present, is kept read-only and never mixed into v2 Personal Bests. Separately, anonymous or aggregated usage analytics such as mode played, score bucket, input type, and arena view may be recorded through Google Analytics 4. Those analytics do not store raw click logs, full scores, or personal identifiers. Hosting, analytics, advertising, and security providers may still receive technical request data; see the <a href="/privacy/">privacy policy</a>. Clearing site data or using private browsing can reset local records.</p>
+    <p>Target generation, timing, scoring, and optional Web Audio sound effects run in your browser. Full v2 round history, Personal Bests, recent runs, and the sound preference are stored locally in this browser's localStorage under aimTrainer_v2 and are not uploaded to an account or synced across devices. Earlier v1 history in aimHistory, if present, is kept read-only and never mixed into v2 Personal Bests. Your detailed aim history and personal bests are stored locally in your browser. We use Google Analytics 4 to measure tool usage, including training mode, score ranges, input type, and arena view. Analytics may use cookies or browser identifiers. We do not send your exact aim scores, individual target-click records, or personal best history as part of Aim Trainer analytics. Hosting, analytics, advertising, and security providers may still receive technical request data; see the <a href="/privacy/">privacy policy</a>. Clearing site data or using private browsing can reset local records.</p>
   </section>
 
   <section class="related-section">
@@ -320,7 +320,7 @@
 
   <div class="author-byline">
     <div class="author-avatar">LR</div>
-    <div>Maintained by the LetsRandomize team. Full aim history and Personal Bests stay in this browser's localStorage. Anonymous usage analytics may still be recorded; see the privacy policy.</div>
+    <div>Maintained by the LetsRandomize team. Full aim history and Personal Bests stay in this browser's localStorage. We use Google Analytics 4 to measure tool usage, including training mode, score ranges, input type, and arena view; see the privacy policy.</div>
   </div>
 
 </div>

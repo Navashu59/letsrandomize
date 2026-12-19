@@ -42,6 +42,13 @@
     reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch (e) {}
 
+  var isStarting = false;
+
+  function finiteNum(n) {
+    var v = Number(n);
+    return Number.isFinite(v) ? v : null;
+  }
+
   function $(id) { return document.getElementById(id); }
 
   function persist() {
@@ -73,18 +80,6 @@
 
   function arenaLabel(value) {
     return value === 'focus' ? 'Focus Mode' : 'Standard Arena';
-  }
-
-  function currentBucketParts() {
-    var mode = Core.getMode(currentMode);
-    return {
-      scoringVersion: Core.SCORING_VERSION,
-      modeConfigVersion: mode.modeConfigVersion,
-      mode: mode.key,
-      inputClass: 'mouse',
-      arenaContext: focusMode ? 'focus' : 'standard',
-      arenaSizeBucket: Core.getArenaSizeBucket(arena.clientWidth, arena.clientHeight)
-    };
   }
 
   function updateModeUi() {
@@ -140,7 +135,11 @@
     arena.querySelectorAll('.aim-target, .aim-start-target, .aim-start-caption').forEach(function (node) {
       node.remove();
     });
-    if (feedbackLayer) feedbackLayer.innerHTML = '';
+    if (feedbackLayer) {
+      while (feedbackLayer.firstChild) {
+        feedbackLayer.firstChild.remove();
+      }
+    }
   }
 
   function showStartTarget() {
@@ -374,6 +373,9 @@
   function startRound(pointerType) {
     roundSeq += 1;
     var mode = Core.getMode(currentMode);
+    var w = arena.clientWidth;
+    var h = arena.clientHeight;
+    var size = { width: w, height: h };
     round = {
       id: roundSeq,
       state: 'running',
@@ -385,15 +387,18 @@
       hitTimes: [],
       inputClass: pointerType || 'mouse',
       arenaContext: focusMode ? 'focus' : 'standard',
-      arenaSizeBucket: Core.getArenaSizeBucket(arena.clientWidth, arena.clientHeight),
-      startWidth: arena.clientWidth,
-      startHeight: arena.clientHeight,
+      arenaSizeBucket: Core.getArenaSizeBucket(w, h),
+      startArenaSize: size,
+      lastArenaSize: size,
+      startWidth: w,
+      startHeight: h,
+      arenaMixed: false,
       abort: new AbortController(),
       target: null,
-      lastTargetCenter: { x: arena.clientWidth / 2, y: arena.clientHeight / 2 },
+      lastTargetCenter: { x: w / 2, y: h / 2 },
       completedEventSent: false
     };
-    lastArenaSize = { width: arena.clientWidth, height: arena.clientHeight };
+    lastArenaSize = size;
     if (resultsEl) resultsEl.hidden = true;
     setBanner('');
     clearArenaPlayfield();
@@ -406,7 +411,26 @@
         scoring_version: 'v2'
       });
     }
-    spawnTarget({ x: arena.clientWidth / 2, y: arena.clientHeight / 2 });
+    spawnTarget({ x: w / 2, y: h / 2 });
+    isStarting = false;
+  }
+
+  function beginStartRound(pointerType) {
+    if (isStarting || (round && round.state === 'running')) return;
+    isStarting = true;
+    var rect = arena.getBoundingClientRect();
+    var needsScroll = rect.bottom > window.innerHeight - 2 || rect.top < 0;
+    function proceed() {
+      try { startRound(pointerType); } finally { isStarting = false; }
+    }
+    if (!needsScroll) {
+      proceed();
+      return;
+    }
+    arena.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    requestAnimationFrame(function () {
+      requestAnimationFrame(proceed);
+    });
   }
 
   function finishRound() {
@@ -425,21 +449,27 @@
       hitTimes: finished.hitTimes,
       completed: true
     });
-    var record = Core.recordCompletedRun(store, {
-      mode: finished.mode,
-      N: finished.N,
-      H: finished.H,
-      M: finished.M,
-      T: finished.T,
-      hitTimes: finished.hitTimes,
-      completed: true,
-      inputClass: finished.inputClass,
-      arenaContext: finished.arenaContext,
-      arenaSizeBucket: finished.arenaSizeBucket,
-      ts: new Date().toISOString()
-    });
-    store = record.store;
-    persist();
+    var record;
+    if (scored && scored.valid === true) {
+      record = Core.recordCompletedRun(store, {
+        mode: finished.mode,
+        N: finished.N,
+        H: finished.H,
+        M: finished.M,
+        T: finished.T,
+        hitTimes: finished.hitTimes,
+        completed: true,
+        inputClass: finished.inputClass,
+        arenaContext: finished.arenaContext,
+        arenaSizeBucket: finished.arenaSizeBucket,
+        arenaMixed: finished.arenaMixed,
+        ts: new Date().toISOString()
+      });
+      store = record.store;
+      persist();
+    } else {
+      record = { pbEligible: false, bucketKey: null, newBestScore: false, prevBestScore: null, newBestAtt: false, prevBestAtt: null };
+    }
     lastResult = {
       finished: finished,
       scored: scored,
@@ -448,7 +478,7 @@
     renderResults(lastResult);
     showStartTarget();
     updateHud();
-    if (!finished.completedEventSent && window.LRAnalytics && typeof window.LRAnalytics.trackTestCompleted === 'function') {
+    if (scored && scored.valid === true && !finished.completedEventSent && window.LRAnalytics && typeof window.LRAnalytics.trackTestCompleted === 'function') {
       finished.completedEventSent = true;
       window.LRAnalytics.trackTestCompleted('aim_trainer', null, {
         play_mode: finished.mode,
@@ -461,7 +491,8 @@
   }
 
   function formatAtt(value) {
-    return value == null ? '—' : Math.round(value) + ' ms';
+    var v = finiteNum(value);
+    return v == null ? '—' : Math.round(v) + ' ms';
   }
 
   function renderResults(payload) {
@@ -472,8 +503,10 @@
     var mode = Core.getMode(finished.mode);
     var tier = Core.getArenaTier(scored.score);
     resultsEl.hidden = false;
-    setText('resScore', String(scored.score));
-    setText('resAccuracy', Math.round(scored.accuracy * 100) + '%');
+    var scoreNum = finiteNum(scored.score);
+    var accNum = finiteNum(scored.accuracy);
+    setText('resScore', scoreNum != null ? String(scoreNum) : '—');
+    setText('resAccuracy', accNum != null ? Math.round(accNum * 100) + '%' : '—');
     setText('resAvgTime', formatAtt(scored.effectiveAtt));
     setText('resHits', scored.H + ' / ' + scored.M + ' / ' + scored.T);
     setText('resTier', tier.label);
@@ -481,42 +514,75 @@
 
     var pb = $('res-pb');
     if (pb) {
-      var html = '';
-      if (!record.pbEligible) {
-        html = '<p>This round is shown for review, but mixed input or a mid-round arena change keeps it out of single-context Personal Bests.</p>';
+      pb.innerHTML = '';
+      if (scored.valid === false) {
+        var msg = document.createElement('p');
+        msg.textContent = 'This round did not meet scoring requirements and was not saved to Personal Best or history.';
+        pb.appendChild(msg);
+      } else if (!record.pbEligible) {
+        var p0 = document.createElement('p');
+        p0.textContent = 'This round is shown for review, but mixed input or a mid-round arena change keeps it out of single-context Personal Bests.';
+        pb.appendChild(p0);
       } else {
+        if (record.newBestScore) {
+          var badge = document.createElement('div');
+          badge.className = 'aim-pb-badge';
+          badge.textContent = 'New Personal Best!';
+          pb.appendChild(badge);
+          var p1 = document.createElement('p');
+          if (record.prevBestScore) {
+            var prevScore1 = finiteNum(record.prevBestScore.score);
+            var curScore1 = finiteNum(scored.score);
+            var delta = (curScore1 != null ? curScore1 : 0) - (prevScore1 != null ? prevScore1 : 0);
+            p1.textContent = '+' + delta + ' pts vs. previous best (' + (prevScore1 != null ? prevScore1 : '—') + ')';
+          } else {
+            p1.textContent = 'Personal Best set for ' + mode.displayName + ' (' + inputLabel(finished.inputClass) + ', ' + arenaLabel(finished.arenaContext) + ').';
+          }
+          pb.appendChild(p1);
+        } else if (record.prevBestScore) {
+          var prevScore2 = finiteNum(record.prevBestScore.score);
+          var curScore2 = finiteNum(scored.score);
+          var behind = (curScore2 != null ? curScore2 : 0) - (prevScore2 != null ? prevScore2 : 0);
+          var p2 = document.createElement('p');
+          p2.textContent = 'Previous Personal Best: ' + (prevScore2 != null ? prevScore2 : '—') + ' pts (' + behind + ' pts from best)';
+          pb.appendChild(p2);
+        }
         var best = record.bucketKey ? store.bestScore[record.bucketKey] : null;
         var bestAtt = record.bucketKey ? store.bestEffectiveAtt[record.bucketKey] : null;
-        if (record.newBestScore) {
-          html += '<div class="aim-pb-badge">New Personal Best!</div>';
-          if (record.prevBestScore) {
-            var delta = scored.score - record.prevBestScore.score;
-            html += '<p>+' + delta + ' pts vs. previous best (' + record.prevBestScore.score + ')</p>';
-          } else {
-            html += '<p>Personal Best set for ' + mode.displayName + ' (' + inputLabel(finished.inputClass) + ', ' + arenaLabel(finished.arenaContext) + ').</p>';
-          }
-        } else if (record.prevBestScore) {
-          var behind = scored.score - record.prevBestScore.score;
-          html += '<p>Previous Personal Best: ' + record.prevBestScore.score + ' pts (' + behind + ' pts from best)</p>';
-        }
         if (best) {
-          html += '<p>Historical Best Score: ' + best.score + ' pts · Best Accuracy: ' + Math.round(best.accuracy * 100) + '%</p>';
+          var bestScore = finiteNum(best.score);
+          var bestAcc = finiteNum(best.accuracy);
+          var p3 = document.createElement('p');
+          p3.textContent = 'Personal Best: ' + (bestScore != null ? bestScore : '—') + ' pts' +
+            (bestAcc != null ? ' (' + Math.round(bestAcc * 100) + '% accuracy)' : '');
+          pb.appendChild(p3);
         }
         if (record.newBestAtt && record.prevBestAtt) {
-          var attDelta = Math.round(record.prevBestAtt.effectiveAtt - scored.effectiveAtt);
-          html += '<p>Best Avg Target Time! −' + attDelta + ' ms vs. previous best (' + Math.round(record.prevBestAtt.effectiveAtt) + ' ms)</p>';
+          var prevAtt = finiteNum(record.prevBestAtt.effectiveAtt);
+          var curAtt = finiteNum(scored.effectiveAtt);
+          var attDelta = Math.round((prevAtt != null ? prevAtt : 0) - (curAtt != null ? curAtt : 0));
+          var p4 = document.createElement('p');
+          p4.textContent = 'Best Avg Target Time! −' + attDelta + ' ms vs. previous best (' + (prevAtt != null ? Math.round(prevAtt) : '—') + ' ms)';
+          pb.appendChild(p4);
         }
-        html += '<p>Fastest Effective ATT: ' + (bestAtt ? formatAtt(bestAtt.effectiveAtt) : '—') + '</p>';
+        var p5 = document.createElement('p');
+        p5.textContent = 'Fastest Effective ATT: ' + (bestAtt ? formatAtt(bestAtt.effectiveAtt) : '—');
+        pb.appendChild(p5);
       }
-      pb.innerHTML = html;
     }
 
     var trend = $('historyChips');
     if (trend) {
+      trend.innerHTML = '';
       var list = record.bucketKey && store.recentRuns[record.bucketKey] ? store.recentRuns[record.bucketKey] : [];
-      trend.innerHTML = list.map(function (item) {
-        return '<span class="aim-history-chip">' + item.score + ' · ' + (item.effectiveAtt == null ? '—' : Math.round(item.effectiveAtt) + ' ms') + '</span>';
-      }).join('');
+      list.forEach(function (item) {
+        var chip = document.createElement('span');
+        chip.className = 'aim-history-chip';
+        var s = finiteNum(item.score);
+        var att = finiteNum(item.effectiveAtt);
+        chip.textContent = (s != null ? s : '—') + ' · ' + (att != null ? Math.round(att) + ' ms' : '—');
+        trend.appendChild(chip);
+      });
     }
 
     renderLegacy();
@@ -530,16 +596,33 @@
     var wrap = $('legacy-archive');
     if (!wrap) return;
     var items = Core.readLegacyHistory(storage);
+    wrap.innerHTML = '';
     if (!items.length) {
       wrap.hidden = true;
-      wrap.innerHTML = '';
       return;
     }
     wrap.hidden = false;
-    wrap.innerHTML = '<details><summary>Legacy v1 (click-timed) Archive</summary><p>Earlier v1 (click-timed) history is preserved read-only below and kept separate from v2 (pointerdown) Personal Bests.</p><div class="aim-history">' +
-      items.slice(0, 20).map(function (item) {
-        return '<span class="aim-history-chip">' + item.displayName + ' · ' + (item.acc != null ? item.acc + '%' : '—') + ' · ' + (item.avg != null ? item.avg + ' ms' : '—') + '</span>';
-      }).join('') + '</div></details>';
+    var details = document.createElement('details');
+    var summary = document.createElement('summary');
+    summary.textContent = 'Legacy v1 (click-timed) Archive';
+    details.appendChild(summary);
+    var p = document.createElement('p');
+    p.textContent = 'Earlier v1 (click-timed) history is preserved read-only below and kept separate from v2 (pointerdown) Personal Bests.';
+    details.appendChild(p);
+    var hist = document.createElement('div');
+    hist.className = 'aim-history';
+    items.slice(0, 20).forEach(function (item) {
+      var chip = document.createElement('span');
+      chip.className = 'aim-history-chip';
+      var acc = finiteNum(item.acc);
+      var avg = finiteNum(item.avg);
+      chip.textContent = String(item.displayName || '—') + ' · ' +
+        (acc != null ? acc + '%' : '—') + ' · ' +
+        (avg != null ? avg + ' ms' : '—');
+      hist.appendChild(chip);
+    });
+    details.appendChild(hist);
+    wrap.appendChild(details);
   }
 
   function arenaPoint(e) {
@@ -564,7 +647,7 @@
         var cx = sr.left + sr.width / 2;
         var cy = sr.top + sr.height / 2;
         if (Math.hypot(e.clientX - cx, e.clientY - cy) <= sr.width / 2 + 8) {
-          startRound(e.pointerType || 'mouse');
+          beginStartRound(e.pointerType || 'mouse');
         }
       }
       return;
@@ -735,10 +818,17 @@
 
   function onArenaResize() {
     var next = { width: arena.clientWidth, height: arena.clientHeight };
-    var change = Core.classifyResize(lastArenaSize, next);
-    if (round && round.state === 'running' && change.abort) {
-      round.arenaMixed = true;
-      abortRound('resize', 'Round ended because the window focus, size, or view changed. Click Start to begin a clean run.');
+    if (round && round.state === 'running') {
+      var change = Core.classifyResize(round.startArenaSize, round.lastArenaSize, next);
+      if (change.abort) {
+        round.arenaMixed = true;
+        abortRound('resize', 'Round ended because the window focus, size, or view changed. Click Start to begin a clean run.');
+      } else if ((change.arenaMixed || change.mixed) && round) {
+        round.arenaMixed = true;
+      }
+      if (round) round.lastArenaSize = next;
+    } else {
+      Core.classifyResize(lastArenaSize, next);
     }
     lastArenaSize = next;
   }
@@ -755,8 +845,9 @@
       btn.addEventListener('click', function () {
         var next = btn.getAttribute('data-mode');
         if (round && round.state === 'running') {
-          abortRound('mode', 'Round ended because the window focus, size, or view changed. Click Start to begin a clean run.');
+          abortRound('mode', 'Round ended because you switched modes. Click Start to begin a clean run.');
         }
+        if (resultsEl) resultsEl.hidden = true;
         currentMode = Core.getMode(next).key;
         persist();
         updateModeUi();
@@ -797,9 +888,16 @@
       }
     }, { signal: signal });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && focusMode) {
-        e.preventDefault();
-        exitFocus();
+      if (e.key === 'Escape') {
+        if (round && round.state === 'running') {
+          e.preventDefault();
+          stopRound();
+          return;
+        }
+        if (focusMode) {
+          e.preventDefault();
+          exitFocus();
+        }
       }
     }, { signal: signal });
     if (window.visualViewport) {

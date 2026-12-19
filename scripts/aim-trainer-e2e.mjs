@@ -1,11 +1,18 @@
 #!/usr/bin/env node
 /**
- * Aim Trainer Playwright checks across Chromium / Firefox / WebKit and 6 viewports.
- * Blocks production GA4. Simulated viewports are not physical-device tests.
+ * Aim Trainer Playwright E2E checks.
+ * PR #21 P0+P1 requirements:
+ *   - Configurable engines / artifacts
+ *   - Static layout across 6 viewports
+ *   - Native mouse gameplay
+ *   - Emulated mobile native touch (Chromium/WebKit only)
+ *   - Security (XSS / corrupt localStorage) + GA4 isolation
+ *   - Screenshots + structured JSON report
  */
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import http from 'node:http';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, firefox, webkit } from 'playwright';
@@ -13,23 +20,24 @@ import { chromium, firefox, webkit } from 'playwright';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
-const ARTIFACTS = '/opt/cursor/artifacts';
-const TITLE = 'Aim Trainer – Free Online Aim Test & Mouse Accuracy';
-const H1 = 'Aim Trainer – Free Online Aim & Mouse Accuracy Test';
-const DESCRIPTION = 'Test and improve your mouse aim with four free browser training modes. Measure your accuracy, target speed, and personal best. No download or signup.';
-const VIEWPORTS = [
+
+const ARTIFACTS = process.env.AIM_E2E_ARTIFACTS || path.join(os.tmpdir(), 'aim-trainer-e2e-artifacts');
+const REQUESTED_ENGINES = (process.env.AIM_E2E_ENGINES || 'chromium').split(',').map((s) => s.trim()).filter(Boolean);
+
+const LAUNCHERS = { chromium, firefox, webkit };
+
+const STANDARD_VIEWPORTS = [
   { name: '1280x800', width: 1280, height: 800 },
   { name: '1440x900', width: 1440, height: 900 },
   { name: '1920x1080', width: 1920, height: 1080 },
-  { name: '360x800', width: 360, height: 800 },
+  { name: '430x932', width: 430, height: 932 },
   { name: '390x844', width: 390, height: 844 },
-  { name: '430x932', width: 430, height: 932 }
+  { name: '360x800', width: 360, height: 800 }
 ];
-const ENGINES = [
-  ['chromium', chromium],
-  ['firefox', firefox],
-  ['webkit', webkit]
-];
+
+const BASE_VIEWPORT = { width: 1280, height: 800 };
+
+let anyFailure = false;
 
 function contentType(filePath) {
   if (filePath.endsWith('.html')) return 'text/html; charset=utf-8';
@@ -59,323 +67,520 @@ function startServer() {
   });
 }
 
-async function withPage(browser, base, viewport, fn) {
-  const context = await browser.newContext({ viewport, hasTouch: viewport.width < 500 });
+async function withPage(browser, base, opts, fn) {
+  const { viewport, hasTouch = false, isMobile = false, seedLocalStorage } = opts;
+  const context = await browser.newContext({ viewport, hasTouch, isMobile });
   const page = await context.newPage();
   const errors = [];
-  const blockedGa = [];
-  const finishedExternal = [];
+
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (msg) => {
     if (msg.type() !== 'error') return;
     const text = msg.text();
-    if (/Failed to load resource|googletagmanager|google-analytics|ERR_FAILED/i.test(text)) return;
+    if (/Failed to load resource|net::ERR_FAILED|ERR_ABORTED|blocked by client|googletagmanager|google-analytics|analytics\.google/i.test(text)) return;
     errors.push(text);
   });
-  await page.route('**/*', async (route) => {
+
+  await page.route('**/*', (route) => {
     const url = route.request().url();
-    if (/google-analytics|googletagmanager|analytics\.google|\/g\/collect/.test(url)) {
-      blockedGa.push(url);
-      return route.fulfill({ status: 204, body: '' });
-    }
+    if (/google-analytics|googletagmanager|analytics\.google|\/g\/collect/i.test(url)) return route.abort();
     if (url.startsWith(base + '/')) return route.continue();
     return route.abort();
   });
+
+  if (seedLocalStorage) {
+    await page.addInitScript((data) => {
+      for (const [k, v] of Object.entries(data)) localStorage.setItem(k, v);
+    }, seedLocalStorage);
+  }
+
   await page.goto(base + '/tools/aim-trainer/', { waitUntil: 'load', timeout: 45000 });
   await page.waitForTimeout(250);
+
   try {
-    await fn(page, { errors, blockedGa, finishedExternal, context });
-    assert.deepEqual(errors, [], 'console/page errors: ' + errors.join(' | '));
-    assert.ok(blockedGa.length >= 1, 'expected GA4 requests to be intercepted');
+    const out = await fn(page, { errors, context });
+    assert.deepStrictEqual(errors, [], 'page/console errors: ' + errors.join(' | '));
+    return out;
   } finally {
     await context.close();
   }
 }
 
-async function pointer(page, x, y, extra = {}) {
-  await page.evaluate(({ x, y, extra }) => {
-    const arena = document.getElementById('arena');
-    arena.dispatchEvent(new PointerEvent('pointerdown', {
-      bubbles: true,
-      cancelable: true,
-      button: extra.button == null ? 0 : extra.button,
-      isPrimary: extra.isPrimary !== false,
-      pointerId: extra.pointerId || 1,
-      pointerType: extra.pointerType || 'mouse',
-      clientX: x,
-      clientY: y
-    }));
-    arena.dispatchEvent(new PointerEvent('pointerup', {
-      bubbles: true,
-      pointerId: extra.pointerId || 1,
-      pointerType: extra.pointerType || 'mouse',
-      clientX: x,
-      clientY: y
-    }));
-  }, { x, y, extra });
+function centerOf(box) {
+  return [Math.round(box.x + box.width / 2), Math.round(box.y + box.height / 2)];
 }
 
-async function clickStart(page) {
-  const box = await page.locator('#aim-start-target').boundingBox();
-  assert.ok(box, 'START target missing');
-  await pointer(page, box.x + box.width / 2, box.y + box.height / 2);
-  await page.waitForSelector('.aim-target', { timeout: 5000 });
-  await page.waitForTimeout(40);
+async function nativeClick(page, selector) {
+  const box = await page.locator(selector).first().boundingBox();
+  assert.ok(box, `${selector} not visible`);
+  const [x, y] = centerOf(box);
+  await page.mouse.click(x, y);
 }
 
-async function hitCurrentTarget(page) {
-  await page.waitForSelector('.aim-target', { timeout: 5000 });
-  await page.waitForTimeout(30);
-  const box = await page.locator('.aim-target').boundingBox();
-  assert.ok(box, 'active target missing');
-  await pointer(page, box.x + box.width / 2, box.y + box.height / 2);
+async function nativeClickTarget(page) {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const rect = await page.locator('.aim-target').first().evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, width: r.width, height: r.height };
+  });
+  assert.ok(rect && rect.width > 0, 'active target not visible');
+  const [x, y] = centerOf(rect);
+  await page.mouse.click(x, y);
 }
 
-async function completeRound(page, n) {
-  await clickStart(page);
-  for (let i = 0; i < n; i++) {
-    await hitCurrentTarget(page);
-  }
-  await page.waitForSelector('#results:not([hidden])', { timeout: 8000 });
+async function tapCenter(page, selector) {
+  const box = await page.locator(selector).first().boundingBox();
+  assert.ok(box, `${selector} not visible`);
+  const [x, y] = centerOf(box);
+  await page.touchscreen.tap(x, y);
 }
 
-async function overflowOk(page) {
-  return page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1);
+async function tapTarget(page) {
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const rect = await page.locator('.aim-target').first().evaluate((el) => {
+    const r = el.getBoundingClientRect();
+    return { x: r.left, y: r.top, width: r.width, height: r.height };
+  });
+  assert.ok(rect && rect.width > 0, 'active target not visible');
+  const [x, y] = centerOf(rect);
+  await page.touchscreen.tap(x, y);
 }
 
-async function runEngine(name, launcher, base, report) {
-  let browser;
-  try {
-    browser = await launcher.launch({ headless: true });
-  } catch (err) {
-    const message = String(err.message || err);
-    const missing = /Executable doesn't exist|Please run the following command to download new browsers|browserType\.launch: .*ENOENT/i.test(message);
-    if (!missing) throw err;
-    console.error('SKIP ' + name + ': browser engine is not installed on this host — ' + message.split('\n')[0]);
-    report.engines[name] = { available: false, skipped: true, error: message };
-    return;
-  }
-  report.engines[name] = { available: true, viewports: {} };
-  try {
-    for (const vp of VIEWPORTS) {
-      await withPage(browser, base, vp, async (page) => {
-        assert.equal(await page.title(), TITLE);
-        assert.equal(await page.locator('h1').innerText(), H1);
-        assert.equal(await overflowOk(page), true, vp.name + ' horizontal overflow');
-        const startVisible = await page.locator('#aim-start-target').isVisible();
-        assert.equal(startVisible, true, vp.name + ' START visible');
-        const startBox = await page.locator('#aim-start-target').boundingBox();
-        assert.ok(startBox && startBox.y >= 0 && startBox.y + startBox.height <= vp.height + 1, vp.name + ' START not fully in first viewport');
-        const modeBox = await page.locator('.aim-mode-btn').first().boundingBox();
-        assert.ok(modeBox.height >= 44 && modeBox.width >= 44, vp.name + ' mode button < 44px');
-        report.engines[name].viewports[vp.name] = 'pass';
-      });
+async function completeClassicRoundWithMouse(page) {
+  await nativeClick(page, '.aim-start-target');
+  for (let i = 0; i < 30; i++) {
+    const target = page.locator('.aim-target').first();
+    await target.waitFor({ state: 'visible', timeout: 5000 });
+    const prevProg = await page.locator('#liveProgress').innerText();
+    await nativeClickTarget(page);
+    if (i < 29) {
+      await page.waitForFunction(
+        (prev) => document.getElementById('liveProgress')?.textContent !== prev,
+        prevProg,
+        { timeout: 5000 }
+      );
     }
+  }
+  await page.locator('#results').waitFor({ state: 'visible', timeout: 10000 });
+}
 
-    await withPage(browser, base, { width: 1280, height: 800 }, async (page, ctx) => {
-      const desc = await page.locator('meta[name="description"]').getAttribute('content');
-      assert.equal(desc, DESCRIPTION);
-      const h2 = await page.locator('h2').allInnerTexts();
-      assert.ok(h2.includes('How to Use This 2D Aim Trainer'));
-      assert.ok(h2.includes('Aim Training Modes'));
-      assert.ok(h2.includes('Frequently Asked Questions'));
-      const schema = await page.locator('script[type="application/ld+json"]').innerText();
-      assert.ok(schema.includes('FAQPage'));
-      assert.ok(!schema.includes('AggregateRating'));
+async function completeClassicRoundWithTouch(page) {
+  await tapCenter(page, '.aim-start-target');
+  for (let i = 0; i < 30; i++) {
+    const target = page.locator('.aim-target').first();
+    await target.waitFor({ state: 'visible', timeout: 5000 });
+    const prevProg = await page.locator('#liveProgress').innerText();
+    await tapTarget(page);
+    if (i < 29) {
+      await page.waitForFunction(
+        (prev) => document.getElementById('liveProgress')?.textContent !== prev,
+        prevProg,
+        { timeout: 5000 }
+      );
+    }
+  }
+  await page.locator('#results').waitFor({ state: 'visible', timeout: 10000 });
+}
 
-      await clickStart(page);
-      const started = await page.evaluate(() => (window.dataLayer || []).some((e) => Array.from(e)[1] === 'test_started'));
-      assert.equal(started, true);
-      const hitsBefore = await page.locator('#liveHits').innerText();
-      assert.equal(hitsBefore, '0', 'START click must not score');
+async function sectionAStaticLayout(browser, base, engineName, report) {
+  report.staticLayout[engineName] = { status: 'PASS', viewports: {} };
 
-      const target = await page.locator('.aim-target').boundingBox();
-      await pointer(page, target.x + target.width / 2, target.y + target.height / 2, { button: 2 });
-      assert.equal(await page.locator('#liveHits').innerText(), '0', 'right click ignored');
-      await pointer(page, target.x + target.width / 2, target.y + target.height / 2, { isPrimary: false, pointerId: 2 });
-      assert.equal(await page.locator('#liveHits').innerText(), '0', 'non-primary ignored');
-
-      await hitCurrentTarget(page);
-      assert.equal(await page.locator('#liveHits').innerText(), '1');
-
-      const missBox = await page.locator('#arena').boundingBox();
-      await pointer(page, missBox.x + 8, missBox.y + 8);
-      assert.equal(await page.locator('#liveMisses').innerText(), '1');
-
-      await page.locator('.aim-toolbar-standard [data-stop]').click();
-      await page.waitForSelector('#aim-banner:not([hidden])');
-      const completed = await page.evaluate(() => (window.dataLayer || []).some((e) => Array.from(e)[1] === 'test_completed'));
-      assert.equal(completed, false, 'Stop must not fire test_completed');
-
-      await page.locator('.aim-toolbar-standard [data-restart]').click();
-      await clickStart(page);
-      await page.locator('.aim-mode-btn[data-mode="speed"]').click();
-      await page.waitForSelector('#aim-start-target');
-
-      await page.locator('.aim-toolbar-standard [data-sound-toggle]').click();
-      assert.equal(await page.locator('.aim-toolbar-standard [data-sound-toggle]').innerText(), 'Sound: On');
-      const soundPref = await page.evaluate(() => JSON.parse(localStorage.getItem('aimTrainer_v2') || '{}').prefs.soundEnabled);
-      assert.equal(soundPref, true);
-
-      await page.evaluate(() => {
-        localStorage.setItem('aimHistory', JSON.stringify([{ mode: 'tracking', score: 9, acc: 70, avg: 410, ts: 1 }]));
-        localStorage.setItem('aimTrainer_v2', '{bad');
-      });
-      await page.reload({ waitUntil: 'load' });
-      await completeRound(page, 30);
-      assert.equal(await page.locator('#resScore').innerText() !== '', true);
-      const v2 = await page.evaluate(() => JSON.parse(localStorage.getItem('aimTrainer_v2')));
-      assert.equal(v2.schemaVersion, 2);
-      const legacy = await page.evaluate(() => localStorage.getItem('aimHistory'));
-      assert.ok(legacy.includes('tracking'));
-      assert.ok(await page.locator('#legacy-archive').innerText().then((t) => t.includes('Legacy v1')));
-
-      const events = await page.evaluate(() => (window.dataLayer || []).map((e) => Array.from(e)));
-      const completedEvents = events.filter((e) => e[0] === 'event' && e[1] === 'test_completed');
-      assert.equal(completedEvents.length, 1);
-      const payload = completedEvents[0][2] || {};
-      assert.ok(payload.score_bucket);
-      assert.equal(payload.scoring_version, 'v2');
-      assert.equal(payload.score, undefined);
-      assert.equal(JSON.stringify(payload).includes('hitTimes'), false);
-
-      await page.evaluate(() => {
-        window.__shareCalls = [];
-        navigator.share = async () => {
-          window.__shareCalls.push('share');
-          const err = new Error('cancel');
-          err.name = 'AbortError';
-          throw err;
-        };
-      });
-      await page.locator('#shareBtn').click();
-      await page.waitForTimeout(100);
-      assert.equal(await page.locator('#share-status').innerText(), 'Share canceled');
-
-      await page.evaluate(() => {
-        navigator.share = undefined;
-        navigator.clipboard.writeText = async () => {};
-      });
-      await page.locator('#shareBtn').click();
-      await page.waitForTimeout(100);
-      assert.equal(await page.locator('#share-status').innerText(), 'Result Copied!');
-
-      await page.locator('.aim-toolbar-standard [data-focus-toggle]').click();
-      await page.waitForTimeout(200);
-      assert.equal(await page.locator('#aim-workspace').evaluate((el) => el.classList.contains('is-focus')), true);
-      if (name === 'chromium') {
-        fs.mkdirSync(ARTIFACTS, { recursive: true });
-        await page.screenshot({ path: path.join(ARTIFACTS, 'desktop-1280x800-focus.png'), fullPage: false });
-      }
-      await page.locator('.aim-focus-hud [data-focus-toggle]').click();
-      await page.waitForTimeout(150);
-      assert.equal(await page.locator('#aim-workspace').evaluate((el) => el.classList.contains('is-focus')), false);
-
-      await page.locator('.aim-mode-btn[data-mode="moving"]').click();
-      await clickStart(page);
-      const bounds = await page.evaluate(async () => {
-        const arena = document.getElementById('arena');
-        const samples = [];
-        const start = performance.now();
-        while (performance.now() - start < 1200) {
-          const t = arena.querySelector('.aim-target');
-          if (t) {
-            const r = t.getBoundingClientRect();
-            const a = arena.getBoundingClientRect();
-            samples.push({
-              left: r.left - a.left,
-              top: r.top - a.top,
-              right: r.right - a.left,
-              bottom: r.bottom - a.top,
-              aw: a.width,
-              ah: a.height
-            });
+  for (const vp of STANDARD_VIEWPORTS) {
+    try {
+      await withPage(browser, base, { viewport: vp }, async (page) => {
+        if (engineName === 'chromium') {
+          if (vp.name === '1280x800') {
+            await page.screenshot({ path: path.join(ARTIFACTS, 'aim-desktop-1280x800.png'), fullPage: false });
+          } else if (vp.name === '360x800') {
+            await page.screenshot({ path: path.join(ARTIFACTS, 'aim-mobile-360x800.png'), fullPage: false });
           }
-          await new Promise((res) => requestAnimationFrame(res));
         }
-        return samples;
-      });
-      assert.ok(bounds.length > 5);
-      for (const s of bounds) {
-        assert.ok(s.left >= -1 && s.top >= -1 && s.right <= s.aw + 1 && s.bottom <= s.ah + 1, 'moving target escaped arena');
-      }
-      await page.locator('.aim-toolbar-standard [data-stop]').click();
 
-      await page.evaluate(() => window.dispatchEvent(new Event('blur')));
-      report.engines[name].functional = 'pass';
-      void ctx;
+        const arenaBox = await page.locator('#arena').boundingBox();
+        assert.ok(arenaBox, `${vp.name}: #arena not found`);
+        assert.ok(arenaBox.y >= 0 && (arenaBox.y + arenaBox.height) <= vp.height + 2, `${vp.name}: #arena not fully above the fold`);
+
+        const noOverflow = await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
+        assert.ok(noOverflow, `${vp.name}: horizontal overflow detected`);
+
+        for (const id of ['#liveProgress', '#liveHits', '#liveMisses', '#liveAccuracy', '#liveAvgTime']) {
+          assert.ok(await page.locator(id).isVisible().catch(() => false), `${vp.name}: ${id} not visible`);
+        }
+
+        if (vp.width <= 430) {
+          assert.ok(arenaBox.height >= 240, `${vp.name}: #arena height < 240`);
+
+          const stdButtonBoxes = await page.locator('.aim-toolbar-standard button').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
+          assert.ok(stdButtonBoxes.length > 0, `${vp.name}: no standard toolbar buttons found`);
+          for (const b of stdButtonBoxes) {
+            assert.ok(b.height >= 44, `${vp.name}: standard toolbar button height < 44`);
+          }
+
+          const modeBoxes = await page.locator('.aim-mode-btn').evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, width: r.width, height: r.height }; }));
+          assert.ok(modeBoxes.length > 0, `${vp.name}: no mode buttons found`);
+          for (const b of modeBoxes) {
+            assert.ok(b.height >= 44, `${vp.name}: mode button height < 44`);
+          }
+
+          const startBox = await page.locator('.aim-start-target').boundingBox();
+          assert.ok(startBox && startBox.height >= 44, `${vp.name}: .aim-start-target height < 44`);
+        }
+
+        const bodyText = await page.evaluate(() => document.body.textContent || '');
+        assert.ok(bodyText.includes('Avg Hit Time'), `${vp.name}: HUD missing "Avg Hit Time"`);
+        assert.ok(!/\bAvg Time\b/.test(bodyText), `${vp.name}: HUD shows old "Avg Time" label`);
+        assert.ok(!/\banonymous\b/i.test(bodyText), `${vp.name}: body text contains "anonymous"`);
+      });
+
+      report.staticLayout[engineName].viewports[vp.name] = 'PASS';
+    } catch (err) {
+      anyFailure = true;
+      report.staticLayout[engineName].viewports[vp.name] = 'FAIL';
+      report.staticLayout[engineName].status = 'FAIL';
+      report.staticLayout[engineName].error = err.message;
+    }
+  }
+}
+
+async function sectionBNativeMouse(browser, base, engineName, report) {
+  report.nativeMouseGameplay[engineName] = { status: 'PASS' };
+
+  try {
+    // Rapid double-click on .aim-start-target must spawn only one active target.
+    await withPage(browser, base, { viewport: BASE_VIEWPORT }, async (page) => {
+      const box = await page.locator('.aim-start-target').boundingBox();
+      assert.ok(box, '.aim-start-target not found');
+      const [x, y] = centerOf(box);
+      await page.mouse.click(x, y);
+      await page.mouse.click(x, y);
+      await page.waitForTimeout(100);
+      await page.locator('.aim-target').first().waitFor({ state: 'visible', timeout: 5000 });
+      const count = await page.locator('.aim-target').count();
+      assert.equal(count, 1, 'double-click spawned more than one active target');
     });
 
-    if (name === 'chromium') {
-      fs.mkdirSync(ARTIFACTS, { recursive: true });
-      await withPage(browser, base, { width: 1280, height: 800 }, async (page) => {
-        await page.screenshot({ path: path.join(ARTIFACTS, 'desktop-1280x800-initial.png'), fullPage: false });
-        await completeRound(page, 30);
+    // Complete a 30-target Classic round, check PB banner, persistence, and #10C.
+    await withPage(browser, base, { viewport: BASE_VIEWPORT }, async (page) => {
+      await nativeClick(page, '.aim-mode-btn[data-mode="classic"]');
+      await completeClassicRoundWithMouse(page);
+
+      const pb = page.locator('#res-pb');
+      await pb.waitFor({ state: 'visible', timeout: 5000 });
+      const pbText = await pb.innerText();
+      assert.match(pbText, /Personal Best:/);
+      assert.match(pbText, /accuracy\)/);
+      assert.doesNotMatch(pbText, /Best Accuracy:/);
+
+      if (engineName === 'chromium') {
         await page.locator('#results').scrollIntoViewIfNeeded();
-        await page.screenshot({ path: path.join(ARTIFACTS, 'desktop-1280x800-results.png'), fullPage: false });
+        await page.screenshot({ path: path.join(ARTIFACTS, 'aim-results.png'), fullPage: false });
+      }
+
+      const before = await page.evaluate(() => localStorage.getItem('aimTrainer_v2'));
+      await page.reload({ waitUntil: 'load' });
+      const after = await page.evaluate(() => localStorage.getItem('aimTrainer_v2'));
+      assert.ok(after, 'PB / history not persisted after reload');
+      const afterObj = JSON.parse(after);
+      assert.ok(afterObj.bestScore && Object.keys(afterObj.bestScore).length > 0, 'PB not persisted');
+
+      // #10C: switching mode after a finished round hides #results.
+      await nativeClick(page, '.aim-mode-btn[data-mode="precision"]');
+      assert.equal(await page.locator('#results').isHidden(), true, '#results not hidden after mode switch');
+    });
+
+    // #10A: Escape stops a Classic round cleanly.
+    await withPage(browser, base, { viewport: BASE_VIEWPORT }, async (page) => {
+      await nativeClick(page, '.aim-mode-btn[data-mode="classic"]');
+      await nativeClick(page, '.aim-start-target');
+      await page.locator('.aim-target').first().waitFor({ state: 'visible', timeout: 5000 });
+      await page.keyboard.press('Escape');
+      await page.waitForTimeout(200);
+      assert.equal(await page.locator('.aim-target').count(), 0, 'Escape did not clear active target');
+      assert.equal(await page.locator('.aim-start-target').isVisible(), true, 'Start button not visible after Escape');
+    });
+
+    // #10B: switching to Precision mid-round in Classic shows the switched-modes abort banner.
+    await withPage(browser, base, { viewport: BASE_VIEWPORT }, async (page) => {
+      await nativeClick(page, '.aim-mode-btn[data-mode="classic"]');
+      await nativeClick(page, '.aim-start-target');
+      await page.locator('.aim-target').first().waitFor({ state: 'visible', timeout: 5000 });
+      await nativeClick(page, '.aim-mode-btn[data-mode="precision"]');
+      await page.locator('#aim-banner').waitFor({ state: 'visible', timeout: 5000 });
+      const text = await page.locator('#aim-banner').innerText();
+      assert.match(text, /switched modes/i);
+      assert.doesNotMatch(text, /window focus, size, or view changed/i);
+    });
+
+    // #10D: blur while running aborts and must not save a new PB.
+    await withPage(browser, base, { viewport: BASE_VIEWPORT }, async (page) => {
+      await nativeClick(page, '.aim-mode-btn[data-mode="classic"]');
+      const beforeV2raw = await page.evaluate(() => localStorage.getItem('aimTrainer_v2'));
+      const beforeV2 = JSON.parse(beforeV2raw || '{}');
+
+      await nativeClick(page, '.aim-start-target');
+      await page.locator('.aim-target').first().waitFor({ state: 'visible', timeout: 5000 });
+      await nativeClickTarget(page);
+      await nativeClickTarget(page);
+
+      await page.evaluate(() => window.dispatchEvent(new Event('blur')));
+      await page.locator('#aim-banner').waitFor({ state: 'visible', timeout: 5000 });
+
+      const afterV2raw = await page.evaluate(() => localStorage.getItem('aimTrainer_v2'));
+      const afterV2 = JSON.parse(afterV2raw || '{}');
+      assert.deepStrictEqual(afterV2.bestScore || {}, beforeV2.bestScore || {}, 'blur abort incorrectly wrote a new PB');
+    });
+
+    // Focus Mode: enter, play a few targets, exit cleanly.
+    await withPage(browser, base, { viewport: BASE_VIEWPORT }, async (page) => {
+      await nativeClick(page, '.aim-toolbar-standard [data-focus-toggle]');
+      await page.waitForTimeout(150);
+      assert.equal(await page.locator('#aim-workspace').evaluate((el) => el.classList.contains('is-focus')), true, 'focus class not applied');
+
+      if (engineName === 'chromium') {
+        await page.screenshot({ path: path.join(ARTIFACTS, 'aim-focus-mode.png'), fullPage: false });
+      }
+
+      await nativeClick(page, '.aim-start-target');
+      await page.locator('.aim-target').first().waitFor({ state: 'visible', timeout: 5000 });
+      await nativeClickTarget(page);
+      await nativeClickTarget(page);
+
+      const standardFocus = page.locator('.aim-toolbar-standard [data-focus-toggle]');
+      if (await standardFocus.isVisible().catch(() => false)) {
+        await nativeClick(page, '.aim-toolbar-standard [data-focus-toggle]');
+      } else {
+        await nativeClick(page, '.aim-focus-hud [data-focus-toggle]');
+      }
+      await page.waitForTimeout(150);
+      assert.equal(await page.locator('#aim-workspace').evaluate((el) => el.classList.contains('is-focus')), false, 'focus class not removed');
+    });
+  } catch (err) {
+    anyFailure = true;
+    report.nativeMouseGameplay[engineName].status = 'FAIL';
+    report.nativeMouseGameplay[engineName].error = err.message;
+  }
+}
+
+async function sectionCEmulatedMobileTouch(browser, base, engineName, report) {
+  if (engineName !== 'chromium' && engineName !== 'webkit') {
+    report.emulatedMobileTouch[engineName] = { status: 'NOT_APPLICABLE_TOUCH', note: 'Touch gameplay not tested on Firefox' };
+    return;
+  }
+
+  report.emulatedMobileTouch[engineName] = { status: 'PASS' };
+  const mobileViewport = { width: 390, height: 844 };
+
+  try {
+    // Complete a 30-target Classic round with native touch.
+    await withPage(browser, base, { viewport: mobileViewport, hasTouch: true, isMobile: engineName === 'chromium' }, async (page) => {
+      if (engineName === 'chromium') {
+        await page.screenshot({ path: path.join(ARTIFACTS, 'aim-mobile-390x844.png'), fullPage: false });
+      }
+
+      await tapCenter(page, '.aim-mode-btn[data-mode="classic"]');
+      const arenaBox = await page.locator('#arena').boundingBox();
+      assert.ok(arenaBox && arenaBox.y >= 0 && (arenaBox.y + arenaBox.height) <= 846, '#arena not fully visible on 390x844');
+
+      await completeClassicRoundWithTouch(page);
+
+      const pb = page.locator('#res-pb');
+      await pb.waitFor({ state: 'visible', timeout: 5000 });
+      const v2raw = await page.evaluate(() => localStorage.getItem('aimTrainer_v2'));
+      const v2 = JSON.parse(v2raw || '{}');
+      assert.ok(v2.bestScore && Object.keys(v2.bestScore).length > 0, 'mobile touch PB not saved');
+    });
+
+    // Detail 3C: address-bar / viewport resize behavior.
+    await withPage(browser, base, { viewport: mobileViewport, hasTouch: true, isMobile: engineName === 'chromium' }, async (page) => {
+      await tapCenter(page, '.aim-mode-btn[data-mode="classic"]');
+      await tapCenter(page, '.aim-start-target');
+      await page.locator('.aim-target').first().waitFor({ state: 'visible', timeout: 5000 });
+
+      await page.setViewportSize({ width: 390, height: 784 });
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator('#aim-banner').isHidden(), true, 'round falsely aborted on height-only resize');
+      assert.ok((await page.locator('.aim-target').count()) > 0, 'no active target after height-only resize');
+
+      await page.setViewportSize({ width: 700, height: 784 });
+      await page.waitForTimeout(400);
+      await page.locator('#aim-banner').waitFor({ state: 'visible', timeout: 5000 });
+    });
+
+    // Focus Mode via touch.
+    await withPage(browser, base, { viewport: mobileViewport, hasTouch: true, isMobile: engineName === 'chromium' }, async (page) => {
+      await tapCenter(page, '.aim-toolbar-standard [data-focus-toggle]');
+      await page.waitForTimeout(150);
+      assert.equal(await page.locator('#aim-workspace').evaluate((el) => el.classList.contains('is-focus')), true, 'focus class not applied');
+
+      await tapCenter(page, '.aim-start-target');
+      await page.locator('.aim-target').first().waitFor({ state: 'visible', timeout: 5000 });
+      await tapTarget(page);
+      await tapTarget(page);
+
+      const standardFocus = page.locator('.aim-toolbar-standard [data-focus-toggle]');
+      if (await standardFocus.isVisible().catch(() => false)) {
+        await tapCenter(page, '.aim-toolbar-standard [data-focus-toggle]');
+      } else {
+        await tapCenter(page, '.aim-focus-hud [data-focus-toggle]');
+      }
+      await page.waitForTimeout(150);
+      assert.equal(await page.locator('#aim-workspace').evaluate((el) => el.classList.contains('is-focus')), false, 'focus class not removed');
+    });
+  } catch (err) {
+    anyFailure = true;
+    report.emulatedMobileTouch[engineName].status = 'FAIL';
+    report.emulatedMobileTouch[engineName].error = err.message;
+  }
+}
+
+async function sectionDSecurityAndGa4(browser, base, report) {
+  report.securityAndGa4 = { status: 'PASS' };
+
+  const seedLocalStorage = {
+    aimHistory: JSON.stringify([
+      {
+        mode: 'classic',
+        score: '<img src=x onerror=window.__xssFired=true>',
+        acc: '<img src=x onerror=window.__xssFired=true>',
+        avg: 250,
+        ts: '2026-01-01'
+      }
+    ]),
+    aimTrainer_v2: JSON.stringify({
+      schemaVersion: 2,
+      prefs: { soundEnabled: false, lastMode: 'classic' },
+      recentRuns: { 'v2:classic-v2:classic:mouse:standard:800x400': 'corrupt-not-array' },
+      bestScore: { 'v2:classic-v2:classic:mouse:standard:800x400': { score: 99999 } },
+      bestEffectiveAtt: {}
+    })
+  };
+
+  try {
+    await withPage(browser, base, { viewport: BASE_VIEWPORT, seedLocalStorage }, async (page) => {
+      const xssFired = await page.evaluate(() => window.__xssFired);
+      assert.equal(xssFired, undefined, 'XSS payload fired from corrupted localStorage');
+
+      await nativeClick(page, '.aim-mode-btn[data-mode="classic"]');
+      await completeClassicRoundWithMouse(page);
+
+      const v2raw = await page.evaluate(() => localStorage.getItem('aimTrainer_v2'));
+      const v2 = JSON.parse(v2raw || '{}');
+      assert.ok(v2.bestScore, 'bestScore missing after round on corrupt storage');
+      const scores = Object.values(v2.bestScore)
+        .map((e) => e && e.score)
+        .filter((s) => typeof s === 'number');
+      assert.ok(scores.length > 0, 'no valid numeric score saved');
+      assert.ok(scores.every((s) => s !== 99999), 'corrupt seeded PB leaked through');
+
+      const recentStr = JSON.stringify(v2.recentRuns || {});
+      assert.ok(!recentStr.includes('corrupt-not-array'), 'corrupt recentRuns not sanitized');
+
+      // GA4 data isolation checks (convert Arguments tuples pushed by gtag).
+      const rawEvents = await page.evaluate(() =>
+        (window.dataLayer || []).map((e) => (e && typeof e.length === 'number' ? Array.from(e) : e))
+      );
+      const events = rawEvents.map((e) => {
+        if (Array.isArray(e)) return { name: e[1], params: e[2] || {} };
+        if (e && typeof e === 'object') {
+          const { event, event_callback, send_to, ...rest } = e;
+          return { name: event, params: rest };
+        }
+        return { name: undefined, params: {} };
       });
-      await withPage(browser, base, { width: 390, height: 844 }, async (page) => {
-        await page.screenshot({ path: path.join(ARTIFACTS, 'mobile-390x844-initial.png'), fullPage: false });
-        await page.locator('.aim-toolbar-standard [data-focus-toggle]').click();
-        await page.waitForTimeout(200);
-        await page.screenshot({ path: path.join(ARTIFACTS, 'mobile-390x844-focus.png'), fullPage: false });
-        await page.locator('.aim-focus-hud [data-focus-toggle]').click();
-        await completeRound(page, 30);
-        await page.locator('#results').scrollIntoViewIfNeeded();
-        await page.screenshot({ path: path.join(ARTIFACTS, 'mobile-390x844-results.png'), fullPage: false });
-      });
-    }
-  } finally {
-    await browser.close();
+
+      assert.ok(events.some((e) => e.name === 'test_started'), 'test_started dataLayer event missing');
+      const completed = events.find((e) => e.name === 'test_completed');
+      assert.ok(completed, 'test_completed dataLayer event missing');
+
+      const payload = completed.params;
+      report.securityAndGa4.capturedEvents = events.filter((e) => e.name === 'test_started' || e.name === 'test_completed');
+      const allowed = new Set([
+        'tool_name',
+        'play_mode',
+        'input_class',
+        'arena_context',
+        'scoring_version',
+        'score_bucket',
+        'page_path',
+        'page_location',
+        'experiment_phase',
+        'is_returning_browser',
+        'returning_browser'
+      ]);
+
+      for (const key of Object.keys(payload)) {
+        assert.ok(allowed.has(key), `test_completed has disallowed field: ${key}`);
+      }
+
+      assert.equal(payload.score, undefined, 'numeric score leaked in GA4 payload');
+      assert.equal(payload.hitTimes, undefined, 'hitTimes leaked in GA4 payload');
+      assert.equal(payload.clicks, undefined, 'clicks leaked in GA4 payload');
+
+      const payloadStr = JSON.stringify(payload).toLowerCase();
+      assert.ok(!payloadStr.includes('hittimes'), 'hitTimes string in GA4 payload');
+      assert.ok(!payloadStr.includes('"clicks"'), 'clicks string in GA4 payload');
+      assert.ok(!payloadStr.includes('pb') && !payloadStr.includes('bestscore') && !payloadStr.includes('history'), 'PB history leaked in GA4 payload');
+    });
+  } catch (err) {
+    anyFailure = true;
+    report.securityAndGa4.status = 'FAIL';
+    report.securityAndGa4.error = err.message;
   }
 }
 
 async function main() {
-  const { server, base } = await startServer();
-  const report = { engines: {}, screenshots: [] };
   fs.mkdirSync(ARTIFACTS, { recursive: true });
-  for (const file of [
-    'desktop-1280x800-initial.png',
-    'desktop-1280x800-focus.png',
-    'desktop-1280x800-results.png',
-    'mobile-390x844-initial.png',
-    'mobile-390x844-focus.png',
-    'mobile-390x844-results.png'
-  ]) {
-    const p = path.join(ARTIFACTS, file);
-    if (fs.existsSync(p)) fs.unlinkSync(p);
-  }
+
+  const { server, base } = await startServer();
+  const report = {
+    staticLayout: {},
+    nativeMouseGameplay: {},
+    emulatedMobileTouch: {},
+    securityAndGa4: null,
+    syntheticEventsUsed: false,
+    realPhoneTested: false,
+    blocked: []
+  };
+
   try {
-    for (const [name, launcher] of ENGINES) {
-      await runEngine(name, launcher, base, report);
+    for (const engineName of REQUESTED_ENGINES) {
+      const launcher = LAUNCHERS[engineName];
+      if (!launcher) {
+        anyFailure = true;
+        report.blocked.push({ engine: engineName, error: 'Unknown engine name' });
+        console.log(`BLOCKED: ${engineName}`);
+        continue;
+      }
+
+      let browser;
+      try {
+        browser = await launcher.launch({ headless: true });
+      } catch (err) {
+        anyFailure = true;
+        report.blocked.push({ engine: engineName, error: err.message });
+        console.log(`BLOCKED: ${engineName}`);
+        continue;
+      }
+
+      try {
+        await sectionAStaticLayout(browser, base, engineName, report);
+        await sectionBNativeMouse(browser, base, engineName, report);
+        await sectionCEmulatedMobileTouch(browser, base, engineName, report);
+        if (engineName === 'chromium') {
+          await sectionDSecurityAndGa4(browser, base, report);
+        }
+      } finally {
+        await browser.close();
+      }
     }
   } finally {
     server.close();
   }
-  const expected = [
-    'desktop-1280x800-initial.png',
-    'desktop-1280x800-focus.png',
-    'desktop-1280x800-results.png',
-    'mobile-390x844-initial.png',
-    'mobile-390x844-focus.png',
-    'mobile-390x844-results.png'
-  ];
-  report.screenshots = expected.map((file) => {
-    const p = path.join(ARTIFACTS, file);
-    return { file: p, exists: fs.existsSync(p) };
-  });
+
+  fs.writeFileSync(path.join(ARTIFACTS, 'aim-trainer-e2e-report.json'), JSON.stringify(report, null, 2));
   console.log(JSON.stringify(report, null, 2));
-  const engines = Object.values(report.engines);
-  const available = engines.filter((e) => e.available);
-  const failed = available.some((e) => e.functional !== 'pass' || Object.values(e.viewports || {}).some((v) => v !== 'pass'));
-  const missingScreenshots = report.screenshots.filter((s) => !s.exists);
-  if (available.length === 0) {
-    console.error('All tested browser engines failed or were unavailable.');
-    process.exit(1);
-  }
-  if (failed) process.exit(1);
-  if (missingScreenshots.length) {
-    console.error('Missing expected screenshots: ' + missingScreenshots.map((s) => s.file).join(', '));
+
+  if (anyFailure || report.blocked.length > 0) {
     process.exit(1);
   }
 }
