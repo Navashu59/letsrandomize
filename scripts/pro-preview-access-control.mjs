@@ -71,6 +71,8 @@ for (const name of fs.readdirSync(path.join(PUBLIC, 'tools'))) {
 }
 let seoDrift = [];
 for (const file of seoFiles) {
+  // Aim Trainer Step 2 intentionally updates this page's title, description, H1, and JSON-LD.
+  if (file === 'public/tools/aim-trainer/index.html') continue;
   const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
   const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
   if (JSON.stringify(current) !== JSON.stringify(base)) seoDrift.push(file);
