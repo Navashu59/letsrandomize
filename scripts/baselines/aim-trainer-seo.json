@@ -1,0 +1,58 @@
+{
+  "title": "Aim Trainer – Free Online Aim Test & Mouse Accuracy",
+  "description": "Test and improve your mouse aim with four free browser training modes. Measure your accuracy, target speed, and personal best. No download or signup.",
+  "canonical": "https://letsrandomize.org/tools/aim-trainer/",
+  "h1": [
+    "Aim Trainer – Free Online Aim & Mouse Accuracy Test"
+  ],
+  "h2": [
+    "Round Complete",
+    "How to Use This 2D Aim Trainer",
+    "Aim Training Modes",
+    "Understanding Your Aim Test Results",
+    "How to Improve Your Mouse Aim",
+    "2D Browser Aim Trainer vs. 3D FPS Aim Trainers",
+    "Frequently Asked Questions",
+    "Local Storage & Privacy Notice",
+    "Related Tests and Training Tools"
+  ],
+  "h3": [
+    "Classic",
+    "Precision",
+    "Speed",
+    "Moving Targets",
+    "How Accuracy Is Calculated",
+    "Effective Average Target Time, 0–1000 Score & Worked Examples",
+    "Internal LetsRandomize Arena Tiers",
+    "Personal Best, Fastest Time & Score Comparability",
+    "Mouse & Browser Setup Checklist",
+    "A Simple 5-Minute Practice Routine",
+    "Common Aim Mistakes to Avoid",
+    "What is a good aim test score?",
+    "Can a 2D browser aim trainer improve mouse accuracy?",
+    "How is my aim score calculated?",
+    "What is the difference between an aim test and a reaction time test?",
+    "Can I use this aim trainer on a phone or tablet?",
+    "Are my scores and Personal Bests saved privately?",
+    "Reaction Time Test",
+    "CPS Test",
+    "Sequence Memory Test",
+    "Number Memory Test",
+    "Typing Speed Test",
+    "Reaction Time Scores",
+    "Human Benchmark Tests"
+  ],
+  "jsonLd": [
+    "FAQPage answers must match the visible FAQ copy verbatim; SoftwareApplication description must match the meta description; BreadcrumbList remains Home → Tools → Aim Trainer."
+  ],
+  "keyInternalLinks": [
+    "/tools/reaction-time-test/",
+    "/tools/cps-test/",
+    "/tools/memory-test/",
+    "/tools/number-memory-test/",
+    "/tools/typing-speed-test/",
+    "/guides/reaction-time-scores/",
+    "/guides/human-benchmark-tests/",
+    "/privacy/"
+  ]
+}

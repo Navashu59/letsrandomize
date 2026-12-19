@@ -342,8 +342,12 @@ const recipes = {
           const t = arena && arena.querySelector('.aim-target');
           if (!arena || !t) return false;
           const tr = t.getBoundingClientRect();
-          arena.dispatchEvent(new MouseEvent('click', {
+          arena.dispatchEvent(new PointerEvent('pointerdown', {
             bubbles: true,
+            button: 0,
+            isPrimary: true,
+            pointerId: 1,
+            pointerType: 'mouse',
             clientX: tr.left + tr.width / 2,
             clientY: tr.top + tr.height / 2,
           }));
