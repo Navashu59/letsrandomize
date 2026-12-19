@@ -43,7 +43,117 @@
     "Human Benchmark Tests"
   ],
   "jsonLd": [
-    "FAQPage answers must match the visible FAQ copy verbatim; SoftwareApplication description must match the meta description; BreadcrumbList remains Home → Tools → Aim Trainer."
+    [
+      {
+        "@context": "https://schema.org",
+        "@type": [
+          "SoftwareApplication",
+          "WebApplication"
+        ],
+        "name": "Aim Trainer – Free Online Aim & Mouse Accuracy Test",
+        "url": "https://letsrandomize.org/tools/aim-trainer/",
+        "description": "Test and improve your mouse aim with four free browser training modes. Measure your accuracy, target speed, and personal best. No download or signup.",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Sam Parker",
+          "url": "https://letsrandomize.org/about/"
+        },
+        "publisher": {
+          "@type": "Organization",
+          "name": "LetsRandomize",
+          "url": "https://letsrandomize.org/"
+        },
+        "datePublished": "2026-02-22",
+        "dateModified": "2026-12-19"
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "name": "Home",
+            "item": "https://letsrandomize.org/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "name": "Tools",
+            "item": "https://letsrandomize.org/tools/"
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "name": "Aim Trainer",
+            "item": "https://letsrandomize.org/tools/aim-trainer/"
+          }
+        ]
+      },
+      {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What is a good aim test score?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "In this tool's 0–1000 scoring system, scores of 500–699 fall in the Proficient tier, 700–849 in Advanced, and 850–1,000 in Master / Elite. These are internal LetsRandomize score brackets, not verified population percentiles or pro-player benchmarks. The most meaningful comparison is beating your own Personal Best under the same mode, input type, and arena view."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can a 2D browser aim trainer improve mouse accuracy?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Practice on a 2D browser aim trainer can help you warm up, build cleaner cursor stopping control, and notice habits such as overshooting or rushing clicks. It trains 2D cursor control rather than 3D camera movement, recoil, or game sense, so it works best as a quick warm-up alongside in-game practice or a dedicated 3D trainer."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How is my aim score calculated?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Your score runs from 0 to 1,000 using round(1000 × Accuracy × Completion × Speed Factor). Accuracy equals Hits ÷ (Hits + Blank Clicks + Timeouts), Completion equals Hits ÷ Total Targets, and Speed Factor uses a shifted inverse-square curve with a 150 ms floor and K = 1.5 × the mode PAR (300 ms Classic, 450 ms Precision, 250 ms Speed, 400 ms Moving Targets). A timed-out target counts as a miss and as the full timeout duration."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What is the difference between an aim test and a reaction time test?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "A simple Reaction Time Test measures how quickly you click when a visual cue changes while your cursor stays still. An aim test measures Average Target Time, which includes spotting a new target, moving the cursor, fine-tuning aim, and pressing the button. Average Target Time here is normally slower than a pure visual reaction time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Can I use this aim trainer on a phone or tablet?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. The arena supports touch input with pointerdown detection, 44 px controls, and an expanded Focus Mode overlay. Touch Personal Bests are stored separately from mouse Personal Bests. Precision mode uses 30 px targets, which are intentionally challenging on a small touchscreen."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Are my scores and Personal Bests saved privately?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Full round history, Personal Bests, and preferences stay in this browser's localStorage and are not uploaded to an account. Anonymous usage analytics, such as mode played, score bucket, input type, and arena view, may be recorded through Google Analytics 4 without raw click logs, full scores, or personal identifiers. Clearing site data resets the local records."
+            }
+          }
+        ]
+      }
+    ]
   ],
   "keyInternalLinks": [
     "/tools/reaction-time-test/",

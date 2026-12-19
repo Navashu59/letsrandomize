@@ -148,7 +148,11 @@ async function runEngine(name, launcher, base, report) {
   try {
     browser = await launcher.launch({ headless: true });
   } catch (err) {
-    report.engines[name] = { available: false, error: String(err.message || err) };
+    const message = String(err.message || err);
+    const missing = /Executable doesn't exist|Please run the following command to download new browsers|browserType\.launch: .*ENOENT/i.test(message);
+    if (!missing) throw err;
+    console.error('SKIP ' + name + ': browser engine is not installed on this host — ' + message.split('\n')[0]);
+    report.engines[name] = { available: false, skipped: true, error: message };
     return;
   }
   report.engines[name] = { available: true, viewports: {} };
@@ -329,6 +333,18 @@ async function runEngine(name, launcher, base, report) {
 async function main() {
   const { server, base } = await startServer();
   const report = { engines: {}, screenshots: [] };
+  fs.mkdirSync(ARTIFACTS, { recursive: true });
+  for (const file of [
+    'desktop-1280x800-initial.png',
+    'desktop-1280x800-focus.png',
+    'desktop-1280x800-results.png',
+    'mobile-390x844-initial.png',
+    'mobile-390x844-focus.png',
+    'mobile-390x844-results.png'
+  ]) {
+    const p = path.join(ARTIFACTS, file);
+    if (fs.existsSync(p)) fs.unlinkSync(p);
+  }
   try {
     for (const [name, launcher] of ENGINES) {
       await runEngine(name, launcher, base, report);
@@ -349,11 +365,18 @@ async function main() {
     return { file: p, exists: fs.existsSync(p) };
   });
   console.log(JSON.stringify(report, null, 2));
-  const failed = Object.values(report.engines).some((e) => e.available && (e.functional !== 'pass' || Object.values(e.viewports || {}).some((v) => v !== 'pass')));
-  const missingEngine = Object.values(report.engines).some((e) => !e.available);
+  const engines = Object.values(report.engines);
+  const available = engines.filter((e) => e.available);
+  const failed = available.some((e) => e.functional !== 'pass' || Object.values(e.viewports || {}).some((v) => v !== 'pass'));
+  const missingScreenshots = report.screenshots.filter((s) => !s.exists);
+  if (available.length === 0) {
+    console.error('All tested browser engines failed or were unavailable.');
+    process.exit(1);
+  }
   if (failed) process.exit(1);
-  if (missingEngine) {
-    console.error('One or more browser engines were unavailable on this VM.');
+  if (missingScreenshots.length) {
+    console.error('Missing expected screenshots: ' + missingScreenshots.map((s) => s.file).join(', '));
+    process.exit(1);
   }
 }
 

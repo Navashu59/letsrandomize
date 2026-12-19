@@ -55,6 +55,15 @@ record(
 const sitemap = fs.readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8');
 record('sitemap lists /pro/ and omits the sandbox', sitemap.includes('https://letsrandomize.org/pro/') && !sitemap.includes('pro-preview-sandbox'), '');
 
+function decodeSeoText(value) {
+  return String(value)
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
+
 function extractSeo(html) {
   const title = (html.match(/<title>([\s\S]*?)<\/title>/i) || [])[1] || '';
   const description = (html.match(/<meta\s+name="description"\s+content="([^"]*)"/i) || [])[1] || '';
@@ -64,15 +73,38 @@ function extractSeo(html) {
   return { title, description, canonical, h1, jsonLd };
 }
 
+function extractAimTrainerBaselineSeo(html) {
+  const seo = extractSeo(html);
+  return {
+    title: decodeSeoText(seo.title),
+    description: decodeSeoText(seo.description),
+    canonical: seo.canonical,
+    h1: seo.h1.map(decodeSeoText),
+    jsonLd: [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) => JSON.parse(m[1]))
+  };
+}
+
 const seoFiles = ['public/index.html'];
 for (const name of fs.readdirSync(path.join(PUBLIC, 'tools'))) {
   const file = path.join('public/tools', name, 'index.html');
   if (fs.existsSync(path.join(ROOT, file))) seoFiles.push(file);
 }
 let seoDrift = [];
+const aimTrainerFile = 'public/tools/aim-trainer/index.html';
+const aimTrainerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/aim-trainer-seo.json'), 'utf8'));
 for (const file of seoFiles) {
-  // Aim Trainer Step 2 intentionally updates this page's title, description, H1, and JSON-LD.
-  if (file === 'public/tools/aim-trainer/index.html') continue;
+  if (file === aimTrainerFile) {
+    const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: aimTrainerBaseline.title,
+      description: aimTrainerBaseline.description,
+      canonical: aimTrainerBaseline.canonical,
+      h1: aimTrainerBaseline.h1,
+      jsonLd: aimTrainerBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
   const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
   const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
   if (JSON.stringify(current) !== JSON.stringify(base)) seoDrift.push(file);
