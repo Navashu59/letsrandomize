@@ -68,44 +68,44 @@
       <h2>Interactive RNG Simulator & Analyzer</h2>
       <p>Use the tool below to simulate different RNG methods and see their output distribution. This helps visualize the concepts discussed.</p>
 
-      <div class="generator-card">
-        <div class="generator-options">
-          <div class="option-group">
-            <label for="rng-method">RNG Method</label>
-            <select id="rng-method">
-              <option value="prng">Pseudo-Random (PRNG)</option>
-              <option value="csprng">Cryptographically Secure (CSPRNG)</option>
-              <option value="lowEntropy">Low-Entropy PRNG (Flawed)</option>
-            </select>
-          </div>
-          <div class="option-group">
-            <label for="sample-size">Sample Size</label>
-            <input type="number" id="sample-size" value="100" min="10" max="10000">
-          </div>
-          <div class="option-group">
-            <label for="seed-value">Seed Value (for PRNG)</label>
-            <input type="number" id="seed-value" value="42">
-          </div>
-        </div>
-        <div class="checkbox-group mb-3">
-          <label class="checkbox-label"><input type="checkbox" id="use-crypto"> Use Web Crypto API (for CSPRNG)</label>
-        </div>
+<div class="generator-card">
+  <div class="generator-options">
+    <div class="option-group">
+      <label for="rng-method">RNG Method</label>
+      <select id="rng-method">
+        <option value="prng">Pseudo-Random (PRNG)</option>
+        <option value="csprng">Cryptographically Secure (CSPRNG)</option>
+        <option value="lowEntropy">Low-Entropy PRNG (Flawed)</option>
+      </select>
+    </div>
+    <div class="option-group">
+      <label for="sample-size">Sample Size</label>
+      <input type="number" id="sample-size" value="100" min="10" max="10000" step="1">
+    </div>
+    <div class="option-group">
+      <label for="seed-value">Seed Value (for PRNG)</label>
+      <input type="number" id="seed-value" value="42" step="1">
+    </div>
+  </div>
+  <div class="checkbox-group mb-3">
+    <label class="checkbox-label"><input type="checkbox" id="use-crypto"> Use Web Crypto API (for CSPRNG)</label>
+  </div>
+  <div id="sim-error" class="sim-error" role="alert" style="display:none;"></div>
+  <button class="btn btn-primary btn-block" id="simulate-btn">Simulate & Analyze</button>
 
-        <button class="btn btn-primary btn-block" id="simulate-btn">Simulate & Analyze</button>
-
-        <div class="result-display" id="simulation-result" style="display:none;">
-          <h4>Analysis Results</h4>
-          <div id="analysis-content" class="result-text"></div>
-          <div class="mt-2">
-            <canvas id="distributionChart" width="400" height="200"></canvas>
-          </div>
-          <div class="result-actions">
-            <button class="copy-btn" data-copy-target="analysis-content">Copy Analysis</button>
-            <button class="copy-btn" id="reset-sim">Reset</button>
-          </div>
-        </div>
-        <p class="privacy-note"><small>🔒 <strong>Privacy Note:</strong> Simulation inputs and results are processed in your browser. Hosting, analytics, advertising, and security providers may still receive technical request data.</small></p>
-      </div>
+  <div class="result-display" id="simulation-result" style="display:none;">
+    <h4>Analysis Results</h4>
+    <div id="analysis-content" class="result-text"></div>
+    <div class="mt-2">
+      <div id="distributionChart" class="rng-chart-container"></div>
+    </div>
+    <div class="result-actions">
+      <button class="copy-btn" data-copy-target="analysis-content">Copy Analysis</button>
+      <button class="copy-btn" id="reset-sim">Reset</button>
+    </div>
+  </div>
+  <p class="privacy-note"><small>🔒 <strong>Privacy Note:</strong> Simulation inputs and results are processed in your browser. Hosting, analytics, advertising, and security providers may still receive technical request data.</small></p>
+</div>
 
       <h2>Pseudo-Random Number Generators (PRNGs)</h2>
       <p>PRNGs are algorithms that use a mathematical formula to produce a long sequence of numbers that <em>appear</em> random. They start from an initial number called a <strong>seed</strong>. Given the same seed, a PRNG will always produce the identical sequence. This determinism is useful for replaying simulations but is a critical weakness if the seed is predictable.</p>
@@ -181,181 +181,333 @@
   </div>
 </footer>
 
+<script src="/assets/js/random-engine.js"></script>
 <script>
-// Interactive RNG Simulator
-document.addEventListener('DOMContentLoaded', function() {
-  const simulateBtn = document.getElementById('simulate-btn');
-  const resultDiv = document.getElementById('simulation-result');
-  const analysisContent = document.getElementById('analysis-content');
-  const resetBtn = document.getElementById('reset-sim');
-  const useCryptoCheckbox = document.getElementById('use-crypto');
-  let chartInstance = null;
+(function() {
+  'use strict';
 
-  // Simple PRNG (Linear Congruential Generator) for demonstration
-  function simplePRNG(seed, count) {
-    const a = 1664525;
-    const c = 1013904223;
-    const m = Math.pow(2, 32);
-    let current = seed;
-    const numbers = [];
-    for (let i = 0; i < count; i++) {
-      current = (a * current + c) % m;
-      numbers.push(current % 100); // Scale to 0-99 for distribution
-    }
-    return numbers;
+  const Engine = (typeof window !== 'undefined' && window.RandomEngine)
+    ? window.RandomEngine
+    : (typeof RandomEngine !== 'undefined' ? RandomEngine : null);
+
+  function mod100(n) {
+    return ((n % 100) + 100) % 100;
   }
 
-  // Flawed Low-Entropy PRNG
-  function flawedPRNG(seed, count) {
-    const numbers = [];
-    for (let i = 0; i < count; i++) {
-      // A deliberately poor algorithm
-      numbers.push((seed * i + 7) % 100);
-    }
-    return numbers;
-  }
+  const RngGuideDemo = {
+    BUCKET_SIZE: 10,
+    BUCKET_COUNT: 10,
 
-  // Generate using Web Crypto API if available and selected
-  async function generateCryptoNumbers(count) {
-    const numbers = [];
-    const max = 100;
-    for (let i = 0; i < count; i++) {
-      const randomBuffer = new Uint32Array(1);
-      if (window.crypto && window.crypto.getRandomValues) {
-        window.crypto.getRandomValues(randomBuffer);
-        numbers.push(randomBuffer[0] % max);
-      } else {
-        // Fallback
-        numbers.push(Math.floor(Math.random() * max));
+    simplePRNG: function(seed, count) {
+      const a = 1664525;
+      const c = 1013904223;
+      const m = Math.pow(2, 32);
+      let current = seed;
+      const numbers = [];
+      for (let i = 0; i < count; i++) {
+        current = (a * current + c) % m;
+        numbers.push(mod100(current));
       }
-    }
-    return numbers;
-  }
+      return numbers;
+    },
 
-  // Analyze distribution
-  function analyzeDistribution(numbers, methodName) {
-    const max = 100;
-    const bucketSize = 10;
-    const bucketCount = max / bucketSize;
-    const distribution = new Array(bucketCount).fill(0);
-
-    numbers.forEach(num => {
-      const bucket = Math.floor(num / bucketSize);
-      if (bucket >= 0 && bucket < bucketCount) {
-        distribution[bucket]++;
+    flawedPRNG: function(seed, count) {
+      const numbers = [];
+      for (let i = 0; i < count; i++) {
+        numbers.push(mod100(seed * i + 7));
       }
-    });
+      return numbers;
+    },
 
-    const total = numbers.length;
-    const idealPerBucket = total / bucketCount;
-    let varianceSum = 0;
-    distribution.forEach(count => {
-      varianceSum += Math.pow(count - idealPerBucket, 2);
-    });
-    const variance = varianceSum / bucketCount;
-    const isUniform = variance < (idealPerBucket * 2); // Simple heuristic
-
-    let analysis = `<strong>Method:</strong> ${methodName}<br>`;
-    analysis += `<strong>Sample Size:</strong> ${total}<br>`;
-    analysis += `<strong>Mean:</strong> ${(numbers.reduce((a,b) => a+b, 0) / total).toFixed(2)}<br>`;
-    analysis += `<strong>Distribution Variance:</strong> ${variance.toFixed(2)}<br>`;
-    analysis += `<strong>Uniformity Check:</strong> ${isUniform ? '✅ Likely Uniform' : '⚠️ Skewed Distribution'}<br>`;
-    analysis += `<small>Buckets: 0-9, 10-19, ..., 90-99</small>`;
-
-    return { analysis, distribution };
-  }
-
-  // Draw Chart
-  function drawChart(distribution) {
-    const ctx = document.getElementById('distributionChart').getContext('2d');
-    if (chartInstance) {
-      chartInstance.destroy();
-    }
-    const labels = [];
-    for (let i = 0; i < 10; i++) {
-      labels.push(`${i*10}-${i*10+9}`);
-    }
-
-    chartInstance = new Chart(ctx, {
-      type: 'bar',
-      data: {
-        labels: labels,
-        datasets: [{
-          label: 'Number Count per Bucket',
-          data: distribution,
-          backgroundColor: 'rgba(54, 162, 235, 0.5)',
-          borderColor: 'rgba(54, 162, 235, 1)',
-          borderWidth: 1
-        }]
-      },
-      options: {
-        responsive: true,
-        scales: {
-          y: {
-            beginAtZero: true
-          }
-        }
-      }
-    });
-  }
-
-  // Main Simulation Handler
-  simulateBtn.addEventListener('click', async function() {
-    const method = document.getElementById('rng-method').value;
-    const sampleSize = parseInt(document.getElementById('sample-size').value) || 100;
-    const seed = parseInt(document.getElementById('seed-value').value) || 42;
-    const useCrypto = useCryptoCheckbox.checked;
-
-    let numbers = [];
-    let methodName = '';
-
-    switch(method) {
-      case 'prng':
-        numbers = simplePRNG(seed, sampleSize);
-        methodName = `PRNG (Seed: ${seed})`;
-        break;
-      case 'csprng':
-        if (useCrypto && window.crypto) {
-          numbers = await generateCryptoNumbers(sampleSize);
-          methodName = 'CSPRNG (Web Crypto)';
+    generateCryptoNumbers: function(count, useCrypto, hasCrypto) {
+      const numbers = [];
+      const fallback = !useCrypto || !hasCrypto || !Engine;
+      for (let i = 0; i < count; i++) {
+        if (fallback) {
+          numbers.push(Math.floor(Math.random() * 100));
         } else {
-          // Fallback to Math.random for demo if crypto not selected/available
-          for (let i = 0; i < sampleSize; i++) numbers.push(Math.floor(Math.random() * 100));
-          methodName = 'PRNG (Math.random Fallback)';
+          numbers.push(Engine.randomInt(0, 99));
         }
-        break;
-      case 'lowEntropy':
-        numbers = flawedPRNG(seed, sampleSize);
-        methodName = `Flawed Low-Entropy PRNG (Seed: ${seed})`;
-        break;
+      }
+      return numbers;
+    },
+
+    generateNumbers: function(opts) {
+      const method = opts.method;
+      const sampleSize = opts.sampleSize;
+      const seed = opts.seed;
+      const useCrypto = opts.useCrypto;
+      const hasCrypto = opts.hasCrypto;
+      let numbers = [];
+      let methodName = '';
+
+      switch (method) {
+        case 'prng':
+          numbers = this.simplePRNG(seed, sampleSize);
+          methodName = 'PRNG (Seed: ' + seed + ')';
+          break;
+        case 'csprng':
+          const cryptoUsed = useCrypto && hasCrypto && !!Engine;
+          numbers = this.generateCryptoNumbers(sampleSize, useCrypto, hasCrypto);
+          methodName = cryptoUsed
+            ? 'CSPRNG (Web Crypto via RandomEngine)'
+            : 'CSPRNG (Math.random fallback – not cryptographically secure)';
+          break;
+        case 'lowEntropy':
+          numbers = this.flawedPRNG(seed, sampleSize);
+          methodName = 'Flawed Low-Entropy PRNG (Seed: ' + seed + ')';
+          break;
+        default:
+          throw new Error('Unknown RNG method: ' + method);
+      }
+      return { numbers: numbers, methodName: methodName };
+    },
+
+    validateInputs: function(rawSampleSize, rawSeed, method, useCrypto, hasCrypto) {
+      const result = {
+        valid: false,
+        sampleSize: null,
+        seed: null,
+        method: method,
+        useCrypto: useCrypto,
+        hasCrypto: hasCrypto,
+        error: ''
+      };
+
+      const sampleSize = Number(rawSampleSize);
+      if (rawSampleSize === '' || rawSampleSize === null || rawSampleSize === undefined ||
+          !Number.isInteger(sampleSize) || !Number.isFinite(sampleSize) ||
+          sampleSize < 10 || sampleSize > 10000) {
+        result.error = 'Sample size must be a whole number between 10 and 10,000.';
+        return result;
+      }
+      result.sampleSize = sampleSize;
+
+      if (method === 'prng' || method === 'lowEntropy') {
+        const seed = Number(rawSeed);
+        if (rawSeed === '' || rawSeed === null || rawSeed === undefined ||
+            !Number.isInteger(seed) || !Number.isFinite(seed)) {
+          result.error = 'Seed must be a finite whole number for PRNG and Low-Entropy modes.';
+          return result;
+        }
+        result.seed = seed;
+      } else {
+        result.seed = 0;
+      }
+
+      result.valid = true;
+      return result;
+    },
+
+    analyzeDistribution: function(numbers, methodName) {
+      const bucketCount = this.BUCKET_COUNT;
+      const bucketSize = this.BUCKET_SIZE;
+      const distribution = new Array(bucketCount).fill(0);
+
+      numbers.forEach(function(num) {
+        const bucket = Math.floor(num / bucketSize);
+        if (bucket >= 0 && bucket < bucketCount) {
+          distribution[bucket]++;
+        }
+      });
+
+      const total = numbers.length;
+      const idealPerBucket = total / bucketCount;
+      let varianceSum = 0;
+      distribution.forEach(function(count) {
+        varianceSum += Math.pow(count - idealPerBucket, 2);
+      });
+      const variance = varianceSum / bucketCount;
+      const spreadOk = variance < (idealPerBucket * 2);
+      const mean = total ? (numbers.reduce(function(a, b) { return a + b; }, 0) / total) : 0;
+
+      let analysis = '<strong>Method:</strong> ' + methodName + '<br>';
+      analysis += '<strong>Sample Size:</strong> ' + total + '<br>';
+      analysis += '<strong>Mean:</strong> ' + mean.toFixed(2) + '<br>';
+      analysis += '<strong>Distribution Variance:</strong> ' + variance.toFixed(2) + '<br>';
+      analysis += '<strong>Heuristic Spread Check:</strong> ' +
+        (spreadOk ? '✅ Within expected sample spread' : '⚠️ Outside expected sample spread') +
+        ' (heuristic only; finite samples do not prove uniformity or security)<br>';
+      analysis += '<small>Buckets: 0-9, 10-19, ..., 90-99</small>';
+
+      return { analysis: analysis, distribution: distribution, variance: variance, spreadOk: spreadOk, mean: mean };
+    },
+
+    buildSvgChart: function(distribution) {
+      const bucketCount = this.BUCKET_COUNT;
+      const width = 600;
+      const height = 300;
+      const padding = { top: 20, right: 10, bottom: 60, left: 50 };
+      const chartW = width - padding.left - padding.right;
+      const chartH = height - padding.top - padding.bottom;
+      const maxCount = Math.max(1, Math.max.apply(null, distribution));
+      const barGap = 6;
+      const barWidth = (chartW - barGap * (bucketCount - 1)) / bucketCount;
+      const total = distribution.reduce(function(a, b) { return a + b; }, 0);
+
+      const svgNs = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNs, 'svg');
+      svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+      svg.setAttribute('width', '100%');
+      svg.style.height = 'auto';
+      svg.setAttribute('role', 'img');
+      svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+      svg.setAttribute('aria-label', 'Distribution histogram showing counts per 10-number bucket for ' + total + ' samples.');
+
+      const title = document.createElementNS(svgNs, 'title');
+      title.textContent = 'Distribution of ' + total + ' random numbers across buckets 0-9 through 90-99';
+      svg.appendChild(title);
+
+      const bg = document.createElementNS(svgNs, 'rect');
+      bg.setAttribute('x', '0');
+      bg.setAttribute('y', '0');
+      bg.setAttribute('width', String(width));
+      bg.setAttribute('height', String(height));
+      bg.setAttribute('fill', '#ffffff');
+      svg.appendChild(bg);
+
+      const xAxis = document.createElementNS(svgNs, 'line');
+      xAxis.setAttribute('x1', String(padding.left));
+      xAxis.setAttribute('y1', String(height - padding.bottom));
+      xAxis.setAttribute('x2', String(width - padding.right));
+      xAxis.setAttribute('y2', String(height - padding.bottom));
+      xAxis.setAttribute('stroke', '#333');
+      xAxis.setAttribute('stroke-width', '1');
+      svg.appendChild(xAxis);
+
+      const yAxis = document.createElementNS(svgNs, 'line');
+      yAxis.setAttribute('x1', String(padding.left));
+      yAxis.setAttribute('y1', String(padding.top));
+      yAxis.setAttribute('x2', String(padding.left));
+      yAxis.setAttribute('y2', String(height - padding.bottom));
+      yAxis.setAttribute('stroke', '#333');
+      yAxis.setAttribute('stroke-width', '1');
+      svg.appendChild(yAxis);
+
+      distribution.forEach(function(count, i) {
+        const barHeight = (count / maxCount) * chartH;
+        const x = padding.left + i * (barWidth + barGap);
+        const y = height - padding.bottom - barHeight;
+
+        const rect = document.createElementNS(svgNs, 'rect');
+        rect.setAttribute('x', String(x));
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('width', String(Math.max(0, barWidth)));
+        rect.setAttribute('height', String(barHeight));
+        rect.setAttribute('fill', 'rgba(54, 162, 235, 0.7)');
+        rect.setAttribute('stroke', 'rgba(54, 162, 235, 1)');
+        rect.setAttribute('stroke-width', '1');
+        rect.setAttribute('data-count', String(count));
+        rect.setAttribute('data-label', i * 10 + '-' + (i * 10 + 9));
+        rect.setAttribute('role', 'presentation');
+        svg.appendChild(rect);
+
+        const label = document.createElementNS(svgNs, 'text');
+        label.setAttribute('x', String(x + barWidth / 2));
+        label.setAttribute('y', String(height - padding.bottom + 18));
+        label.setAttribute('text-anchor', 'middle');
+        label.setAttribute('font-size', '11');
+        label.setAttribute('fill', '#333');
+        label.textContent = i * 10 + '-' + (i * 10 + 9);
+        svg.appendChild(label);
+
+        const countText = document.createElementNS(svgNs, 'text');
+        countText.setAttribute('x', String(x + barWidth / 2));
+        countText.setAttribute('y', String(y - 4));
+        countText.setAttribute('text-anchor', 'middle');
+        countText.setAttribute('font-size', '10');
+        countText.setAttribute('fill', '#555');
+        countText.textContent = String(count);
+        svg.appendChild(countText);
+      });
+
+      const yLabel = document.createElementNS(svgNs, 'text');
+      yLabel.setAttribute('x', '15');
+      yLabel.setAttribute('y', String(height / 2));
+      yLabel.setAttribute('text-anchor', 'middle');
+      yLabel.setAttribute('transform', 'rotate(-90, 15, ' + (height / 2) + ')');
+      yLabel.setAttribute('font-size', '12');
+      yLabel.setAttribute('fill', '#333');
+      yLabel.textContent = 'Count';
+      svg.appendChild(yLabel);
+
+      return svg;
+    },
+
+    renderChart: function(distribution, container) {
+      if (!container) return;
+      const svg = this.buildSvgChart(distribution);
+      container.innerHTML = '';
+      container.appendChild(svg);
+    },
+
+    clearChart: function(container) {
+      if (container) container.innerHTML = '';
+    }
+  };
+
+  window.RngGuideDemo = RngGuideDemo;
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const simulateBtn = document.getElementById('simulate-btn');
+    const resultDiv = document.getElementById('simulation-result');
+    const analysisContent = document.getElementById('analysis-content');
+    const resetBtn = document.getElementById('reset-sim');
+    const useCryptoCheckbox = document.getElementById('use-crypto');
+    const errorBox = document.getElementById('sim-error');
+    const chartContainer = document.getElementById('distributionChart');
+
+    function hasCrypto() {
+      return typeof window !== 'undefined' &&
+             window.crypto &&
+             typeof window.crypto.getRandomValues === 'function';
     }
 
-    const { analysis, distribution } = analyzeDistribution(numbers, methodName);
-    analysisContent.innerHTML = analysis;
-    resultDiv.style.display = 'block';
-    drawChart(distribution);
-  });
+    simulateBtn.addEventListener('click', async function() {
+      const method = document.getElementById('rng-method').value;
+      const rawSampleSize = document.getElementById('sample-size').value;
+      const rawSeed = document.getElementById('seed-value').value;
+      const useCrypto = useCryptoCheckbox.checked;
 
-  // Reset Simulation
-  resetBtn.addEventListener('click', function() {
-    resultDiv.style.display = 'none';
-    analysisContent.innerHTML = '';
-    if (chartInstance) {
-      chartInstance.destroy();
-      chartInstance = null;
-    }
-  });
+      const validation = RngGuideDemo.validateInputs(rawSampleSize, rawSeed, method, useCrypto, hasCrypto());
+      if (!validation.valid) {
+        errorBox.textContent = validation.error;
+        errorBox.style.display = 'block';
+        resultDiv.style.display = 'none';
+        return;
+      }
 
-  // Copy functionality
-  document.querySelector('[data-copy-target="analysis-content"]').addEventListener('click', function() {
-    const text = analysisContent.innerText;
-    navigator.clipboard.writeText(text).then(() => {
-      const originalText = this.textContent;
-      this.textContent = 'Copied!';
-      setTimeout(() => this.textContent = originalText, 1500);
+      errorBox.textContent = '';
+      errorBox.style.display = 'none';
+
+      const generated = RngGuideDemo.generateNumbers(validation);
+      const analyzed = RngGuideDemo.analyzeDistribution(generated.numbers, generated.methodName);
+      analysisContent.innerHTML = analyzed.analysis;
+      resultDiv.style.display = 'block';
+      RngGuideDemo.renderChart(analyzed.distribution, chartContainer);
+    });
+
+    resetBtn.addEventListener('click', function() {
+      resultDiv.style.display = 'none';
+      analysisContent.innerHTML = '';
+      RngGuideDemo.clearChart(chartContainer);
+      errorBox.textContent = '';
+      errorBox.style.display = 'none';
+    });
+
+    document.querySelector('[data-copy-target="analysis-content"]').addEventListener('click', function() {
+      const text = analysisContent.innerText || analysisContent.textContent || '';
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        const self = this;
+        navigator.clipboard.writeText(text).then(function() {
+          const original = self.textContent;
+          self.textContent = 'Copied!';
+          setTimeout(function() { self.textContent = original; }, 1500);
+        }).catch(function() {});
+      }
     });
   });
-});
+})();
 </script>
 </body>
 </html>
