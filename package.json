@@ -19,6 +19,8 @@
     "test:random-password-math": "node scripts/random-password-generator-math.mjs",
     "test:random-password": "node scripts/random-password-generator-e2e.mjs",
     "test:random-team": "node scripts/random-team-generator-e2e.mjs",
+    "test:aim-trainer-unit": "node scripts/aim-trainer-unit-test.mjs",
+    "test:aim-trainer-e2e": "node scripts/aim-trainer-e2e.mjs",
     "build:my-lists": "node scripts/build-my-lists.js",
     "check:my-lists-build": "node scripts/check-my-lists-build.js",
     "test:pro-access": "node scripts/pro-preview-access-control.mjs",

@@ -26,6 +26,8 @@ jobs:
       # npm ci or Playwright browsers in the current CI environment.
       - run: npm ci
       - run: npx playwright install --with-deps chromium
+      - run: npm run test:aim-trainer-unit
+      - run: AIM_E2E_ENGINES=chromium npm run test:aim-trainer-e2e
       - run: npm run test:adsense
       # 36-page tool_used e2e; reuses npm ci + Chromium above. Failure fails the job.
       - run: npm run test:tool-used
