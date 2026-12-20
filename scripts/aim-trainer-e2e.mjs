@@ -246,6 +246,38 @@ async function sectionBNativeMouse(browser, base, engineName, report) {
   report.nativeMouseGameplay[engineName] = { status: 'PASS' };
 
   try {
+    // Per-mode START caption and desktop #modeDesc verification across all 4 modes.
+    await withPage(browser, base, { viewport: BASE_VIEWPORT }, async (page) => {
+      const expectedModeDesc = {
+        classic: 'Classic: 30 static targets (60 px). No time limit per target. Balanced test of mouse accuracy and target speed.',
+        precision: 'Precision: 30 small static targets (30 px). No time limit per target. Focuses on fine cursor control.',
+        speed: 'Speed: 30 targets (60 px), 1 second per target. When time runs out, the next target appears.',
+        moving: 'Moving Targets: 20 moving targets (50 px), 3 seconds per target. When time runs out, the next target appears.'
+      };
+      const expectedCaption = {
+        classic: ['30 targets per round · No time limit', 'Start target is not scored · Esc or Stop anytime'],
+        precision: ['30 small targets per round · No time limit', 'Start target is not scored · Esc or Stop anytime'],
+        speed: ['30 targets per round · 1 second per target', 'When time runs out, the next target appears · Start not scored'],
+        moving: ['20 targets per round · 3 seconds per target', 'When time runs out, the next target appears · Start not scored']
+      };
+      for (const key of ['classic', 'precision', 'speed', 'moving']) {
+        await nativeClick(page, '.aim-mode-btn[data-mode="' + key + '"]');
+        await page.locator('.aim-start-caption').waitFor({ state: 'visible', timeout: 5000 });
+        const modeDesc = ((await page.locator('#modeDesc').textContent()) || '').trim();
+        assert.equal(modeDesc, expectedModeDesc[key], key + ' #modeDesc mismatch');
+        const caption = (await page.locator('.aim-start-caption').innerText()).trim();
+        assert.ok(caption.includes(expectedCaption[key][0]), key + ' caption primary missing');
+        assert.ok(caption.includes(expectedCaption[key][1]), key + ' caption secondary missing');
+        assert.ok(!caption.includes('Click Start'), key + ' caption must not contain Click Start');
+        const arenaBox = await page.locator('#arena').boundingBox();
+        const captionBox = await page.locator('.aim-start-caption').boundingBox();
+        const startBox = await page.locator('#aim-start-target').boundingBox();
+        assert.ok(arenaBox && captionBox && startBox, key + ' missing bounding boxes');
+        assert.ok(captionBox.y >= startBox.y + startBox.height, key + ' caption overlaps start target');
+        assert.ok(captionBox.y + captionBox.height <= arenaBox.y + arenaBox.height, key + ' caption overflows arena');
+      }
+    });
+
     // Rapid double-click on .aim-start-target must spawn only one active target.
     await withPage(browser, base, { viewport: BASE_VIEWPORT }, async (page) => {
       const box = await page.locator('.aim-start-target').boundingBox();

@@ -447,4 +447,34 @@ for (const p of allCasesForDiv) {
   assert.equal(r7.arenaMixed, true);
 }
 
+// Mode descriptions and config immutability (Plan A + desktop #modeDesc sync)
+{
+  const expectedDescriptions = {
+    classic: '30 static targets (60 px). No time limit per target. Balanced test of mouse accuracy and target speed.',
+    precision: '30 small static targets (30 px). No time limit per target. Focuses on fine cursor control.',
+    speed: '30 targets (60 px), 1 second per target. When time runs out, the next target appears.',
+    moving: '20 moving targets (50 px), 3 seconds per target. When time runs out, the next target appears.'
+  };
+  const expectedVersions = {
+    classic: 'm2_60_30_inf_300',
+    precision: 'm2_30_30_inf_450',
+    speed: 'm2_60_30_1000_250',
+    moving: 'm2_50_20_3000_400_120_320'
+  };
+  for (const key of Core.MODE_KEYS) {
+    const mode = Core.getMode(key);
+    assert.equal(mode.description, expectedDescriptions[key], key + ' description');
+    assert.ok(mode.description.includes(String(mode.n)), key + ' description includes n');
+    if (mode.timeoutMs > 0) {
+      const secs = mode.timeoutMs / 1000;
+      const expectedTime = secs + ' second' + (secs === 1 ? '' : 's') + ' per target';
+      assert.ok(mode.description.includes(expectedTime), key + ' description includes timeout');
+    } else {
+      assert.ok(mode.description.includes('No time limit per target'), key + ' description includes no time limit');
+    }
+    assert.equal(mode.modeConfigVersion, expectedVersions[key], key + ' modeConfigVersion preserved');
+  }
+  assert.equal(Core.SCORING_VERSION, 'v2', 'SCORING_VERSION unchanged');
+}
+
 console.log('aim-trainer unit tests passed');

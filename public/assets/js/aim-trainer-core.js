@@ -29,7 +29,7 @@
       timeoutMs: 0,
       par: 300,
       modeConfigVersion: 'm2_60_30_inf_300',
-      description: '30 static targets (60 px). Balanced test of mouse accuracy and target speed.'
+      description: '30 static targets (60 px). No time limit per target. Balanced test of mouse accuracy and target speed.'
     },
     precision: {
       key: 'precision',
@@ -40,7 +40,7 @@
       timeoutMs: 0,
       par: 450,
       modeConfigVersion: 'm2_30_30_inf_450',
-      description: '30 small static targets (30 px). Focuses on fine cursor control.'
+      description: '30 small static targets (30 px). No time limit per target. Focuses on fine cursor control.'
     },
     speed: {
       key: 'speed',
@@ -51,7 +51,7 @@
       timeoutMs: 1000,
       par: 250,
       modeConfigVersion: 'm2_60_30_1000_250',
-      description: '30 targets (60 px), 1.0 s timeout each. Rewards fast, clean target switching.'
+      description: '30 targets (60 px), 1 second per target. When time runs out, the next target appears.'
     },
     moving: {
       key: 'moving',
@@ -64,7 +64,7 @@
       speedMin: 120,
       speedMax: 320,
       modeConfigVersion: 'm2_50_20_3000_400_120_320',
-      description: '20 moving targets (50 px), 3.0 s timeout each. Click-based moving target practice (not continuous FPS crosshair tracking).'
+      description: '20 moving targets (50 px), 3 seconds per target. When time runs out, the next target appears.'
     }
   };
 

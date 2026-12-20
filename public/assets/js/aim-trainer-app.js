@@ -93,6 +93,8 @@
     if (precisionNote) precisionNote.hidden = currentMode !== 'precision';
     var focusModeLabel = $('focus-mode-label');
     if (focusModeLabel) focusModeLabel.textContent = mode.displayName;
+    var existingCaption = arena.querySelector('.aim-start-caption');
+    if (existingCaption) setStartCaption(existingCaption);
     updateHud();
   }
 
@@ -142,6 +144,27 @@
     }
   }
 
+  function setStartCaption(captionEl) {
+    var primary, secondary;
+    if (currentMode === 'precision') {
+      primary = '30 small targets per round · No time limit';
+      secondary = 'Start target is not scored · Esc or Stop anytime';
+    } else if (currentMode === 'speed') {
+      primary = '30 targets per round · 1 second per target';
+      secondary = 'When time runs out, the next target appears · Start not scored';
+    } else if (currentMode === 'moving') {
+      primary = '20 targets per round · 3 seconds per target';
+      secondary = 'When time runs out, the next target appears · Start not scored';
+    } else {
+      primary = '30 targets per round · No time limit';
+      secondary = 'Start target is not scored · Esc or Stop anytime';
+    }
+    while (captionEl.firstChild) captionEl.removeChild(captionEl.firstChild);
+    captionEl.appendChild(document.createTextNode(primary));
+    captionEl.appendChild(document.createElement('br'));
+    captionEl.appendChild(document.createTextNode(secondary));
+  }
+
   function showStartTarget() {
     clearArenaPlayfield();
     var start = document.createElement('div');
@@ -151,7 +174,7 @@
     start.setAttribute('aria-hidden', 'true');
     var caption = document.createElement('div');
     caption.className = 'aim-start-caption';
-    caption.textContent = 'Click Start to begin · This click is not scored · Press Esc or Stop anytime';
+    setStartCaption(caption);
     arena.appendChild(start);
     arena.appendChild(caption);
     if (feedbackLayer && feedbackLayer.parentNode !== arena) arena.appendChild(feedbackLayer);
