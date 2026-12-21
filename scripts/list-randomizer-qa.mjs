@@ -242,7 +242,8 @@ try {
         text: node.textContent.trim()
       })),
       bodyText: document.body.innerText,
-      pickerHref: [...document.querySelectorAll('a')].find((a) => a.textContent.includes('Random Picker vs List Randomizer')).getAttribute('href'),
+      pickerHref: [...document.querySelectorAll('a')].find((a) => a.textContent.includes('Random Order Generator')).getAttribute('href'),
+      drawingHref: [...document.querySelectorAll('a')].find((a) => a.textContent.includes('How to Run a Random Drawing')).getAttribute('href'),
       copyHasTarget: document.getElementById('copy-result-btn').hasAttribute('data-copy-target'),
       downloadHasTarget: document.getElementById('download-btn').hasAttribute('data-copy-target'),
       shareHasTarget: document.getElementById('share-btn').hasAttribute('data-copy-target')
@@ -303,6 +304,7 @@ try {
   });
   check('comparison card is not a self-link', () => {
     assert.equal(report.pickerHref, '/guides/random-order-generator/');
+    assert.equal(report.drawingHref, '/guides/how-to-run-a-random-drawing/');
   });
   check('copy button does not read textContent', () => {
     assert.equal(report.copyHasTarget, false);

@@ -9,7 +9,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Probability of Coin Flips Calculator</title>
-<meta name="description" content="Calculate the probability of getting heads or tails in a series of coin flips. Free online coin flip probability calculator with detailed results and.">
+<meta name="description" content="Calculate the exact, at least, or at most probability of heads in a series of fair or biased coin flips with this free online binomial calculator and guide.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://letsrandomize.org/guides/probability-of-coin-flips/">
 <meta property="og:title" content="Probability of Coin Flips Calculator">
@@ -62,8 +62,8 @@
       <div class="generator-options">
         <div class="option-group">
           <label for="num-flips">Number of Flips</label>
-          <input type="number" id="num-flips" value="5" min="1" max="100">
-          <div class="help-text">Total coin tosses.</div>
+          <input type="number" id="num-flips" value="5" min="1" max="1000">
+          <div class="help-text">Total coin tosses (1–1000).</div>
         </div>
         <div class="option-group">
           <label for="desired-heads">Desired Number of Heads</label>
@@ -72,8 +72,8 @@
         </div>
         <div class="option-group">
           <label for="prob-heads">Probability of Heads</label>
-          <input type="number" id="prob-heads" value="0.5" min="0.01" max="0.99" step="0.01">
-          <div class="help-text">For a fair coin, this is 0.5 (50%).</div>
+          <input type="number" id="prob-heads" value="0.5" min="0" max="1" step="0.01">
+          <div class="help-text">For a fair coin, this is 0.5 (50%). Use 0–1 for biased coins.</div>
         </div>
         <div class="option-group">
           <label for="calc-type">Calculate</label>
@@ -86,6 +86,7 @@
       </div>
 
       <button class="btn btn-primary btn-block" id="calculate-btn">Calculate Probability</button>
+      <div id="calc-error" role="alert" style="display:none;color:#b91c1c;margin-top:0.75rem;font-weight:500;"></div>
 
       <div class="result-display" id="result-display" style="display:none;">
         <h3>Result</h3>
@@ -120,8 +121,9 @@
       <ul class="link-list">
         <li><a href="/tools/random-number-generator/">Random Number Generator</a> – Generate numbers in any range.</li>
         <li><a href="/tools/coin-flip-simulator/">Virtual Coin Flip</a> – Flip a coin online.</li>
-        <li>Probability of Dice Rolls – Calculate dice roll odds.</li>
-        <li>Decision Wheel – Let chance make a choice for you.</li>
+        <li><a href="/tools/yes-or-no-generator/">Yes or No Generator</a> – Quick 50/50 binary decisions.</li>
+        <li><a href="/tools/dice-roller/">Dice Roller</a> – Roll virtual dice online.</li>
+        <li><a href="/tools/spin-the-wheel/">Spin the Wheel</a> – Let chance make a choice for you.</li>
       </ul>
 
       <div class="privacy-note">
@@ -171,136 +173,264 @@
 </footer>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  const calculateBtn = document.getElementById('calculate-btn');
-  const resultDisplay = document.getElementById('result-display');
-  const resultContent = document.getElementById('result-content');
-  const resultExplanation = document.getElementById('result-explanation');
-  const historyPanel = document.getElementById('history-panel');
-  const historyList = document.getElementById('history-list');
-  const clearHistoryBtn = document.getElementById('clear-history');
-  const resetBtn = document.getElementById('reset-btn');
-
-  let history = JSON.parse(localStorage.getItem('coinFlipHistory')) || [];
-
-  function binomialCoefficient(n, k) {
-    if (k < 0 || k > n) return 0;
-    if (k === 0 || k === n) return 1;
-    k = Math.min(k, n - k);
-    let result = 1;
-    for (let i = 1; i <= k; i++) {
-      result *= (n - k + i) / i;
+(function(global) {
+  const MAX_N = 1000;
+  const LOG_FACT = (function buildLogFact() {
+    const table = [0];
+    for (let i = 1; i <= MAX_N; i++) {
+      table[i] = table[i - 1] + Math.log(i);
     }
-    return Math.round(result);
+    return table;
+  })();
+
+  function toFiniteNumber(value) {
+    const s = String(value).trim();
+    if (s === '') return { ok: false };
+    const v = Number(s);
+    if (!Number.isFinite(v)) return { ok: false };
+    return { ok: true, value: v };
   }
 
-  function binomialProbability(n, k, p) {
-    const coeff = binomialCoefficient(n, k);
-    return coeff * Math.pow(p, k) * Math.pow(1 - p, n - k);
+  function validateInputs(nRaw, kRaw, pRaw, typeRaw) {
+    const nObj = toFiniteNumber(nRaw);
+    if (!nObj.ok) {
+      return { valid: false, error: 'Number of flips must be a finite integer between 1 and 1000.' };
+    }
+    const n = nObj.value;
+    if (!Number.isInteger(n) || n < 1 || n > 1000) {
+      return { valid: false, error: 'Number of flips must be an integer between 1 and 1000.' };
+    }
+
+    const kObj = toFiniteNumber(kRaw);
+    if (!kObj.ok) {
+      return { valid: false, error: 'Desired heads must be a finite integer between 0 and the number of flips.' };
+    }
+    const k = kObj.value;
+    if (!Number.isInteger(k) || k < 0 || k > n) {
+      return { valid: false, error: 'Desired heads must be an integer between 0 and the number of flips.' };
+    }
+
+    const pObj = toFiniteNumber(pRaw);
+    if (!pObj.ok) {
+      return { valid: false, error: 'Probability of heads must be a finite number between 0 and 1.' };
+    }
+    const p = pObj.value;
+    if (p < 0 || p > 1) {
+      return { valid: false, error: 'Probability of heads must be between 0 and 1.' };
+    }
+
+    const type = String(typeRaw).trim();
+    if (!['exact', 'atleast', 'atmost'].includes(type)) {
+      return { valid: false, error: 'Invalid calculation type.' };
+    }
+
+    return { valid: true, n, k, p, type };
   }
 
-  function calculateProbability() {
-    const n = parseInt(document.getElementById('num-flips').value);
-    const k = parseInt(document.getElementById('desired-heads').value);
-    const p = parseFloat(document.getElementById('prob-heads').value);
-    const calcType = document.getElementById('calc-type').value;
+  function pmf(n, k, p) {
+    if (p === 0) return k === 0 ? 1 : 0;
+    if (p === 1) return k === n ? 1 : 0;
+    const logP =
+      LOG_FACT[n] - LOG_FACT[k] - LOG_FACT[n - k] +
+      k * Math.log(p) +
+      (n - k) * Math.log1p(-p);
+    return Math.exp(logP);
+  }
 
-    if (k > n) {
-      alert('Desired number of heads cannot exceed total flips.');
-      return;
+  function kahanSum(termFn, start, end) {
+    let sum = 0;
+    let c = 0;
+    for (let i = start; i <= end; i++) {
+      const y = termFn(i) - c;
+      const t = sum + y;
+      c = (t - sum) - y;
+      sum = t;
     }
-    if (p <= 0 || p >= 1) {
-      alert('Probability of heads must be between 0.01 and 0.99.');
-      return;
-    }
+    return sum;
+  }
 
-    let probability = 0;
-    let explanation = '';
-
-    if (calcType === 'exact') {
-      probability = binomialProbability(n, k, p);
-      explanation = `Probability of getting exactly ${k} head(s) in ${n} flip(s).`;
-    } else if (calcType === 'atleast') {
-      for (let i = k; i <= n; i++) {
-        probability += binomialProbability(n, i, p);
+  function calculateBinomial(n, k, p, type) {
+    let result;
+    if (type === 'exact') {
+      result = pmf(n, k, p);
+    } else if (type === 'atleast') {
+      if (k <= 0) {
+        result = 1;
+      } else {
+        result = kahanSum(i => pmf(n, i, p), k, n);
       }
-      explanation = `Probability of getting at least ${k} head(s) in ${n} flip(s).`;
-    } else if (calcType === 'atmost') {
-      for (let i = 0; i <= k; i++) {
-        probability += binomialProbability(n, i, p);
+    } else {
+      if (k >= n) {
+        result = 1;
+      } else {
+        result = kahanSum(i => pmf(n, i, p), 0, k);
       }
-      explanation = `Probability of getting at most ${k} head(s) in ${n} flip(s).`;
     }
 
-    const percent = (probability * 100).toFixed(2);
-    const fraction = probability.toFixed(6);
-
-    resultContent.innerHTML = `<strong>${percent}%</strong> (${fraction})`;
-    resultExplanation.textContent = explanation;
-    resultDisplay.style.display = 'block';
-
-    const historyEntry = {
-      n: n,
-      k: k,
-      p: p,
-      type: calcType,
-      result: percent,
-      time: new Date().toLocaleString()
-    };
-    history.unshift(historyEntry);
-    if (history.length > 5) history.pop();
-    localStorage.setItem('coinFlipHistory', JSON.stringify(history));
-    updateHistoryDisplay();
-    historyPanel.style.display = 'block';
+    if (result < 0 && result > -1e-15) result = 0;
+    if (result > 1 && result < 1 + 1e-15) result = 1;
+    return result;
   }
 
-  function updateHistoryDisplay() {
-    historyList.innerHTML = '';
-    history.forEach(entry => {
-      const li = document.createElement('li');
-      li.innerHTML = `${entry.n} flips, ${entry.k} heads desired (p=${entry.p}), ${entry.type}: <strong>${entry.result}%</strong> <span class="history-time">${entry.time}</span>`;
-      historyList.appendChild(li);
+  function formatProbability(probability) {
+    if (probability === 0) {
+      return { percent: '0%', fraction: '0.000000' };
+    }
+    if (probability === 1) {
+      return { percent: '100%', fraction: '1.000000' };
+    }
+
+    let pct = (probability * 100).toFixed(2);
+    if (pct === '0.00' && probability > 0) pct = '<0.01%';
+    else if (pct === '100.00' && probability < 1) pct = '>99.99%';
+    else pct = pct + '%';
+
+    let frac = probability.toFixed(6);
+    if (frac === '0.000000' && probability > 0) frac = '<0.000001';
+    else if (frac === '1.000000' && probability < 1) frac = '>0.999999';
+
+    return { percent: pct, fraction: frac };
+  }
+
+  global.CoinFlipCalc = { validateInputs, calculateBinomial, formatProbability };
+
+  document.addEventListener('DOMContentLoaded', function() {
+    const calculateBtn = document.getElementById('calculate-btn');
+    const resultDisplay = document.getElementById('result-display');
+    const resultContent = document.getElementById('result-content');
+    const resultExplanation = document.getElementById('result-explanation');
+    const calcError = document.getElementById('calc-error');
+    const historyPanel = document.getElementById('history-panel');
+    const historyList = document.getElementById('history-list');
+    const clearHistoryBtn = document.getElementById('clear-history');
+    const resetBtn = document.getElementById('reset-btn');
+
+    let history = [];
+    try {
+      const parsed = JSON.parse(localStorage.getItem('coinFlipHistory'));
+      history = Array.isArray(parsed) ? parsed.slice(0, 5) : [];
+    } catch (e) {
+      history = [];
+    }
+
+    function renderResult(probability, n, k, type) {
+      const { percent, fraction } = formatProbability(probability);
+      resultContent.innerHTML = `<strong>${percent}</strong> (${fraction})`;
+      const labelMap = {
+        exact: `Probability of getting exactly ${k} head(s) in ${n} flip(s).`,
+        atleast: `Probability of getting at least ${k} head(s) in ${n} flip(s).`,
+        atmost: `Probability of getting at most ${k} head(s) in ${n} flip(s).`
+      };
+      resultExplanation.textContent = labelMap[type] || '';
+      resultDisplay.style.display = 'block';
+    }
+
+    function showError(message) {
+      calcError.textContent = message;
+      calcError.style.display = 'block';
+    }
+
+    function clearError() {
+      calcError.textContent = '';
+      calcError.style.display = 'none';
+    }
+
+    function calculateAndStore() {
+      const validation = validateInputs(
+        document.getElementById('num-flips').value,
+        document.getElementById('desired-heads').value,
+        document.getElementById('prob-heads').value,
+        document.getElementById('calc-type').value
+      );
+
+      if (!validation.valid) {
+        showError(validation.error);
+        resultDisplay.style.display = 'none';
+        return;
+      }
+
+      const { n, k, p, type } = validation;
+      clearError();
+
+      const probability = calculateBinomial(n, k, p, type);
+      renderResult(probability, n, k, type);
+
+      const { percent } = formatProbability(probability);
+      const historyEntry = {
+        n, k, p, type,
+        result: percent,
+        time: new Date().toLocaleString()
+      };
+      history.unshift(historyEntry);
+      if (history.length > 5) history.pop();
+      try {
+        localStorage.setItem('coinFlipHistory', JSON.stringify(history));
+      } catch (e) {
+        // ignore storage errors
+      }
+      updateHistoryDisplay();
+      historyPanel.style.display = 'block';
+    }
+
+    function updateHistoryDisplay() {
+      historyList.textContent = '';
+      history.forEach(entry => {
+        if (!entry || typeof entry !== 'object') return;
+        const li = document.createElement('li');
+        const resultStr = String(entry.result || '').endsWith('%') ? String(entry.result) : String(entry.result || '') + '%';
+        li.appendChild(document.createTextNode(`${entry.n} flips, ${entry.k} heads desired (p=${entry.p}), ${entry.type}: `));
+        const strong = document.createElement('strong');
+        strong.textContent = resultStr;
+        li.appendChild(strong);
+        li.appendChild(document.createTextNode(' '));
+        const span = document.createElement('span');
+        span.className = 'history-time';
+        span.textContent = String(entry.time || '');
+        li.appendChild(span);
+        historyList.appendChild(li);
+      });
+    }
+
+    function copyToClipboard(text) {
+      if (navigator && navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text);
+      }
+    }
+
+    calculateBtn.addEventListener('click', calculateAndStore);
+    resetBtn.addEventListener('click', function() {
+      document.getElementById('num-flips').value = 5;
+      document.getElementById('desired-heads').value = 3;
+      document.getElementById('prob-heads').value = 0.5;
+      document.getElementById('calc-type').value = 'exact';
+      resultDisplay.style.display = 'none';
+      clearError();
     });
-  }
-
-  function copyToClipboard(text) {
-    navigator.clipboard.writeText(text).then(() => {
-      alert('Result copied to clipboard!');
+    clearHistoryBtn.addEventListener('click', function() {
+      history = [];
+      try { localStorage.removeItem('coinFlipHistory'); } catch (e) {}
+      updateHistoryDisplay();
+      historyPanel.style.display = 'none';
     });
-  }
 
-  calculateBtn.addEventListener('click', calculateProbability);
-  resetBtn.addEventListener('click', function() {
-    document.getElementById('num-flips').value = 5;
-    document.getElementById('desired-heads').value = 3;
-    document.getElementById('prob-heads').value = 0.5;
-    document.getElementById('calc-type').value = 'exact';
-    resultDisplay.style.display = 'none';
-  });
-  clearHistoryBtn.addEventListener('click', function() {
-    history = [];
-    localStorage.removeItem('coinFlipHistory');
-    historyPanel.style.display = 'none';
-  });
-
-  document.querySelector('[data-copy-target="result-content"]').addEventListener('click', function() {
-    const text = resultContent.textContent;
-    copyToClipboard(text);
-  });
-
-  if (history.length > 0) {
-    updateHistoryDisplay();
-    historyPanel.style.display = 'block';
-  }
-
-  const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
-  const siteNav = document.querySelector('.site-nav');
-  if (mobileMenuBtn) {
-    mobileMenuBtn.addEventListener('click', function() {
-      siteNav.style.display = siteNav.style.display === 'flex' ? 'none' : 'flex';
+    document.querySelector('[data-copy-target="result-content"]').addEventListener('click', function() {
+      copyToClipboard(resultContent.textContent);
     });
-  }
-});
+
+    if (history.length > 0) {
+      updateHistoryDisplay();
+      historyPanel.style.display = 'block';
+    }
+
+    const mobileMenuBtn = document.querySelector('.mobile-menu-btn');
+    const siteNav = document.querySelector('.site-nav');
+    if (mobileMenuBtn) {
+      mobileMenuBtn.addEventListener('click', function() {
+        siteNav.style.display = siteNav.style.display === 'flex' ? 'none' : 'flex';
+      });
+    }
+  });
+})(typeof window !== 'undefined' ? window : this);
 </script>
 </body>
 </html>
