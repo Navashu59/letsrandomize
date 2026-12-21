@@ -92,7 +92,7 @@ function makeDocument() {
   };
 }
 
-function makeContext(cryptoMock, randomFn) {
+function makeContext(cryptoMock, randomFn, loadEngine = true) {
   const math = Object.create(Math);
   math.random = randomFn || Math.random;
   const ctx = {
@@ -120,7 +120,8 @@ function makeContext(cryptoMock, randomFn) {
   };
   ctx.window = ctx;
   vm.createContext(ctx);
-  vm.runInContext(engineSrc + ';\n' + inlineSrc, ctx);
+  const src = (loadEngine ? engineSrc + ';\n' : '') + inlineSrc;
+  vm.runInContext(src, ctx);
   return ctx;
 }
 
@@ -163,13 +164,19 @@ function hasLabel(el, label) {
 
 // 2. Bounds in [0, 99] for all methods, including negative seeds
 {
-  const ctx = makeContext(undefined, () => 0.5);
+  const cryptoMock = {
+    getRandomValues(arr) {
+      arr[0] = 12345678;
+      return arr;
+    }
+  };
+  const ctx = makeContext(cryptoMock, () => 0.5);
   const demo = ctx.window.RngGuideDemo;
 
   for (const arr of [
     demo.simplePRNG(-99999, 500),
     demo.flawedPRNG(-99999, 500),
-    demo.generateCryptoNumbers(500, true, false)
+    demo.generateCryptoNumbers(500)
   ]) {
     assert.equal(arr.length, 500);
     for (const n of arr) {
@@ -191,21 +198,85 @@ function hasLabel(el, label) {
   const ctx = makeContext(cryptoMock);
   const demo = ctx.window.RngGuideDemo;
 
-  const nums = demo.generateCryptoNumbers(1, true, true);
+  const nums = demo.generateCryptoNumbers(1);
   assert.equal(nums[0], 0, 'second crypto value accepted');
   assert.equal(calls, 2, 'rejection-sampling retried once');
 }
 
-// 4. No-Web-Crypto fallback path
+// 3b. CSPRNG success also renders the SVG chart
+{
+  const cryptoMock = {
+    getRandomValues(arr) {
+      arr[0] = 12345678;
+      return arr;
+    }
+  };
+  const ctx = makeContext(cryptoMock, () => { throw new Error('Math.random must not be used by CSPRNG'); });
+  const demo = ctx.window.RngGuideDemo;
+  const generated = demo.generateNumbers({ method: 'csprng', sampleSize: 100, seed: 0 });
+  assert.equal(generated.ok, true, 'CSPRNG succeeds when Web Crypto and RandomEngine are available');
+  assert.equal(generated.numbers.length, 100, 'CSPRNG generates requested count');
+  assert.equal(generated.methodName, 'CSPRNG (Web Crypto via RandomEngine)');
+  const analyzed = demo.analyzeDistribution(generated.numbers, generated.methodName);
+  const container = new MockElement('div');
+  demo.renderChart(analyzed.distribution, container);
+  assert.equal(container.children.length, 1, 'CSPRNG renders one SVG');
+  assert.equal(rectCount(container.children[0]), 10, 'CSPRNG SVG has 10 bars');
+  assert.equal(sumDataCounts(container.children[0]), 100, 'CSPRNG SVG bar counts sum to sample size');
+}
+
+// 4. CSPRNG + Web Crypto unavailable: clear error, zero results, no Math.random
+{
+  let mathCalls = 0;
+  const ctx = makeContext(undefined, () => { mathCalls++; return 0.5; });
+  const demo = ctx.window.RngGuideDemo;
+  const nums = demo.generateCryptoNumbers(12);
+  assert.equal(nums.length, 0, 'no CSPRNG numbers when Web Crypto is missing');
+  const generated = demo.generateNumbers({ method: 'csprng', sampleSize: 10, seed: 0 });
+  assert.equal(generated.ok, false, 'CSPRNG reports failure when Web Crypto is missing');
+  assert.equal(generated.numbers.length, 0, 'zero results when Web Crypto is missing');
+  assert.ok(generated.error && /Web Crypto/i.test(generated.error), 'clear Web Crypto error');
+  assert.equal(mathCalls, 0, 'Math.random is not called when Web Crypto is missing');
+}
+
+// 4b. CSPRNG + RandomEngine unavailable: clear error, zero results, no Math.random
+{
+  let mathCalls = 0;
+  const cryptoMock = {
+    getRandomValues(arr) {
+      arr[0] = 12345678;
+      return arr;
+    }
+  };
+  const ctx = makeContext(cryptoMock, () => { mathCalls++; return 0.5; }, false);
+  const demo = ctx.window.RngGuideDemo;
+  assert.equal(typeof ctx.window.RandomEngine, 'undefined', 'RandomEngine not loaded');
+  const generated = demo.generateNumbers({ method: 'csprng', sampleSize: 10, seed: 0 });
+  assert.equal(generated.ok, false, 'CSPRNG reports failure when RandomEngine is missing');
+  assert.equal(generated.numbers.length, 0, 'zero results when RandomEngine is missing');
+  assert.ok(generated.error, 'clear RandomEngine error');
+  assert.equal(mathCalls, 0, 'Math.random is not called when RandomEngine is missing');
+}
+
+// 5. Non-CSPRNG teaching modes still work
 {
   const ctx = makeContext(undefined, () => 0.5);
   const demo = ctx.window.RngGuideDemo;
+  const prng = demo.generateNumbers({ method: 'prng', sampleSize: 50, seed: -99999 });
+  assert.equal(prng.ok, true);
+  assert.equal(prng.numbers.length, 50, 'LCG PRNG generates requested count');
+  assert.ok(prng.numbers.every(n => Number.isInteger(n) && n >= 0 && n <= 99), 'LCG values in bounds');
+  const low = demo.generateNumbers({ method: 'lowEntropy', sampleSize: 50, seed: -99999 });
+  assert.equal(low.ok, true);
+  assert.equal(low.numbers.length, 50, 'low-entropy PRNG generates requested count');
+  assert.ok(low.numbers.every(n => Number.isInteger(n) && n >= 0 && n <= 99), 'low-entropy values in bounds');
+}
 
-  const nums = demo.generateCryptoNumbers(12, true, false);
-  assert.deepStrictEqual(Array.from(nums), new Array(12).fill(50), 'fallback uses Math.random');
-
-  const generated = demo.generateNumbers({ method: 'csprng', sampleSize: 10, seed: 0, useCrypto: true, hasCrypto: false });
-  assert.ok(generated.methodName.includes('fallback'), 'fallback labelled');
+// 5b. No silent downgrade: page source has no CSPRNG Math.random fallback and no crypto checkbox
+{
+  assert.equal(html.includes('id="use-crypto"'), false, 'crypto checkbox removed');
+  assert.equal(/CSPRNG \(Math\.random fallback/.test(html), false, 'fallback label removed');
+  assert.equal(html.includes('Math.floor(Math.random() * 100)'), false, 'CSPRNG Math.random fallback removed');
 }
 
 // 5. Repeated runs & reset SVG rendering

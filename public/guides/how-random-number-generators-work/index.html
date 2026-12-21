@@ -87,8 +87,8 @@
       <input type="number" id="seed-value" value="42" step="1">
     </div>
   </div>
-  <div class="checkbox-group mb-3">
-    <label class="checkbox-label"><input type="checkbox" id="use-crypto"> Use Web Crypto API (for CSPRNG)</label>
+  <div class="option-group">
+    <p id="crypto-status" class="crypto-status" aria-live="polite" style="margin:0 0 0.75rem;font-size:0.95rem;color:#374151;">Checking Web Crypto CSPRNG availability…</p>
   </div>
   <div id="sim-error" class="sim-error" role="alert" style="display:none;"></div>
   <button class="btn btn-primary btn-block" id="simulate-btn">Simulate & Analyze</button>
@@ -186,9 +186,17 @@
 (function() {
   'use strict';
 
-  const Engine = (typeof window !== 'undefined' && window.RandomEngine)
-    ? window.RandomEngine
-    : (typeof RandomEngine !== 'undefined' ? RandomEngine : null);
+  function hasWebCrypto() {
+    return typeof window !== 'undefined' &&
+           !!window.crypto &&
+           typeof window.crypto.getRandomValues === 'function';
+  }
+
+  function hasRandomEngine() {
+    return typeof window !== 'undefined' &&
+           !!window.RandomEngine &&
+           typeof window.RandomEngine.randomInt === 'function';
+  }
 
   function mod100(n) {
     return ((n % 100) + 100) % 100;
@@ -219,15 +227,13 @@
       return numbers;
     },
 
-    generateCryptoNumbers: function(count, useCrypto, hasCrypto) {
+    generateCryptoNumbers: function(count) {
       const numbers = [];
-      const fallback = !useCrypto || !hasCrypto || !Engine;
+      if (!hasWebCrypto() || !hasRandomEngine()) {
+        return numbers;
+      }
       for (let i = 0; i < count; i++) {
-        if (fallback) {
-          numbers.push(Math.floor(Math.random() * 100));
-        } else {
-          numbers.push(Engine.randomInt(0, 99));
-        }
+        numbers.push(window.RandomEngine.randomInt(0, 99));
       }
       return numbers;
     },
@@ -247,11 +253,18 @@
           methodName = 'PRNG (Seed: ' + seed + ')';
           break;
         case 'csprng':
-          const cryptoUsed = useCrypto && hasCrypto && !!Engine;
-          numbers = this.generateCryptoNumbers(sampleSize, useCrypto, hasCrypto);
-          methodName = cryptoUsed
-            ? 'CSPRNG (Web Crypto via RandomEngine)'
-            : 'CSPRNG (Math.random fallback – not cryptographically secure)';
+          if (!hasWebCrypto() || !hasRandomEngine()) {
+            return {
+              ok: false,
+              numbers: [],
+              methodName: '',
+              error: !hasWebCrypto()
+                ? 'CSPRNG mode needs the Web Crypto API, which is unavailable in this browser. No numbers were generated.'
+                : 'CSPRNG mode needs the site random engine, which is unavailable. No numbers were generated.'
+            };
+          }
+          numbers = this.generateCryptoNumbers(sampleSize);
+          methodName = 'CSPRNG (Web Crypto via RandomEngine)';
           break;
         case 'lowEntropy':
           numbers = this.flawedPRNG(seed, sampleSize);
@@ -260,7 +273,7 @@
         default:
           throw new Error('Unknown RNG method: ' + method);
       }
-      return { numbers: numbers, methodName: methodName };
+      return { ok: true, numbers: numbers, methodName: methodName, error: '' };
     },
 
     validateInputs: function(rawSampleSize, rawSeed, method, useCrypto, hasCrypto) {
@@ -453,34 +466,47 @@
     const resultDiv = document.getElementById('simulation-result');
     const analysisContent = document.getElementById('analysis-content');
     const resetBtn = document.getElementById('reset-sim');
-    const useCryptoCheckbox = document.getElementById('use-crypto');
     const errorBox = document.getElementById('sim-error');
-    const chartContainer = document.getElementById('distributionChart');
+    const cryptoStatus = document.getElementById('crypto-status');
 
-    function hasCrypto() {
-      return typeof window !== 'undefined' &&
-             window.crypto &&
-             typeof window.crypto.getRandomValues === 'function';
+    function updateCryptoStatus() {
+      if (!cryptoStatus) return;
+      if (hasWebCrypto() && hasRandomEngine()) {
+        cryptoStatus.textContent = 'Web Crypto CSPRNG: available in this browser.';
+      } else if (!hasWebCrypto()) {
+        cryptoStatus.textContent = 'Web Crypto CSPRNG: unavailable in this browser. CSPRNG mode will not generate numbers.';
+      } else {
+        cryptoStatus.textContent = 'Web Crypto CSPRNG: the site random engine is unavailable. CSPRNG mode will not generate numbers.';
+      }
     }
+    updateCryptoStatus();
+    const chartContainer = document.getElementById('distributionChart');
 
     simulateBtn.addEventListener('click', async function() {
       const method = document.getElementById('rng-method').value;
       const rawSampleSize = document.getElementById('sample-size').value;
       const rawSeed = document.getElementById('seed-value').value;
-      const useCrypto = useCryptoCheckbox.checked;
-
-      const validation = RngGuideDemo.validateInputs(rawSampleSize, rawSeed, method, useCrypto, hasCrypto());
+      const validation = RngGuideDemo.validateInputs(rawSampleSize, rawSeed, method);
       if (!validation.valid) {
         errorBox.textContent = validation.error;
         errorBox.style.display = 'block';
         resultDiv.style.display = 'none';
+        RngGuideDemo.clearChart(chartContainer);
+        return;
+      }
+
+      const generated = RngGuideDemo.generateNumbers(validation);
+      if (!generated.ok || generated.error) {
+        errorBox.textContent = generated.error || 'CSPRNG mode could not generate numbers.';
+        errorBox.style.display = 'block';
+        resultDiv.style.display = 'none';
+        analysisContent.innerHTML = '';
+        RngGuideDemo.clearChart(chartContainer);
         return;
       }
 
       errorBox.textContent = '';
       errorBox.style.display = 'none';
-
-      const generated = RngGuideDemo.generateNumbers(validation);
       const analyzed = RngGuideDemo.analyzeDistribution(generated.numbers, generated.methodName);
       analysisContent.innerHTML = analyzed.analysis;
       resultDiv.style.display = 'block';
