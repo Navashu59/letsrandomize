@@ -7,25 +7,25 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>How to Randomize a List Online Without Missing Items</title>
-    <meta name="description" content="Learn how to randomize a list for names, tasks, winners, students, and presentation order without duplicates or missing entries.">
+    <title>How to Randomize a List: Online, Excel, and Google Sheets</title>
+    <meta name="description" content="Learn how to randomize a list online, in Excel, or in Google Sheets. Shuffle rows, use random formulas, and keep your results from changing.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://letsrandomize.org/guides/how-to-randomize-a-list/">
-    <meta property="og:title" content="How to Randomize a List Online Without Missing Items">
-    <meta property="og:description" content="Learn how to randomize a list for names, tasks, winners, students, and presentation order without duplicates or missing entries.">
+    <meta property="og:title" content="How to Randomize a List: Online, Excel, and Google Sheets">
+    <meta property="og:description" content="Learn how to randomize a list online, in Excel, or in Google Sheets. Shuffle rows, use random formulas, and keep your results from changing.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="How to Randomize a List Online Without Missing Items">
+    <meta property="og:image:alt" content="How to Randomize a List: Online, Excel, and Google Sheets">
     <meta property="og:url" content="https://letsrandomize.org/guides/how-to-randomize-a-list/">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="How to Randomize a List Online Without Missing Items">
-    <meta name="twitter:description" content="Learn how to randomize a list for names, tasks, winners, students, and presentation order without duplicates or missing entries.">
+    <meta name="twitter:title" content="How to Randomize a List: Online, Excel, and Google Sheets">
+    <meta name="twitter:description" content="Learn how to randomize a list online, in Excel, or in Google Sheets. Shuffle rows, use random formulas, and keep your results from changing.">
     <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
     <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
-    <style>@media(max-width:600px){.guide-layout{width:auto;max-width:100%;margin-left:0;margin-right:0;padding-left:16px;padding-right:16px}pre{max-width:100%;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere}}</style>
-    <script type="application/ld+json">[
+    <script type="application/ld+json">
+[
   {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -52,19 +52,27 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "How to Randomize a List Online Without Missing Items",
-    "description": "Learn how to randomize a list for names, tasks, winners, students, and presentation order without duplicates or missing entries.",
-    "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},
+    "headline": "How to Randomize a List: Online, Excel, and Google Sheets",
+    "description": "Learn how to randomize a list online, in Excel, or in Google Sheets. Shuffle rows, use random formulas, and keep your results from changing.",
+    "author": {
+      "@type": "Person",
+      "name": "Sam Parker",
+      "url": "https://letsrandomize.org/about/"
+    },
     "publisher": {
       "@type": "Organization",
       "name": "LetsRandomize",
       "url": "https://letsrandomize.org/"
     },
     "datePublished": "2026-06-02",
-    "dateModified": "2026-09-23",
+    "dateModified": "2026-12-21",
     "mainEntityOfPage": "https://letsrandomize.org/guides/how-to-randomize-a-list/",
     "citation": [
-      "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues"
+      "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues",
+      "https://support.microsoft.com/en-us/excel/sortby-function",
+      "https://support.microsoft.com/en-us/excel/randarray-function",
+      "https://support.google.com/docs/answer/3093150?hl=en",
+      "https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#RandomizeRangeRequest"
     ]
   },
   {
@@ -76,7 +84,15 @@
         "name": "What is the best way to randomize a list?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Use a list randomizer with one item per line. Check duplicates before shuffling, then save the randomized result."
+          "text": "For a one-off shuffle, use the List Randomizer. For spreadsheet data, use Excel's =SORTBY(A2:A100, RANDARRAY(ROWS(A2:A100))) or Google Sheets' =SORT(A2:A100, RANDARRAY(ROWS(A2:A100), 1), TRUE), then lock the result with Paste Values. For a deeper look at fair selection, see fair random selection methods."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I randomize a list in Excel?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. If you have Excel for Microsoft 365, Excel 2024, Excel 2021, Excel for the web, or Excel mobile apps, use SORTBY with RANDARRAY. For older versions, use a RAND() helper column and Data > Sort."
         }
       },
       {
@@ -84,32 +100,73 @@
         "name": "Can I randomize a list in Google Sheets?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, but an online list randomizer is faster for simple lists. Sheets is better when you need formulas, filters, or stored records."
+          "text": "Yes. For a static shuffle, the Sheets editor is commonly described as offering Data > Randomize range, but this review did not execute the Google Sheets GUI, so test that menu path on a copy first. Google's Sheets API includes RandomizeRangeRequest. For a dynamic formula, use =SORT(A2:A100, RANDARRAY(ROWS(A2:A100), 1), TRUE)."
         }
       },
       {
         "@type": "Question",
-        "name": "Should I shuffle a list more than once?",
+        "name": "How do I keep a randomized list from changing?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "One shuffle is usually best if fairness matters. Repeated shuffles can make people question whether the result was chosen manually."
+          "text": "Copy the shuffled cells and paste them as values only. In Excel, use Home > Paste > Paste Values (or Alt, H, V, V on Windows). In Google Sheets, use Edit > Paste special > Values only (Ctrl+Shift+V / Cmd+Shift+V). You can also use a non-formula method such as the reported Google Sheets Data > Randomize range command, after testing it on a copy, or the browser tool."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I randomize multiple columns together?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use a multi-column formula such as =SORTBY(A2:C100, RANDARRAY(ROWS(A2:C100))) in Excel or =SORT(A2:C100, RANDARRAY(ROWS(A2:C100), 1), TRUE) in Google Sheets. Exclude the header row from the range."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I handle duplicate items?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The browser tool can remove exact duplicates with case-sensitive matching before shuffling. Spreadsheet formulas preserve duplicates, so remove them first with Data > Remove Duplicates in Excel or Data > Data cleanup > Remove duplicates in Google Sheets, or add unique IDs so identical names stay distinguishable."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does LetsRandomize save my list?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Shuffling runs in your browser. Pasted list entries are not uploaded to LetsRandomize servers or written into the page URL. Recent Results automatically saves short summaries of your last 10 List Randomizer runs in localStorage on your device. My Lists stores only lists you explicitly save, also in localStorage. Share is a user-initiated action that passes the current result and page link to the app or clipboard you choose. Standard hosting and analytics providers, including Google Analytics 4, still receive technical request data, and GA4 tool events send only bucketed counts and mode metadata, not your list text."
         }
       }
     ]
   }
-]</script>
+]
+</script>
     <style>
       .guide-layout{max-width:860px;margin:0 auto;padding:24px 16px;}
+      .guide-layout h1{font-size:1.85rem;line-height:1.25;margin:12px 0;}
+      .guide-layout h2{font-size:1.35rem;line-height:1.3;margin:28px 0 10px;}
+      .guide-layout h3{font-size:1.1rem;line-height:1.35;margin:20px 0 8px;}
+      .guide-layout p{margin:0 0 12px;}
+      .guide-layout ul,.guide-layout ol{padding-left:1.4rem;margin:0 0 14px;}
+      .guide-layout ul{list-style:disc;}
+      .guide-layout ol{list-style:decimal;}
+      .guide-layout li{margin:0 0 6px;}
+      .guide-layout code{font-size:.92em;background:#f3f4f6;padding:.1em .35em;border-radius:.25rem;}
       .guide-callout{background:#f0f7ff;border:1px solid #c7d7fe;border-radius:8px;padding:16px;margin:20px 0;}
       .tool-cta{display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;border-radius:6px;padding:10px 14px;font-weight:600;margin-top:8px;}
+      .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;max-width:100%;}
+      .guide-table{width:100%;min-width:560px;border-collapse:collapse;font-size:.92rem;}
+      .guide-table th,.guide-table td{border-bottom:1px solid #e5e7eb;padding:10px;text-align:left;vertical-align:top;}
+      .guide-table th{background:#f8fafc;}
+      .guide-layout pre{max-width:100%;overflow-x:auto;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;margin:12px 0 16px;}
+      .guide-layout pre code{background:transparent;padding:0;white-space:pre;font-size:.9rem;}
       .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:18px 0 28px;}
       .guide-card{display:block;border:1px solid #e0e0e0;border-radius:8px;padding:16px;text-decoration:none;color:inherit;}
       .guide-card:hover{border-color:#4a90d9;box-shadow:0 2px 8px rgba(0,0,0,.08);}
-      .guide-card h2{font-size:1rem;margin:0 0 8px;color:#1a73e8;}
+      .guide-card-title{display:block;font-size:1rem;margin:0 0 8px;color:#1a73e8;font-weight:700;}
       .guide-card p{font-size:.9rem;color:#555;margin:0;line-height:1.45;}
       .faq-item{border-top:1px solid #e5e7eb;padding:14px 0;}
       .faq-item h3{font-size:1rem;margin:0 0 6px;}
       .byline{font-size:.85rem;color:#666;margin:8px 0 0;}
+      @media(max-width:600px){.guide-layout{width:auto;max-width:100%;margin-left:0;margin-right:0;padding-left:16px;padding-right:16px;}.guide-table{min-width:640px;}}
     </style>
 </head>
 <body>
@@ -131,72 +188,233 @@
             How To Randomize A List
         </nav>
 
-        <h1>How to randomize a list</h1>
-        <p>Randomizing a list sounds simple, but mistakes happen when items are duplicated, pasted on the same line, or edited after the shuffle. A clean process gives you a fair order and a result you can trust.</p>
-        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-09-23">Sep 23, 2026</time></p>
+        <h1>How to Randomize a List: Online, Excel, and Google Sheets</h1>
+        <p>You can put a list in random order in three ways: paste it into an online list randomizer, use a formula or helper column in Microsoft Excel, or use a commonly described menu command or a formula in Google Sheets. Choose the online tool when you just want a fast, static answer; use a spreadsheet when the data already lives there or when you want the order to update automatically.</p>
+        <p>If you want the tool now, open the <a href="/tools/list-randomizer/">List Randomizer</a>.</p>
+        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-12-21">Dec 21, 2026</time></p>
 
         <div class="guide-callout">
-            <strong>Quick answer:</strong> Paste one item per line into the list randomizer, remove duplicates if needed, click randomize once, and save the result before making changes.
+            <strong>Quick answer:</strong> Paste one item per line into the List Randomizer, or shuffle the same rows in Excel or Google Sheets, then lock the result so it stops changing.
             <br><a class="tool-cta" href="/tools/list-randomizer/">Randomize your list</a>
         </div>
 
-        <h2>Step-by-step</h2>
-<p>Start with the original list. Put each item on its own line. Remove blank lines. Decide whether duplicates should stay. Then use the list randomizer to shuffle the list. Copy or export the result before running another shuffle.</p>
+        <h2>Quick Comparison: Online Tools vs. Excel vs. Google Sheets</h2>
+        <div class="table-wrap">
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Method</th><th>Best for</th><th>Input style</th><th>Result behavior</th><th>Duplicates</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>LetsRandomize List Randomizer</td>
+                        <td>Quick one-off shuffles, picking winners, presentation order</td>
+                        <td>Paste one item per line</td>
+                        <td>Static output after each run; copy, download, or share</td>
+                        <td>Optional exact, case-sensitive dedup after trimming</td>
+                    </tr>
+                    <tr>
+                        <td>Excel SORTBY + RANDARRAY</td>
+                        <td>Excel 365 / 2021 / 2024 / web / mobile users who want a live formula</td>
+                        <td>Formula references a range</td>
+                        <td>Dynamic: output can re-order when the worksheet recalculates</td>
+                        <td>Remain unless removed first</td>
+                    </tr>
+                    <tr>
+                        <td>Excel RAND helper column</td>
+                        <td>Older Excel or anyone who prefers the Sort dialog</td>
+                        <td>Helper column next to data</td>
+                        <td>Helper values recalculate, but a completed Data &gt; Sort does not auto-re-sort</td>
+                        <td>Remain unless removed</td>
+                    </tr>
+                    <tr>
+                        <td>Google Sheets Data &gt; Randomize range</td>
+                        <td>A reported static, non-formula shuffle inside Sheets; this review did not execute the GUI</td>
+                        <td>Select range, then try the commonly described menu path</td>
+                        <td>Static if the command is available: it does not recalculate</td>
+                        <td>Remain unless removed</td>
+                    </tr>
+                    <tr>
+                        <td>Google Sheets SORT + RANDARRAY</td>
+                        <td>A dynamic formula that updates as source data changes</td>
+                        <td>Formula references a range</td>
+                        <td>Dynamic: updates when the sheet recalculates</td>
+                        <td>Remain unless removed</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
 
-<h2>When duplicates are okay</h2>
-<p>Duplicates are okay when they represent multiple entries. For example, a giveaway may give one person three entries because they completed three allowed actions. Duplicates are not okay when every person should have one equal chance.</p>
+        <h2>How to Randomize a List Online</h2>
+        <p>The fastest path is the <a href="/tools/list-randomizer/">List Randomizer</a>. No account, spreadsheet, or formula is required.</p>
+        <p><strong>1. Paste your list.</strong> Enter one item per line. The tool splits on newlines only, so commas stay inside an item — <code>Smith, Jordan</code> counts as one entry, not two. Blank lines are ignored automatically, and leading and trailing spaces are trimmed. You need at least two non-empty items.</p>
+        <p><strong>2. Handle duplicates if needed.</strong> Check <strong>Remove exact duplicate entries</strong> for case-sensitive deduplication after trimming. It cannot tell apart two different people with the same name; if that matters, add unique IDs first, such as <code>Jordan Smith #1</code> and <code>Jordan Smith #2</code>.</p>
+        <p><strong>3. Choose a mode.</strong> Select <strong>Shuffle All</strong> for a full permutation, or <strong>Pick N Items</strong> to return the first N entries after shuffling. You can pick between one item and the total number of entries. Because the shuffle is without replacement, duplicate lines act as separate tickets unless you removed them first. For raffles and winner selection, see our guide on <a href="/guides/how-to-run-a-random-drawing/">how to run a random drawing</a>. For ordering people by name, see the <a href="/guides/random-name-order-generator/">random name order generator</a>; for task or round order, see the <a href="/guides/random-order-generator/">random order generator</a>.</p>
+        <p><strong>4. Use the result.</strong> Turn on <strong>Numbered</strong> if you want <code>1, 2, 3…</code> prefixes, then click <strong>Copy</strong>, <strong>Download .txt</strong>, or <strong>Share</strong>. Download creates a local browser file on your device. <strong>Share</strong> is a user-initiated action that passes the result text plus the page link to your device's native share sheet or clipboard.</p>
+        <p><strong>How random is it?</strong> The tool uses a Fisher-Yates shuffle implemented in <code>random-engine.js</code>. <code>RandomEngine.randomInt()</code> pulls random values from the browser's Web Crypto API (<code>crypto.getRandomValues()</code>) when available and uses rejection sampling to avoid modulo bias. It falls back to <code>Math.random()</code> only when Web Crypto is unavailable. A cryptographically secure random number generator makes outcomes harder to predict. Uniform selection also depends on how the random values are mapped and how the shuffle is implemented. For more on fairness and testing, see <a href="/guides/fair-random-selection-methods/">fair random selection methods</a> and our <a href="/methodology/list-shuffle-distribution-test/">list shuffle distribution test</a>.</p>
+        <p><strong>Privacy note.</strong> Shuffling runs in your browser. Pasted list entries are not uploaded to LetsRandomize servers or written into the page URL. <strong>Recent Results</strong> automatically saves short summaries of your last 10 List Randomizer runs in browser localStorage on your device — up to the first 5 items, truncated at 200 characters. <strong>My Lists</strong> stores only lists you explicitly save, also in localStorage, until you delete them or clear site data. Clicking <strong>Clear</strong> empties only the input box. <strong>Share</strong> is a user-initiated action that passes the current result and page link to the app or clipboard you choose. Standard hosting and analytics providers, including Google Analytics 4, still receive technical request data. GA4 tool events send only bucketed counts and mode metadata, not your list text.</p>
 
-<h2>What to randomize</h2>
-<p>You can randomize student names, team names, tasks, chores, giveaway entries, presentation order, game turns, practice drills, writing prompts, and playlist order. The method is the same: clean list first, shuffle second.</p>
+        <h2>How to Randomize a List in Excel</h2>
 
-<h2>How do I randomize a list of names for a class or meeting?</h2>
-<p>Use one line per person, add last initials for duplicate first names, and decide whether absent people should stay in the list. Shuffle once, then copy the order into the place people will actually use: a slide, agenda, chat message, or printed roster.</p>
+        <h3>Method 1: SORTBY and RANDARRAY</h3>
+        <p>Microsoft documents <code>SORTBY</code> and <code>RANDARRAY</code> for Excel for Microsoft 365 (Windows and Mac), Excel for the web, Excel 2024, Excel 2021, and Excel mobile apps; menu UI varies by device. These functions are not available in Excel 2019 or earlier.</p>
+        <p>If your data is in <code>A2:A7</code> with the header <code>Name</code> in <code>A1</code>, enter this formula in any empty cell, for example <code>E2</code>:</p>
+        <pre><code>=SORTBY(A2:A7, RANDARRAY(ROWS(A2:A7)))</code></pre>
+        <p><code>RANDARRAY(ROWS(A2:A7))</code> builds one random number per row, and <code>SORTBY</code> sorts the names by those numbers. Because the random array is generated once and consumed by <code>SORTBY</code>, every input row maps to exactly one output row. Sorting by finite-precision random numbers is practical for everyday spreadsheet lists, though it is not a mathematical guarantee of strictly unbiased permutations in every edge case.</p>
+        <p>For multi-column data in <code>A2:C7</code>, use:</p>
+        <pre><code>=SORTBY(A2:C7, RANDARRAY(ROWS(A2:C7)))</code></pre>
+        <p>Dynamic-array formulas need enough blank cells below or beside the formula. If something blocks the spill range, Excel returns <code>#SPILL!</code>.</p>
 
-<h2>Can I paste names from Excel, Google Sheets, or a CSV file?</h2>
-<p>Yes, but the cleanest input is one item per line. If you paste from a spreadsheet column, each row usually becomes one line. If you paste comma-separated text, check the preview first because the tool is designed around line breaks rather than hidden spreadsheet columns.</p>
+        <h3>Method 2: RAND Helper Column</h3>
+        <p>If you do not have <code>SORTBY</code> or <code>RANDARRAY</code>, add a helper column:</p>
+        <ol>
+            <li>In <code>B1</code>, add a header such as <code>Random</code>. In <code>B2</code>, enter <code>=RAND()</code>.</li>
+            <li>Fill the formula down through <code>B7</code>.</li>
+            <li>Select your full data range, including the helper column (for example <code>A1:B7</code> with headers).</li>
+            <li>Go to <strong>Data &gt; Sort</strong>.</li>
+            <li>In the Sort dialog, check <strong>My data has headers</strong> so the header row stays at the top.</li>
+            <li>Sort by the helper column, ascending or descending; the direction does not matter because the numbers are random.</li>
+            <li>Optionally delete the helper column once you have locked the result.</li>
+        </ol>
+        <p><code>RAND()</code> recalculates whenever the worksheet calculates, such as when you enter data or another formula, or when you press <strong>F9</strong> in Excel. A completed <strong>Data &gt; Sort</strong> does not automatically re-sort the rows; the sorted order stays static until you run Sort again.</p>
 
-<h2>How do I randomize a list in Excel 365?</h2>
-<p>If the names are in <code>A2:A20</code>, enter this formula in an empty cell:</p>
-<pre><code>=SORTBY(A2:A20, RANDARRAY(ROWS(A2:A20)))</code></pre>
-<p>This dynamic-array method requires Microsoft 365 or a current Excel version that supports <code>SORTBY</code> and <code>RANDARRAY</code>. <code>RANDARRAY</code> creates one random value per row and <code>SORTBY</code> returns the names as a spilled random-order result. The formula is volatile: editing or recalculating the workbook can produce a new order.</p>
+        <h2>How to Randomize a List in Google Sheets</h2>
 
-<h2>How do I keep an Excel or Google Sheets random order from changing?</h2>
-<p>After the formula returns the order you want, copy the result and paste it back as values only. Keep the original list in a separate column until you have checked that no name is missing. In older Excel versions, add <code>=RAND()</code> beside each row, fill the formula down, and sort the complete table by that helper column.</p>
+        <h3>Method 1: Randomize Range Without a Formula</h3>
+        <p>Google's Sheets API includes a <code>RandomizeRangeRequest</code> that can randomize a selected range. The Sheets editor is commonly described as offering <strong>Data &gt; Randomize range</strong>, but menu placement can vary, and this review did not execute the Google Sheets GUI. If you use that menu path:</p>
+        <ol>
+            <li>Select the data cells only, <strong>excluding the header</strong> (for example <code>A2:A7</code>).</li>
+            <li>Click <strong>Data &gt; Randomize range</strong> if that command is present. Exact menu placement can vary slightly across updates and devices. Test it on a copy first.</li>
+            <li>The selected cells shuffle in place.</li>
+        </ol>
+        <p>When the command is available, it produces a static result with no formula and no recalculation.</p>
 
-<h2>How do I randomize a list in Google Sheets?</h2>
-<p>Add <code>=RAND()</code> in the column beside the first item, fill it down for every row, select the full range, and sort by the random-number column. Copy the final order and paste values only if it must stop changing. For a simple one-time order, the browser tool avoids spreadsheet recalculation.</p>
+        <h3>Method 2: SORT and RANDARRAY Formula</h3>
+        <p>Google's <code>RANDARRAY(rows, columns)</code> returns random numbers between 0 and 1 and updates when you edit the sheet or press <strong>Enter</strong>.</p>
+        <p>For a single-column list in <code>A2:A7</code>, enter in <code>E2</code>:</p>
+        <pre><code>=SORT(A2:A7, RANDARRAY(ROWS(A2:A7), 1), TRUE)</code></pre>
+        <p>The third argument <code>TRUE</code> means ascending sort; either direction is fine because the numbers are uniformly distributed.</p>
+        <p>For multi-column data in <code>A2:C7</code>, use:</p>
+        <pre><code>=SORT(A2:C7, RANDARRAY(ROWS(A2:C7), 1), TRUE)</code></pre>
+        <p>The entire row moves together.</p>
 
-<h2>How should I prepare a CSV list?</h2>
-<p>Open the CSV in a spreadsheet and copy only the column that contains the items you want to randomize. Do not paste an entire multi-column row into the tool unless the combined row is meant to be one entry. Save the original CSV separately before removing duplicates or blank rows.</p>
+        <h2>How to Stop a Randomized List from Changing</h2>
+        <p><code>RANDARRAY</code> and <code>RAND()</code> are volatile: they recalculate when the worksheet or sheet recalculates. In Excel, that happens when you edit a cell, enter a formula, or press <strong>F9</strong>; in Google Sheets, it happens when you edit or press <strong>Enter</strong>. To freeze the result:</p>
+        <ul>
+            <li><strong>Paste as values.</strong> In Excel, copy the output, then choose <strong>Home &gt; Paste &gt; Paste Values</strong> (or press <strong>Alt, H, V, V</strong> in sequence on Windows). In Google Sheets, copy the output, then choose <strong>Edit &gt; Paste special &gt; Values only</strong> (or press <strong>Ctrl+Shift+V</strong> on Windows/Linux or <strong>Cmd+Shift+V</strong> on Mac). The formulas disappear and only the current values remain.</li>
+            <li><strong>F9 in the Excel formula bar</strong> for a single <code>=RAND()</code> cell: while editing the cell, press <strong>F9</strong> to replace the formula with its current value, then press <strong>Enter</strong>.</li>
+            <li><strong>Delete the helper column</strong> after sorting, if you used the <code>RAND()</code> method and no longer need the random numbers.</li>
+            <li><strong>Use a non-formula method</strong> such as the reported Google Sheets <strong>Data &gt; Randomize range</strong> command, after testing it on a copy, or the browser tool, which produces a static result immediately.</li>
+        </ul>
 
-<h2>How do I save or share the randomized order?</h2>
-<p>Copy the result as soon as it appears. For classrooms, meetings, and casual drawings, paste the result where everyone can see it. For recurring groups, save each result so you can notice if the same person keeps landing first or last across multiple sessions.</p>
+        <h2>How to Randomize Multiple Columns Together</h2>
+        <p>When a record spans more than one column — ID, Name, Department — you must shuffle by row, not by column.</p>
+        <p>Use the multi-column formulas:</p>
+        <ul>
+            <li>Excel: <code>=SORTBY(A2:C7, RANDARRAY(ROWS(A2:C7)))</code></li>
+            <li>Google Sheets: <code>=SORT(A2:C7, RANDARRAY(ROWS(A2:C7), 1), TRUE)</code></li>
+        </ul>
+        <p>Because the same random array is applied to every column in the range, each row stays intact.</p>
 
-<h2>When a list randomizer is better than a wheel</h2>
-<p>A wheel is more visual for picking one item. A list randomizer is better when you need a complete order, such as every student presenting, every task being assigned, or every entry being ranked.</p>
+        <h3>Keeping Headers Out of the Shuffle</h3>
+        <p>Always exclude the header row from the range. Reference <code>A2:C7</code>, not <code>A1:C7</code>. If you include the header, it will be treated as data and can end up in the middle of your results.</p>
 
-        <section style="border:1px solid #e5e7eb;border-radius:8px;padding:16px;margin:24px 0;background:#fff;">
-            <h2 style="font-size:1.2rem;margin-top:0;">Method and limits</h2>
-            <p>LetsRandomize's list tool uses the shared randomization engine, which uses the browser Web Crypto API when available and a Fisher-Yates shuffle for list order. This is appropriate for everyday lists, classes, meetings, and casual drawings, but it is not a certified or audited drawing system.</p>
-            <p style="font-size:0.9rem;color:#666;margin-bottom:0;">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues" rel="noopener">MDN Web Docs on <code>crypto.getRandomValues()</code></a>.</p>
-        </section>
+        <h3>Handling Blank Rows and Duplicate Items</h3>
+        <p><strong>Blank rows.</strong> The LetsRandomize browser tool ignores blank lines automatically. Spreadsheet formulas do not. Remove blank rows before shuffling, or filter them out afterward.</p>
+        <p><strong>Duplicates.</strong> The browser tool can remove exact duplicates with case-sensitive matching. Spreadsheet formulas preserve duplicates. In spreadsheets, remove duplicates manually before shuffling — in Excel via <strong>Data &gt; Remove Duplicates</strong>, and in Google Sheets via <strong>Data &gt; Data cleanup &gt; Remove duplicates</strong> — or add a unique ID column so identical names remain distinguishable.</p>
 
-        <section>
-            <h2>Related tools and guides</h2>
+        <h2>Worked Example: Randomizing the Same List in Three Ways</h2>
+        <p>The table below is a fictional illustration, not output from live software. The example shows one possible shuffled result; your result may differ, and the same order can occur again by chance.</p>
+        <p><strong>Source data (A1:C7)</strong></p>
+        <div class="table-wrap">
+            <table class="guide-table">
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Department</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>EMP-101</td><td>Alice Chen</td><td>Engineering</td></tr>
+                    <tr><td>EMP-102</td><td>Bob Martinez</td><td>Marketing</td></tr>
+                    <tr><td>EMP-103</td><td>Carol Nguyen</td><td>Design</td></tr>
+                    <tr><td>EMP-104</td><td>David Okafor</td><td>Sales</td></tr>
+                    <tr><td>EMP-105</td><td>Eve Patel</td><td>Support</td></tr>
+                    <tr><td>EMP-106</td><td>Frank Schmidt</td><td>Engineering</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Here is how each method handles it:</p>
+        <ul>
+            <li><strong>Online:</strong> Paste one row per line, such as <code>EMP-101, Alice Chen, Engineering</code>, then choose <strong>Shuffle All</strong>.</li>
+            <li><strong>Excel Method 1:</strong> Enter <code>=SORTBY(A2:C7, RANDARRAY(ROWS(A2:C7)))</code> in <code>E2</code>.</li>
+            <li><strong>Excel Method 2:</strong> Add a <code>Random</code> header in <code>D1</code> and <code>=RAND()</code> in <code>D2:D7</code>, sort <code>A1:D7</code> by the <code>Random</code> column with <strong>My data has headers</strong> checked, then delete or lock Column D.</li>
+            <li><strong>Google Sheets Method 1:</strong> Select <code>A2:C7</code>, then try the commonly described <strong>Data &gt; Randomize range</strong> command on a copy first. This review did not execute the Google Sheets GUI.</li>
+            <li><strong>Google Sheets Method 2:</strong> Enter <code>=SORT(A2:C7, RANDARRAY(ROWS(A2:C7), 1), TRUE)</code> in <code>E2</code>.</li>
+        </ul>
+        <p><strong>One possible shuffled result</strong></p>
+        <div class="table-wrap">
+            <table class="guide-table">
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Department</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>EMP-104</td><td>David Okafor</td><td>Sales</td></tr>
+                    <tr><td>EMP-101</td><td>Alice Chen</td><td>Engineering</td></tr>
+                    <tr><td>EMP-106</td><td>Frank Schmidt</td><td>Engineering</td></tr>
+                    <tr><td>EMP-103</td><td>Carol Nguyen</td><td>Design</td></tr>
+                    <tr><td>EMP-105</td><td>Eve Patel</td><td>Support</td></tr>
+                    <tr><td>EMP-102</td><td>Bob Martinez</td><td>Marketing</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+            <h3>What is the best way to randomize a list?</h3>
+            <p>For a one-off shuffle, use the <a href="/tools/list-randomizer/">List Randomizer</a>. For spreadsheet data, use Excel's <code>=SORTBY(A2:A100, RANDARRAY(ROWS(A2:A100)))</code> or Google Sheets' <code>=SORT(A2:A100, RANDARRAY(ROWS(A2:A100), 1), TRUE)</code>, then lock the result with Paste Values. For a deeper look at fair selection, see <a href="/guides/fair-random-selection-methods/">fair random selection methods</a>.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Can I randomize a list in Excel?</h3>
+            <p>Yes. If you have Excel for Microsoft 365, Excel 2024, Excel 2021, Excel for the web, or Excel mobile apps, use SORTBY with RANDARRAY. For older versions, use a RAND() helper column and Data &gt; Sort.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Can I randomize a list in Google Sheets?</h3>
+            <p>Yes. For a static shuffle, the Sheets editor is commonly described as offering Data &gt; Randomize range, but this review did not execute the Google Sheets GUI, so test that menu path on a copy first. Google's Sheets API includes RandomizeRangeRequest. For a dynamic formula, use =SORT(A2:A100, RANDARRAY(ROWS(A2:A100), 1), TRUE).</p>
+        </div>
+        <div class="faq-item">
+            <h3>How do I keep a randomized list from changing?</h3>
+            <p>Copy the shuffled cells and paste them as values only. In Excel, use Home &gt; Paste &gt; Paste Values (or Alt, H, V, V on Windows). In Google Sheets, use Edit &gt; Paste special &gt; Values only (Ctrl+Shift+V / Cmd+Shift+V). You can also use a non-formula method such as the reported Google Sheets Data &gt; Randomize range command, after testing it on a copy, or the browser tool.</p>
+        </div>
+        <div class="faq-item">
+            <h3>How do I randomize multiple columns together?</h3>
+            <p>Use a multi-column formula such as =SORTBY(A2:C100, RANDARRAY(ROWS(A2:C100))) in Excel or =SORT(A2:C100, RANDARRAY(ROWS(A2:C100), 1), TRUE) in Google Sheets. Exclude the header row from the range.</p>
+        </div>
+        <div class="faq-item">
+            <h3>How do I handle duplicate items?</h3>
+            <p>The browser tool can remove exact duplicates with case-sensitive matching before shuffling. Spreadsheet formulas preserve duplicates, so remove them first with Data &gt; Remove Duplicates in Excel or Data &gt; Data cleanup &gt; Remove duplicates in Google Sheets, or add unique IDs so identical names stay distinguishable.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Does LetsRandomize save my list?</h3>
+            <p>Shuffling runs in your browser. Pasted list entries are not uploaded to LetsRandomize servers or written into the page URL. Recent Results automatically saves short summaries of your last 10 List Randomizer runs in localStorage on your device. My Lists stores only lists you explicitly save, also in localStorage. Share is a user-initiated action that passes the current result and page link to the app or clipboard you choose. Standard hosting and analytics providers, including Google Analytics 4, still receive technical request data, and GA4 tool events send only bucketed counts and mode metadata, not your list text.</p>
+        </div>
+
+        <h2>References</h2>
+        <ul>
+            <li>Microsoft Support — <a href="https://support.microsoft.com/en-us/excel/sortby-function" rel="noopener">SORTBY function</a></li>
+            <li>Microsoft Support — <a href="https://support.microsoft.com/en-us/excel/randarray-function" rel="noopener">RANDARRAY function</a></li>
+            <li>Microsoft Support — <a href="https://support.microsoft.com/en-us/excel/rand-function" rel="noopener">RAND function</a></li>
+            <li>Google Docs Editors Help — <a href="https://support.google.com/docs/answer/3093150?hl=en" rel="noopener">SORT function</a></li>
+            <li>Google Docs Editors Help — <a href="https://support.google.com/docs/answer/9211904?hl=en" rel="noopener">RANDARRAY</a></li>
+            <li>Google Sheets API v4 — <a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#RandomizeRangeRequest" rel="noopener">RandomizeRangeRequest</a></li>
+            <li>MDN Web Docs — <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues" rel="noopener">Crypto.getRandomValues()</a></li>
+        </ul>
+
+        <aside>
+            <p><strong>Related tools and guides</strong></p>
             <div class="related-grid">
-                <a href="/tools/list-randomizer/" class="guide-card"><h2>List Randomizer</h2><p>Shuffle a full list.</p></a>
-<a href="/use-cases/random-list-picker/" class="guide-card"><h2>Random List Picker</h2><p>Pick one or more items from a list.</p></a>
-<a href="/use-cases/random-presentation-order/" class="guide-card"><h2>Random Presentation Order</h2><p>Choose who presents first, second, and next.</p></a>
-<a href="/tools/spin-the-wheel/" class="guide-card"><h2>Spin the Wheel</h2><p>Use a visual picker when you only need one result.</p></a>
+                <a href="/tools/list-randomizer/" class="guide-card"><span class="guide-card-title">List Randomizer</span><p>Shuffle a full list.</p></a>
+                <a href="/use-cases/random-list-picker/" class="guide-card"><span class="guide-card-title">Random List Picker</span><p>Pick one or more items from a list.</p></a>
+                <a href="/use-cases/random-presentation-order/" class="guide-card"><span class="guide-card-title">Random Presentation Order</span><p>Choose who presents first, second, and next.</p></a>
+                <a href="/tools/spin-the-wheel/" class="guide-card"><span class="guide-card-title">Spin the Wheel</span><p>Use a visual picker when you only need one result.</p></a>
             </div>
-        </section>
-
-        <section>
-            <h2>Frequently asked questions</h2>
-            <div class="faq-item"><h3>What is the best way to randomize a list?</h3><p>Use a list randomizer with one item per line. Check duplicates before shuffling, then save the randomized result.</p></div>
-<div class="faq-item"><h3>Can I randomize a list in Google Sheets?</h3><p>Yes, but an online list randomizer is faster for simple lists. Sheets is better when you need formulas, filters, or stored records.</p></div>
-<div class="faq-item"><h3>Should I shuffle a list more than once?</h3><p>One shuffle is usually best if fairness matters. Repeated shuffles can make people question whether the result was chosen manually.</p></div>
-        </section>
+        </aside>
     </main>
 
     <footer class="site-footer" style="text-align:center;padding:24px 16px;font-size:0.85rem;color:#666;border-top:1px solid #e0e0e0;margin-top:40px;">

@@ -7,24 +7,25 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>How to Run a Fair Random Drawing for Giveaways and Raffles</title>
-    <meta name="description" content="Run a fair random drawing for giveaways, raffles, classrooms, and community events. Set rules, clean entries, pick winners, and document the result.">
+    <title>How to Run a Fair Random Drawing for Giveaways &amp; Raffles</title>
+    <meta name="description" content="Learn how to run a fair random drawing for giveaways and raffles. Set rules, verify entries, pick winners and alternates, and document the results.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://letsrandomize.org/guides/how-to-run-a-random-drawing/">
-    <meta property="og:title" content="How to Run a Fair Random Drawing for Giveaways and Raffles">
-    <meta property="og:description" content="Run a fair random drawing for giveaways, raffles, classrooms, and community events. Set rules, clean entries, pick winners, and document the result.">
+    <meta property="og:title" content="How to Run a Fair Random Drawing for Giveaways &amp; Raffles">
+    <meta property="og:description" content="Learn how to run a fair random drawing for giveaways and raffles. Set rules, verify entries, pick winners and alternates, and document the results.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="How to Run a Fair Random Drawing for Giveaways and Raffles">
+    <meta property="og:image:alt" content="How to Run a Fair Random Drawing for Giveaways &amp; Raffles">
     <meta property="og:url" content="https://letsrandomize.org/guides/how-to-run-a-random-drawing/">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="How to Run a Fair Random Drawing for Giveaways and Raffles">
-    <meta name="twitter:description" content="Run a fair random drawing for giveaways, raffles, classrooms, and community events. Set rules, clean entries, pick winners, and document the result.">
+    <meta name="twitter:title" content="How to Run a Fair Random Drawing for Giveaways &amp; Raffles">
+    <meta name="twitter:description" content="Learn how to run a fair random drawing for giveaways and raffles. Set rules, verify entries, pick winners and alternates, and document the results.">
     <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
     <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
-    <script type="application/ld+json">[
+    <script type="application/ld+json">
+[
   {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -51,17 +52,26 @@
   {
     "@context": "https://schema.org",
     "@type": "Article",
-    "headline": "How to Run a Fair Random Drawing for Giveaways and Raffles",
-    "description": "Run a fair random drawing for giveaways, raffles, classrooms, and community events. Set rules, clean entries, pick winners, and document the result.",
-    "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},
+    "headline": "How to Run a Fair Random Drawing for Giveaways, Raffles, and Contests",
+    "description": "Learn how to run a fair random drawing for giveaways and raffles. Set rules, verify entries, pick winners and alternates, and document the results.",
+    "author": {
+      "@type": "Person",
+      "name": "Sam Parker",
+      "url": "https://letsrandomize.org/about/"
+    },
     "publisher": {
       "@type": "Organization",
       "name": "LetsRandomize",
       "url": "https://letsrandomize.org/"
     },
     "datePublished": "2026-06-02",
-    "dateModified": "2026-06-02",
-    "mainEntityOfPage": "https://letsrandomize.org/guides/how-to-run-a-random-drawing/"
+    "dateModified": "2026-12-21",
+    "mainEntityOfPage": "https://letsrandomize.org/guides/how-to-run-a-random-drawing/",
+    "citation": [
+      "https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues",
+      "https://support.microsoft.com/en-us/excel/take-function",
+      "https://support.microsoft.com/en-us/excel/sortby-function"
+    ]
   },
   {
     "@context": "https://schema.org",
@@ -69,51 +79,100 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "How do I make a random drawing fair?",
+        "name": "What's the difference between a giveaway, a raffle, and a lottery?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Publish the rules first, clean the entry list, use one random method, and save proof of the result."
+          "text": "Free giveaways usually require no purchase. Paid raffles sell tickets and often have registration or bonding rules. Regulated lotteries are state-run or heavily licensed. Commercial promotions add platform and advertising disclosure requirements. The randomizer does not change which category applies."
         }
       },
       {
         "@type": "Question",
-        "name": "Should duplicate entries be removed?",
+        "name": "Can the same person win more than once?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Remove duplicates if each person should have one chance. Keep duplicates only if the rules clearly allow multiple entries."
+          "text": "Only if your rules allow it. Sampling without replacement prevents the same entry row from being selected twice, not the same person. If you allow multiple entries per person but only one prize per person, enforce that with Participant IDs, not by trusting the randomizer to deduplicate people."
         }
       },
       {
         "@type": "Question",
-        "name": "What is the best tool for a random drawing?",
+        "name": "How do I handle duplicate entries?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Use a list randomizer for written records and multiple winners. Use a spin wheel for a live visual drawing."
+          "text": "Follow your published rules and dedupe using a trusted identifier such as account ID, submission ID, or Participant ID. A shared name is not proof of the same person, and different email addresses are not proof of different people. List Randomizer's \"Remove exact duplicate entries\" only removes identical text lines."
         }
       },
       {
         "@type": "Question",
-        "name": "What happens if the winner does not respond?",
+        "name": "What if two entrants have the same name?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Use the response deadline in your rules. If the winner misses it, move to the next alternate from the same randomized result."
+          "text": "Assign each a unique Entry ID and Participant ID. Feed the tool lines like E-004 Casey Brown and E-010 Casey Brown. Do not merge them just because the display name matches."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I promote an alternate versus run a redraw?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Promoting an alternate fills a vacant prize using the next ranked result from the original draw. That is not a redraw. Run a new random draw only if your rules allow it and all alternates are exhausted, and draw only the unfilled prizes plus any new alternates — not every winner."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is a screen recording or witness enough to prove fairness?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Recordings and witnesses improve transparency, but they cannot prove the list was not edited before the recording started or that unrecorded trial runs did not happen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does LetsRandomize see or store my entry list?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The List Randomizer processes pasted entries in your browser. The text is not uploaded to LetsRandomize servers or included in the page URL. Recent Results automatically saves short summaries of the last 10 runs in localStorage on your device. My Lists stores only lists you choose to save, also in localStorage. Share is a user-initiated action that sends the current result and page link to the app or clipboard you choose. Standard hosting and analytics requests still occur, including Google Analytics 4, and those tool events send bucketed counts and mode metadata, not your entry text."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I run a drawing in Excel or Google Sheets?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Excel for Microsoft 365, Excel for the web, and Excel 2024 support =TAKE(SORTBY(range, RANDARRAY(ROWS(range))), N). Excel 2021 can sort with SORTBY and RANDARRAY and take the top rows manually, while Excel 2019 or earlier uses a RAND() helper column. TAKE is not available in Excel 2021. Google's Sheets API includes RandomizeRangeRequest, and the editor is commonly described as offering Data > Randomize range, but this review did not execute the Google Sheets GUI, so test that menu path on a copy first. You can also use a SORT and RANDARRAY formula. Paste the results as values immediately to freeze them."
         }
       }
     ]
   }
-]</script>
+]
+</script>
     <style>
       .guide-layout{max-width:860px;margin:0 auto;padding:24px 16px;}
+      .guide-layout h1{font-size:1.85rem;line-height:1.25;margin:12px 0;}
+      .guide-layout h2{font-size:1.35rem;line-height:1.3;margin:28px 0 10px;}
+      .guide-layout h3{font-size:1.1rem;line-height:1.35;margin:20px 0 8px;}
+      .guide-layout p{margin:0 0 12px;}
+      .guide-layout ul,.guide-layout ol{padding-left:1.4rem;margin:0 0 14px;}
+      .guide-layout ul{list-style:disc;}
+      .guide-layout ol{list-style:decimal;}
+      .guide-layout li{margin:0 0 6px;}
+      .guide-layout code{font-size:.92em;background:#f3f4f6;padding:.1em .35em;border-radius:.25rem;}
       .guide-callout{background:#f0f7ff;border:1px solid #c7d7fe;border-radius:8px;padding:16px;margin:20px 0;}
       .tool-cta{display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;border-radius:6px;padding:10px 14px;font-weight:600;margin-top:8px;}
+      .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:16px 0;max-width:100%;}
+      .guide-table{width:100%;min-width:560px;border-collapse:collapse;font-size:.92rem;}
+      .guide-table th,.guide-table td{border-bottom:1px solid #e5e7eb;padding:10px;text-align:left;vertical-align:top;}
+      .guide-table th{background:#f8fafc;}
+      .guide-layout pre{max-width:100%;overflow-x:auto;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;padding:12px 14px;margin:12px 0 16px;}
+      .guide-layout pre code{background:transparent;padding:0;white-space:pre;font-size:.9rem;}
       .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:18px 0 28px;}
       .guide-card{display:block;border:1px solid #e0e0e0;border-radius:8px;padding:16px;text-decoration:none;color:inherit;}
       .guide-card:hover{border-color:#4a90d9;box-shadow:0 2px 8px rgba(0,0,0,.08);}
-      .guide-card h2{font-size:1rem;margin:0 0 8px;color:#1a73e8;}
+      .guide-card-title{display:block;font-size:1rem;margin:0 0 8px;color:#1a73e8;font-weight:700;}
       .guide-card p{font-size:.9rem;color:#555;margin:0;line-height:1.45;}
       .faq-item{border-top:1px solid #e5e7eb;padding:14px 0;}
       .faq-item h3{font-size:1rem;margin:0 0 6px;}
       .byline{font-size:.85rem;color:#666;margin:8px 0 0;}
+      @media(max-width:600px){.guide-layout{width:auto;max-width:100%;margin-left:0;margin-right:0;padding-left:16px;padding-right:16px;}.guide-table{min-width:640px;}}
     </style>
 </head>
 <body>
@@ -135,47 +194,332 @@
             How To Run A Random Drawing
         </nav>
 
-        <h1>How to run a fair random drawing</h1>
-        <p>A random drawing is simple when the stakes are low, but people still want to know that the winner was picked fairly. The safest process is clear rules, a clean entry list, one transparent random pick, and a saved record of the result.</p>
-        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-06-02">Jun 2, 2026</time></p>
+        <h1>How to Run a Fair Random Drawing for Giveaways, Raffles, and Contests</h1>
+        <p>Running a fair random drawing comes down to five steps: set the rules before entries open, prepare and freeze the entry list, choose a selection method that matches your prize structure, draw winners and record the result, then follow your predefined alternate and redraw rules.</p>
+        <p>A randomizer can give every eligible entry the same chance, but the rest of the fairness is up to you: publishing clear rules, keeping the entry list accurate, handling duplicates and same names consistently, and never rerunning the draw because you dislike the outcome.</p>
+        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-12-21">Dec 21, 2026</time></p>
 
         <div class="guide-callout">
-            <strong>Quick answer:</strong> Write the rules first, clean the entry list, choose one randomization method, record or save the result, then notify the winner before announcing publicly.
+            <strong>Quick answer:</strong> Write the rules first, freeze a clean entry list, draw winners and alternates in one run, then document the result before you announce it.
             <br><a class="tool-cta" href="/tools/list-randomizer/">Randomize drawing entries</a>
         </div>
 
-        <h2>Set the rules before collecting entries</h2>
-<p>Write the entry deadline, who can enter, how many entries each person can have, how winners are picked, and when the winner must respond. If the drawing is for a prize, include platform rules and local legal requirements. The goal is to avoid changing the rules after people have already entered.</p>
+        <h2>What Makes a Random Drawing Fair</h2>
+        <p>Fairness has two separate parts.</p>
+        <ol>
+            <li><strong>How entries are selected.</strong> A uniform shuffle or uniform random sample gives every eligible entry the same chance of being selected. That is a property of the method, not of any particular random-number generator brand.</li>
+            <li><strong>The process around the draw.</strong> Rules are published before entries arrive, eligibility is applied consistently, the list is frozen before the draw, and the result is documented.</li>
+        </ol>
+        <p>A cryptographically secure random number generator makes outcomes harder to predict. Uniform selection also depends on how the random values are mapped and how the shuffle is implemented. A stronger generator does not, by itself, guarantee that the overall drawing is fair. If you add entries after the cutoff, drop valid entries, or retry the draw off-camera, the process is unfair no matter how strong the algorithm is. A screen recording or witness improves transparency, but it is not proof that the list was not edited before the recording started or that unrecorded trial runs did not happen.</p>
+        <p>For background on selection methods, see our guides on <a href="/guides/fair-random-selection-methods/">fair random selection methods</a> and <a href="/guides/how-random-number-generators-work/">how random number generators work</a>.</p>
 
-<h2>Clean the entry list</h2>
-<p>Put every valid entry into one list. Remove invalid entries. Decide whether duplicate names are valid extra entries or mistakes. For example, three valid entries from the same person may be allowed in a giveaway, but duplicate student names in a classroom draw are usually not allowed.</p>
+        <h2>Step 1: Set the Rules Before Collecting Entries</h2>
+        <p>Publish the rules before the first entry arrives. At minimum, cover:</p>
+        <ul>
+            <li><strong>Eligibility.</strong> Age, location, employment or family relationship to the sponsor, and any excluded groups.</li>
+            <li><strong>Entry period.</strong> Start and cutoff date and time, with the time zone.</li>
+            <li><strong>Entry limits.</strong> One entry per person, per household, per email, or per verified account.</li>
+            <li><strong>Prizes and winners.</strong> Number of prizes, whether each winner gets one prize or can win multiple, and the total number of winners.</li>
+            <li><strong>Alternates.</strong> How many alternates you will draw and the order in which they will be contacted.</li>
+            <li><strong>Claim window.</strong> How long a winner has to respond before you move on.</li>
+            <li><strong>Repeat-winner rule.</strong> Whether one person can win more than one prize.</li>
+            <li><strong>Exclusions.</strong> Employees, immediate family, previous winners, or ineligible locations.</li>
+            <li><strong>Publicity and privacy.</strong> What winner information you will publish and how you will protect contact details.</li>
+        </ul>
+        <p>Avoid changing the rules after entries open. If an unavoidable issue forces a change, weigh participant fairness, applicable legal or platform rules, and whether you need to notify entrants, restart the promotion, or cancel it.</p>
 
-<h2>Choose the right random drawing method</h2>
-<p>Use a list randomizer when you need a written entry order or multiple winners. Use a spin wheel when the drawing is live and the audience wants to watch the selection. For high-value promotions, save evidence such as a screenshot, exported list, or screen recording.</p>
+        <h3>Define Eligibility and Entry Limits</h3>
+        <p>Be specific. "Open to U.S. residents 18+" is clearer than "open to everyone." "Cutoff is 11:59 p.m. PT on June 30, 2026" is clearer than "ends June 30." If the limit is one entry per email, state exactly how duplicate email submissions will be handled.</p>
 
-<h2>Pick winners and alternates</h2>
-<p>If the winner may not respond, pick alternates during the same draw or keep the randomized list as the alternate order. This avoids rerunning the drawing later and makes the process easier to explain.</p>
+        <h3>Decide How Many Winners and Alternates to Pick</h3>
+        <p>Draw enough ranked positions to cover every prize plus every alternate in one continuous run. Two prizes plus two alternates means you need four ranked positions. Set the claim window before the draw — 24, 48, or 72 hours are common — and apply it consistently.</p>
 
-<h2>Announce the result carefully</h2>
-<p>Contact the winner privately first. Confirm eligibility and shipping details if needed. Then announce publicly only after the winner accepts. Keep the entry list and result record until the prize is fulfilled.</p>
+        <h2>Step 2: Prepare, Clean, and Freeze the Entry List</h2>
+        <p>The entry list is your source of truth. Clean it carefully to prevent disputes:</p>
+        <ol>
+            <li>Export or collect all entries in one place.</li>
+            <li>Remove entries that arrived after the cutoff.</li>
+            <li>Remove duplicate submissions according to your rules.</li>
+            <li>Preserve distinct people who share the same name by giving each a unique Entry ID.</li>
+            <li>Record the final count and the exact timestamp the list is frozen.</li>
+            <li>Do not edit the list after it is frozen unless you document a specific, pre-defined exception.</li>
+        </ol>
 
-        <section>
-            <h2>Related tools and guides</h2>
+        <h3>Handle Duplicate Entries</h3>
+        <p>Duplicate checks depend on your published rules and trusted identifiers, not on names or email addresses alone. A shared display name is not proof that two submissions came from the same person, and different email addresses are not proof that two submissions came from different people. Use verified account IDs, submission IDs, Participant IDs, or the eligibility key defined in your rules.</p>
+        <p>If you allow multiple entries per person — for example, bonus entries for referrals — count them correctly and track them by Participant ID so you can still enforce one prize per person later.</p>
+        <p>The <a href="/tools/list-randomizer/">List Randomizer</a> has an optional "Remove exact duplicate entries" checkbox. It compares each trimmed line as a string and keeps only the first occurrence, case-sensitive after trimming. It does not verify human identity.</p>
+
+        <h3>Separate Same-Name Participants with Unique IDs</h3>
+        <p>Assign each eligible entry an Entry ID such as <code>E-001</code>, <code>E-002</code>, and so on. If you also need to group multiple entries from one person, assign a Participant ID such as <code>P-001</code>. For a real drawing, feed the randomizer a line that includes the Entry ID plus initials or a masked name. Do not paste raw emails, phone numbers, or physical addresses into a shared randomizer.</p>
+        <p>The lines below are a fictional teaching example. They use full names only so the sample is easy to follow:</p>
+        <pre><code>E-001 Jordan Smith
+E-002 Morgan Lee
+E-003 Alex Chen</code></pre>
+        <p>If two different fictional participants are both named Alex Chen, their lines stay distinct because of the Entry IDs:</p>
+        <pre><code>E-003 Alex Chen
+E-009 Alex Chen</code></pre>
+        <p>This keeps them as separate entries while making the result readable. In a live announcement, prefer the Entry ID plus initials or a masked name rather than a full name.</p>
+
+        <h3>Freeze the Final Participant List</h3>
+        <p>A frozen list is a timestamped snapshot that no one changes after the draw starts. Export it as a CSV, save a read-only copy, or write the count and timestamp into your draw record. If you discover an error after freezing, document the correction and the reason instead of editing silently.</p>
+
+        <h2>Step 3: Choose a Random Drawing Method</h2>
+        <p>The right tool depends on your event format and how much audit evidence you need. For more detail on list shuffling, see our guide on <a href="/guides/how-to-randomize-a-list/">how to randomize a list</a>.</p>
+
+        <h3>Online Random List Picker</h3>
+        <p>For most giveaway and raffle drawings, the <a href="/tools/list-randomizer/">List Randomizer</a> is the simplest fit. It offers two modes:</p>
+        <ul>
+            <li><strong>Shuffle All</strong> — returns a full random permutation of every entry.</li>
+            <li><strong>Pick N Items</strong> — returns the first N entries of a random permutation. Use this when you need winners plus alternates from one run.</li>
+        </ul>
+        <p>Optional checkboxes include "Remove exact duplicate entries" and "Numbered." Actions include "Copy," "Download .txt," and "Share."</p>
+        <p>The tool processes entries in your browser. Pasted list text is not uploaded to LetsRandomize servers or included in the page URL. Recent Results automatically saves short summaries of your last 10 List Randomizer runs in browser localStorage on your device — up to the first 5 items, truncated at 200 characters. My Lists stores only lists you explicitly save, also in localStorage, until you delete them or clear site data. The Clear button empties only the input box. Share is a user-initiated action that sends the current result plus the page URL to the app or clipboard you choose. Standard hosting and analytics requests still occur, including Google Analytics 4. Those GA4 tool events send only bucketed counts and mode metadata, not the text of your entries.</p>
+
+        <h3>Spinning Wheel for Live Events</h3>
+        <p>Use the <a href="/tools/spin-the-wheel/">Spin the Wheel</a> tool for a visual, live moment when only one winner matters, such as a stage event, live stream, or classroom pick. It supports up to 100 entries, has a "Remove Duplicates" button, and offers two post-spin options: "Remove winner after spin" (which removes the winning entry by its index) and "Skip winner, keep on wheel" (which keeps the entry visible on the wheel while skipping it on later spins).</p>
+        <p>A spinning wheel is engaging, but it does not produce a ranked list of alternates, so have a separate plan for redraws. Sharing a wheel through URL parameters includes the custom options in the URL, so use Entry IDs or masked labels rather than full names or contact details.</p>
+
+        <h3>Spreadsheet Drawing in Excel or Google Sheets</h3>
+        <p>You can run a small drawing directly in a spreadsheet. In Excel for Microsoft 365 (Windows and Mac), Excel for the web, or Excel 2024, you can select three winners from a list in <code>A2:A21</code> with:</p>
+        <pre><code>=TAKE(SORTBY(A2:A21, RANDARRAY(ROWS(A2:A21))), 3)</code></pre>
+        <p><code>TAKE</code> is not available in Excel 2021 or older. In Excel 2021, you can sort with <code>SORTBY</code> and <code>RANDARRAY</code> and take the top N rows manually. In Excel 2019 or earlier, add a <code>Random</code> helper column with <code>=RAND()</code>, sort the sheet by that column, and take the top N rows.</p>
+        <p>Google's Sheets API includes a <code>RandomizeRangeRequest</code> that can randomize a selected range. The Sheets editor is commonly described as offering <strong>Data &gt; Randomize range</strong>, but menu placement can vary, and this review did not execute the Google Sheets GUI. If you use that menu path, test it on a copy first. You can also use a formula such as:</p>
+        <pre><code>=SORT(A2:A21, RANDARRAY(ROWS(A2:A21), 1), TRUE)</code></pre>
+        <p>then take the top N rows.</p>
+        <p>Spreadsheet random functions recalculate whenever the sheet changes. Copy the results and paste them as values immediately after the draw to lock them. Spreadsheet formulas also draw rows, not unique participants.</p>
+
+        <h3>Numbered Tickets and Audited Draws</h3>
+        <p>If participants already have pre-numbered tickets, use the <a href="/tools/random-number-generator/">Random Number Generator</a>. Its repeat modes are "Allow repeats," "No repeats in each draw," and "No repeats across draws." For a single drawing with multiple prizes, use "No repeats in each draw."</p>
+        <p>If your ticket numbers have no gaps, draw integers from the lowest ticket number to the highest. If some ticket numbers are missing, do not simply draw from the lowest to the highest and skip invalid numbers. Instead, list only the valid ticket numbers in the List Randomizer and shuffle that list.</p>
+        <p>Ordinary browser-based tools are not third-party audited draws. For high-value paid raffles, regulated lotteries, or any situation where an independent record is required, use an auditor, notary, certified hardware random number generator, or an escrowed entry list with a public draw procedure. No witness, notary, or hardware device automatically satisfies legal compliance by itself.</p>
+
+        <h2>Step 4: Draw Winners and Record the Results</h2>
+        <p>Run the draw exactly once under the rules you published.</p>
+        <ol>
+            <li>Open the frozen list.</li>
+            <li>Paste the Entry-ID lines into the tool, one per line.</li>
+            <li>Choose the mode that matches your needs:
+                <ul>
+                    <li><strong>Shuffle All</strong> if you want a full ranked order.</li>
+                    <li><strong>Pick N Items</strong> if you want winners plus alternates; set N to the total number of positions you need.</li>
+                </ul>
+            </li>
+            <li>Optional: turn on numbering so the result shows 1, 2, 3…</li>
+            <li>Run the draw.</li>
+            <li>Copy the result or download the plain-text file.</li>
+            <li>Save the output with a timestamp and a reference to the frozen list version.</li>
+        </ol>
+        <p>Do not rerun the draw because you do not like the first result.</p>
+
+        <h3>Single Winner vs. Multiple Winners</h3>
+        <ul>
+            <li><strong>Single winner:</strong> one prize, one draw, one result.</li>
+            <li><strong>Multiple winners:</strong> draw all ranked positions in one continuous run. If you need two winners and two alternates, use Pick N Items with N = 4. Positions 1 and 2 are the winners; positions 3 and 4 are alternates in priority order.</li>
+        </ul>
+
+        <h3>Drawing With or Without Replacement</h3>
+        <ul>
+            <li><strong>Without replacement</strong> means one entry row cannot be selected twice. This is the right choice for most giveaways because one person should not win two identical prizes unless the rules explicitly allow it.</li>
+            <li><strong>With replacement</strong> means each draw is independent, so the same entry row can win more than once. Use this only if your rules state it and the prize structure supports it.</li>
+        </ul>
+        <p>Drawing without replacement prevents the same entry row from being picked twice, not the same person. If one participant holds multiple valid entries and your rules allow only one prize per person, you must enforce that with Participant IDs. Do not rely on Pick N Items to remove extra entries from the same person.</p>
+        <p>If your rules allow multiple tickets per person but only one prize per person, the List Randomizer will not automatically drop that person's remaining entries. That filtering happens on the organizer's side:</p>
+        <ol>
+            <li>Keep all valid entries.</li>
+            <li>Give each entry a unique Entry ID.</li>
+            <li>Link all valid entries from the same person to one Participant ID.</li>
+            <li>Use <strong>Shuffle All</strong> to randomize all valid entries.</li>
+            <li>Walk down the shuffled order and select the next unselected Participant ID.</li>
+            <li>Skip any remaining entries belonging to an already-selected participant.</li>
+            <li>Stop once you have the required number of winners and alternates.</li>
+        </ol>
+        <p>This is organizer-side participant filtering, not automatic person-level deduplication by the tool. Before you start, confirm that enough distinct eligible participants exist to cover every winner and alternate.</p>
+        <p>If your rules allow multiple prizes per person, allow them.</p>
+
+        <h3>Document the Draw and Protect Personal Data</h3>
+        <p>Save the result with the draw timestamp, time zone, frozen list version, total eligible entry count, and tool settings. If you have a witness or make a screen recording, save that too — but treat it as documentation, not cryptographic proof.</p>
+        <p>When you announce winners, publish only the information your rules promised. Good options include the Entry ID plus first name and last initial, or a masked handle. Avoid posting full names, full email addresses, phone numbers, or physical addresses unless the winner has consented and your rules explicitly allow it.</p>
+
+        <h2>Step 5: Handle Alternates, Redraws, and Announcements</h2>
+        <p>After the draw, follow the rules exactly.</p>
+        <p>Contact the winners. If a winner is disqualified, declines the prize, or does not respond within the claim window, promote Alternate #1 from the same ranked result. If Alternate #1 fails, promote Alternate #2. Document every contact attempt and the time.</p>
+        <p>Promoting an alternate is <strong>not</strong> a redraw. Run a new random draw only when your rules allow it and all alternates are exhausted. Draw only the number of unfilled prizes — plus any new alternates the rules require — not all winners by default.</p>
+        <p>Whether previously drawn but uncontacted alternates remain eligible for a later redraw depends on your published rules. Do not exclude them automatically just because of a one-prize-per-person rule unless the rules say so.</p>
+
+        <h2>Random Drawing Checklist</h2>
+        <div class="table-wrap">
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Phase</th><th>Task</th><th>Done?</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>Rules</td><td>Eligibility, cutoff, entry limits, prizes, alternates, claim window published</td><td>☐</td></tr>
+                    <tr><td>Rules</td><td>Repeat-winner rule and exclusions defined</td><td>☐</td></tr>
+                    <tr><td>List</td><td>All entries collected and timestamped</td><td>☐</td></tr>
+                    <tr><td>List</td><td>Duplicates removed according to rule using trusted identifiers</td><td>☐</td></tr>
+                    <tr><td>List</td><td>Distinct people with the same name assigned unique Entry IDs</td><td>☐</td></tr>
+                    <tr><td>List</td><td>List frozen and count documented</td><td>☐</td></tr>
+                    <tr><td>Method</td><td>Tool and mode selected to match prize structure</td><td>☐</td></tr>
+                    <tr><td>Draw</td><td>Winners + alternates drawn in one continuous run</td><td>☐</td></tr>
+                    <tr><td>Draw</td><td>Result copied or downloaded with timestamp and time zone</td><td>☐</td></tr>
+                    <tr><td>Follow-up</td><td>Winners contacted; alternates used in order if needed</td><td>☐</td></tr>
+                    <tr><td>Follow-up</td><td>Privacy-safe public announcement made</td><td>☐</td></tr>
+                    <tr><td>Record</td><td>All files stored per your applicable retention requirements</td><td>☐</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <h2>Worked Example: A Community Giveaway Drawing</h2>
+        <p>This example is fictional and illustrative, with preset participant identities. The display names below are fictional full names used only for teaching. In a real public record, use Entry IDs plus initials or masked names. The example shows one possible draw result; your result may differ, and the same order can occur again by chance.</p>
+        <p><strong>Promotion:</strong> Community Book Bundle Giveaway<br>
+        <strong>Rules:</strong> One entry per verified account; open to active subscribers 18+; employees excluded; cutoff 11:59 p.m. UTC on May 5, 2026; two book bundles; two alternates; 72-hour claim window; one prize per person; sampling without replacement at the entry-row level.</p>
+
+        <p><strong>Raw Submissions</strong></p>
+        <div class="table-wrap">
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Submission ID</th><th>Participant ID</th><th>Display Name</th><th>Eligibility / Duplicate Status</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>S-101</td><td>P-001</td><td>Jordan Smith</td><td>Eligible</td><td>Keep → E-001</td></tr>
+                    <tr><td>S-102</td><td>P-002</td><td>Morgan Lee</td><td>Eligible</td><td>Keep → E-002</td></tr>
+                    <tr><td>S-103</td><td>P-003</td><td>Alex Chen</td><td>Eligible</td><td>Keep → E-003</td></tr>
+                    <tr><td>S-104</td><td>P-003</td><td>Alex Chen</td><td>Duplicate Participant ID (P-003)</td><td>Remove</td></tr>
+                    <tr><td>S-105</td><td>P-004</td><td>Casey Brown</td><td>Eligible</td><td>Keep → E-004</td></tr>
+                    <tr><td>S-106</td><td>P-005</td><td>Taylor Ray</td><td>Eligible</td><td>Keep → E-005</td></tr>
+                    <tr><td>S-107</td><td>P-006</td><td>Sam Patel</td><td>Eligible</td><td>Keep → E-006</td></tr>
+                    <tr><td>S-108</td><td>P-007</td><td>Jamie Kim</td><td>Eligible</td><td>Keep → E-007</td></tr>
+                    <tr><td>S-109</td><td>P-008</td><td>Drew Nguyen</td><td>Eligible</td><td>Keep → E-008</td></tr>
+                    <tr><td>S-110</td><td>P-009</td><td>Alex Chen</td><td>Eligible (distinct Participant ID)</td><td>Keep → E-009</td></tr>
+                    <tr><td>S-111</td><td>P-010</td><td>Casey Brown</td><td>Eligible (distinct Participant ID)</td><td>Keep → E-010</td></tr>
+                    <tr><td>S-112</td><td>P-002</td><td>Morgan Lee</td><td>Duplicate Participant ID (P-002)</td><td>Remove</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <p>Twelve raw submissions became ten eligible entries after removing two confirmed duplicate Participant IDs. Two different people named Alex Chen and two different people named Casey Brown were kept because they had distinct Participant IDs.</p>
+
+        <p><strong>Frozen Entry List</strong></p>
+        <pre><code>E-001 Jordan Smith
+E-002 Morgan Lee
+E-003 Alex Chen
+E-004 Casey Brown
+E-005 Taylor Ray
+E-006 Sam Patel
+E-007 Jamie Kim
+E-008 Drew Nguyen
+E-009 Alex Chen
+E-010 Casey Brown</code></pre>
+        <p>Frozen at: <code>2026-05-06 12:00 UTC</code><br>
+        Frozen list version: <code>v1</code><br>
+        Eligible entry count: <code>10</code></p>
+
+        <p><strong>Draw Settings and Illustrative Result</strong></p>
+        <p><strong>Tool:</strong> <a href="/tools/list-randomizer/">List Randomizer</a><br>
+        <strong>Mode:</strong> Pick N Items, Numbered<br>
+        <strong>N:</strong> 4</p>
+        <p>Assume the tool returns:</p>
+        <div class="table-wrap">
+            <table class="guide-table">
+                <thead>
+                    <tr><th>Rank</th><th>Entry ID</th><th>Display Name</th><th>Role</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>1</td><td>E-009</td><td>Alex Chen</td><td>Winner #1</td></tr>
+                    <tr><td>2</td><td>E-005</td><td>Taylor Ray</td><td>Winner #2</td></tr>
+                    <tr><td>3</td><td>E-002</td><td>Morgan Lee</td><td>Alternate #1</td></tr>
+                    <tr><td>4</td><td>E-010</td><td>Casey Brown</td><td>Alternate #2</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <p><strong>Handling Vacancies</strong></p>
+        <p>If Winner #1 or Winner #2 is disqualified, declines, or does not respond within 72 hours, promote Morgan Lee, then Casey Brown, in that order. If both alternates also fail, run a new Pick N Items draw for only the unfilled prize or prizes from the remaining eligible entries, plus any new alternates the rules require. Do not redraw the existing valid winners.</p>
+
+        <p><strong>Copyable Result Record Template</strong></p>
+        <p>Use this 12-field template for any drawing.</p>
+        <pre><code>PUBLISHED RULES VERSION:        v1.0 (posted 2026-05-01)
+FROZEN ENTRY LIST VERSION:      v1 (E-001..E-010)
+ELIGIBLE ENTRY COUNT:           10
+DRAW TIMESTAMP AND TIME ZONE:   2026-05-06 12:05 UTC
+TOOL AND MODE:                  LetsRandomize List Randomizer — Pick N Items, Numbered
+NUMBER OF WINNERS:              2
+NUMBER OF ALTERNATES:           2
+REPLACEMENT RULE:               Without replacement at entry/row level; one prize per person enforced via Participant ID
+WINNER AND ALTERNATE RESULTS:
+  1. E-009 Alex Chen — Winner #1
+  2. E-005 Taylor Ray — Winner #2
+  3. E-002 Morgan Lee — Alternate #1
+  4. E-010 Casey Brown — Alternate #2
+DISQUALIFICATION OR DECLINE RECORD: none
+ALTERNATE PROMOTION RECORD:         none
+REDRAW REASON, IF APPLICABLE:       N/A
+RETENTION:                          Per organizer's applicable records policy</code></pre>
+
+        <h2>Honest Limits and Legal Considerations</h2>
+        <p>No browser-based tool can guarantee a perfectly tamper-proof drawing. Be clear about the boundaries:</p>
+        <ul>
+            <li><strong>List integrity is your responsibility.</strong> The tool randomizes the lines you paste. If you add, remove, or edit entries after freezing, fairness is compromised.</li>
+            <li><strong>One run is not proof.</strong> A screen recording or witness improves transparency but does not prove that unrecorded trial runs did not happen or that the list was not edited before the recording started.</li>
+            <li><strong>Strong randomness is not whole-process fairness.</strong> A cryptographically secure random number generator makes outcomes harder to predict. Uniform selection also depends on how the random values are mapped and how the shuffle is implemented. Stronger randomness still does not replace published rules, frozen lists, or disciplined alternates and redraws.</li>
+            <li><strong>Legal categories differ.</strong> Free giveaways, paid raffles, regulated lotteries, and commercial promotions fall under different laws and platform rules. Bonding, registration, notarization, purchase restrictions, and advertising disclosures may apply.</li>
+            <li><strong>This is not legal advice.</strong> Consult a qualified attorney before running a drawing that involves payment, high-value prizes, public ticket sales, or cross-border participants.</li>
+        </ul>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+            <h3>What's the difference between a giveaway, a raffle, and a lottery?</h3>
+            <p>Free giveaways usually require no purchase. Paid raffles sell tickets and often have registration or bonding rules. Regulated lotteries are state-run or heavily licensed. Commercial promotions add platform and advertising disclosure requirements. The randomizer does not change which category applies.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Can the same person win more than once?</h3>
+            <p>Only if your rules allow it. Sampling without replacement prevents the same entry row from being selected twice, not the same person. If you allow multiple entries per person but only one prize per person, enforce that with Participant IDs, not by trusting the randomizer to deduplicate people.</p>
+        </div>
+        <div class="faq-item">
+            <h3>How do I handle duplicate entries?</h3>
+            <p>Follow your published rules and dedupe using a trusted identifier such as account ID, submission ID, or Participant ID. A shared name is not proof of the same person, and different email addresses are not proof of different people. List Randomizer's "Remove exact duplicate entries" only removes identical text lines.</p>
+        </div>
+        <div class="faq-item">
+            <h3>What if two entrants have the same name?</h3>
+            <p>Assign each a unique Entry ID and Participant ID. Feed the tool lines like E-004 Casey Brown and E-010 Casey Brown. Do not merge them just because the display name matches.</p>
+        </div>
+        <div class="faq-item">
+            <h3>When should I promote an alternate versus run a redraw?</h3>
+            <p>Promoting an alternate fills a vacant prize using the next ranked result from the original draw. That is not a redraw. Run a new random draw only if your rules allow it and all alternates are exhausted, and draw only the unfilled prizes plus any new alternates — not every winner.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Is a screen recording or witness enough to prove fairness?</h3>
+            <p>No. Recordings and witnesses improve transparency, but they cannot prove the list was not edited before the recording started or that unrecorded trial runs did not happen.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Does LetsRandomize see or store my entry list?</h3>
+            <p>The List Randomizer processes pasted entries in your browser. The text is not uploaded to LetsRandomize servers or included in the page URL. Recent Results automatically saves short summaries of the last 10 runs in localStorage on your device. My Lists stores only lists you choose to save, also in localStorage. Share is a user-initiated action that sends the current result and page link to the app or clipboard you choose. Standard hosting and analytics requests still occur, including Google Analytics 4, and those tool events send bucketed counts and mode metadata, not your entry text.</p>
+        </div>
+        <div class="faq-item">
+            <h3>Can I run a drawing in Excel or Google Sheets?</h3>
+            <p>Yes. Excel for Microsoft 365, Excel for the web, and Excel 2024 support =TAKE(SORTBY(range, RANDARRAY(ROWS(range))), N). Excel 2021 can sort with SORTBY and RANDARRAY and take the top rows manually, while Excel 2019 or earlier uses a RAND() helper column. TAKE is not available in Excel 2021. Google's Sheets API includes RandomizeRangeRequest, and the editor is commonly described as offering Data &gt; Randomize range, but this review did not execute the Google Sheets GUI, so test that menu path on a copy first. You can also use a SORT and RANDARRAY formula. Paste the results as values immediately to freeze them.</p>
+        </div>
+
+        <h2>References</h2>
+        <ul>
+            <li>Durstenfeld, R. (1964). "Algorithm 235: Random permutation." <em>Communications of the ACM</em>. See also Knuth, D. E., <em>The Art of Computer Programming</em>, Vol. 2 (Fisher-Yates shuffle used in List Randomizer).</li>
+            <li>MDN Web Docs — <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues" rel="noopener">Crypto.getRandomValues()</a></li>
+            <li>Microsoft Support — <a href="https://support.microsoft.com/en-us/excel/take-function" rel="noopener">TAKE function</a>, <a href="https://support.microsoft.com/en-us/excel/sortby-function" rel="noopener">SORTBY function</a>, <a href="https://support.microsoft.com/en-us/excel/randarray-function" rel="noopener">RANDARRAY function</a>, and <a href="https://support.microsoft.com/en-us/excel/rand-function" rel="noopener">RAND function</a></li>
+            <li>Google Docs Editors Help — <a href="https://support.google.com/docs/answer/3093150?hl=en" rel="noopener">SORT function</a> and <a href="https://support.google.com/docs/answer/9211904?hl=en" rel="noopener">RANDARRAY</a></li>
+            <li>Google Sheets API v4 — <a href="https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets/request#RandomizeRangeRequest" rel="noopener">RandomizeRangeRequest</a></li>
+            <li>NIST SP 800-90B (<em>Recommendation for the Entropy Sources Used for Random Bit Generation</em>) and NIST SP 800-90C (<em>Recommendation for Random Bit Generator (RBG) Constructions</em>).</li>
+            <li>Local sweepstakes, raffle, and lottery statutes vary by jurisdiction; consult qualified legal counsel for paid, high-value, or regulated drawings.</li>
+        </ul>
+
+        <aside>
+            <p><strong>Related tools and guides</strong></p>
             <div class="related-grid">
-                <a href="/tools/list-randomizer/" class="guide-card"><h2>List Randomizer</h2><p>Randomize entries or winner order.</p></a>
-<a href="/tools/spin-the-wheel/" class="guide-card"><h2>Spin the Wheel</h2><p>Run a visible live drawing.</p></a>
-<a href="/use-cases/random-list-picker/" class="guide-card"><h2>Random List Picker</h2><p>Pick one or more items from a list.</p></a>
-<a href="/guides/fair-random-selection-methods/" class="guide-card"><h2>Fair Random Selection</h2><p>Compare fair selection methods.</p></a>
+                <a href="/tools/list-randomizer/" class="guide-card"><span class="guide-card-title">List Randomizer</span><p>Randomize entries or winner order.</p></a>
+                <a href="/tools/spin-the-wheel/" class="guide-card"><span class="guide-card-title">Spin the Wheel</span><p>Run a visible live drawing.</p></a>
+                <a href="/use-cases/random-list-picker/" class="guide-card"><span class="guide-card-title">Random List Picker</span><p>Pick one or more items from a list.</p></a>
+                <a href="/guides/fair-random-selection-methods/" class="guide-card"><span class="guide-card-title">Fair Random Selection</span><p>Compare fair selection methods.</p></a>
             </div>
-        </section>
-
-        <section>
-            <h2>Frequently asked questions</h2>
-            <div class="faq-item"><h3>How do I make a random drawing fair?</h3><p>Publish the rules first, clean the entry list, use one random method, and save proof of the result.</p></div>
-<div class="faq-item"><h3>Should duplicate entries be removed?</h3><p>Remove duplicates if each person should have one chance. Keep duplicates only if the rules clearly allow multiple entries.</p></div>
-<div class="faq-item"><h3>What is the best tool for a random drawing?</h3><p>Use a list randomizer for written records and multiple winners. Use a spin wheel for a live visual drawing.</p></div>
-<div class="faq-item"><h3>What happens if the winner does not respond?</h3><p>Use the response deadline in your rules. If the winner misses it, move to the next alternate from the same randomized result.</p></div>
-        </section>
+        </aside>
     </main>
 
     <footer class="site-footer" style="text-align:center;padding:24px 16px;font-size:0.85rem;color:#666;border-top:1px solid #e0e0e0;margin-top:40px;">
