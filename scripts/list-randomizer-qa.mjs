@@ -329,10 +329,9 @@ try {
   });
   check('approved Pick N, Share, and experiment wording', () => {
     assert.match(report.bodyText, /Pick N Items shuffles the list and returns the first N entries from that shuffled result\./);
-    assert.match(report.bodyText, /If sharing is unavailable or fails, the tool may attempt to copy the result and page link to your clipboard\. If the browser reports that you cancelled sharing, the tool stops without attempting to copy\./);
-    const shareNote = report.bodyText;
-    assert.match(shareNote, /When the browser returns AbortError, clipboard fallback is not triggered/);
-    assert.match(shareNote, /Other errors may trigger a copy attempt/);
+    assert.match(report.bodyText, /If sharing is unavailable or fails, the tool may attempt to copy the result and page link to your clipboard\. If the browser reports an AbortError, the tool stops without attempting to copy\./);
+    assert.equal(report.bodyText.includes('When the browser returns AbortError, clipboard fallback is not triggered'), false);
+    assert.equal(report.bodyText.includes('Other errors may trigger a copy attempt'), false);
     assert.equal(report.bodyText.includes('Math.floor'), false);
     assert.equal(report.bodyText.includes('clamped'), false);
     assert.equal(report.bodyText.includes('finite number'), false);
@@ -375,11 +374,8 @@ try {
   await page.locator('#generate-btn').click();
   await page.locator('#result-display').waitFor({ state: 'visible' });
   const shareNoteText = await page.locator('#result-share-note').textContent();
-  check('share note calibrates cancel wording without promising every browser', () => {
-    assert.match(shareNoteText, /If sharing is unavailable or fails, the tool may attempt to copy the result and page link to your clipboard\. If the browser reports that you cancelled sharing, the tool stops without attempting to copy\./);
-    assert.match(shareNoteText, /When the browser returns AbortError, clipboard fallback is not triggered/);
-    assert.match(shareNoteText, /Other errors may trigger a copy attempt/);
-    assert.equal(/Closing the share sheet does nothing else/.test(shareNoteText), false);
+  check('share note keeps original wording and limits cancel to AbortError', () => {
+    assert.equal(shareNoteText, 'Copy and Download .txt use the current result, one item per line. Share is a separate action you start: it sends that result and the link to this page through the browser share sheet. If this browser has no share sheet, Share copies both. If the browser returns AbortError, closing the share sheet does nothing else. If sharing fails for another reason, the page says share failed and copies both when the clipboard allows it.');
   });
   const numberedItems = await page.locator('.result-item').allTextContents();
   const numberedBadges = await page.locator('.result-list-item .num').count();
@@ -572,6 +568,51 @@ try {
     assert.equal(copyAfterFailure, 2);
   });
 
+  await clearToasts(page);
+  await page.evaluate(() => navigator.clipboard.writeText('UNTOUCHED'));
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, writable: true, value: undefined });
+    navigator.clipboard.writeText = () => Promise.reject(new Error('clipboard blocked'));
+    document.execCommand = () => false;
+  });
+  await page.locator('#share-btn').click();
+  await page.locator('.toast').last().waitFor();
+  const unsupportedFailToast = await page.locator('.toast').last().innerText();
+  const clipboardAfterUnsupportedFail = await page.evaluate(() => navigator.clipboard.readText());
+  check('unsupported share reports clipboard failure without a success message', () => {
+    assert.equal(unsupportedFailToast, 'Could not copy the result and page link.');
+    assert.equal(unsupportedFailToast.includes('Copied the result and page link.'), false);
+    assert.equal(unsupportedFailToast.includes('Shared.'), false);
+    assert.equal(clipboardAfterUnsupportedFail, 'UNTOUCHED');
+  });
+
+  await clearToasts(page);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      writable: true,
+      value: () => Promise.reject(Object.assign(new Error('share failed'), { name: 'NotAllowedError' }))
+    });
+    navigator.clipboard.writeText = () => Promise.reject(new Error('clipboard blocked'));
+    document.execCommand = () => false;
+  });
+  await page.locator('#share-btn').click();
+  await page.locator('.toast').last().waitFor();
+  const failedCopyToast = await page.locator('.toast').last().innerText();
+  const clipboardAfterFailedCopy = await page.evaluate(() => navigator.clipboard.readText());
+  check('non-abort share failure reports clipboard failure without a success message', () => {
+    assert.equal(failedCopyToast, 'Share failed. Could not copy the result and page link.');
+    assert.equal(failedCopyToast.includes('Copied the result and page link.'), false);
+    assert.equal(failedCopyToast.includes('Shared.'), false);
+    assert.equal(clipboardAfterFailedCopy, 'UNTOUCHED');
+  });
+  await spyClipboard(page);
+  await page.evaluate(() => {
+    document.execCommand = Document.prototype.execCommand
+      ? Document.prototype.execCommand.bind(document)
+      : document.execCommand;
+  });
+
   await page.locator('#list-mode').selectOption('pick');
   await page.locator('#list-input').fill('A\nB\nC\nD');
   const pickCases = [
@@ -655,6 +696,28 @@ try {
     assert.deepEqual(resultsAfterEmptyPick, resultsBeforeRejects);
     assert.deepEqual(resultsAfterSinglePick, resultsBeforeRejects);
     assert.equal(summaryAfterSinglePick.includes('randomly selected from 1 entry'), false);
+  });
+
+  await clearToasts(page);
+  await page.locator('#list-mode').selectOption('pick');
+  await page.locator('#remove-duplicates').check();
+  const summaryBeforeDedupePick = await page.locator('#input-summary').innerText();
+  const resultsBeforeDedupePick = await page.locator('.result-item').allTextContents();
+  const toolBeforeDedupePick = namedEvents(await gaEvents(page), 'tool_used').length;
+  await page.locator('#list-input').fill('Ann\nAnn');
+  await page.locator('#generate-btn').click();
+  await page.locator('.toast').last().waitFor();
+  const dedupePickToast = await page.locator('.toast').last().innerText();
+  const summaryAfterDedupePick = await page.locator('#input-summary').innerText();
+  const resultsAfterDedupePick = await page.locator('.result-item').allTextContents();
+  const toolAfterDedupePick = namedEvents(await gaEvents(page), 'tool_used').length;
+  await page.locator('#remove-duplicates').uncheck();
+  check('Pick N dedupe to one valid entry does not generate a result, status, or tool_used', () => {
+    assert.equal(dedupePickToast, 'Add at least 2 items.');
+    assert.equal(summaryAfterDedupePick, summaryBeforeDedupePick);
+    assert.deepEqual(resultsAfterDedupePick, resultsBeforeDedupePick);
+    assert.equal(toolAfterDedupePick, toolBeforeDedupePick);
+    assert.equal(summaryAfterDedupePick.includes('randomly selected'), true);
   });
 
   const toolBeforeRejects = namedEvents(await gaEvents(page), 'tool_used').length;

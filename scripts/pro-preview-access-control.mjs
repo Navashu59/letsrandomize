@@ -84,6 +84,17 @@ function extractAimTrainerBaselineSeo(html) {
   };
 }
 
+function extractListRandomizerBaselineSeo(html) {
+  const seo = extractSeo(html);
+  return {
+    title: seo.title,
+    description: seo.description,
+    canonical: seo.canonical,
+    h1: seo.h1,
+    jsonLd: [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/gi)].map((m) => JSON.parse(m[1]))
+  };
+}
+
 const seoFiles = ['public/index.html'];
 for (const name of fs.readdirSync(path.join(PUBLIC, 'tools'))) {
   const file = path.join('public/tools', name, 'index.html');
@@ -94,6 +105,8 @@ const aimTrainerFile = 'public/tools/aim-trainer/index.html';
 const aimTrainerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/aim-trainer-seo.json'), 'utf8'));
 const reactionTimeFile = 'public/tools/reaction-time-test/index.html';
 const reactionTimeBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/reaction-time-test-seo.json'), 'utf8'));
+const listRandomizerFile = 'public/tools/list-randomizer/index.html';
+const listRandomizerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/list-randomizer-seo.json'), 'utf8'));
 for (const file of seoFiles) {
   if (file === aimTrainerFile) {
     const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -115,6 +128,18 @@ for (const file of seoFiles) {
       canonical: reactionTimeBaseline.canonical,
       h1: reactionTimeBaseline.h1,
       jsonLd: reactionTimeBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === listRandomizerFile) {
+    const current = extractListRandomizerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: listRandomizerBaseline.title,
+      description: listRandomizerBaseline.description,
+      canonical: listRandomizerBaseline.canonical,
+      h1: listRandomizerBaseline.h1,
+      jsonLd: listRandomizerBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
