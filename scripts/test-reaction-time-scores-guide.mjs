@@ -15,6 +15,8 @@ const GUIDE_FILE = 'public/guides/reaction-time-scores/index.html';
 const CANONICAL = 'https://letsrandomize.org/guides/reaction-time-scores/';
 const EXPECTED_TITLE = 'Reaction Time Scores: Is 170ms, 200ms, or 250ms Good?';
 const EXPECTED_H1 = 'Reaction time scores: how to read your result';
+const EXPECTED_DESCRIPTION = 'Understand what 170ms, 200ms, and 250ms reaction time scores mean, how browser timing affects results, and how to build your own baseline.';
+const STUDY_SCOPE_PHRASE = 'specific tested platforms, software versions, browsers, and hardware setups';
 
 const errors = [];
 const passes = [];
@@ -149,6 +151,7 @@ function resolvePublicHref(href) {
 
 function sentences(text) {
   return text
+    .replace(/\bet al\./gi, 'et al')
     .split(/(?<=[.!?])\s+/)
     .map((s) => s.trim())
     .filter(Boolean);
@@ -196,6 +199,8 @@ if (canonical !== CANONICAL) fail(`canonical invalid: ${canonical}`);
 else pass('canonical valid');
 
 if (!description) fail('missing meta description');
+if (description !== EXPECTED_DESCRIPTION) fail(`meta description mismatch: ${description}`);
+else pass('meta description matches the F08 wording');
 if (ogTitle !== title) fail('og:title does not match title');
 if (ogDescription !== description) fail('og:description does not match meta description');
 if (ogUrl !== canonical) fail('og:url does not match canonical');
@@ -209,6 +214,13 @@ if (
   twitterDescription === description
 ) {
   pass('OG/Twitter tags synced with title, meta, and canonical');
+}
+
+const articleSchema = extractJsonLd(html).find((item) => item['@type'] === 'Article');
+if (!articleSchema || articleSchema.description !== EXPECTED_DESCRIPTION) {
+  fail(`JSON-LD Article description mismatch: ${articleSchema && articleSchema.description}`);
+} else {
+  pass('JSON-LD Article description matches the updated meta description');
 }
 
 if (!h2s.length) fail('page has no H2 headings');
@@ -396,6 +408,34 @@ for (const phrase of aiCliches) {
 
 if (!/not a medical, neurological, or intelligence assessment/i.test(visible)) {
   fail('missing medical/neurological/intelligence limitation statement');
+}
+
+if (!visible.includes(STUDY_SCOPE_PHRASE)) {
+  fail('Anwyl-Irvine lag is missing the tested-setup qualification');
+} else {
+  pass('Anwyl-Irvine ~80ms lag is scoped to the study setups');
+}
+
+const schemaFaqText = extractSchemaFaq(html).map((item) => `${item.q} ${item.a}`).join(' ');
+const literatureText = `${visible} ${schemaFaqText}`;
+for (const sentence of sentences(literatureText)) {
+  if (!/80\s*ms/i.test(sentence)) continue;
+  if (!/Anwyl-Irvine/i.test(sentence) && !/that study/i.test(sentence) && !/study figure|study lag|study constant/i.test(sentence)) {
+    fail(`80ms mention is not tied to Anwyl-Irvine or a study figure: "${sentence}"`);
+  }
+  if (/LetsRandomize(?:'s)? (?:typical |own )?(?:delay|latency)/i.test(sentence) && !isDenial(sentence)) {
+    fail(`80ms framed as LetsRandomize latency: "${sentence}"`);
+  }
+  if (/\b(?:subtract|correction|calibrat(?:e|ion)|convert)\b.{0,40}80\s*ms|80\s*ms.{0,40}\b(?:subtract|correction|calibrat(?:e|ion)|convert)\b/i.test(sentence) && !isDenial(sentence)) {
+    fail(`80ms framed as a score-correction constant: "${sentence}"`);
+  }
+}
+
+if (/typical device delay/i.test(`${html} ${literatureText}`)) {
+  fail('meta or copy still uses "typical device delay"');
+}
+if (/once (?:that |browser )?delay is in the number|once that overhead is in the number/i.test(visible)) {
+  fail('copy still uses study lag to reinterpret a reader score');
 }
 
 if (errors.length) {

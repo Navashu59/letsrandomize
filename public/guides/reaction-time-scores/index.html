@@ -8,11 +8,11 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reaction Time Scores: Is 170ms, 200ms, or 250ms Good?</title>
-    <meta name="description" content="See what 170ms, 200ms, and 250ms mean on a browser test using a 231ms lab mean and typical device delay, then build a same-device baseline.">
+    <meta name="description" content="Understand what 170ms, 200ms, and 250ms reaction time scores mean, how browser timing affects results, and how to build your own baseline.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://letsrandomize.org/guides/reaction-time-scores/">
     <meta property="og:title" content="Reaction Time Scores: Is 170ms, 200ms, or 250ms Good?">
-    <meta property="og:description" content="See what 170ms, 200ms, and 250ms mean on a browser test using a 231ms lab mean and typical device delay, then build a same-device baseline.">
+    <meta property="og:description" content="Understand what 170ms, 200ms, and 250ms reaction time scores mean, how browser timing affects results, and how to build your own baseline.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -21,7 +21,7 @@
     <meta property="og:url" content="https://letsrandomize.org/guides/reaction-time-scores/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Reaction Time Scores: Is 170ms, 200ms, or 250ms Good?">
-    <meta name="twitter:description" content="See what 170ms, 200ms, and 250ms mean on a browser test using a 231ms lab mean and typical device delay, then build a same-device baseline.">
+    <meta name="twitter:description" content="Understand what 170ms, 200ms, and 250ms reaction time scores mean, how browser timing affects results, and how to build your own baseline.">
     <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
     <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
     <script type="application/ld+json">
@@ -39,7 +39,7 @@
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "Reaction Time Scores: Is 170ms, 200ms, or 250ms Good?",
-    "description": "See what 170ms, 200ms, and 250ms mean on a browser test using a 231ms lab mean and typical device delay, then build a same-device baseline.",
+    "description": "Understand what 170ms, 200ms, and 250ms reaction time scores mean, how browser timing affects results, and how to build your own baseline.",
     "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},
     "publisher": {"@type": "Organization", "name": "LetsRandomize", "url": "https://letsrandomize.org/"},
     "datePublished": "2026-06-07",
@@ -59,7 +59,7 @@
         "name": "Is 170ms reaction time good?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A 170ms browser score is faster than the 231ms raw lab mean reported by Woods et al. (2015) for visual simple reaction time. Browser tests often add delay, so a genuine 170ms reading is a fast result. Confirm you waited for the visual cue, then repeat the trial on the same device before treating 170ms as your usual score."
+          "text": "A 170ms browser score is faster than the 231ms raw lab mean that Woods et al. (2015) measured for visual simple reaction time on their lab PC. On this test, 170ms is the full-chain time this device recorded. Confirm you waited for the visual cue, then repeat the trial on the same device before treating 170ms as your usual score. Do not convert 170ms with a lag figure from another study."
         }
       },
       {
@@ -67,7 +67,7 @@
         "name": "Is 200ms reaction time good?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A 200ms browser score sits close to the 213ms hardware-corrected lab mean from Woods et al. (2015) and faster than that study's 231ms raw mean. On a browser that adds delay, 200ms can still be a strong reading. Use several trials on the same device and browser before you treat 200ms as your baseline."
+          "text": "A 200ms browser score sits close to the 213ms hardware-corrected lab mean from Woods et al. (2015) and faster than that study's 231ms raw mean. Those lab figures describe that study's conditions. On this test, 200ms is the time this browser recorded. Use several trials on the same device and browser before you treat 200ms as your baseline."
         }
       },
       {
@@ -75,7 +75,7 @@
         "name": "Is 250ms reaction time good?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "A 250ms browser score is slower than the 231ms raw lab mean from Woods et al. (2015). Browser measurements in Anwyl-Irvine et al. (2021) lagged by roughly 80ms on average and could exceed 100ms, so 250ms can still be a plausible browser reading. Compare 250ms with your own later trials on the same setup."
+          "text": "A 250ms browser score is slower than the 231ms raw lab mean that Woods et al. (2015) measured under their lab conditions. On this test, 250ms is the time this browser recorded. Anwyl-Irvine et al. (2021) measured roughly 80ms average lag, extending to 100ms+, within their specific tested platforms, software versions, browsers, and hardware setups. That study figure is not a correction for a 250ms score here. Compare 250ms with your own later trials on the same setup."
         }
       },
       {
@@ -140,56 +140,58 @@
         <h1>Reaction time scores: how to read your result</h1>
         <p>A reaction time score is the number of milliseconds between a cue and your response. On a browser test, that number covers the whole chain: seeing the cue, deciding to move, clicking or tapping, and the delay added by the display, browser, and input device.</p>
         <p>This page is about reading scores from a visual simple reaction test. The <a href="/tools/reaction-time-test/">LetsRandomize reaction time test</a> currently records visual trials. It shows each trial time, your personal best, and your session average.</p>
+        <p>Read a score in four steps. First, note what the cited studies measured under their own conditions. Second, read your number as this browser test recorded it, without turning a study constant into a correction. Third, treat a score from another device, browser, or website as a different measurement. Fourth, build a same-device personal baseline.</p>
         <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-12-22">Dec 22, 2026</time></p>
         <div class="guide-callout">
-            <strong>Quick answer:</strong> Put 170ms, 200ms, and 250ms next to a lab benchmark, then check the device. Woods et al. (2015) measured visual simple reaction time in 1,469 adults and reported a mean of 231ms raw, or 213ms after subtracting 17.8ms of hardware delay. Anwyl-Irvine et al. (2021) found that browser measurements lagged by roughly 80ms on average and could exceed 100ms. A 170ms browser score is faster than that lab mean. A 200ms score sits near the hardware-corrected lab figure. A 250ms score is slower than the lab mean, yet still plausible once browser delay is in the number. One trial is a snapshot. Build a baseline on the same device before you judge the score.
+            <strong>Quick answer:</strong> Put 170ms, 200ms, and 250ms next to the cited studies, then read the number this test recorded. Woods et al. (2015) measured visual simple reaction time in 1,469 adults on a lab PC and reported a mean of 231ms raw, or 213ms after subtracting 17.8ms of hardware delay. Anwyl-Irvine et al. (2021) measured browser timing lag of roughly 80ms on average, extending to 100ms+, within their specific tested platforms, software versions, browsers, and hardware setups. A 170ms browser score is faster than that lab mean. A 200ms score sits near the hardware-corrected lab figure. A 250ms score is slower than the lab mean. Those comparisons do not turn a study constant into a correction for your current score. One trial is a snapshot. Build a baseline on the same device before you judge the score.
             <br><a class="tool-cta" href="/tools/reaction-time-test/">Take the visual reaction time test</a>
         </div>
 
         <h2>Is 170ms reaction time good?</h2>
         <p>Yes, if 170ms is a real response to the visual cue. Woods et al. (2015) tested 1,469 community adults ages 18 to 65 on a standardized lab PC with a 60 Hz LCD monitor and a 1,000 Hz gaming mouse. The mean visual simple reaction time was 231ms, with a standard deviation of 27ms. After the researchers subtracted the measured 17.8ms hardware delay, the mean was 213ms.</p>
-        <p>A 170ms reading is 61ms faster than that 231ms raw lab mean and 43ms faster than the 213ms hardware-corrected mean. Browser tests usually add delay rather than remove it. Anwyl-Irvine et al. (2021) used a robotic actuator to measure true stimulus-to-response timing across common browsers and operating systems. Browser-based reaction time measurements lagged by roughly 80ms on average and could exceed 100ms, depending on the browser, operating system, display refresh rate, and input hardware.</p>
-        <p>That combination is why 170ms stands out on a browser test. If the page, display, and input device are adding tens of milliseconds, a genuine 170ms response is quicker than the lab sample mean even before you account for that extra delay. Two checks still matter. First, make sure you waited for the cue instead of guessing the moment it would appear. Second, run several more trials on the same device. One lucky 170ms click is a single reading. A cluster of similar times is a baseline.</p>
+        <p>A 170ms reading is 61ms faster than that 231ms raw lab mean and 43ms faster than the 213ms hardware-corrected mean. Those Woods figures describe that lab task and that lab hardware. They are a comparison point. They are not a conversion formula for this page.</p>
+        <p>Anwyl-Irvine et al. (2021) used a robotic actuator to measure true stimulus-to-response timing. Within Anwyl-Irvine et al.'s specific tested platforms, software versions, browsers, and hardware setups, browser-based reaction time measurements lagged by roughly 80ms on average and could exceed 100ms. That finding shows browser timing can add delay. Anwyl-Irvine et al. did not measure LetsRandomize, and the roughly 80ms figure is not a value to subtract from a 170ms score here.</p>
+        <p>On this test, treat 170ms as the full-chain time this device recorded. Two checks still matter. First, make sure you waited for the cue instead of guessing the moment it would appear. Second, run several more trials on the same device. One lucky 170ms click is a single reading. A cluster of similar times is a baseline.</p>
 
         <h2>What do 200ms and 250ms reaction time scores mean?</h2>
-        <p>Use the same two sources for 200ms and 250ms. The lab numbers come from a calibrated visual simple reaction task. The browser numbers come from a separate timing study of web setups. Neither source is a grade for your click.</p>
+        <p>Use the same two sources for 200ms and 250ms. The lab numbers come from a calibrated visual simple reaction task. The browser-lag numbers come from a separate timing study of specific web setups. Neither source is a grade for your click, and neither source supplies a constant to subtract from the score on this page.</p>
         <div class="table-wrap">
           <table class="score-table">
             <thead>
-              <tr><th>Your browser score</th><th>How it sits next to the lab mean</th><th>What browser delay can do to the reading</th></tr>
+              <tr><th>Your browser score</th><th>How it sits next to the Woods lab mean</th><th>How to read it on this test</th></tr>
             </thead>
             <tbody>
               <tr>
                 <td>170ms</td>
                 <td>61ms faster than the Woods et al. (2015) raw mean of 231ms, and 43ms faster than the 213ms hardware-corrected mean.</td>
-                <td>If the browser setup is adding delay, a genuine 170ms is a fast visual response. Rule out an anticipatory click, then repeat the trial.</td>
+                <td>170ms is the full-chain time this device recorded. Rule out an anticipatory click, then repeat the trial. Do not subtract a study lag figure from 170ms.</td>
               </tr>
               <tr>
                 <td>200ms</td>
                 <td>31ms faster than the 231ms raw lab mean, and close to the 213ms hardware-corrected mean.</td>
-                <td>On a browser that adds delay, 200ms can still be a strong reading. Confirm it with several trials on the same device and browser.</td>
+                <td>200ms is the time this browser recorded. Confirm it with several trials on the same device and browser. Do not convert 200ms with a constant from another study.</td>
               </tr>
               <tr>
                 <td>250ms</td>
                 <td>19ms slower than the 231ms raw lab mean.</td>
-                <td>Anwyl-Irvine et al. (2021) measured about 80ms of average browser lag, with some setups exceeding 100ms. A 250ms browser score can still be a plausible reading once that overhead is in the number.</td>
+                <td>250ms is the time this browser recorded. Anwyl-Irvine et al. (2021) reported roughly 80ms average lag, extending to 100ms+, within their specific tested platforms, software versions, browsers, and hardware setups. That figure is not a correction for 250ms. Repeat the trial on the same device and browser.</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p>Read 200ms as a score near the lab benchmark. Woods et al. recorded 231ms on hardware they had already measured, and 213ms after removing that 17.8ms delay. A browser 200ms result is in that neighborhood. Because consumer hardware and software can add delay, a 200ms browser reading can represent a quicker underlying response than the raw milliseconds suggest. Keep the same mouse, trackpad, or touchscreen when you check it again.</p>
-        <p>Read 250ms as a slower browser score than the lab mean, with room for device overhead. Nineteen milliseconds separates 250ms from 231ms. An average browser lag of about 80ms is larger than that gap. A 250ms result on a phone, a high-latency trackpad, or a busy browser can therefore land in a range the timing literature already treats as possible for web measurement. The useful next step is to repeat the test on the same setup and see whether 250ms stays near your usual time.</p>
+        <p>Read 200ms as a score near the lab benchmark. Woods et al. recorded 231ms on hardware they had already measured, and 213ms after removing that 17.8ms delay. A browser 200ms result is in that neighborhood as a comparison, not as a lab equivalent. Keep the same mouse, trackpad, or touchscreen when you check it again.</p>
+        <p>Read 250ms as slower than the Woods et al. (2015) raw lab mean of 231ms, measured under that study's lab conditions. On this browser test, 250ms is the recorded full-chain time for that trial. Browser delay can affect the number. A lag figure from another study is not a correction to apply to 250ms. Repeat the test on the same setup and see whether 250ms stays near your usual time.</p>
 
         <h3>Why one 170ms, 200ms, or 250ms reading is not a verdict</h3>
         <p>A single millisecond number hides the conditions that produced it. The same person can post different times after switching from a wired mouse to a trackpad, from a desktop monitor to a phone, or from a quiet browser to one with several heavy tabs open. Display refresh rate also changes when the cue actually becomes visible.</p>
         <p>The click itself matters too. If you tap just as the cue appears because you guessed the wait, the recorded time can look unusually short. If you blink, look away, or hesitate, the time can look unusually long. Woods et al. collected 120 test trials after practice trials. A consumer browser test that saves one click is a much thinner sample.</p>
-        <p>So 170ms, 200ms, and 250ms each have a concrete place next to the lab mean and the browser-lag findings. None of those three numbers, taken alone, tells you your usual speed. You need the device, the browser, the input method, and a short run of repeated trials.</p>
+        <p>So 170ms, 200ms, and 250ms each have a concrete place next to the Woods lab mean. The Anwyl-Irvine lag findings explain why browser timing can differ across setups. None of those three numbers, taken alone, tells you your usual speed. You need the device, the browser, the input method, and a short run of repeated trials. A score from another website or another device is a different measurement.</p>
 
         <h2>What lab numbers can you compare a browser score with?</h2>
         <p>The cleanest published comparison for a visual simple reaction task is the Woods et al. (2015) lab result: 231ms raw, SD 27ms, or 213ms after subtracting 17.8ms of measured hardware delay. The sample was 1,469 adults ages 18 to 65. Testing used a standardized lab PC, a 60 Hz LCD monitor, and a 1,000 Hz gaming mouse. The task was visual simple reaction time.</p>
         <p>Woods et al. also noted that consumer computer hardware and software delays can add up to about 100ms. That warning is about computer measurement in general. It is a reason to treat any uncalibrated computer score as a full-chain time.</p>
-        <p>Anwyl-Irvine et al. (2021) measured the web side of that problem. A robotic actuator recorded true stimulus-to-response timing on common browsers and operating systems. Browser-based reaction time measurements lagged by roughly 80ms on average and could exceed 100ms. The lag changed with browser, operating system, display refresh rate, and input hardware.</p>
-        <p>Use those figures as context. Do not subtract 80ms from your LetsRandomize score and treat the remainder as a lab result. The 80ms figure describes the setups Anwyl-Irvine et al. tested. This site has not measured the delay of your phone, monitor, or mouse.</p>
+        <p>Anwyl-Irvine et al. (2021) measured the web side of that problem. A robotic actuator recorded true stimulus-to-response timing. Within Anwyl-Irvine et al.'s specific tested platforms, software versions, browsers, and hardware setups, browser-based reaction time measurements lagged by roughly 80ms on average and could exceed 100ms. The lag changed with browser, operating system, display refresh rate, and input hardware.</p>
+        <p>Use those figures as context for what those studies measured. Do not subtract the Anwyl-Irvine et al. (2021) 80ms figure from your LetsRandomize score and treat the remainder as a lab result. The roughly 80ms figure describes the setups Anwyl-Irvine et al. tested. It is not LetsRandomize's typical delay, and it is not a calibration value for your current score. This site has not measured the delay of your phone, monitor, or mouse.</p>
 
         <h2>Why does my reaction time score change every attempt?</h2>
         <p>Simple reaction time is noisy from trial to trial. Attention drifts. You blink. The cue lands on a slower display frame. A background process delays the page. You click a little early or a little late. Any of those events can move a browser score by tens of milliseconds.</p>
@@ -197,7 +199,7 @@
         <p>To get a median, sort the times from fastest to slowest. If you have an odd count, the middle value is the median. If you have an even count, average the two middle values. A single unusually fast click then has less pull than it would on a personal best, and a single slow lapse has less pull than it would on a session average.</p>
 
         <h2>How much do the monitor, mouse, and browser change a reaction time score?</h2>
-        <p>They can change it by a large share of the score you see. Woods et al. measured 17.8ms of hardware delay even on a lab PC with a 60 Hz LCD and a 1,000 Hz gaming mouse, and they noted that consumer systems can add up to about 100ms. Anwyl-Irvine et al. found roughly 80ms of average lag in browser measurements, with some setups exceeding 100ms.</p>
+        <p>They can change the score you see. Woods et al. measured 17.8ms of hardware delay even on a lab PC with a 60 Hz LCD and a 1,000 Hz gaming mouse, and they noted that consumer systems can add up to about 100ms. Anwyl-Irvine et al. (2021) measured roughly 80ms of average lag, extending to 100ms+, within their specific tested platforms, software versions, browsers, and hardware setups. Those study delays are not a measured latency for this site.</p>
         <p>The recorded time includes:</p>
         <ul>
           <li>when the display actually shows the cue, which depends on refresh rate and panel delay</li>
@@ -243,9 +245,9 @@
         <p>The comparison numbers on this page come from two peer-reviewed papers. Each figure is tied to the test conditions those papers actually used.</p>
         <ul class="source-list">
           <li>Woods, D. L., Wyma, J. M., Yund, E. W., Herron, T. J., and Reed, B. (2015). Factors influencing the latency of simple reaction time. <em>Frontiers in Human Neuroscience</em>, 9:131. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4374455/" rel="noopener">PMC4374455</a>. Sample: 1,469 community adults ages 18 to 65. Setup: standardized lab PC, 60 Hz LCD monitor, 1,000 Hz gaming mouse, measured 17.8ms hardware delay. Task: visual simple reaction time. Result: mean 231ms (SD 27ms) raw, or 213ms after subtracting the 17.8ms hardware delay. The paper also notes that consumer computer hardware and software delays can add up to about 100ms.</li>
-          <li>Anwyl-Irvine, A., Dalmaijer, E. S., Hodges, N., and Evershed, J. (2021). Realistic precision and accuracy of online experiment platforms, web browsers, and devices. <em>Behavior Research Methods</em>, 53:1407-1425. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8367876/" rel="noopener">PMC8367876</a>. Setup: robotic actuator measuring true stimulus-to-response timing across common web browsers and operating systems. Result: browser-based reaction time measurements lagged by roughly 80ms on average and could exceed 100ms, depending on browser, operating system, display refresh rate, and input hardware.</li>
+          <li>Anwyl-Irvine, A., Dalmaijer, E. S., Hodges, N., and Evershed, J. (2021). Realistic precision and accuracy of online experiment platforms, web browsers, and devices. <em>Behavior Research Methods</em>, 53:1407-1425. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC8367876/" rel="noopener">PMC8367876</a>. Setup: robotic actuator measuring true stimulus-to-response timing. Result: within Anwyl-Irvine et al.'s specific tested platforms, software versions, browsers, and hardware setups, browser-based reaction time measurements lagged by roughly 80ms on average and could exceed 100ms, depending on browser, operating system, display refresh rate, and input hardware. That lag figure is not a LetsRandomize delay and not a correction for a score on this page.</li>
         </ul>
-        <p>Limits: these papers do not rank LetsRandomize users, and they do not turn a browser score into a medical result. The lab mean and the browser-lag findings explain why 170ms, 200ms, and 250ms need context. Your own repeated trials on one device remain the practical baseline.</p>
+        <p>Limits: these papers do not rank LetsRandomize users, and they do not turn a browser score into a medical result. The Woods lab mean describes that lab study. The Anwyl-Irvine lag figures describe that study's tested setups. Neither paper supplies a subtraction constant for a 170ms, 200ms, or 250ms score on this page. Your own repeated trials on one device remain the practical baseline.</p>
 
         <h2>Related tools and guides</h2>
         <div class="related-grid">
@@ -259,15 +261,15 @@
         <h2>Frequently asked questions</h2>
         <div class="faq-item">
           <h3>Is 170ms reaction time good?</h3>
-          <p>A 170ms browser score is faster than the 231ms raw lab mean reported by Woods et al. (2015) for visual simple reaction time. Browser tests often add delay, so a genuine 170ms reading is a fast result. Confirm you waited for the visual cue, then repeat the trial on the same device before treating 170ms as your usual score.</p>
+          <p>A 170ms browser score is faster than the 231ms raw lab mean that Woods et al. (2015) measured for visual simple reaction time on their lab PC. On this test, 170ms is the full-chain time this device recorded. Confirm you waited for the visual cue, then repeat the trial on the same device before treating 170ms as your usual score. Do not convert 170ms with a lag figure from another study.</p>
         </div>
         <div class="faq-item">
           <h3>Is 200ms reaction time good?</h3>
-          <p>A 200ms browser score sits close to the 213ms hardware-corrected lab mean from Woods et al. (2015) and faster than that study's 231ms raw mean. On a browser that adds delay, 200ms can still be a strong reading. Use several trials on the same device and browser before you treat 200ms as your baseline.</p>
+          <p>A 200ms browser score sits close to the 213ms hardware-corrected lab mean from Woods et al. (2015) and faster than that study's 231ms raw mean. Those lab figures describe that study's conditions. On this test, 200ms is the time this browser recorded. Use several trials on the same device and browser before you treat 200ms as your baseline.</p>
         </div>
         <div class="faq-item">
           <h3>Is 250ms reaction time good?</h3>
-          <p>A 250ms browser score is slower than the 231ms raw lab mean from Woods et al. (2015). Browser measurements in Anwyl-Irvine et al. (2021) lagged by roughly 80ms on average and could exceed 100ms, so 250ms can still be a plausible browser reading. Compare 250ms with your own later trials on the same setup.</p>
+          <p>A 250ms browser score is slower than the 231ms raw lab mean that Woods et al. (2015) measured under their lab conditions. On this test, 250ms is the time this browser recorded. Anwyl-Irvine et al. (2021) measured roughly 80ms average lag, extending to 100ms+, within their specific tested platforms, software versions, browsers, and hardware setups. That study figure is not a correction for a 250ms score here. Compare 250ms with your own later trials on the same setup.</p>
         </div>
         <div class="faq-item">
           <h3>What is average reaction time?</h3>
