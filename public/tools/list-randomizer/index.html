@@ -41,10 +41,10 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Free browser list randomizer. Paste one item per line, shuffle with Fisher-Yates and crypto.getRandomValues(), or pick a count clamped from 1 to the list length. Optional exact duplicate removal. Recent Results and My Lists stay in localStorage on this device.",
+    "description": "Free browser-based list randomizer for shuffling entries with Fisher-Yates or selecting a random subset without replacement. Uses Web Crypto when available, with a Math.random() fallback. Includes optional exact duplicate removal and local list storage.",
     "featureList": [
       "Shuffle All with Fisher-Yates",
-      "Pick N Items, Math.floor clamped from 1 to the list length",
+      "Pick N Items without replacement. Decimals are rounded down; blank, invalid, or less-than-1 values become 1; a count above the list length returns every item",
       "Optional exact case-sensitive duplicate removal",
       "crypto.getRandomValues() with rejection sampling, and a Math.random() fallback",
       "Numbered or plain one-item-per-line output",
@@ -119,7 +119,7 @@
       {
         "@type": "HowToStep",
         "name": "Choose Shuffle All or Pick N Items",
-        "text": "Shuffle All returns every item in a new order. Pick N Items keeps the first N items of a shuffled copy. N is Math.floor of the typed value, clamped from 1 to the list length."
+        "text": "Shuffle All returns every item in a randomly shuffled order. Pick N Items keeps the first N items of a shuffled copy using sampling without replacement. Decimals are rounded down. Blank, invalid, or less-than-1 values become 1. If the number exceeds the available entries, all entries are returned."
       },
       {
         "@type": "HowToStep",
@@ -174,7 +174,7 @@
         "name": "How does Pick N Items handle a bad count?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The count is Math.floor of the value you enter, then clamped to the range from 1 through the current list length. Anything below 1, and any value that is not a finite number, becomes 1. A count larger than the list returns every remaining item."
+          "text": "Decimals are rounded down. Blank, invalid, or less-than-1 values become 1. If the number exceeds the available entries, all entries are returned."
         }
       },
       {
@@ -198,7 +198,7 @@
         "name": "How do I reuse a class roster next time?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Click Save list, then open it later from My Lists. This browser stores up to 30 lists, 500 items per list, and 120 characters per item. List names are limited to 60 characters. A bookmark does not save what is typed in the box, and Shuffle All is a choice in the Mode menu rather than its own button."
+          "text": "Click Save list, then open it later from My Lists. This browser stores up to 30 lists, 500 items per list, and 120 characters per item, with list names up to 60 characters. A browser bookmark does not save what is typed in the box, so use My Lists to keep a roster for next time."
         }
       }
     ]
@@ -273,7 +273,7 @@
         <div class="option-group" id="pick-count-group" style="display:none;">
           <label for="pick-count">Number to Pick</label>
           <input type="number" id="pick-count" value="3" step="any" inputmode="decimal">
-          <div class="field-note">Math.floor of this value, then clamped from 1 to the list length. Below 1 or not a finite number becomes 1. Above the list length returns every item.</div>
+          <div class="field-note">Enter how many items you want to pick. Decimals are rounded down. Blank, invalid, or less-than-1 values become 1. If the number exceeds the available entries, all entries are returned.</div>
         </div>
       </div>
       <div class="list-options">
@@ -305,7 +305,7 @@
           <button class="copy-btn" id="download-btn" type="button">Download .txt</button>
           <button class="copy-btn" id="share-btn" type="button">Share</button>
         </div>
-        <div class="field-note" id="result-share-note" style="margin-top:0.65rem;">Copy and Download .txt use the current result, one item per line. Share is a separate action you start: it sends that result and the link to this page through the browser share sheet. If this browser has no share sheet, Share copies both. Closing the share sheet does nothing else. If sharing fails for another reason, the page says share failed and copies both when the clipboard allows it.</div>
+        <div class="field-note" id="result-share-note" style="margin-top:0.65rem;">Copy and Download .txt use the current result, one item per line. Share is a separate action you start: it sends that result and the link to this page through the browser share sheet. If sharing is unavailable or fails, the tool may attempt to copy the result and page link to your clipboard. If the browser reports that you cancelled sharing, the tool stops without attempting to copy. When the browser returns AbortError, clipboard fallback is not triggered. Other errors may trigger a copy attempt.</div>
         <div id="session-counter" style="text-align:center;margin-top:8px;font-size:0.8rem;color:#888;"></div>
       </div>
     </div>
@@ -323,26 +323,29 @@
       <h3>Paste Items One Per Line</h3>
       <p>Put each name, task, or entry on its own line. The box splits on newline characters only, so a comma stays inside the item. "Smith, Jordan" is one person, not two. Blank lines are ignored, and spaces at the start or end of a line are removed before anything is shuffled. A list that has fewer than two items after that cleanup, and after optional duplicate removal, asks you to add more lines.</p>
       <h3>Choose Shuffle All or Pick N Items</h3>
-      <p>Shuffle All is the Mode menu's first choice. It returns every remaining item. Pick N Items shuffles a copy the same way, then keeps the first N items of that copy, so the subset is not in the order you typed. N is <code>Math.floor</code> of the number in the field, then clamped to the closed range from 1 through the current list length. A blank field, a value below 1, or any non-finite value becomes 1. If N is larger than the list, the result is the whole list. Typing <code>-1</code> on a four-item list returns one item, not three. Typing <code>2.7</code> returns two. Typing <code>99</code> returns all four.</p>
+      <p>Shuffle All is the default option in the Mode menu and returns every remaining item in a randomly shuffled order. Pick N Items shuffles the list and returns the first N entries from that shuffled result.</p>
+      <p>Pick N uses sampling without replacement: each input entry can be selected at most once in a single draw. If your list contains repeated lines and you leave duplicate removal off, the same name or text can still appear more than once in the result. The tool only tracks individual lines—it does not identify real people or guarantee that each participant wins only once.</p>
+      <p>For the count, decimals are rounded down. Blank, invalid, or less-than-1 values become 1. If the number exceeds the available entries, all entries are returned. On a four-item list, entering <code>-1</code> returns 1 item, <code>2.7</code> returns 2, and <code>99</code> returns all 4.</p>
       <h3>Remove Exact Duplicates or Keep Repeated Entries</h3>
-      <p>The checkbox starts unchecked, so two identical lines both stay and each one is a separate entry. Turn it on to keep the first copy and drop later lines that match exactly after trimming. The match is case-sensitive: "Sam" and "sam" both remain. Leave the box off when a second line is a second raffle ticket. Turn it on when the repeat is a paste mistake. If two people share a first name, add a last initial so the order is readable.</p>
+      <p>The checkbox starts unchecked, so repeated lines stay in the list and each line counts as a separate entry. Turn it on to keep the first copy and drop later lines that match it exactly after outer spaces are trimmed. Matching is case-sensitive, so "Sam" and "sam" both remain.</p>
+      <p>Decide what a repeated line means before you shuffle. Leave the box off when extra lines represent legitimate multiple entries, such as extra raffle tickets, and turn it on when a repeat is an accidental paste. If different people share the same name, add a unique label to each entry, such as Jordan Smith #1 and Jordan Smith #2. Exact duplicate removal compares text, not people's identities or eligibility. For multi-entry rules and one-win-per-person limits, see <a href="/guides/how-to-run-a-random-drawing/">how to run a random drawing</a>.</p>
       <h3>Save Reusable Lists Locally With My Lists</h3>
-      <p>My lists and Save list sit on the label row above the box. Save list writes the current lines into <code>localStorage</code> on this device. The stored limits, from the list module, are 30 lists, 500 items per list, 120 characters per item, and 60 characters for the list name. Saving cuts an overlong item to 120 characters and stops at 500 items. A text import is refused, and nothing is imported, if any entry is longer than 120 characters or the file has more than 500 entries. Backup files larger than 2 MB are rejected. A bookmark does not keep the text box, and Shuffle All is a choice in the Mode menu, not a separate button. Next class, open My lists and load the roster.</p>
-      <p>Numbered starts checked. Copy and Download .txt follow it: checked lines look like <code>1. Monday</code>, and unchecked lines are the item alone. Clear empties only the text box. It does not clear Recent Results and it does not delete a saved list. Share is a separate action you start. It sends the current result and the link to this page through the browser share sheet. If this browser has no share sheet, Share copies both. Closing the share sheet does nothing else. If sharing fails for another reason, the page says share failed and copies both when the clipboard allows it.</p>
+      <p>My lists and Save list sit above the text box. Save list stores your current lines in <code>localStorage</code> on this device—up to 30 lists, 500 items per list, 120 characters per item, and 60 characters per list name. When you save, any item over 120 characters is trimmed to 120 characters and extra items past 500 are not saved. Text file imports work more strictly: if any entry exceeds 120 characters or the file contains more than 500 entries, the import is cancelled and nothing is imported. Backup files over 2 MB are also rejected. A browser bookmark does not keep what is typed in the box, so use My lists to reload a roster next time.</p>
+      <p>Numbered starts checked, and both Copy and Download .txt follow that setting (for example, <code>1. Monday</code> when checked, or <code>Monday</code> alone when unchecked). Clear empties only the text box—it does not clear Recent Results or delete saved lists. Share is a separate action you trigger. It uses your browser's sharing feature to send the result and page link. If sharing is unavailable or fails, the tool may attempt to copy the result and page link to your clipboard. If the browser reports that you cancelled sharing, the tool stops without attempting to copy. When the browser returns AbortError, clipboard fallback is not triggered. Other errors may trigger a copy attempt.</p>
     </section>
 
     <section class="content-section card-guide">
       <h2>Are Online List Randomizers Truly Random?</h2>
-      <p>Three different machines get called random. A pseudorandom number generator, the kind behind <code>Math.random()</code>, keeps a hidden state and emits a sequence that looks mixed. It is fast enough for a classroom order, and the sequence is fixed once that state is fixed. A cryptographically secure generator, the kind behind <code>crypto.getRandomValues()</code>, is still an algorithm, but the browser fills it from the operating system so that earlier outputs are not a practical way to guess the next one. A true random generator measures a physical process, such as electrical noise or atmospheric radio noise. This page does not read a hardware noise source of its own.</p>
-      <p>The shuffle here is two functions in <code>random-engine.js</code>. <code>randomInt()</code> draws one 32-bit unsigned value. When Web Crypto is available, that value comes from <code>crypto.getRandomValues()</code>. The function then sets a cutoff at the largest multiple of the requested range that is still less than or equal to 4,294,967,296, which is 2^32, and it discards draws that land on or above that cutoff. That rejection sampling step stops the modulo from handing extra hits to the low end of the range. <code>randomShuffle()</code> copies the list and walks Fisher-Yates from the last index down to 1, swapping index <code>i</code> with <code>randomInt(0, i)</code>. If Web Crypto is missing, <code>secureRandom32()</code> uses <code>Math.floor(Math.random() * 4294967296)</code> and <code>randomInt()</code> takes that <code>Math.random()</code> fallback.</p>
-      <p>In a fair shuffle of <code>n</code> distinct items, each item stays in its original slot with probability <code>1/n</code>. The chance that at least one item stays put is about 63.2% once the list is long, because the probability approaches <code>1 - 1/e</code>. A specific pair of neighbors stays next to each other, in either order, with probability <code>2/n</code>. One name sitting where it started, or two tasks staying side by side, is ordinary output from a uniform shuffle. It is not evidence that the button repeated itself.</p>
-      <p>The published check of this engine is the <a href="/methodology/list-shuffle-distribution-test/">list shuffle distribution test</a>. It ran 100,000 Fisher-Yates shuffles of the labels A through J, using Node.js cryptographic random bytes, on September 23, 2026. Each item-position cell was expected 10,000 times. The largest gap from that count was 281, or 2.81% of 10,000, and every row and column still totals 100,000. The <a href="/methodology/">methodology page</a> describes the shared approach. The test page records the grid, the command <code>npm run test:distribution</code>, and the limits of that run. That gap is ordinary sampling variation. The test does not prove the shuffle is absolutely fair, and it is not an independent certification of randomness. It does not certify the operating system, every browser, every list length, or the completeness of a contest entry list.</p>
-      <p>The result fits classrooms, casual draws, and everyday ordering. It is not a certified source for regulated gambling, paid lotteries, or third-party audited giveaways.</p>
+      <p>Three kinds of random sources are often grouped together. A general pseudorandom number generator—such as <code>Math.random()</code>—uses an internal state to produce a mixed-looking sequence that is fast enough for everyday ordering, though the sequence is determined once its state is set. Cryptographically secure pseudorandom number generators are designed to make future outputs difficult to predict. Browsers provide access to cryptographically strong random values through Web Crypto. A true random generator measures a physical process such as electrical or atmospheric noise. This page does not read a dedicated hardware noise source.</p>
+      <p>To shuffle your list, this page copies the entries and runs a Fisher-Yates shuffle from the last item down to the second, swapping each item with a randomly chosen position at or before it. When Web Crypto is available, the tool uses rejection sampling to avoid giving some positions more chances than others when converting random values into list positions. Without Web Crypto, it falls back to <code>Math.random()</code>, which does not provide the same cryptographic guarantees. The 32-bit values, cutoff rule, and implementation steps are documented on the <a href="/methodology/list-shuffle-distribution-test/">list shuffle distribution test</a> page.</p>
+      <p>Even in a uniform shuffle of <code>n</code> distinct items, each item stays in its starting position with probability <code>1/n</code>. As a list grows, the probability that at least one item stays in its original slot approaches <code>1 - 1/e</code>, or about 63.2% (exact values vary for very short lists—for example, 50% for 2 items and 66.7% for 3). Any specific pair of neighbors stays next to each other, in either order, with probability <code>2/n</code>. Seeing a name stay put or two items remain adjacent is normal for a fair shuffle, not a sign that the tool failed to mix the list.</p>
+      <p>For a reproducible check of this algorithm, see the <a href="/methodology/list-shuffle-distribution-test/">list shuffle distribution test</a>. The test used a standalone Node.js implementation of Fisher-Yates with rejection sampling, rather than directly running the browser's production random engine. It ran 100,000 Fisher-Yates shuffles of labels A through J using Node.js cryptographic random bytes on September 23, 2026. Each item-position pair had an expected count of 10,000; the largest absolute difference was 281 (2.81%), with every row and column totaling 100,000. These are descriptive results from this particular test run; they are not a formal statistical certification of uniformity. Full counts, source details, reproduction steps, and limits are documented on the test page and the <a href="/methodology/">methodology page</a>. The test does not prove every permutation is uniform, nor does it certify your operating system, every browser, every list length, or the completeness of an entry list.</p>
+      <p>This tool fits classrooms, casual draws, and everyday ordering. It is not a certified source for regulated gambling, paid lotteries, or third-party audited giveaways. For the difference between probability fairness, process fairness, and verifiability, see <a href="/guides/fair-random-selection-methods/">fair random selection methods</a>.</p>
     </section>
 
     <section class="content-section card-guide">
       <h2>Input Rules, Limits, and Privacy</h2>
-      <p>The box is a list of lines, not a spreadsheet row. These are the rules the page applies, including the save limits from the list module.</p>
+      <p>The box treats each line as one item, not a multi-column spreadsheet row. These are the input, pick, storage, and privacy rules the page applies.</p>
       <div style="overflow-x:auto;">
       <table class="limits-table">
         <thead>
@@ -370,7 +373,7 @@
           </tr>
           <tr>
             <th scope="row">Pick N</th>
-            <td><code>Math.floor(n)</code> clamped to <code>[1, list.length]</code>. A non-finite value becomes 1. If <code>n</code> is greater than the list length, every item is returned.</td>
+            <td>Sampling without replacement (each line can be picked at most once per draw). Decimals are rounded down; blank, invalid, or less-than-1 values become 1; any count above the list length returns every item.</td>
           </tr>
           <tr>
             <th scope="row">List size for a shuffle</th>
@@ -387,7 +390,7 @@
         </tbody>
       </table>
       </div>
-      <p>Shuffling runs in the browser on the device you are using. When Web Crypto is available, the shuffle reads <code>crypto.getRandomValues()</code>. When it is not, the same shuffle uses <code>Math.random()</code>. The lines you paste are not sent to a LetsRandomize store. Recent Results keeps a short summary of the last 10 results, and any list you save with My Lists remains in <code>localStorage</code> on this device until you delete it or clear site data. Clearing Recent Results does not delete saved lists. Clear on the text box empties only that box. Share sends the result off this page only when you start a share. Hosting and analytics providers, including Google Analytics, may still receive technical request data. This page does not load advertising tags.</p>
+      <p>Shuffling runs locally in your browser using Web Crypto when available, with Math.random() as a fallback. The pasted lines are not uploaded to a LetsRandomize server. Saved lists remain in <code>localStorage</code> on this device until you delete them or clear site data; clearing Recent Results does not delete saved lists, and Clear empties only the text box.</p>
     </section>
 
     <section class="content-section card-guide">
@@ -448,9 +451,11 @@
       <h2>Common Use Cases for Randomizing a List</h2>
       <p>The same four controls cover most of the jobs people bring to this page: My Lists for the roster you will open again, Pick N for a subset, Remove exact duplicate entries for accidental repeats, and Download .txt for a file you can hand to someone else.</p>
       <h3>Classroom Rosters &amp; Presentation Order</h3>
-      <p>Paste one student per line and click Save list. The roster stays in My Lists on this browser, within 30 lists, 500 items, and 120 characters per name. At the start of the next period, open My lists, load the roster, and choose Shuffle All from the Mode menu. Leave Numbered on if the slide should show 1, 2, 3. Download .txt if the order belongs in the lesson file. A bookmark will not restore the names, because the text box is not stored in the URL. For groups rather than a speaking order, use the <a href="/tools/random-team-generator/">team generator</a>.</p>
+      <p>Paste one student per line and click Save list to keep the roster in My Lists on this browser (a bookmark does not restore the text box). At the start of the next period, load the roster, choose Shuffle All from the Mode menu, leave Numbered on if your slide should show 1, 2, 3, and download <code>.txt</code> if you want the order in your lesson file.</p>
+      <p>Agree in advance on how to handle special cases: if a student is absent, skip their slot or follow a preset makeup rule rather than reshuffling the entire class unnecessarily. If certain presentations or tasks must happen in a fixed sequence, separate those dependent items first and randomize only the entries whose order can change—this tool does not apply custom order constraints automatically. For full classroom speaking-order guidance, see <a href="/use-cases/random-presentation-order/">random presentation order</a>. For groups rather than a speaking order, use the <a href="/tools/random-team-generator/">team generator</a>.</p>
       <h3>Giveaways &amp; Waitlists</h3>
-      <p>Paste the entries and use Pick N Items for the number of prizes, or Shuffle All if the whole order is the prize order. Leave Remove exact duplicate entries off when a second line is a second ticket, and turn it on when the repeat is a mistake you do not want counted. Copy or Download .txt before you close the tab. This is a fit for a classroom prize, a club waitlist, or another casual draw. It is not certified for regulated gambling, a paid lottery, or a giveaway that a third party has to audit.</p>
+      <p>Paste the entries and choose Pick N Items for a fixed number of prizes, or Shuffle All if the full sequence is your prize or waitlist order. Leave Remove exact duplicate entries off when extra lines are valid extra tickets, and turn it on when a repeat is an accidental paste.</p>
+      <p>For a public or organized drawing, save a record before you close the tab: keep the eligible entry list, selection rules, tool settings, draw date and time, and the copied or downloaded result. Decide in advance when a redraw or backup selection is permitted—such as an ineligible winner, an entry error, or a technical issue—and never rerun a valid draw simply because someone dislikes the outcome. For full setup, record-keeping, and backup-winner steps, see <a href="/guides/how-to-run-a-random-drawing/">how to run a random drawing</a>. This tool fits a classroom prize, club waitlist, or casual draw; it is not certified for regulated gambling, paid lotteries, or third-party audited giveaways.</p>
       <h3>Tasks &amp; Blind Review Ordering</h3>
       <p>Paste the tasks, paper IDs, or review packets, one per line, and use Shuffle All so the reading order is not the order you happened to type. Download .txt and send that file if the reviewers should all see the same sequence. Use Pick N Items when you only need a sample of the pile. Turn on Remove exact duplicate entries if the same ID was pasted twice by accident. The numbered switch is useful when the order is a queue, and it is better off when the file should contain the IDs alone.</p>
     </section>
@@ -475,7 +480,7 @@
       </div>
       <div class="faq-item">
         <h3 class="faq-question" tabindex="0" role="button" aria-expanded="false">How does Pick N Items handle a bad count?<span class="faq-icon" aria-hidden="true"></span></h3>
-        <div class="faq-answer"><div class="faq-answer-inner">The count is Math.floor of the value you enter, then clamped to the range from 1 through the current list length. Anything below 1, and any value that is not a finite number, becomes 1. A count larger than the list returns every remaining item.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">Decimals are rounded down. Blank, invalid, or less-than-1 values become 1. If the number exceeds the available entries, all entries are returned.</div></div>
       </div>
       <div class="faq-item">
         <h3 class="faq-question" tabindex="0" role="button" aria-expanded="false">Should I use Excel or Google Sheets instead?<span class="faq-icon" aria-hidden="true"></span></h3>
@@ -487,13 +492,13 @@
       </div>
       <div class="faq-item">
         <h3 class="faq-question" tabindex="0" role="button" aria-expanded="false">How do I reuse a class roster next time?<span class="faq-icon" aria-hidden="true"></span></h3>
-        <div class="faq-answer"><div class="faq-answer-inner">Click Save list, then open it later from My Lists. This browser stores up to 30 lists, 500 items per list, and 120 characters per item. List names are limited to 60 characters. A bookmark does not save what is typed in the box, and Shuffle All is a choice in the Mode menu rather than its own button.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">Click Save list, then open it later from My Lists. This browser stores up to 30 lists, 500 items per list, and 120 characters per item, with list names up to 60 characters. A browser bookmark does not save what is typed in the box, so use My Lists to keep a roster for next time.</div></div>
       </div>
     </section>
 
     <section class="content-section card-guide">
       <h2>Summary: Picking the Right List Randomizer</h2>
-      <p>Use this list randomizer when the lines are already written and the job is a new order or a short subset of those lines. Move to the team generator when the output should be groups, the wheel when a room needs to watch one name land, the number generator when you need fresh integers, and the decision maker when you want one labeled choice. Copy and Download .txt keep the lines you just produced, one per line, with numbers only while Numbered is checked. Share sends those same lines plus the link to this page.</p>
+      <p>Use this list randomizer in Shuffle All mode when every line needs a random position, or switch to Pick N Items when you only need a subset without replacement. Save recurring rosters in My Lists on this browser, and use the comparison table above if your list needs spreadsheet columns, team splits, or a visual wheel. If your task involves a public drawing, presentation order constraints, or deeper fairness questions, explore the related guides below.</p>
     </section>
 
     <section class="related-section" aria-label="Related Generators">
@@ -680,9 +685,16 @@
     if (mode === 'pick') {
       var rawPick = document.getElementById('pick-count').value;
       var n = clampPickCount(rawPick, items.length);
-      var rawLabel = String(rawPick).trim() === '' ? 'blank' : String(rawPick).trim();
+      var rawTrimmed = String(rawPick).trim();
+      var parsedPick = Number(rawTrimmed);
+      var wasAdjusted = rawTrimmed === '' || !isFinite(parsedPick) || parsedPick !== n;
+      var rawLabel = rawTrimmed === '' ? 'blank' : rawTrimmed;
+      var itemWord = n === 1 ? 'item' : 'items';
+      var entryWord = items.length === 1 ? 'entry' : 'entries';
       result = RandomEngine.randomShuffle(items).slice(0, n);
-      pickNote = ' Pick count ' + rawLabel + ' was floored and clamped to ' + n + ' of ' + items.length + '.';
+      pickNote = wasAdjusted
+        ? ' Pick count adjusted from ' + rawLabel + ' to ' + n + '; ' + n + ' ' + itemWord + ' randomly selected from ' + items.length + ' ' + entryWord + '.'
+        : ' ' + n + ' ' + itemWord + ' randomly selected from ' + items.length + ' ' + entryWord + '.';
     } else {
       result = RandomEngine.randomShuffle(items);
     }

@@ -50,10 +50,10 @@
           "price": "0",
           "priceCurrency": "USD"
         },
-        "description": "Free browser list randomizer. Paste one item per line, shuffle with Fisher-Yates and crypto.getRandomValues(), or pick a count clamped from 1 to the list length. Optional exact duplicate removal. Recent Results and My Lists stay in localStorage on this device.",
+        "description": "Free browser-based list randomizer for shuffling entries with Fisher-Yates or selecting a random subset without replacement. Uses Web Crypto when available, with a Math.random() fallback. Includes optional exact duplicate removal and local list storage.",
         "featureList": [
           "Shuffle All with Fisher-Yates",
-          "Pick N Items, Math.floor clamped from 1 to the list length",
+          "Pick N Items without replacement. Decimals are rounded down; blank, invalid, or less-than-1 values become 1; a count above the list length returns every item",
           "Optional exact case-sensitive duplicate removal",
           "crypto.getRandomValues() with rejection sampling, and a Math.random() fallback",
           "Numbered or plain one-item-per-line output",
@@ -128,7 +128,7 @@
           {
             "@type": "HowToStep",
             "name": "Choose Shuffle All or Pick N Items",
-            "text": "Shuffle All returns every item in a new order. Pick N Items keeps the first N items of a shuffled copy. N is Math.floor of the typed value, clamped from 1 to the list length."
+            "text": "Shuffle All returns every item in a randomly shuffled order. Pick N Items keeps the first N items of a shuffled copy using sampling without replacement. Decimals are rounded down. Blank, invalid, or less-than-1 values become 1. If the number exceeds the available entries, all entries are returned."
           },
           {
             "@type": "HowToStep",
@@ -183,7 +183,7 @@
             "name": "How does Pick N Items handle a bad count?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "The count is Math.floor of the value you enter, then clamped to the range from 1 through the current list length. Anything below 1, and any value that is not a finite number, becomes 1. A count larger than the list returns every remaining item."
+              "text": "Decimals are rounded down. Blank, invalid, or less-than-1 values become 1. If the number exceeds the available entries, all entries are returned."
             }
           },
           {
@@ -207,7 +207,7 @@
             "name": "How do I reuse a class roster next time?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "Click Save list, then open it later from My Lists. This browser stores up to 30 lists, 500 items per list, and 120 characters per item. List names are limited to 60 characters. A bookmark does not save what is typed in the box, and Shuffle All is a choice in the Mode menu rather than its own button."
+              "text": "Click Save list, then open it later from My Lists. This browser stores up to 30 lists, 500 items per list, and 120 characters per item, with list names up to 60 characters. A browser bookmark does not save what is typed in the box, so use My Lists to keep a roster for next time."
             }
           }
         ]
