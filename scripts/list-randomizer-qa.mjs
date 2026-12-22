@@ -271,11 +271,11 @@ try {
     assert.match(report.canonical, /\/tools\/list-randomizer\/$/);
   });
   check('dates', () => {
-    assert.equal(report.dateModified, '2026-12-17');
+    assert.equal(report.dateModified, '2026-12-22');
     assert.ok(report.times.length >= 2);
     for (const time of report.times) {
-      assert.equal(time.datetime, '2026-12-17');
-      assert.equal(time.text, 'Dec 17, 2026');
+      assert.equal(time.datetime, '2026-12-22');
+      assert.equal(time.text, 'Dec 22, 2026');
     }
   });
   check('heading outline', () => {
