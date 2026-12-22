@@ -65,6 +65,16 @@ function sourceChecks() {
   assert.equal(/\.innerHTML\s*=/.test(inline), false, 'demo script must not assign innerHTML');
   assert.equal(inline.includes('document.createElement'), true, 'demo script should create DOM nodes safely');
   assert.equal(inline.includes('textContent'), true, 'demo script should write user text via textContent');
+  assert.match(
+    inline,
+    /typeof crypto !== 'undefined' && typeof crypto\.getRandomValues === 'function'/,
+    'demo must use a unified Web Crypto capability check'
+  );
+  const handlerStart = inline.indexOf("selectBtn.addEventListener('click'");
+  const cryptoCheckAt = inline.indexOf('if (!hasWebCrypto())', handlerStart);
+  const parseAt = inline.indexOf('parseItems(itemListEl.value)', handlerStart);
+  assert.ok(handlerStart >= 0 && cryptoCheckAt > handlerStart, 'draw handler must check Web Crypto');
+  assert.ok(parseAt > cryptoCheckAt, 'Web Crypto check must run before selection input is used');
   assert.match(html, /maxlength="24200"/, 'textarea maxlength must match total input limit');
   assert.match(html, /id="draw-count"[^>]*min="1"[^>]*max="50"[^>]*step="1"/, 'draw-count HTML bounds must be present');
   assert.match(html, /Fair Random Selection Demo/, 'widget must be framed as a teaching demo');
@@ -229,6 +239,39 @@ async function main() {
         assert.equal(state.errorHidden, false);
         assert.match(state.errorText, /Secure random numbers aren't available|demo can't run|List Randomizer/i);
         assert.equal(state.logText, '');
+      });
+    });
+
+    await check('missing Web Crypto on a 1-item list fails closed and clears prior results', async () => {
+      await withPage(browser, origin, null, async (page) => {
+        await runDraw(page, { items: 'Alpha\nBeta\nGamma' });
+        let state = await resultState(page);
+        assert.equal(state.displayVisible, true);
+        assert.ok(state.resultText);
+
+        await page.evaluate(() => {
+          Object.defineProperty(window, 'crypto', {
+            configurable: true,
+            get() { return undefined; }
+          });
+        });
+        await runDraw(page, { items: 'OnlyOne' });
+        state = await resultState(page);
+        assert.equal(state.displayVisible, false, '1-item draw must not show a result without Web Crypto');
+        assert.equal(state.resultText, '', 'prior result text must be cleared');
+        assert.equal(state.logText, '', 'prior process log must be cleared');
+        assert.equal(state.errorHidden, false);
+        assert.match(state.errorText, /Secure random numbers aren't available|demo can't run|List Randomizer/i);
+
+        const rangeOneError = await page.evaluate(() => {
+          try {
+            window.FairSelectionDemo.getSecureRandomInt(0);
+            return 'no-throw';
+          } catch (err) {
+            return err.message;
+          }
+        });
+        assert.match(rangeOneError, /not available/i);
       });
     });
 
@@ -430,6 +473,48 @@ async function main() {
         assert.match(report.tooLarge, /too large|Invalid random range/);
         assert.equal(report.rejectedThenAccepted, 3, 'rejection sampling must retry values outside the limit');
         assert.equal(report.rejectionCalls, 2);
+      });
+    });
+
+    await check('consecutive and rapid runs leave no stale or mixed state', async () => {
+      await withPage(browser, origin, null, async (page) => {
+        await runDraw(page, { items: 'Alpha\nBeta\nGamma' });
+        let state = await resultState(page);
+        assert.equal(state.displayVisible, true);
+        assert.match(state.logText, /List has 3 items/);
+
+        await page.fill('#item-list', 'Solo');
+        await page.evaluate(() => {
+          const btn = document.getElementById('select-btn');
+          btn.click();
+          btn.click();
+          btn.click();
+        });
+        state = await resultState(page);
+        assert.equal(state.displayVisible, true);
+        assert.equal(state.errorHidden, true);
+        assert.equal(state.resultText, 'Solo');
+        assert.match(state.logText, /List has 1 item/);
+        assert.equal(state.logText.includes('List has 3 items'), false, 'log must not keep the previous draw');
+        assert.equal((state.logText.match(/Selected item:/g) || []).length, 1, 'rapid clicks must not append mixed logs');
+        assert.equal(await page.locator('#process-log-entries p').count(), 3);
+
+        await page.fill('#item-list', '');
+        await page.click('#select-btn');
+        state = await resultState(page);
+        assert.equal(state.displayVisible, false);
+        assert.equal(state.resultText, '');
+        assert.equal(state.logText, '');
+        assert.match(state.errorText, /at least one item/i);
+
+        await runDraw(page, { items: 'Delta\nEcho' });
+        state = await resultState(page);
+        assert.equal(state.displayVisible, true);
+        assert.equal(state.errorHidden, true);
+        assert.ok(['Delta', 'Echo'].includes(state.resultText));
+        assert.match(state.logText, /List has 2 items/);
+        assert.equal(state.logText.includes('Solo'), false);
+        assert.equal(state.resultText.includes('Solo'), false);
       });
     });
 
