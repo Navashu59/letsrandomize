@@ -301,6 +301,8 @@ try {
     map: localStorage.getItem('lr_pro_reco_dismissed_v1'),
     single: localStorage.getItem('lr_pro_promo_dismissed_list-randomizer')
   }));
+  const dismissSent = await waitForCollect(desktop, 'pro_reco_dismissed');
+  record('dismiss collect is flushed before reload', dismissSent, dismissSent ? 'seen' : collectEventNames().join(','));
   await desktop.reload({ waitUntil: 'load' });
   const hiddenNow = await desktop.locator('#lr-pro-reco').isHidden();
   await desktop.evaluate(() => {
