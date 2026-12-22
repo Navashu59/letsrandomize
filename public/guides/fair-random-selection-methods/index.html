@@ -25,9 +25,9 @@
 <meta name="twitter:description" content="Run a clearer random draw: clean the list, pick one or more entries, document the result, and understand practical limits.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
-<style>pre{max-width:100%;overflow-x:auto}pre code{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<style>pre{max-width:100%;overflow-x:auto}pre code{white-space:pre-wrap;overflow-wrap:anywhere}.demo-note{font-size:0.9rem;color:#4b5563;margin:0.75rem 0 0}.demo-error{color:#b91c1c;margin:0.75rem 0 0;font-weight:600}.demo-error[hidden]{display:none}</style>
 <script type="application/ld+json">
-[{"@context":"https://schema.org", "@type":"SoftwareApplication", "name":"Fair Random Selection Tool", "url":"https://letsrandomize.org/guides/fair-random-selection-methods/", "description":"Interactive tool to perform everyday random selection from a list.", "applicationCategory":"UtilityApplication", "operatingSystem":"Any", "offers":{"@type":"Offer", "price":"0", "priceCurrency":"USD"}, "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-23"}, {"@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[{"@type":"ListItem", "position":1, "name":"Home", "item":"https://letsrandomize.org/"}, {"@type":"ListItem", "position":2, "name":"Guides", "item":"https://letsrandomize.org/guides/"}, {"@type":"ListItem", "position":3, "name":"Fair Random Selection Methods", "item":"https://letsrandomize.org/guides/fair-random-selection-methods/"}]}, {"@context":"https://schema.org", "@type":"FAQPage", "mainEntity":[{"@type":"Question", "name":"What makes a random selection method fair?", "acceptedAnswer":{"@type":"Answer", "text":"A fair everyday method starts with a complete eligible list, uses a random process that no participant controls, and records the result before manual changes are made."}}, {"@type":"Question", "name":"Can I use this tool to pick a contest winner?", "acceptedAnswer":{"@type":"Answer", "text":"You can use it for casual drawings and low-risk selections. For legal, regulated, sponsored, or high-value contests, use the required official process and keep independent records."}}, {"@type":"Question", "name":"Does this page provide an audit trail?", "acceptedAnswer":{"@type":"Answer", "text":"No. The page shows the result and basic process notes for everyday transparency, but it does not store a certified audit trail or prove that the entry list was complete."}}, {"@type":"Question", "name":"What's the difference between 'Pick One' and 'Draw Multiple'?", "acceptedAnswer":{"@type":"Answer", "text":"'Pick One' selects a single item from your list. 'Draw Multiple' selects several items at once, with the option to draw without replacement (unique winners) or with replacement (winners can be repeated)."}}]}, {"@context":"https://schema.org", "@type":"Article", "headline":"Fair Random Selection Methods: Run a Clear Random Draw", "description":"A guide to everyday fair random selection methods with an interactive tool, practical documentation tips, and limits.", "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-23", "publisher":{"@type":"Organization", "name":"LetsRandomize", "logo":{"@type":"ImageObject", "url":"https://letsrandomize.org/og-image.png"}},"citation":["https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues","https://docs.python.org/3/library/random.html#random.shuffle"]}]
+[{"@context":"https://schema.org", "@type":"SoftwareApplication", "name":"Fair Random Selection Demo", "url":"https://letsrandomize.org/guides/fair-random-selection-methods/", "description":"Interactive teaching demo that shows how a random pick from a short list can work in the browser.", "applicationCategory":"UtilityApplication", "operatingSystem":"Any", "offers":{"@type":"Offer", "price":"0", "priceCurrency":"USD"}, "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-23"}, {"@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[{"@type":"ListItem", "position":1, "name":"Home", "item":"https://letsrandomize.org/"}, {"@type":"ListItem", "position":2, "name":"Guides", "item":"https://letsrandomize.org/guides/"}, {"@type":"ListItem", "position":3, "name":"Fair Random Selection Methods", "item":"https://letsrandomize.org/guides/fair-random-selection-methods/"}]}, {"@context":"https://schema.org", "@type":"FAQPage", "mainEntity":[{"@type":"Question", "name":"What makes a random selection method fair?", "acceptedAnswer":{"@type":"Answer", "text":"A fair everyday method starts with a complete eligible list, uses a random process that no participant controls, and records the result before manual changes are made."}}, {"@type":"Question", "name":"Can I use this tool to pick a contest winner?", "acceptedAnswer":{"@type":"Answer", "text":"You can use it for casual drawings and low-risk selections. For legal, regulated, sponsored, or high-value contests, use the required official process and keep independent records."}}, {"@type":"Question", "name":"Does this page provide an audit trail?", "acceptedAnswer":{"@type":"Answer", "text":"No. The page shows the result and basic process notes for everyday transparency, but it does not store a certified audit trail or prove that the entry list was complete."}}, {"@type":"Question", "name":"What's the difference between 'Pick One' and 'Draw Multiple'?", "acceptedAnswer":{"@type":"Answer", "text":"'Pick One' selects a single item from your list. 'Draw Multiple' selects several items at once, with the option to draw without replacement (unique winners) or with replacement (winners can be repeated)."}}]}, {"@context":"https://schema.org", "@type":"Article", "headline":"Fair Random Selection Methods: Run a Clear Random Draw", "description":"A guide to everyday fair random selection methods with an interactive tool, practical documentation tips, and limits.", "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-23", "publisher":{"@type":"Organization", "name":"LetsRandomize", "logo":{"@type":"ImageObject", "url":"https://letsrandomize.org/og-image.png"}},"citation":["https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues","https://docs.python.org/3/library/random.html#random.shuffle"]}]
 </script>
 <style>.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}.eeat-byline .author{font-weight:500;color:#444}.eeat-byline .sep{color:#ccc}</style>
 </head>
@@ -59,13 +59,14 @@
 <main class="page-section">
   <div class="container" style="max-width:800px;">
 
-    <div class="generator-card">
-      <h2>Fair Random Selection Tool</h2>
-      <p>Enter your list of items (one per line) and choose a selection method.</p>
+    <div class="generator-card" id="fair-selection-demo">
+      <h2>Fair Random Selection Demo</h2>
+      <p>This is an interactive teaching demo. It shows how a random pick from a short list can work in the browser. It is not a second full List Randomizer. For complete list workflows, use the <a href="/tools/list-randomizer/">List Randomizer</a>.</p>
+      <p class="demo-note">Demo limits: up to 200 items, 120 characters per item, 24,200 characters total, and 1 to 50 draws.</p>
       <div class="generator-options">
         <div class="option-group">
           <label for="item-list">Items List</label>
-          <textarea id="item-list" rows="6" placeholder="Enter items, one per line.&#10;e.g.,&#10;Contestant A&#10;Contestant B&#10;Contestant C">Contestant A
+          <textarea id="item-list" rows="6" maxlength="24200" placeholder="Enter items, one per line.&#10;e.g.,&#10;Contestant A&#10;Contestant B&#10;Contestant C">Contestant A
 Contestant B
 Contestant C
 Contestant D
@@ -80,14 +81,16 @@ Contestant E</textarea>
         </div>
         <div class="option-group" id="draw-count-group">
           <label for="draw-count">Number to Draw</label>
-          <input type="number" id="draw-count" value="2" min="1" max="50">
+          <input type="number" id="draw-count" value="2" min="1" max="50" step="1" inputmode="numeric">
         </div>
         <div class="checkbox-group mb-3">
           <label class="checkbox-label"><input type="checkbox" id="unique-draw" checked> Draw without replacement (unique winners)</label>
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block" id="select-btn">Perform Random Selection</button>
+      <button class="btn btn-primary btn-block" id="select-btn">Run Demo Selection</button>
+      <div id="demo-error" class="demo-error" role="alert" hidden></div>
+      <p id="demo-audit-note" class="demo-note">The Process Log illustrates the steps of this demo in your browser. It is not an independent cryptographic audit or a third-party fairness proof.</p>
 
       <div class="result-display" id="result-display" style="display:none;">
         <h3>Selection Result</h3>
@@ -96,14 +99,17 @@ Contestant E</textarea>
           <button class="copy-btn" data-copy-target="result-content">Copy Result</button>
           <button class="copy-btn" id="reset-btn">Reset &amp; Try Again</button>
         </div>
-        <div id="process-log" class="process-log mt-2"></div>
+        <div id="process-log" class="process-log mt-2">
+          <h4>Process Log</h4>
+          <div id="process-log-entries"></div>
+        </div>
       </div>
     </div>
 
     <div class="content-section mt-5">
       <h2>How do I set up a fair random selection?</h2>
       <p>A fair everyday selection starts before the random button is clicked. The entry list should be complete, the rule for duplicate entries should be clear, and the person running the draw should not manually choose or remove entries after seeing the result.</p>
-      <p>The tool above uses the browser's Web Crypto API when available and avoids simple modulo mapping when turning random values into list positions. When you click "Perform Random Selection", the tool:</p>
+      <p>The demo above uses the browser's Web Crypto API and rejection sampling when turning random values into list positions. If secure randomness is unavailable or a draw cannot be completed, the demo stops and shows an error instead of falling back to a weaker random source. When you click "Run Demo Selection", the demo:</p>
       <ol>
         <li>Validates your list of items.</li>
         <li>Generates a random index for each selection needed.</li>
@@ -247,6 +253,15 @@ random.shuffle(items)</code></pre>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const LIMITS = {
+        maxItems: 200,
+        maxItemLength: 120,
+        maxTotalInputLength: 24200,
+        minDrawCount: 1,
+        maxDrawCount: 50
+    };
+    const UINT32_RANGE = 0x100000000;
+
     const itemListEl = document.getElementById('item-list');
     const modeSelectEl = document.getElementById('selection-mode');
     const drawCountGroup = document.getElementById('draw-count-group');
@@ -255,118 +270,226 @@ document.addEventListener('DOMContentLoaded', function() {
     const selectBtn = document.getElementById('select-btn');
     const resultDisplay = document.getElementById('result-display');
     const resultContent = document.getElementById('result-content');
-    const processLog = document.getElementById('process-log');
+    const processLogEntries = document.getElementById('process-log-entries');
+    const demoError = document.getElementById('demo-error');
     const copyBtn = document.querySelector('[data-copy-target="result-content"]');
     const resetBtn = document.getElementById('reset-btn');
+    let drawInProgress = false;
 
-    // Toggle draw count visibility
     function toggleDrawCount() {
-        if (modeSelectEl.value === 'draw-multiple') {
-            drawCountGroup.style.display = 'block';
-        } else {
-            drawCountGroup.style.display = 'none';
-        }
+        drawCountGroup.style.display = modeSelectEl.value === 'draw-multiple' ? 'block' : 'none';
     }
     modeSelectEl.addEventListener('change', toggleDrawCount);
     toggleDrawCount();
 
-    // Main selection function
+    function clearResults() {
+        resultDisplay.style.display = 'none';
+        resultContent.textContent = '';
+        processLogEntries.replaceChildren();
+    }
+
+    function clearError() {
+        demoError.hidden = true;
+        demoError.textContent = '';
+    }
+
+    function showError(message) {
+        clearResults();
+        demoError.hidden = false;
+        demoError.textContent = message;
+    }
+
+    function parseItems(rawText) {
+        const text = String(rawText == null ? '' : rawText);
+        if (text.length > LIMITS.maxTotalInputLength) {
+            return { error: 'The item list is too long for this demo. Use at most ' + LIMITS.maxTotalInputLength + ' characters, or open the List Randomizer for larger lists.' };
+        }
+        const items = text.split('\n').map(function(item) { return item.trim(); }).filter(function(item) { return item.length > 0; });
+        if (items.length === 0) {
+            return { error: 'Please enter at least one item.' };
+        }
+        if (items.length > LIMITS.maxItems) {
+            return { error: 'This demo accepts at most ' + LIMITS.maxItems + ' items. Use the List Randomizer for larger lists.' };
+        }
+        for (let i = 0; i < items.length; i += 1) {
+            if (items[i].length > LIMITS.maxItemLength) {
+                return { error: 'Each item must be ' + LIMITS.maxItemLength + ' characters or fewer.' };
+            }
+        }
+        return { items: items };
+    }
+
+    function parseDrawCount(rawValue) {
+        const raw = String(rawValue == null ? '' : rawValue).trim();
+        if (!/^[0-9]+$/.test(raw)) {
+            return { error: 'Please enter a whole number to draw.' };
+        }
+        const drawCount = Number(raw);
+        if (!Number.isInteger(drawCount) || drawCount < LIMITS.minDrawCount || drawCount > LIMITS.maxDrawCount) {
+            return { error: 'Please draw between ' + LIMITS.minDrawCount + ' and ' + LIMITS.maxDrawCount + ' items.' };
+        }
+        return { drawCount: drawCount };
+    }
+
+    function hasWebCrypto() {
+        return typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function';
+    }
+
+    // Return an integer in [0, maxInclusive]. Fail closed on invalid range or missing crypto.
+    function getSecureRandomInt(maxInclusive) {
+        if (!hasWebCrypto()) {
+            throw new Error('Secure random numbers are not available');
+        }
+        if (!Number.isInteger(maxInclusive) || maxInclusive < 0) {
+            throw new Error('Invalid random range');
+        }
+        const range = maxInclusive + 1;
+        if (range <= 0) {
+            throw new Error('Invalid random range');
+        }
+        if (range === 1) {
+            return 0;
+        }
+        if (range > UINT32_RANGE) {
+            throw new Error('Random range is too large');
+        }
+        const randomBuffer = new Uint32Array(1);
+        const limit = Math.floor(UINT32_RANGE / range) * range;
+        let value;
+        do {
+            crypto.getRandomValues(randomBuffer);
+            value = randomBuffer[0];
+        } while (value >= limit);
+        return value % range;
+    }
+
+    function appendLogLine(text) {
+        const line = document.createElement('p');
+        line.textContent = text;
+        processLogEntries.appendChild(line);
+    }
+
+    function renderResults(results, logEntries) {
+        resultContent.textContent = results.join(', ');
+        processLogEntries.replaceChildren();
+        for (let i = 0; i < logEntries.length; i += 1) {
+            appendLogLine(logEntries[i]);
+        }
+        resultDisplay.style.display = 'block';
+    }
+
+    function cryptoFailureMessage(err) {
+        const detail = err && err.message ? String(err.message) : '';
+        if (/not available/i.test(detail)) {
+            return "Secure random numbers aren't available in this browser, so the demo can't run. Try another browser, or use the List Randomizer.";
+        }
+        return 'Secure random number generation failed, so the demo stopped. No result is shown.';
+    }
+
     selectBtn.addEventListener('click', function() {
-        const rawText = itemListEl.value.trim();
-        if (!rawText) {
-            alert('Please enter at least one item.');
+        if (drawInProgress) {
             return;
         }
-        let items = rawText.split('\n').map(item => item.trim()).filter(item => item.length > 0);
-        const originalItems = [...items];
-        const mode = modeSelectEl.value;
-        const drawCount = mode === 'draw-multiple' ? parseInt(drawCountEl.value) : 1;
-        const unique = uniqueDrawEl.checked;
+        drawInProgress = true;
+        try {
+            clearError();
+            clearResults();
 
-        // Validation
-        if (mode === 'draw-multiple') {
-            if (isNaN(drawCount) || drawCount < 1) {
-                alert('Please enter a valid number to draw.');
+            if (!hasWebCrypto()) {
+                showError("Secure random numbers aren't available in this browser, so the demo can't run. Try another browser, or use the List Randomizer.");
                 return;
             }
-            if (unique && drawCount > items.length) {
-                alert(`Cannot draw ${drawCount} unique items from a list of only ${items.length}. Please increase your list or reduce the draw count.`);
+
+            const parsedItems = parseItems(itemListEl.value);
+            if (parsedItems.error) {
+                showError(parsedItems.error);
                 return;
             }
-            if (!unique && drawCount > 1000) {
-                alert('Please draw 1000 items or fewer for performance.');
-                return;
-            }
-        }
+            const items = parsedItems.items;
+            const mode = modeSelectEl.value;
+            const unique = uniqueDrawEl.checked;
+            let drawCount = 1;
 
-        let results = [];
-        let logEntries = [];
-
-        // Use Web Crypto API with rejection sampling when available.
-        function getSecureRandomInt(max) {
-            const range = max + 1;
-            if (range <= 0) return 0;
-            if (window.crypto && window.crypto.getRandomValues && range <= 0x100000000) {
-                const randomBuffer = new Uint32Array(1);
-                const limit = Math.floor(0x100000000 / range) * range;
-                let value;
-                do {
-                    window.crypto.getRandomValues(randomBuffer);
-                    value = randomBuffer[0];
-                } while (value >= limit);
-                return value % range;
-            }
-            return Math.floor(Math.random() * range);
-        }
-
-        if (mode === 'pick-one') {
-            const index = getSecureRandomInt(items.length - 1);
-            results = [items[index]];
-            logEntries.push(`Step 1: List has ${items.length} items.`);
-            logEntries.push(`Step 2: Generated random index: ${index} (0 to ${items.length - 1}).`);
-            logEntries.push(`Step 3: Selected item: <strong>${items[index]}</strong>.`);
-        } else if (mode === 'draw-multiple') {
-            logEntries.push(`Step 1: List has ${items.length} items. Drawing ${drawCount} item(s) ${unique ? 'without' : 'with'} replacement.`);
-            let pool = [...items];
-            for (let i = 1; i <= drawCount; i++) {
-                if (pool.length === 0) break;
-                const index = getSecureRandomInt(pool.length - 1);
-                const selected = pool[index];
-                results.push(selected);
-                logEntries.push(`Draw ${i}: Random index ${index} selected <strong>${selected}</strong> from current pool.`);
-                if (unique) {
-                    pool.splice(index, 1); // Remove selected item
-                    logEntries.push(`  (Item removed from pool. ${pool.length} items remain.)`);
+            if (mode === 'draw-multiple') {
+                const parsedCount = parseDrawCount(drawCountEl.value);
+                if (parsedCount.error) {
+                    showError(parsedCount.error);
+                    return;
+                }
+                drawCount = parsedCount.drawCount;
+                if (unique && drawCount > items.length) {
+                    showError('Cannot draw ' + drawCount + ' unique items from a list of only ' + items.length + '. Increase the list or reduce the draw count.');
+                    return;
                 }
             }
+
+            const results = [];
+            const logEntries = [];
+
+            try {
+                if (mode === 'pick-one') {
+                    const index = getSecureRandomInt(items.length - 1);
+                    results.push(items[index]);
+                    logEntries.push('Step 1: List has ' + items.length + (items.length === 1 ? ' item.' : ' items.'));
+                    logEntries.push('Step 2: Generated random index: ' + index + ' (0 to ' + (items.length - 1) + ').');
+                    logEntries.push('Step 3: Selected item: ' + items[index] + '.');
+                } else {
+                    logEntries.push('Step 1: List has ' + items.length + (items.length === 1 ? ' item. ' : ' items. ') + 'Drawing ' + drawCount + (drawCount === 1 ? ' item ' : ' items ') + (unique ? 'without' : 'with') + ' replacement.');
+                    const pool = items.slice();
+                    for (let i = 1; i <= drawCount; i += 1) {
+                        if (pool.length === 0) {
+                            throw new Error('Invalid random range');
+                        }
+                        const index = getSecureRandomInt(pool.length - 1);
+                        const selected = pool[index];
+                        results.push(selected);
+                        logEntries.push('Draw ' + i + ': Random index ' + index + ' selected ' + selected + ' from current pool.');
+                        if (unique) {
+                            pool.splice(index, 1);
+                            logEntries.push('Item removed from pool. ' + pool.length + ' items remain.');
+                        }
+                    }
+                }
+            } catch (err) {
+                showError(cryptoFailureMessage(err));
+                return;
+            }
+
+            if (results.length !== drawCount) {
+                showError('The demo could not complete the draw. No result is shown.');
+                return;
+            }
+
+            clearError();
+            renderResults(results, logEntries);
+            resultDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } finally {
+            drawInProgress = false;
         }
-
-        // Display results
-        resultContent.textContent = results.join(', ');
-        processLog.innerHTML = '<h4>Process Log:</h4>' + logEntries.map(entry => `<p>${entry}</p>`).join('');
-        resultDisplay.style.display = 'block';
-
-        // Scroll to results
-        resultDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
-    // Copy result
     copyBtn.addEventListener('click', function() {
         const textToCopy = resultContent.textContent;
-        navigator.clipboard.writeText(textToCopy).then(() => {
+        navigator.clipboard.writeText(textToCopy).then(function() {
             const originalText = copyBtn.textContent;
             copyBtn.textContent = 'Copied!';
-            setTimeout(() => { copyBtn.textContent = originalText; }, 2000);
+            setTimeout(function() { copyBtn.textContent = originalText; }, 2000);
         });
     });
 
-    // Reset
     resetBtn.addEventListener('click', function() {
-        resultDisplay.style.display = 'none';
-        resultContent.textContent = '';
-        processLog.innerHTML = '';
+        clearError();
+        clearResults();
         itemListEl.focus();
     });
+
+    window.FairSelectionDemo = {
+        limits: LIMITS,
+        parseItems: parseItems,
+        parseDrawCount: parseDrawCount,
+        getSecureRandomInt: getSecureRandomInt,
+        hasWebCrypto: hasWebCrypto
+    };
 });
 </script>
 </body>
