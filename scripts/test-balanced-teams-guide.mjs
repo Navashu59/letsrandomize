@@ -336,6 +336,43 @@ if (loafingHits.length === 0) {
   fail('social-loafing numbers removed', loafingHits.join(', '));
 }
 
+// 7. Old repeat-combination claim removed; replacement wording present
+const OLD_REPEAT_CLAIM = 'creates different combinations every time you click';
+const NEW_REPEAT_WORDING = 'A random team generator reshuffles the participant list each time, but previous teammates may be grouped together again. If avoiding repeat pairings matters, keep a record of previous teams and review each new assignment.';
+const visibleFaqText = visibleFaq.map((item) => item.answer).join(' ');
+const schemaFaqText = schemaFaq.map((item) => item.answer).join(' ');
+const repeatClaimHits = [];
+if (html.includes(OLD_REPEAT_CLAIM) || /different combinations every time you click/i.test(html)) {
+  repeatClaimHits.push('old repeat-combination claim still present');
+}
+if (!visibleFaqText.includes(NEW_REPEAT_WORDING)) {
+  repeatClaimHits.push('visible FAQ missing the factual reshuffle wording');
+}
+if (!schemaFaqText.includes(NEW_REPEAT_WORDING)) {
+  repeatClaimHits.push('FAQ Schema missing the factual reshuffle wording');
+}
+if (repeatClaimHits.length === 0) {
+  pass('repeat-combination claim removed', 'old click-combination wording is gone from HTML and Schema');
+} else {
+  fail('repeat-combination claim removed', repeatClaimHits.join('; '));
+}
+
+const guaranteeHits = [];
+if (/naturally balanc(?:es|ing) overall skill/i.test(html)) {
+  guaranteeHits.push('naturally balances overall skill');
+}
+if (/distribute talent evenly/i.test(html)) {
+  guaranteeHits.push('distribute talent evenly');
+}
+if (/Best balance when skill levels matter/i.test(html)) {
+  guaranteeHits.push('Best balance when skill levels matter');
+}
+if (guaranteeHits.length === 0) {
+  pass('serpentine balance claims softened', 'no remaining optimal-balance guarantees');
+} else {
+  fail('serpentine balance claims softened', guaranteeHits.join(', '));
+}
+
 // Extra numeric sanity checks for the preserved examples
 const numericChecks = [
   {
