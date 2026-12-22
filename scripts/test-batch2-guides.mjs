@@ -8,6 +8,7 @@
  * Does not modify package.json. Run with:
  *   node scripts/test-batch2-guides.mjs
  */
+import { execSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -38,7 +39,6 @@ const GUIDES = [
     canonical: 'https://letsrandomize.org/guides/human-benchmark-tests/',
     expectedTitle: 'Human Benchmark Tests: Compare Reaction, Memory, Typing, and Aim',
     expectedH1: 'Human Benchmark Tests',
-    preserveAppJs: '<script src="/assets/js/app.js?v=20260724"></script>',
   },
 ];
 
@@ -50,6 +50,24 @@ function fail(message) {
 
 function read(file) {
   return fs.readFileSync(path.join(ROOT, file), 'utf8');
+}
+
+function appJsTag(html) {
+  const match = html.match(/<script src="\/assets\/js\/app\.js\?v=\d+"><\/script>/);
+  return match ? match[0] : null;
+}
+
+function mainAppJsTag() {
+  try {
+    const html = execSync('git show origin/main:public/guides/human-benchmark-tests/index.html', {
+      cwd: ROOT,
+      encoding: 'utf8',
+      stdio: ['pipe', 'pipe', 'pipe'],
+    });
+    return appJsTag(html);
+  } catch {
+    return null;
+  }
 }
 
 function decode(value) {
@@ -319,7 +337,12 @@ for (const guide of GUIDES) {
   if (guide.id === 'B5') checkClassroomClaims(html);
   if (guide.id === 'B6') {
     checkHumanBenchmarkClaims(html);
-    if (!html.includes(guide.preserveAppJs)) fail('B6 app.js script tag was modified');
+    const expectedAppJs = mainAppJsTag();
+    const actualAppJs = appJsTag(html);
+    if (!expectedAppJs) fail('B6 could not read the app.js script tag from origin/main');
+    else if (actualAppJs !== expectedAppJs) {
+      fail(`B6 app.js script tag drifted from origin/main: ${actualAppJs} vs ${expectedAppJs}`);
+    }
     const required = [
       '/tools/reaction-time-test/',
       '/tools/aim-trainer/',
