@@ -60,12 +60,16 @@
   };
 
   function cfg() {
-    return global.LR_PRO_CONFIG || { enabled: false, surfaces: {} };
+    var c = global.LR_PRO_CONFIG;
+    if (c === null || typeof c !== 'object' || Array.isArray(c)) {
+      return { enabled: false, surfaces: {} };
+    }
+    return c;
   }
 
   function surfaceOn(name) {
     var config = cfg();
-    if (!config.enabled) return false;
+    if (config.enabled !== true) return false;
     var surfaces = config.surfaces || {};
     return surfaces[name] !== false;
   }
@@ -328,12 +332,18 @@
   function mountProPage() {
     var page = document.querySelector('[data-lr-pro-page]');
     if (!page) return;
-    if (!surfaceOn('proPage')) {
-      page.querySelectorAll('[data-sandbox-cta]').forEach(function (link) {
+    var proPageEnabled = surfaceOn('proPage') === true;
+    document.querySelectorAll('[data-sandbox-cta]').forEach(function (link) {
+      if (proPageEnabled) {
+        link.removeAttribute('hidden');
+        link.removeAttribute('aria-disabled');
+        link.removeAttribute('tabindex');
+      } else {
         link.setAttribute('hidden', 'hidden');
         link.setAttribute('aria-disabled', 'true');
-      });
-    }
+        link.setAttribute('tabindex', '-1');
+      }
+    });
     var entry = entrySurface();
     var tool = sourceTool();
     if (once('pro_page_view')) {
@@ -344,7 +354,12 @@
       watchImpression(pricing, { eventName: 'pro_pricing_viewed', entry_surface: entry, surface: 'home', source_page: sourcePage() }, 1500);
     }
     document.querySelectorAll('[data-sandbox-cta]').forEach(function (link) {
-      link.addEventListener('click', function () {
+      link.addEventListener('click', function (event) {
+        if (!surfaceOn('proPage') || link.getAttribute('aria-disabled') === 'true') {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          return;
+        }
         track('pro_sandbox_cta_click', { cta_location: link.getAttribute('data-sandbox-cta') || 'hero' });
       });
     });
