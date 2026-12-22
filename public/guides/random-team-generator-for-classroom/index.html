@@ -8,26 +8,32 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Random Team Generator for Classroom Groups</title>
-    <meta name="description" content="Create random classroom teams fairly. Learn how to handle absent students, uneven groups, repeat pairings, and when random teams are not enough.">
+    <meta name="description" content="Use a random team generator for classroom groups. Prepare the roster, handle absences and uneven numbers, show a visible split, and keep student names off a shared screen when you can.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://letsrandomize.org/guides/random-team-generator-for-classroom/">
     <meta property="og:title" content="Random Team Generator for Classroom Groups">
-    <meta property="og:description" content="Create random classroom teams fairly. Learn how to handle absent students, uneven groups, repeat pairings, and when random teams are not enough.">
+    <meta property="og:description" content="Use a random team generator for classroom groups. Prepare the roster, handle absences and uneven numbers, show a visible split, and keep student names off a shared screen when you can.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Random Team Generator for Classroom Groups">
     <meta property="og:url" content="https://letsrandomize.org/guides/random-team-generator-for-classroom/">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="Random Team Generator for Classroom Groups">
-    <meta name="twitter:description" content="Create random classroom teams fairly, including absent students, uneven groups, and repeat pairings.">
+    <meta name="twitter:description" content="Use a random team generator for classroom groups. Prepare the roster, handle absences and uneven numbers, show a visible split, and keep student names off a shared screen when you can.">
     <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
     <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
     <script type="application/ld+json">[
       {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://letsrandomize.org/guides/"},{"@type":"ListItem","position":3,"name":"Random team generator for classroom"}]},
-      {"@context":"https://schema.org","@type":"Article","headline":"Random Team Generator for Classroom Groups","description":"Create random classroom teams fairly. Learn how to handle absent students, uneven groups, repeat pairings, and when random teams are not enough.","author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},"publisher":{"@type":"Organization","name":"LetsRandomize","url":"https://letsrandomize.org/"},"datePublished":"2026-06-07","dateModified":"2026-12-18","mainEntityOfPage":"https://letsrandomize.org/guides/random-team-generator-for-classroom/"},
-      {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I make random classroom teams?","acceptedAnswer":{"@type":"Answer","text":"Paste the current roster, remove absent students, choose team size or number of teams, and generate all teams at once."}},{"@type":"Question","name":"Are random teams always fair?","acceptedAnswer":{"@type":"Answer","text":"Random teams are fair for neutral activities, but teachers may need constraints for skill level, behavior, accommodations, or repeated pairings."}},{"@type":"Question","name":"What should I do with an odd number of students?","acceptedAnswer":{"@type":"Answer","text":"Allow one smaller group, create one group of three, or rotate the extra student into a helper or observer role depending on the activity."}}]}
+      {"@context":"https://schema.org","@type":"Article","headline":"Random Team Generator for Classroom Groups","description":"Use a random team generator for classroom groups. Prepare the roster, handle absences and uneven numbers, show a visible split, and keep student names off a shared screen when you can.","author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},"publisher":{"@type":"Organization","name":"LetsRandomize","url":"https://letsrandomize.org/"},"datePublished":"2026-06-07","dateModified":"2026-12-22","mainEntityOfPage":"https://letsrandomize.org/guides/random-team-generator-for-classroom/"},
+      {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I make random classroom teams?","acceptedAnswer":{"@type":"Answer","text":"Paste the students who are present, fix duplicate names, choose team count or people per team, and generate every group at once on a shared screen."}},{"@type":"Question","name":"Are random classroom teams always fair?","acceptedAnswer":{"@type":"Answer","text":"A random split is fair for many low-stakes activities. Teachers should still adjust the result when safety, accommodations, behavior plans, or skill balance matter."}},{"@type":"Question","name":"How do I avoid repeat pairings?","acceptedAnswer":{"@type":"Answer","text":"Keep a short note of recent groups and scan the new result before students move. The generator does not remember earlier rounds, so any swap or reroll is a manual decision."}},{"@type":"Question","name":"Should I project full student names?","acceptedAnswer":{"@type":"Answer","text":"No. On a shared classroom screen, use first names, initials, or roster numbers. Do not paste grades, behavior notes, or accommodation details into the generator."}}]}
     ]</script>
     <style>
       .guide-layout{max-width:860px;margin:0 auto;padding:24px 16px;}
+      .guide-layout h1{font-size:1.85rem;line-height:1.25;margin:12px 0;}
+      .guide-layout h2{font-size:1.35rem;line-height:1.3;margin:28px 0 10px;}
+      .guide-layout h3{font-size:1.1rem;line-height:1.35;margin:20px 0 8px;}
       .guide-callout{background:#f0f7ff;border:1px solid #c7d7fe;border-radius:8px;padding:16px;margin:20px 0;}
       .tool-cta{display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;border-radius:6px;padding:10px 14px;font-weight:600;margin-top:8px;}
       .decision-table{width:100%;border-collapse:collapse;margin:18px 0;}
@@ -35,7 +41,8 @@
       .decision-table th{background:#f8fafc;}
       .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:18px 0 28px;}
       .guide-card{display:block;border:1px solid #e0e0e0;border-radius:8px;padding:16px;text-decoration:none;color:inherit;}
-      .guide-card h2{font-size:1rem;margin:0 0 8px;color:#1a73e8;}
+      .guide-card:hover{border-color:#4a90d9;box-shadow:0 2px 8px rgba(0,0,0,.08);}
+      .guide-card-title{display:block;font-size:1rem;margin:0 0 8px;color:#1a73e8;font-weight:700;}
       .guide-card p{font-size:.9rem;color:#555;margin:0;line-height:1.45;}
       .faq-item{border-top:1px solid #e5e7eb;padding:14px 0;}
       .faq-item h3{font-size:1rem;margin:0 0 6px;}
@@ -47,63 +54,84 @@
     <main class="guide-layout">
         <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> <span>&rsaquo;</span> <a href="/guides/">Guides</a> <span>&rsaquo;</span> Random Team Generator for Classroom</nav>
         <h1>Random team generator for classroom groups</h1>
-        <p>A classroom team generator is useful when you need groups quickly and want to avoid visible choosing, last-pick pressure, or teacher bias. The best setup still starts with a clean roster and a clear rule for odd numbers.</p>
-        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-12-18">Dec 18, 2026</time></p>
-        <div class="guide-callout"><strong>Quick answer:</strong> Remove absent students, choose either team size or number of teams, generate all teams at once, and only adjust when you have a classroom reason such as accommodations, repeated conflicts, or required skill balance.<br><a class="tool-cta" href="/tools/random-team-generator/">Open the random team generator</a></div>
+        <p>A random team generator for classroom groups is useful when you need a split quickly and want students to see that nobody picked partners. The classroom work still happens before and after the click: clean the roster, decide the odd-number rule, generate once, then adjust only for a real teaching reason.</p>
+        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-12-22">Dec 22, 2026</time></p>
+        <div class="guide-callout"><strong>Quick answer:</strong> Build today's list of present students, generate every group at once, and show the result. Move a student only for accommodations, a known conflict, or a repeat-partner rule you set in advance.<br><a class="tool-cta" href="/tools/random-team-generator/">Open the random team generator</a></div>
+
+        <h2>How do I prepare a student list before class?</h2>
+        <p>Keep a plain roster with one student per line. First names, initials, or roster numbers are enough for grouping. Before you generate, delete anyone who is absent that day. The <a href="/tools/random-team-generator/">random team generator</a> splits the names you paste. It does not know who is in the room.</p>
+        <p>The tool accepts names separated by line breaks, commas, or tabs. Blank entries are dropped. Each remaining name is one entry. You need at least 2 names, and the list can hold up to 500 names of up to 120 characters each.</p>
+
+        <h2>How do I handle duplicate names?</h2>
+        <p>If two students share a first name, add a last initial or a roster number before you generate. Duplicate names stay in the list, and the tool shows a notice when the same text appears more than once. An accidental repeat would put the same student on the roster twice. A missing initial would make the copied teams hard to read.</p>
 
         <h2>How do I use a random group generator for classroom teams?</h2>
-        <p>Before class, keep a plain roster with one student per line. At the start of the activity, delete absent students, choose the team size, and generate groups once on the projector. Copy or print the result if students need to move around the room.</p>
+        <p>Paste the present students, choose Number of Teams or People per Team, and click Generate Teams once. Show the full result on the projector or board so the class can see every group at the same time. Copy All Teams if students need a printed or posted roster after they move.</p>
+        <p>Number of Teams accepts a whole number from 2 to 50. People per Team accepts a whole number from 2 to 20 and then calculates how many groups that target needs. Team sizes differ by at most one person. The tool does not rank skill, lock a student to a team, or remember last week's partners.</p>
 
         <h2>When is a random student group generator fair enough?</h2>
-        <p>Pure random teams work well for low-stakes practice, warmups, games, icebreakers, discussion pairs, review stations, and activities where the goal is variety. They are less appropriate when safety, behavior plans, language support, accommodations, or skill balance matter.</p>
+        <p>A random split works for low-stakes practice, warmups, games, icebreakers, discussion pairs, and review stations. The goal in those activities is variety, not a carefully balanced contest. Students are more likely to accept the result when they watch the groups appear together.</p>
+        <p>Random groups are a weaker fit when safety, behavior plans, language support, accommodations, or skill balance matter. In those cases, generate first if you still want a visible shuffle, then make the needed moves before students start.</p>
 
         <h2>When should a teacher adjust random groups?</h2>
         <table class="decision-table">
           <thead><tr><th>Situation</th><th>What to do</th><th>Why</th></tr></thead>
           <tbody>
-            <tr><td>Two students should not work together</td><td>Generate teams, then move one student before publishing.</td><td>Randomness should not override known classroom needs.</td></tr>
-            <tr><td>Skill balance matters</td><td>Make tiers first, then distribute one student from each tier.</td><td>A pure random split can create one very strong or weak group.</td></tr>
-            <tr><td>Students keep repeating partners</td><td>Keep a simple log of recent teams and reroll if needed.</td><td>Random results can repeat by chance, even when the tool is fair.</td></tr>
-            <tr><td>Odd number of students</td><td>Use one group of three, one smaller group, or a rotating helper role.</td><td>The cleanest choice depends on the activity, not the tool.</td></tr>
+            <tr><td>Two students should not work together</td><td>Generate the teams, then move one student before you publish the groups.</td><td>The generator has no keep-apart setting. A known classroom need still comes first.</td></tr>
+            <tr><td>Skill balance matters</td><td>Use a balancing method after the random split, or skip pure random for that activity.</td><td>Equal headcount is not the same as equal experience. See <a href="/guides/how-to-create-balanced-teams/">how to create balanced teams</a>.</td></tr>
+            <tr><td>Students keep landing with the same partners</td><td>Check a short log of recent groups and swap one student if your rule says to.</td><td>A fair shuffle can repeat a pair by chance. The tool does not block that.</td></tr>
+            <tr><td>Odd number of students</td><td>Decide in advance whether you want one leftover student, one group of three, or a helper role.</td><td>The cleanest choice depends on the activity. The tool will follow the team count or group size you set.</td></tr>
           </tbody>
         </table>
 
         <h2>How do I handle absent students or late arrivals?</h2>
-        <p>Remove absent students before generating teams. If someone arrives late, add them to the smallest group or rerun only if the activity has not started. Rerunning after students have moved usually wastes time and can feel arbitrary.</p>
+        <p>Remove absent students from the pasted list before you generate. If someone arrives after groups are already working, add that student to the smallest group. Rerun only if the activity has not started. A full reshuffle after students have moved usually costs time and can feel arbitrary.</p>
+        <p>If several students arrive late, pause and announce whether you will add them to existing groups or generate a new split of everyone now present. Say the rule before you click again.</p>
+
+        <h2>What should I do with an odd number of students?</h2>
+        <p>The generator keeps group sizes as even as it can. When N names are split into T teams, some teams receive one extra person and the rest stay one smaller. That is expected, not a bug.</p>
+        <p>For pairs, the setting changes the leftover. With 21 names, People per Team set to 2 makes 11 groups: ten pairs and one student alone. If you would rather have nine pairs and one group of three, set Number of Teams to 10 instead. With 27 names and 4 people per team, the tool makes seven groups: six groups of four and one group of three.</p>
+        <p>Tell the class the leftover rule before you generate. A student left in a one-person group needs a planned role, such as joining the nearest pair, not a public "nobody picked you" moment.</p>
 
         <h2>How can random teams avoid last-pick embarrassment?</h2>
-        <p>Generate all groups at the same time instead of asking students to choose partners one by one. If you need pairs, show the full pair list. If you need larger teams, read teams in a neutral order and avoid announcing "leftover" students.</p>
+        <p>Generate every group at the same time. Do not ask students to choose partners one by one, and do not announce leftover names as leftovers. If you need pairs, show the full pair list. If you need larger teams, read the teams in a neutral order, such as Team 1, Team 2, and so on.</p>
 
         <h2>How do I create random groups without repeat pairings?</h2>
-        <p>A random group generator can repeat a pair by chance, especially in a small class. If repeated partners matter, keep a simple note of the last two or three groupings. After generating new teams, scan for repeated pairs before students move.</p>
-        <p>Do not keep rerolling until the groups look perfect. Use a clear rule, such as "reroll only if two or more pairs repeated from yesterday" or "swap one student if a required accommodation is affected." The rule matters more than the number of rerolls.</p>
+        <p>The free generator cannot do this for you. Regenerate Teams shuffles the same list again. Students who were teammates before may land together again. There is no cross-round memory and no automatic repeat-pair block.</p>
+        <p>If repeated partners matter, keep a simple note of the last two or three groupings. After you generate, scan the new teams for pairs from that note. Use a rule you can explain, such as swapping one student if two or more pairs repeated from yesterday. Do not keep clicking Regenerate until the groups look perfect. That turns a visible random split into a hidden teacher choice.</p>
 
         <h2>Should I group students by team count or group size?</h2>
-        <p>Choose team count when the room or activity has a fixed number of stations, courts, breakout rooms, or roles. Choose group size when participation matters more, such as pairs, groups of three, or discussion groups of four.</p>
+        <p>Choose team count when the room has a fixed number of stations, tables, or breakout spaces. Choose people per team when the activity needs pairs, trios, or another target size.</p>
         <table class="decision-table">
           <thead><tr><th>Classroom need</th><th>Better setting</th><th>Example</th></tr></thead>
           <tbody>
             <tr><td>Four lab stations are available</td><td>Number of teams</td><td>24 students into 4 groups of 6</td></tr>
-            <tr><td>Students need partner practice</td><td>Group size</td><td>Read a shuffled list in pairs</td></tr>
-            <tr><td>Discussion should stay small</td><td>Group size</td><td>28 students into groups of 4, with one larger group if needed</td></tr>
+            <tr><td>Students need partner practice</td><td>People per team</td><td>Set People per Team to 2, then apply your odd-number rule</td></tr>
+            <tr><td>Discussion should stay small</td><td>People per team</td><td>28 students with 4 people per team make 7 groups of 4</td></tr>
             <tr><td>Breakout rooms are limited</td><td>Number of teams</td><td>30 students into 5 rooms</td></tr>
           </tbody>
         </table>
 
+        <h2>How should I show groups without exposing full student names?</h2>
+        <p>A projector is a shared screen. Full student names, especially with last names, can be more identifying than the activity needs. Use first names, initials, or roster numbers in the pasted list when the class can still tell who is in which group. If a visitor, recording, or hallway display is involved, prefer numbers.</p>
+        <p>Do not paste grades, IEP notes, behavior labels, or accommodation details into any classroom generator. Those details belong in the teacher's own records, not on a grouping screen.</p>
+
         <h2>Is it safe to paste student names into a random team generator?</h2>
-        <p>For classroom names, prefer tools that work without accounts and avoid storing rosters. LetsRandomize splits entered names in the browser. Recent Results can keep the last 10 team summaries, including names, in that browser's local storage until you click Clear. Save List stores a roster on the same device only if you choose to save it. The team tool does not upload the names. Do not paste sensitive notes, grades, behavior labels, or accommodation details into any public classroom tool.</p>
+        <p>LetsRandomize splits the entered names in the browser. Recent Results can keep the last 10 team summaries, including names, in that browser's local storage until you click Clear. Save List stores a roster on the same device only if you choose to save it. The team tool does not upload the names. Loading the page still makes normal requests for HTML, scripts, styles, and analytics.</p>
+        <p>On a shared classroom computer, click Clear after class if the recent summaries should not stay on that device. Prefer a tool that works without student accounts. If your school has a roster rule, follow that rule even when a public tool is convenient.</p>
 
         <section><h2>Related tools and guides</h2><div class="related-grid">
-          <a href="/tools/random-team-generator/" class="guide-card"><h2>Random Team Generator</h2><p>Split a roster into random teams.</p></a>
-          <a href="/guides/how-to-create-balanced-teams/" class="guide-card"><h2>Balanced Team Guide</h2><p>Choose when to balance instead of pure random.</p></a>
-          <a href="/guides/random-generators-for-teachers/" class="guide-card"><h2>Random Generators for Teachers</h2><p>Classroom randomization workflows.</p></a>
-          <a href="/guides/random-order-generator/" class="guide-card"><h2>Random Order Generator</h2><p>Use a full order for turns or presentations.</p></a>
+          <a href="/tools/random-team-generator/" class="guide-card"><span class="guide-card-title">Random Team Generator</span><p>Split a roster into random teams.</p></a>
+          <a href="/guides/how-to-create-balanced-teams/" class="guide-card"><span class="guide-card-title">Balanced Team Guide</span><p>Choose when to balance instead of using a pure random split.</p></a>
+          <a href="/guides/random-generators-for-teachers/" class="guide-card"><span class="guide-card-title">Random Generators for Teachers</span><p>Classroom randomization workflows.</p></a>
+          <a href="/guides/random-order-generator/" class="guide-card"><span class="guide-card-title">Fair Random Order</span><p>Use a full order for turns or presentations.</p></a>
         </div></section>
 
         <section><h2>Frequently asked questions</h2>
-          <div class="faq-item"><h3>How do I make random classroom teams?</h3><p>Paste the current roster, remove absent students, choose team size or number of teams, and generate all teams at once.</p></div>
-          <div class="faq-item"><h3>Are random classroom teams always fair?</h3><p>They are fair for neutral activities, but teachers should override the result when there is a real classroom constraint.</p></div>
-          <div class="faq-item"><h3>How do I avoid repeat pairings?</h3><p>Keep a simple record of recent groups. If a generated result repeats too many recent partners, rerun or swap one student.</p></div>
+          <div class="faq-item"><h3>How do I make random classroom teams?</h3><p>Paste the students who are present, fix duplicate names, choose team count or people per team, and generate every group at once on a shared screen.</p></div>
+          <div class="faq-item"><h3>Are random classroom teams always fair?</h3><p>A random split is fair for many low-stakes activities. Teachers should still adjust the result when safety, accommodations, behavior plans, or skill balance matter.</p></div>
+          <div class="faq-item"><h3>How do I avoid repeat pairings?</h3><p>Keep a short note of recent groups and scan the new result before students move. The generator does not remember earlier rounds, so any swap or reroll is a manual decision.</p></div>
+          <div class="faq-item"><h3>Should I project full student names?</h3><p>No. On a shared classroom screen, use first names, initials, or roster numbers. Do not paste grades, behavior notes, or accommodation details into the generator.</p></div>
         </section>
     </main>
     <footer class="site-footer" style="text-align:center;padding:24px 16px;font-size:0.85rem;color:#666;border-top:1px solid #e0e0e0;margin-top:40px;"><p>&copy; 2026 LetsRandomize. All rights reserved.</p><nav style="margin-top:8px;"><a href="/about/" style="color:#1a73e8;margin:0 8px;">About</a><a href="/privacy/" style="color:#1a73e8;margin:0 8px;">Privacy Policy</a><a href="/terms/" style="color:#1a73e8;margin:0 8px;">Terms</a></nav></footer>

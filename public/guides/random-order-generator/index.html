@@ -7,30 +7,33 @@
     <link rel="icon" href="/favicon.ico" sizes="any">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Random Order Generator: Shuffle Names and Lists Online</title>
-    <meta name="description" content="Use a random order generator to shuffle names, tasks, speakers, chores, raffles, and classroom turns. Learn how to handle duplicates and copy results.">
+    <title>How to Set a Fair Random Order for Speakers, Turns, and Tasks</title>
+    <meta name="description" content="Learn how to set a fair random order for speakers, classroom turns, and work tasks, what to do when someone arrives late or drops out, and when it makes sense to randomize again.">
     <meta name="robots" content="index, follow, max-image-preview:large">
     <link rel="canonical" href="https://letsrandomize.org/guides/random-order-generator/">
-    <meta property="og:title" content="Random Order Generator: Shuffle Names and Lists Online">
-    <meta property="og:description" content="Use a random order generator to shuffle names, tasks, speakers, chores, raffles, and classroom turns. Learn how to handle duplicates and copy results.">
+    <meta property="og:title" content="How to Set a Fair Random Order for Speakers, Turns, and Tasks">
+    <meta property="og:description" content="Learn how to set a fair random order for speakers, classroom turns, and work tasks, what to do when someone arrives late or drops out, and when it makes sense to randomize again.">
     <meta property="og:type" content="article">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-    <meta property="og:image:alt" content="Random Order Generator: Shuffle Names and Lists Online">
+    <meta property="og:image:alt" content="How to Set a Fair Random Order for Speakers, Turns, and Tasks">
     <meta property="og:url" content="https://letsrandomize.org/guides/random-order-generator/">
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Random Order Generator: Shuffle Names and Lists Online">
-    <meta name="twitter:description" content="Use a random order generator to shuffle names, tasks, speakers, chores, raffles, and classroom turns.">
+    <meta name="twitter:title" content="How to Set a Fair Random Order for Speakers, Turns, and Tasks">
+    <meta name="twitter:description" content="Learn how to set a fair random order for speakers, classroom turns, and work tasks, what to do when someone arrives late or drops out, and when it makes sense to randomize again.">
     <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
     <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
     <script type="application/ld+json">[
-      {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://letsrandomize.org/guides/"},{"@type":"ListItem","position":3,"name":"Random order generator"}]},
-      {"@context":"https://schema.org","@type":"Article","headline":"Random Order Generator: Shuffle Names and Lists Online","description":"Use a random order generator to shuffle names, tasks, speakers, chores, raffles, and classroom turns. Learn how to handle duplicates and copy results.","author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},"publisher":{"@type":"Organization","name":"LetsRandomize","url":"https://letsrandomize.org/"},"datePublished":"2026-06-07","dateModified":"2026-07-20","mainEntityOfPage":"https://letsrandomize.org/guides/random-order-generator/","citation":["https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues"]},
-      {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is a random order generator?","acceptedAnswer":{"@type":"Answer","text":"A random order generator takes a list you provide and returns every item in a shuffled sequence."}},{"@type":"Question","name":"Should I use a random order generator or a random picker?","acceptedAnswer":{"@type":"Answer","text":"Use a random order generator when every item needs a place. Use a picker when you only need one or a few results."}},{"@type":"Question","name":"Can I use it for names?","acceptedAnswer":{"@type":"Answer","text":"Yes. Paste one name per line, remove duplicates if needed, and shuffle the list to create a random name order."}}]}
+      {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Guides","item":"https://letsrandomize.org/guides/"},{"@type":"ListItem","position":3,"name":"How to create a fair random order"}]},
+      {"@context":"https://schema.org","@type":"Article","headline":"How to Set a Fair Random Order for Speakers, Turns, and Tasks","description":"Learn how to set a fair random order for speakers, classroom turns, and work tasks, what to do when someone arrives late or drops out, and when it makes sense to randomize again.","author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},"publisher":{"@type":"Organization","name":"LetsRandomize","url":"https://letsrandomize.org/"},"datePublished":"2026-06-07","dateModified":"2026-12-22","mainEntityOfPage":"https://letsrandomize.org/guides/random-order-generator/","citation":["https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues"]},
+      {"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How do I set a fair random order?","acceptedAnswer":{"@type":"Answer","text":"Write the full list first, decide the late-arrival and dropout rules, then shuffle every item once with the List Randomizer in Shuffle All mode. Share that order and keep it unless the original list was wrong."}},{"@type":"Question","name":"What should I do if someone arrives late or drops out?","acceptedAnswer":{"@type":"Answer","text":"If the order has not started, you can add or remove the person and shuffle again. After it has started, put a late arrival at the end or in the next open slot, and skip a dropout without reshuffling everyone else."}},{"@type":"Question","name":"When should I randomize the order again?","acceptedAnswer":{"@type":"Answer","text":"Shuffle again only if the list or the rules were wrong, such as a missing name or an accidental duplicate. Do not reshuffle because someone dislikes the slot they received."}}]}
     ]</script>
     <style>
       .guide-layout{max-width:860px;margin:0 auto;padding:24px 16px;}
+      .guide-layout h1{font-size:1.85rem;line-height:1.25;margin:12px 0;}
+      .guide-layout h2{font-size:1.35rem;line-height:1.3;margin:28px 0 10px;}
+      .guide-layout h3{font-size:1.1rem;line-height:1.35;margin:20px 0 8px;}
       .guide-callout{background:#f0f7ff;border:1px solid #c7d7fe;border-radius:8px;padding:16px;margin:20px 0;}
       .tool-cta{display:inline-block;background:#1a73e8;color:#fff;text-decoration:none;border-radius:6px;padding:10px 14px;font-weight:600;margin-top:8px;}
       .decision-table{width:100%;max-width:100%;border-collapse:collapse;margin:18px 0;table-layout:fixed;}
@@ -39,7 +42,7 @@
       .related-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin:18px 0 28px;}
       .guide-card{display:block;border:1px solid #e0e0e0;border-radius:8px;padding:16px;text-decoration:none;color:inherit;}
       .guide-card:hover{border-color:#4a90d9;box-shadow:0 2px 8px rgba(0,0,0,.08);}
-      .guide-card h2{font-size:1rem;margin:0 0 8px;color:#1a73e8;}
+      .guide-card-title{display:block;font-size:1rem;margin:0 0 8px;color:#1a73e8;font-weight:700;}
       .guide-card p{font-size:.9rem;color:#555;margin:0;line-height:1.45;}
       .faq-item{border-top:1px solid #e5e7eb;padding:14px 0;}
       .faq-item h3{font-size:1rem;margin:0 0 6px;}
@@ -49,73 +52,91 @@
 <body>
     <header class="site-header"><div class="container"><a href="/" class="site-logo"><span>&#9858;</span> LetsRandomize</a><nav class="site-nav"><a href="/tools/">Tools</a><a href="/guides/">Guides</a><a href="/about/">About</a></nav></div></header>
     <main class="guide-layout">
-        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> <span>&rsaquo;</span> <a href="/guides/">Guides</a> <span>&rsaquo;</span> Random Order Generator</nav>
-        <h1>Random order generator</h1>
-        <p>A random order generator takes the exact list you already have and puts every item into a new sequence. It is the right tool when the output should still include every name, task, speaker, entry, or option.</p>
-        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-07-20">Jul 20, 2026</time></p>
-        <div class="guide-callout"><strong>Quick answer:</strong> Paste one item per line, choose <strong>Shuffle All</strong>, and use the result as your random order. Use a picker only when you need one winner, and use a team generator when the final output should be groups.<br><a class="tool-cta" href="/tools/list-randomizer/">Open the list randomizer</a></div>
+        <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a> <span>&rsaquo;</span> <a href="/guides/">Guides</a> <span>&rsaquo;</span> Fair Random Order</nav>
+        <h1>How to Create a Fair Random Order for Everyday Tasks</h1>
+        <p>A fair random order gives every person, turn, or task a place in one sequence. You still need the full list, a rule for late arrivals and dropouts, and a way to show the result so nobody has to take your word for it.</p>
+        <p>This page is about running that process. The shuffle itself happens in the <a href="/tools/list-randomizer/">List Randomizer</a>. If you only need one winner, use a picker. If you need groups, use a team generator.</p>
+        <p class="byline">Reviewed by Sam Parker | Updated <time datetime="2026-12-22">Dec 22, 2026</time></p>
+        <div class="guide-callout"><strong>Quick answer:</strong> Write the complete list, agree on the rules, shuffle every item once, then share the order. Change the sequence only if the list or the rules were wrong.<br><a class="tool-cta" href="/tools/list-randomizer/">Shuffle the list</a></div>
 
-        <h2>When should I use a random list order generator?</h2>
-        <p>Use a full shuffle when every item needs a position: presentation order, speaker order, game turns, chore rotation, seating order, practice drills, meeting updates, raffle prize order, or queue order. A fair result should include every original item exactly once unless you intentionally entered duplicates.</p>
+        <h2>When should I set a random order instead of choosing one myself?</h2>
+        <p>Use a random order when everyone needs a turn or a slot and you want the sequence to be independent of who volunteered, who sat in front, or who asked first. Common cases are speaker order, classroom turns, chore rotation, meeting updates, practice drills, and a queue for a shared resource.</p>
+        <p>Choosing the order yourself is fine when the sequence is part of the plan, such as easiest task first or a required agenda. It is a poor fit when people will later ask why they went last. A shuffled list is easier to explain because the rule is visible: every original item appears once, in an order nobody picked by hand.</p>
+
+        <h2>How do I set a fair speaking order?</h2>
+        <p>Collect the speaker list before anyone presents. Remove people who will not speak, then shuffle once and copy the result into the agenda, slide, or meeting chat. Read the order aloud or leave it on screen so the room can follow along. For a presentation-specific walkthrough, see <a href="/use-cases/random-presentation-order/">random presentation order</a>.</p>
+        <p>If the first speaker has already started, do not reshuffle the remaining names just because the opening slot feels unlucky. Late arrivals and dropouts have their own rules below.</p>
+        <h3>How do I prepare the list so nobody is missing?</h3>
+        <p>Put one speaker on each line. Drop blank lines and check that every expected person is present. If two people share a first name, add a last initial so the posted order is readable. If a name list needs more cleanup than that, the separate <a href="/guides/random-name-order-generator/">random name order generator</a> guide covers shuffling an existing list of names. This page stays with the order rules themselves.</p>
+
+        <h2>How do I set fair classroom turns?</h2>
+        <p>Classroom turns are an order problem, not a grouping problem. Use a shuffled list when students will answer, present, or take a classroom job one after another. Generate the order once at the start of the activity and keep it visible. Students can see that the sequence came from the list, not from who raised a hand first.</p>
+        <p>If you need partners or table groups instead of a speaking line, use the <a href="/guides/random-team-generator-for-classroom/">classroom team generator guide</a>. Do not shuffle a turn order and then treat neighboring names as a team unless that was the announced rule.</p>
+        <p>For a shared classroom screen, first names, initials, or roster numbers are usually enough. A full legal name is rarely needed to show who goes next.</p>
+
+        <h2>How do I set a random order for work tasks and chores?</h2>
+        <p>Write the tasks, shifts, or chores as a list, then shuffle that list. The result is a sequence: who takes the first ticket, which room gets cleaned first, or which draft is reviewed next. Everyone still has a place. Nobody is dropped unless you removed them on purpose.</p>
+        <p>If the same people rotate every week, save the last order and start the next cycle from a fresh shuffle of the current roster. A new shuffle can still put the same person first by chance. If that matters, note who went first last time and swap only that one slot after you generate, and say so before you start.</p>
+
+        <h2>How do I generate the order online and share the result?</h2>
+        <p>Open the <a href="/tools/list-randomizer/">List Randomizer</a>, paste one item per line, and choose Shuffle All from the Mode menu. The tool returns every remaining line in a new order. Copy the result, or download it as a text file, before you close the tab. A bookmark does not keep the pasted list.</p>
+        <p>Share the order in the same place people will look for it: the meeting chat, the classroom slide, or the printed agenda. If the original list came from a spreadsheet, paste the column as plain text and check that two names did not land on the same line. The List Randomizer splits on line breaks only, so a comma stays inside an item.</p>
 
         <h2>List order randomizer vs random picker vs team generator</h2>
         <table class="decision-table">
           <thead><tr><th>Goal</th><th>Use this</th><th>Why</th></tr></thead>
           <tbody>
-            <tr><td>Everyone needs a turn or position</td><td><a href="/tools/list-randomizer/">List randomizer</a></td><td>It returns the full list in random order.</td></tr>
-            <tr><td>You need one or a few winners</td><td><a href="/use-cases/random-list-picker/">Random list picker</a></td><td>It selects a subset without making you read a full list.</td></tr>
-            <tr><td>You need groups</td><td><a href="/tools/random-team-generator/">Random team generator</a></td><td>It handles group count, team size, and uneven numbers more clearly.</td></tr>
-            <tr><td>You need a visible live draw</td><td><a href="/tools/spin-the-wheel/">Spin the wheel</a></td><td>It is easier for an audience to follow than a plain list shuffle.</td></tr>
+            <tr><td>Everyone needs a turn or position</td><td><a href="/tools/list-randomizer/">List randomizer</a></td><td>Shuffle All returns the full list in random order.</td></tr>
+            <tr><td>You need one or a few winners</td><td><a href="/use-cases/random-list-picker/">Random list picker</a></td><td>It selects a subset. You do not have to read a full sequence.</td></tr>
+            <tr><td>You need groups</td><td><a href="/tools/random-team-generator/">Random team generator</a></td><td>It splits a roster into teams by count or target size.</td></tr>
+            <tr><td>You need a visible live draw</td><td><a href="/tools/spin-the-wheel/">Spin the wheel</a></td><td>An audience can follow one result at a time more easily than a plain list.</td></tr>
           </tbody>
         </table>
 
-        <h2>How do I put names in random order without missing anyone?</h2>
-        <p>Put one item on each line. Remove blank lines, check spelling, and decide whether duplicates are intentional. If two people share the same first name, add a last initial. If one person should have two raffle entries, enter that person twice and explain the rule before the draw.</p>
-
-        <h2>How do I shuffle a list online and copy the result?</h2>
-        <p>Use the <a href="/tools/list-randomizer/">list randomizer</a>, paste one item per line, choose Shuffle All, and copy the result immediately after the order appears. This is useful when the final order needs to go into a group chat, spreadsheet, classroom slide, tournament note, or meeting agenda.</p>
-        <p>If the original list came from a spreadsheet, paste the column values as plain text. The tool works best when each row becomes one line, so check that names or tasks were not pasted together on the same line.</p>
-
-        <h2>How do I randomize presentation order?</h2>
-        <p>Paste the speaker list, remove anyone who is absent, and shuffle once before the first presentation. Copy the result into the agenda, slide deck, or meeting chat so the order is easy to follow. If someone arrives late, add that person to the end or rerun only if presentations have not started.</p>
-
         <h2>Should I remove duplicates before shuffling a list?</h2>
-        <p>Remove duplicates when each person or task should appear once. Keep duplicates only when they are intentional, such as two raffle entries for the same person or two repeated practice drills. If duplicates are allowed, state that rule before you randomize the list.</p>
+        <p>Remove a repeated line when each person or task should appear once. Keep a repeat only when it is intentional, such as two raffle tickets for the same person, and say that rule before you shuffle. In the List Randomizer, Remove exact duplicate entries is off by default. When you turn it on, two lines match only if they are identical after trimming, including capitalization.</p>
 
         <h2>Is a browser-based random list sorter private and fair?</h2>
-        <p>The LetsRandomize list tool runs in your browser for the current session. It uses the shared randomization engine, which uses the browser Web Crypto API when available and a Fisher-Yates shuffle for list order. That is appropriate for everyday classroom, meeting, game, and giveaway use. For legal, regulated, or high-value drawings, follow the official process required by the organizer.</p>
+        <p>The List Randomizer shuffles in the browser. The pasted list is not uploaded to a LetsRandomize store. When Web Crypto is available, the shuffle uses <code>crypto.getRandomValues()</code>. When it is not, the same shuffle uses <code>Math.random()</code>. Recent Results keeps a short summary of the last 10 results on that device, and My Lists stores a list only if you save it. Hosting and analytics providers may still receive technical request data.</p>
+        <p>That setup is reasonable for classroom turns, meetings, games, and casual giveaways. It is not an audited process for a legal, regulated, or high-value drawing. For a published check of the shuffle path, see the <a href="/methodology/list-shuffle-distribution-test/">list shuffle distribution test</a>. That page records a 100,000-run position count and states that the run is not a proof or independent certification of randomness.</p>
         <p style="font-size:0.9rem;color:#666;">Source: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues" rel="noopener">MDN Web Docs on <code>crypto.getRandomValues()</code></a>.</p>
 
         <h2>Which random order method should I trust?</h2>
         <table class="decision-table">
           <thead><tr><th>Method</th><th>Best for</th><th>Limits</th></tr></thead>
           <tbody>
-            <tr><td>Simple browser shuffle</td><td>Games, quick classroom activities, casual lists</td><td>Depends on the site's implementation; avoid unknown tools for sensitive draws.</td></tr>
-            <tr><td>Fisher-Yates with browser cryptographic randomness</td><td>Everyday list order, casual giveaways, meeting turns, classroom order</td><td>Still not an audited process for regulated or high-value drawings.</td></tr>
-            <tr><td>Seeded random order</td><td>Reproducible tests, simulations, transparent reruns</td><td>Not ideal if people should not be able to reproduce or predict the result.</td></tr>
-            <tr><td>Official audited draw</td><td>Legal, sponsored, high-value, or compliance-sensitive drawings</td><td>Slower, but required when rules demand independent verification.</td></tr>
+            <tr><td>Simple browser shuffle</td><td>Games, quick classroom activities, casual lists</td><td>Depends on the site's implementation. Avoid unknown tools for sensitive draws.</td></tr>
+            <tr><td>Fisher-Yates with browser cryptographic randomness</td><td>Everyday list order, meeting turns, classroom order</td><td>Still not an audited process for regulated or high-value drawings.</td></tr>
+            <tr><td>Seeded random order</td><td>Reproducible tests, simulations, transparent reruns</td><td>A poor fit if people should not be able to reproduce the result.</td></tr>
+            <tr><td>Official audited draw</td><td>Legal, sponsored, high-value, or compliance-sensitive drawings</td><td>Slower, and required when the rules demand independent verification.</td></tr>
           </tbody>
         </table>
 
-        <h2>How do I prove a random list organizer result was fair?</h2>
-        <p>Show the original list before you shuffle, state whether duplicates are allowed, shuffle once in front of the group, and keep the result visible. For recurring classes or meetings, save previous orders so the same person is not always first or last over time.</p>
+        <h2>How do I show that a random order was fair?</h2>
+        <p>Show the original list before you shuffle. State whether duplicates are allowed. Shuffle once where people can see it, then leave the result visible. For a recurring class or meeting, keep the posted order until the round is done. A screenshot or a copied list helps people check the sequence later. It does not prove that the input list was complete, and it is not a certified audit.</p>
+
+        <h2>What if someone arrives late or drops out?</h2>
+        <p>Handle list changes with a rule you set before the shuffle. The List Randomizer does not track attendance, late arrivals, or dropouts. You edit the list or the posted order yourself.</p>
+        <p>If the activity has not started, add the late person or remove the dropout, then shuffle the corrected list once. If the order is already underway, put a late arrival at the end or in the next unused slot. Skip a dropout and keep everyone else's relative order. Reshuffling mid-round usually wastes time and makes the first result look optional.</p>
+        <p>If several people drop out and the remaining sequence no longer matches the room, pause and announce a new shuffle of the people who are actually present. Say why you are doing it before you generate the replacement order.</p>
 
         <h2>When should I reroll a random order?</h2>
-        <p>Reroll when the input list was wrong: a missing name, accidental duplicate, or incorrect rule. Avoid rerolling just because someone dislikes the position they received. If rerolls are allowed, decide the limit before the shuffle so the result still feels neutral.</p>
+        <p>Shuffle again when the input was wrong: a missing name, an accidental duplicate, or a rule you forgot to apply. Do not shuffle again because someone dislikes first place or last place. If a second shuffle is allowed, set that limit before the first result appears. Otherwise the order is only "random" until someone objects.</p>
 
-        <h2>How do I randomize a list in Excel or Google Sheets?</h2>
-        <p>In a spreadsheet, add a helper column with <code>=RAND()</code>, fill it down beside your list, then sort by that helper column. That works well when you need to keep extra columns such as email, team, or notes. If you only need a quick order from a single list of names, the browser list randomizer is faster.</p>
+        <h2>Randomizing a list in Excel or Google Sheets</h2>
+        <p>If the names or tasks already live in a spreadsheet, and you need extra columns such as email or notes to stay attached, shuffle the rows there. The step-by-step Excel and Google Sheets methods, including how to lock a formula result, are in <a href="/guides/how-to-randomize-a-list/">how to randomize a list</a>. Use the browser tool when you only need a quick order from a single list.</p>
 
         <section><h2>Related tools and guides</h2><div class="related-grid">
-          <a href="/tools/list-randomizer/" class="guide-card"><h2>List Randomizer</h2><p>Shuffle names, tasks, entries, or options.</p></a>
-          <a href="/guides/random-name-order-generator/" class="guide-card"><h2>Random Name Order Generator</h2><p>Use existing names for turns, presentations, and chores.</p></a>
-          <a href="/guides/fair-random-selection-methods/" class="guide-card"><h2>Fair Random Selection</h2><p>Understand unbiased picks and their limits.</p></a>
+          <a href="/tools/list-randomizer/" class="guide-card"><span class="guide-card-title">List Randomizer</span><p>Shuffle every item into one order.</p></a>
+          <a href="/guides/how-to-randomize-a-list/" class="guide-card"><span class="guide-card-title">How to Randomize a List</span><p>Online, Excel, and Google Sheets steps.</p></a>
+          <a href="/guides/random-name-order-generator/" class="guide-card"><span class="guide-card-title">Random Name Order Generator</span><p>Shuffle an existing list of names.</p></a>
+          <a href="/guides/fair-random-selection-methods/" class="guide-card"><span class="guide-card-title">Fair Random Selection</span><p>Use this when you need a winner, not a full order.</p></a>
         </div></section>
 
         <section><h2>Frequently asked questions</h2>
-          <div class="faq-item"><h3>What is a random order generator?</h3><p>It is a tool that takes your list and returns the same items in a shuffled order.</p></div>
-          <div class="faq-item"><h3>Can I use a random order generator for names?</h3><p>Yes. It is often used for student order, speaker order, game turns, chore rotation, and presentation slots.</p></div>
-          <div class="faq-item"><h3>What happens if my list has duplicates?</h3><p>Each line is treated as its own entry. If a duplicate is accidental, remove it first. If it represents an extra ticket or chance, leave it in and state that rule.</p></div>
+          <div class="faq-item"><h3>How do I set a fair random order?</h3><p>Write the full list first, decide the late-arrival and dropout rules, then shuffle every item once with the List Randomizer in Shuffle All mode. Share that order and keep it unless the original list was wrong.</p></div>
+          <div class="faq-item"><h3>What should I do if someone arrives late or drops out?</h3><p>If the order has not started, you can add or remove the person and shuffle again. After it has started, put a late arrival at the end or in the next open slot, and skip a dropout without reshuffling everyone else.</p></div>
+          <div class="faq-item"><h3>When should I randomize the order again?</h3><p>Shuffle again only if the list or the rules were wrong, such as a missing name or an accidental duplicate. Do not reshuffle because someone dislikes the slot they received.</p></div>
         </section>
     </main>
     <footer class="site-footer" style="text-align:center;padding:24px 16px;font-size:0.85rem;color:#666;border-top:1px solid #e0e0e0;margin-top:40px;"><p>&copy; 2026 LetsRandomize. All rights reserved.</p><nav style="margin-top:8px;"><a href="/about/" style="color:#1a73e8;margin:0 8px;">About</a><a href="/privacy/" style="color:#1a73e8;margin:0 8px;">Privacy Policy</a><a href="/terms/" style="color:#1a73e8;margin:0 8px;">Terms</a></nav></footer>
