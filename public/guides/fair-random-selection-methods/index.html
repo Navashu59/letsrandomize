@@ -361,6 +361,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const demoError = document.getElementById('demo-error');
     const copyBtn = document.querySelector('[data-copy-target="result-content"]');
     const resetBtn = document.getElementById('reset-btn');
+    let drawInProgress = false;
 
     function toggleDrawCount() {
         drawCountGroup.style.display = modeSelectEl.value === 'draw-multiple' ? 'block' : 'none';
@@ -417,8 +418,15 @@ document.addEventListener('DOMContentLoaded', function() {
         return { drawCount: drawCount };
     }
 
+    function hasWebCrypto() {
+        return typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function';
+    }
+
     // Return an integer in [0, maxInclusive]. Fail closed on invalid range or missing crypto.
     function getSecureRandomInt(maxInclusive) {
+        if (!hasWebCrypto()) {
+            throw new Error('Secure random numbers are not available');
+        }
         if (!Number.isInteger(maxInclusive) || maxInclusive < 0) {
             throw new Error('Invalid random range');
         }
@@ -432,15 +440,11 @@ document.addEventListener('DOMContentLoaded', function() {
         if (range > UINT32_RANGE) {
             throw new Error('Random range is too large');
         }
-        const cryptoObj = window.crypto;
-        if (!cryptoObj || typeof cryptoObj.getRandomValues !== 'function') {
-            throw new Error('Secure random numbers are not available');
-        }
         const randomBuffer = new Uint32Array(1);
         const limit = Math.floor(UINT32_RANGE / range) * range;
         let value;
         do {
-            cryptoObj.getRandomValues(randomBuffer);
+            crypto.getRandomValues(randomBuffer);
             value = randomBuffer[0];
         } while (value >= limit);
         return value % range;
@@ -470,70 +474,85 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     selectBtn.addEventListener('click', function() {
-        clearError();
-        const parsedItems = parseItems(itemListEl.value);
-        if (parsedItems.error) {
-            showError(parsedItems.error);
+        if (drawInProgress) {
             return;
         }
-        const items = parsedItems.items;
-        const mode = modeSelectEl.value;
-        const unique = uniqueDrawEl.checked;
-        let drawCount = 1;
-
-        if (mode === 'draw-multiple') {
-            const parsedCount = parseDrawCount(drawCountEl.value);
-            if (parsedCount.error) {
-                showError(parsedCount.error);
-                return;
-            }
-            drawCount = parsedCount.drawCount;
-            if (unique && drawCount > items.length) {
-                showError('Cannot draw ' + drawCount + ' unique items from a list of only ' + items.length + '. Increase the list or reduce the draw count.');
-                return;
-            }
-        }
-
-        const results = [];
-        const logEntries = [];
-
+        drawInProgress = true;
         try {
-            if (mode === 'pick-one') {
-                const index = getSecureRandomInt(items.length - 1);
-                results.push(items[index]);
-                logEntries.push('Step 1: List has ' + items.length + (items.length === 1 ? ' item.' : ' items.'));
-                logEntries.push('Step 2: Generated random index: ' + index + ' (0 to ' + (items.length - 1) + ').');
-                logEntries.push('Step 3: Selected item: ' + items[index] + '.');
-            } else {
-                logEntries.push('Step 1: List has ' + items.length + (items.length === 1 ? ' item. ' : ' items. ') + 'Drawing ' + drawCount + (drawCount === 1 ? ' item ' : ' items ') + (unique ? 'without' : 'with') + ' replacement.');
-                const pool = items.slice();
-                for (let i = 1; i <= drawCount; i += 1) {
-                    if (pool.length === 0) {
-                        throw new Error('Invalid random range');
-                    }
-                    const index = getSecureRandomInt(pool.length - 1);
-                    const selected = pool[index];
-                    results.push(selected);
-                    logEntries.push('Draw ' + i + ': Random index ' + index + ' selected ' + selected + ' from current pool.');
-                    if (unique) {
-                        pool.splice(index, 1);
-                        logEntries.push('Item removed from pool. ' + pool.length + ' items remain.');
-                    }
+            clearError();
+            clearResults();
+
+            if (!hasWebCrypto()) {
+                showError("Secure random numbers aren't available in this browser, so the demo can't run. Try another browser, or use the List Randomizer.");
+                return;
+            }
+
+            const parsedItems = parseItems(itemListEl.value);
+            if (parsedItems.error) {
+                showError(parsedItems.error);
+                return;
+            }
+            const items = parsedItems.items;
+            const mode = modeSelectEl.value;
+            const unique = uniqueDrawEl.checked;
+            let drawCount = 1;
+
+            if (mode === 'draw-multiple') {
+                const parsedCount = parseDrawCount(drawCountEl.value);
+                if (parsedCount.error) {
+                    showError(parsedCount.error);
+                    return;
+                }
+                drawCount = parsedCount.drawCount;
+                if (unique && drawCount > items.length) {
+                    showError('Cannot draw ' + drawCount + ' unique items from a list of only ' + items.length + '. Increase the list or reduce the draw count.');
+                    return;
                 }
             }
-        } catch (err) {
-            showError(cryptoFailureMessage(err));
-            return;
-        }
 
-        if (results.length !== drawCount) {
-            showError('The demo could not complete the draw. No result is shown.');
-            return;
-        }
+            const results = [];
+            const logEntries = [];
 
-        clearError();
-        renderResults(results, logEntries);
-        resultDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            try {
+                if (mode === 'pick-one') {
+                    const index = getSecureRandomInt(items.length - 1);
+                    results.push(items[index]);
+                    logEntries.push('Step 1: List has ' + items.length + (items.length === 1 ? ' item.' : ' items.'));
+                    logEntries.push('Step 2: Generated random index: ' + index + ' (0 to ' + (items.length - 1) + ').');
+                    logEntries.push('Step 3: Selected item: ' + items[index] + '.');
+                } else {
+                    logEntries.push('Step 1: List has ' + items.length + (items.length === 1 ? ' item. ' : ' items. ') + 'Drawing ' + drawCount + (drawCount === 1 ? ' item ' : ' items ') + (unique ? 'without' : 'with') + ' replacement.');
+                    const pool = items.slice();
+                    for (let i = 1; i <= drawCount; i += 1) {
+                        if (pool.length === 0) {
+                            throw new Error('Invalid random range');
+                        }
+                        const index = getSecureRandomInt(pool.length - 1);
+                        const selected = pool[index];
+                        results.push(selected);
+                        logEntries.push('Draw ' + i + ': Random index ' + index + ' selected ' + selected + ' from current pool.');
+                        if (unique) {
+                            pool.splice(index, 1);
+                            logEntries.push('Item removed from pool. ' + pool.length + ' items remain.');
+                        }
+                    }
+                }
+            } catch (err) {
+                showError(cryptoFailureMessage(err));
+                return;
+            }
+
+            if (results.length !== drawCount) {
+                showError('The demo could not complete the draw. No result is shown.');
+                return;
+            }
+
+            clearError();
+            renderResults(results, logEntries);
+            resultDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } finally {
+            drawInProgress = false;
+        }
     });
 
     copyBtn.addEventListener('click', function() {
@@ -555,7 +574,8 @@ document.addEventListener('DOMContentLoaded', function() {
         limits: LIMITS,
         parseItems: parseItems,
         parseDrawCount: parseDrawCount,
-        getSecureRandomInt: getSecureRandomInt
+        getSecureRandomInt: getSecureRandomInt,
+        hasWebCrypto: hasWebCrypto
     };
 });
 </script>
