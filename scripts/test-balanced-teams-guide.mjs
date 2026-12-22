@@ -4,8 +4,10 @@
  * Run: node scripts/test-balanced-teams-guide.mjs
  */
 import fs from 'node:fs';
+import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -402,6 +404,169 @@ for (const check of numericChecks) {
   if (check.ok) pass(check.name);
   else fail(check.name, 'numeric example missing or inconsistent');
 }
+
+function contentType(filePath) {
+  if (filePath.endsWith('.html')) return 'text/html; charset=utf-8';
+  if (filePath.endsWith('.css')) return 'text/css; charset=utf-8';
+  if (filePath.endsWith('.js')) return 'application/javascript; charset=utf-8';
+  if (filePath.endsWith('.svg')) return 'image/svg+xml';
+  if (filePath.endsWith('.png')) return 'image/png';
+  if (filePath.endsWith('.ico')) return 'image/x-icon';
+  return 'application/octet-stream';
+}
+
+function startStaticServer() {
+  const server = http.createServer((req, res) => {
+    const urlPath = decodeURIComponent((req.url || '/').split('?')[0]);
+    const safePath = path.normalize(urlPath).replace(/^(\.\.[/\\])+/, '');
+    let filePath = path.join(PUBLIC_DIR, safePath);
+    if (safePath.endsWith('/')) filePath = path.join(filePath, 'index.html');
+    if (!filePath.startsWith(PUBLIC_DIR)) {
+      res.writeHead(403);
+      res.end('Forbidden');
+      return;
+    }
+    fs.readFile(filePath, (error, data) => {
+      if (error) {
+        res.writeHead(404);
+        res.end('Not found');
+        return;
+      }
+      res.writeHead(200, { 'Content-Type': contentType(filePath) });
+      res.end(data);
+    });
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => {
+      const { port } = server.address();
+      resolve({ server, origin: `http://127.0.0.1:${port}` });
+    });
+  });
+}
+
+async function answerState(page, index) {
+  return page.locator('.faq details').nth(index).evaluate((details) => {
+    const answer = details.querySelector('.faq-answer');
+    const style = getComputedStyle(answer);
+    const rect = answer.getBoundingClientRect();
+    return {
+      open: details.open,
+      height: rect.height,
+      opacity: Number(style.opacity),
+      visibility: style.visibility,
+      text: (answer.textContent || '').replace(/\s+/g, ' ').trim(),
+    };
+  });
+}
+
+async function assertReadableAnswer(page, index, expected, label) {
+  const state = await answerState(page, index);
+  const problems = [];
+  if (!state.open) problems.push('details is closed');
+  if (!(state.height > 20)) problems.push(`height ${state.height} is not > 20`);
+  if (!(state.opacity > 0)) problems.push(`opacity ${state.opacity} is not > 0`);
+  if (state.visibility === 'hidden') problems.push('visibility is hidden');
+  if (state.text !== expected) problems.push(`visible text mismatch\n      got: ${state.text}\n      expected: ${expected}`);
+  if (problems.length) {
+    fail(label, problems.join('; '));
+    return false;
+  }
+  return true;
+}
+
+async function runViewportFaqChecks(browser, origin, viewport, viewportName) {
+  const page = await browser.newPage({ viewport });
+  await page.goto(`${origin}/guides/how-to-create-balanced-teams/`, { waitUntil: 'networkidle' });
+  const details = page.locator('.faq details');
+  const count = await details.count();
+  if (count !== 4) {
+    fail(`${viewportName} FAQ count`, `expected 4 details items, found ${count}`);
+    await page.close();
+    return;
+  }
+
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+    innerWidth: window.innerWidth,
+  }));
+  if (overflow.scrollWidth > overflow.innerWidth + 1) {
+    fail(`${viewportName} horizontal overflow`, `scrollWidth ${overflow.scrollWidth} > innerWidth ${overflow.innerWidth}`);
+  } else {
+    pass(`${viewportName} horizontal overflow`, `scrollWidth ${overflow.scrollWidth} <= innerWidth ${overflow.innerWidth}`);
+  }
+
+  let allOpenCloseOk = true;
+  for (let i = 0; i < 4; i += 1) {
+    const item = details.nth(i);
+    const summary = item.locator('summary');
+    await summary.click();
+    const opened = await assertReadableAnswer(
+      page,
+      i,
+      schemaFaq[i].answer,
+      `${viewportName} FAQ ${i + 1} open visibility`,
+    );
+    if (!opened) allOpenCloseOk = false;
+    await summary.click();
+    const closed = await item.evaluate((el) => el.open);
+    if (closed) {
+      fail(`${viewportName} FAQ ${i + 1} close`, 'details stayed open after second click');
+      allOpenCloseOk = false;
+    }
+  }
+  if (allOpenCloseOk) {
+    pass(`${viewportName} FAQ open/close`, 'all 4 answers visible, match Schema, and close again');
+  }
+
+  const first = details.nth(0);
+  const firstSummary = first.locator('summary');
+  await firstSummary.focus();
+  await page.keyboard.press('Enter');
+  const enterOpened = await assertReadableAnswer(
+    page,
+    0,
+    schemaFaq[0].answer,
+    `${viewportName} FAQ keyboard Enter open`,
+  );
+  await firstSummary.focus();
+  await page.keyboard.press('Enter');
+  const enterClosed = !(await first.evaluate((el) => el.open));
+  if (!enterClosed) fail(`${viewportName} FAQ keyboard Enter close`, 'Enter did not close the first FAQ');
+
+  await firstSummary.focus();
+  await page.keyboard.press('Space');
+  const spaceOpened = await assertReadableAnswer(
+    page,
+    0,
+    schemaFaq[0].answer,
+    `${viewportName} FAQ keyboard Space open`,
+  );
+  await firstSummary.focus();
+  await page.keyboard.press('Space');
+  const spaceClosed = !(await first.evaluate((el) => el.open));
+  if (!spaceClosed) fail(`${viewportName} FAQ keyboard Space close`, 'Space did not close the first FAQ');
+
+  if (enterOpened && enterClosed && spaceOpened && spaceClosed) {
+    pass(`${viewportName} FAQ keyboard`, 'Enter and Space toggle a readable answer');
+  }
+
+  await page.close();
+}
+
+async function runBrowserFaqChecks() {
+  const { server, origin } = await startStaticServer();
+  const browser = await chromium.launch({ headless: true });
+  try {
+    await runViewportFaqChecks(browser, origin, { width: 1280, height: 800 }, 'desktop 1280x800');
+    await runViewportFaqChecks(browser, origin, { width: 390, height: 844 }, 'mobile 390x844');
+  } finally {
+    await browser.close();
+    await new Promise((resolve) => server.close(resolve));
+  }
+}
+
+await runBrowserFaqChecks();
 
 console.log('');
 console.log(`Results: ${passes.length} PASS, ${failures.length} FAIL`);

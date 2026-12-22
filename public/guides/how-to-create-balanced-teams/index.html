@@ -86,6 +86,12 @@
     <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
     <style>@media(max-width:600px){table{display:block;max-width:100%;overflow-x:auto;white-space:normal}}</style>
     <style>.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}.eeat-byline .author{font-weight:500;color:#444}.eeat-byline .sep{color:#ccc}</style>
+    <style>
+      .faq details { border: 1px solid #e5e7eb; border-radius: 8px; margin: 0 0 8px; background: #fff; }
+      .faq details summary { cursor: pointer; font-weight: 600; padding: 12px 14px; }
+      .faq details .faq-answer { max-height: 0; overflow: hidden; opacity: 0; visibility: hidden; padding: 0 14px; }
+      .faq details[open] .faq-answer { max-height: none; overflow: visible; opacity: 1; visibility: visible; padding: 0 14px 12px; }
+    </style>
 </head>
 <body>
     <header class="site-header">
