@@ -8,26 +8,26 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fair Random Selection Methods: Run a Clear Random Draw</title>
-<meta name="description" content="Learn how to run a fair random selection, clean the entry list, pick one or more names, document the result, and understand the limits of online draws.">
+<title>Fair Random Selection Methods: What Makes a Random Draw Fair</title>
+<meta name="description" content="Learn what makes a random selection fair: a complete entry list, clear rules for duplicates, one pick or several, and an honest record of the result and its limits.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://letsrandomize.org/guides/fair-random-selection-methods/">
-<meta property="og:title" content="Fair Random Selection Methods">
-<meta property="og:description" content="Run a clearer random draw: clean the list, pick one or more entries, document the result, and understand practical limits.">
+<meta property="og:title" content="Fair Random Selection Methods: What Makes a Random Draw Fair">
+<meta property="og:description" content="Learn what makes a random selection fair: a complete entry list, clear rules for duplicates, one pick or several, and an honest record of the result and its limits.">
 <meta property="og:type" content="website">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Fair Random Selection Methods: Run a Clear Random Draw">
+<meta property="og:image:alt" content="Fair Random Selection Methods: What Makes a Random Draw Fair">
 <meta property="og:url" content="https://letsrandomize.org/guides/fair-random-selection-methods/">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Fair Random Selection Methods">
-<meta name="twitter:description" content="Run a clearer random draw: clean the list, pick one or more entries, document the result, and understand practical limits.">
+<meta name="twitter:title" content="Fair Random Selection Methods: What Makes a Random Draw Fair">
+<meta name="twitter:description" content="Learn what makes a random selection fair: a complete entry list, clear rules for duplicates, one pick or several, and an honest record of the result and its limits.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20260812">
-<style>pre{max-width:100%;overflow-x:auto}pre code{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<style>pre{max-width:100%;overflow-x:auto}pre code{white-space:pre-wrap;overflow-wrap:anywhere}.demo-note{font-size:0.9rem;color:#4b5563;margin:0.75rem 0 0}.demo-error{color:#b91c1c;margin:0.75rem 0 0;font-weight:600}.demo-error[hidden]{display:none}.method-table{width:100%;border-collapse:collapse;font-size:0.92rem;margin:1rem 0}.method-table th,.method-table td{border-bottom:1px solid #e5e7eb;padding:0.65rem 0.5rem;text-align:left;vertical-align:top}.method-table th{background:#f8fafc}.table-wrap{overflow-x:auto}</style>
 <script type="application/ld+json">
-[{"@context":"https://schema.org", "@type":"SoftwareApplication", "name":"Fair Random Selection Tool", "url":"https://letsrandomize.org/guides/fair-random-selection-methods/", "description":"Interactive tool to perform everyday random selection from a list.", "applicationCategory":"UtilityApplication", "operatingSystem":"Any", "offers":{"@type":"Offer", "price":"0", "priceCurrency":"USD"}, "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-23"}, {"@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[{"@type":"ListItem", "position":1, "name":"Home", "item":"https://letsrandomize.org/"}, {"@type":"ListItem", "position":2, "name":"Guides", "item":"https://letsrandomize.org/guides/"}, {"@type":"ListItem", "position":3, "name":"Fair Random Selection Methods", "item":"https://letsrandomize.org/guides/fair-random-selection-methods/"}]}, {"@context":"https://schema.org", "@type":"FAQPage", "mainEntity":[{"@type":"Question", "name":"What makes a random selection method fair?", "acceptedAnswer":{"@type":"Answer", "text":"A fair everyday method starts with a complete eligible list, uses a random process that no participant controls, and records the result before manual changes are made."}}, {"@type":"Question", "name":"Can I use this tool to pick a contest winner?", "acceptedAnswer":{"@type":"Answer", "text":"You can use it for casual drawings and low-risk selections. For legal, regulated, sponsored, or high-value contests, use the required official process and keep independent records."}}, {"@type":"Question", "name":"Does this page provide an audit trail?", "acceptedAnswer":{"@type":"Answer", "text":"No. The page shows the result and basic process notes for everyday transparency, but it does not store a certified audit trail or prove that the entry list was complete."}}, {"@type":"Question", "name":"What's the difference between 'Pick One' and 'Draw Multiple'?", "acceptedAnswer":{"@type":"Answer", "text":"'Pick One' selects a single item from your list. 'Draw Multiple' selects several items at once, with the option to draw without replacement (unique winners) or with replacement (winners can be repeated)."}}]}, {"@context":"https://schema.org", "@type":"Article", "headline":"Fair Random Selection Methods: Run a Clear Random Draw", "description":"A guide to everyday fair random selection methods with an interactive tool, practical documentation tips, and limits.", "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-09-23", "publisher":{"@type":"Organization", "name":"LetsRandomize", "logo":{"@type":"ImageObject", "url":"https://letsrandomize.org/og-image.png"}},"citation":["https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues","https://docs.python.org/3/library/random.html#random.shuffle"]}]
+[{"@context":"https://schema.org", "@type":"SoftwareApplication", "name":"Fair Random Selection Demo", "url":"https://letsrandomize.org/guides/fair-random-selection-methods/", "description":"Interactive teaching demo that shows how a random pick from a short list can work in the browser.", "applicationCategory":"UtilityApplication", "operatingSystem":"Any", "offers":{"@type":"Offer", "price":"0", "priceCurrency":"USD"}, "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-12-22"}, {"@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[{"@type":"ListItem", "position":1, "name":"Home", "item":"https://letsrandomize.org/"}, {"@type":"ListItem", "position":2, "name":"Guides", "item":"https://letsrandomize.org/guides/"}, {"@type":"ListItem", "position":3, "name":"Fair Random Selection Methods", "item":"https://letsrandomize.org/guides/fair-random-selection-methods/"}]}, {"@context":"https://schema.org", "@type":"FAQPage", "mainEntity":[{"@type":"Question", "name":"What makes a random selection method fair?", "acceptedAnswer":{"@type":"Answer", "text":"A fair everyday method needs four separate things: probability fairness, so each eligible entry has the intended odds; random unpredictability, so the next result is hard to guess; procedural fairness, so the rules, eligibility, and list are locked before the draw; and independent verifiability if someone outside the organizer needs to check the process. A complete list and a recorded result still do not turn a local browser log into a third-party audit."}}, {"@type":"Question", "name":"Can I use this tool to pick a contest winner?", "acceptedAnswer":{"@type":"Answer", "text":"You can use the demo for casual drawings and low-risk selections. For legal, regulated, sponsored, or high-value contests, use the required official process and keep independent records. For a full list workflow, use the List Randomizer."}}, {"@type":"Question", "name":"Does this page provide an audit trail?", "acceptedAnswer":{"@type":"Answer", "text":"No. The Process Log shows how this demo made the pick in your browser. It is not an independent cryptographic audit, a certified trail, or proof that the entry list was complete."}}, {"@type":"Question", "name":"What's the difference between 'Pick One' and 'Draw Multiple'?", "acceptedAnswer":{"@type":"Answer", "text":"Pick One selects a single item from your list. Draw Multiple selects several items. With Draw without replacement checked, selected list slots are removed so they cannot be drawn again. With that box unchecked, the same slot can be drawn more than once."}}, {"@type":"Question", "name":"Do duplicate entries change the odds?", "acceptedAnswer":{"@type":"Answer", "text":"Yes. Each line is a separate chance. Two identical lines give that label two chances unless you meant one person to have one chance. Keep duplicates only when they represent an intentional extra entry, and say so before the draw."}}, {"@type":"Question", "name":"Does the shuffle distribution test validate this demo?", "acceptedAnswer":{"@type":"Answer", "text":"No. The 100,000-run list shuffle distribution test checks the Fisher-Yates list-shuffling path used for that methodology benchmark. It does not directly audit or validate this guide's inline teaching demo, which uses a separate index-draw script."}}]}, {"@context":"https://schema.org", "@type":"Article", "headline":"Fair Random Selection Methods: What Makes a Random Draw Fair", "description":"A methodology guide to fair random selection methods: what fairness means, how common draw methods differ, and the limits of a local browser process log.", "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-12-22", "publisher":{"@type":"Organization", "name":"LetsRandomize", "logo":{"@type":"ImageObject", "url":"https://letsrandomize.org/og-image.png"}},"citation":["https://developer.mozilla.org/en-US/docs/Web/API/Crypto/getRandomValues","https://docs.python.org/3/library/random.html#random.shuffle"]}]
 </script>
 <style>.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}.eeat-byline .author{font-weight:500;color:#444}.eeat-byline .sep{color:#ccc}</style>
 </head>
@@ -51,21 +51,22 @@
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>Fair Random Selection Methods</nav>
     <h1>Fair Random Selection Methods</h1>
-    <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-09-23">Updated Sep 23, 2026</time></div>
-    <p>Use a clearer random selection process for casual drawings, classroom picks, meeting turns, and low-risk decisions. Start with a clean entry list, choose whether duplicates are allowed, and keep a record of the result.</p>
+    <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-22">Updated Dec 22, 2026</time></div>
+    <p>Fair random selection methods decide who or what gets picked when every eligible entry should have a known chance. This page is the methodology guide for that job: what fairness actually requires, how common draw methods differ, and where each one breaks down. The widget below is a teaching demo. For a full list workflow, use the <a href="/tools/list-randomizer/">List Randomizer</a>. For a giveaway checklist, use <a href="/guides/how-to-run-a-random-drawing/">How to Run a Random Drawing</a>.</p>
   </div>
 </section>
 
 <main class="page-section">
   <div class="container" style="max-width:800px;">
 
-    <div class="generator-card">
-      <h2>Fair Random Selection Tool</h2>
-      <p>Enter your list of items (one per line) and choose a selection method.</p>
+    <div class="generator-card" id="fair-selection-demo">
+      <h2>Fair Random Selection Demo</h2>
+      <p>This is an interactive teaching demo. It shows how a random pick from a short list can work in the browser. It is not a second full List Randomizer. For complete list workflows, use the <a href="/tools/list-randomizer/">List Randomizer</a>.</p>
+      <p class="demo-note">Demo limits: up to 200 items, 120 characters per item, 24,200 characters total, and 1 to 50 draws.</p>
       <div class="generator-options">
         <div class="option-group">
           <label for="item-list">Items List</label>
-          <textarea id="item-list" rows="6" placeholder="Enter items, one per line.&#10;e.g.,&#10;Contestant A&#10;Contestant B&#10;Contestant C">Contestant A
+          <textarea id="item-list" rows="6" maxlength="24200" placeholder="Enter items, one per line.&#10;e.g.,&#10;Contestant A&#10;Contestant B&#10;Contestant C">Contestant A
 Contestant B
 Contestant C
 Contestant D
@@ -80,14 +81,16 @@ Contestant E</textarea>
         </div>
         <div class="option-group" id="draw-count-group">
           <label for="draw-count">Number to Draw</label>
-          <input type="number" id="draw-count" value="2" min="1" max="50">
+          <input type="number" id="draw-count" value="2" min="1" max="50" step="1" inputmode="numeric">
         </div>
         <div class="checkbox-group mb-3">
           <label class="checkbox-label"><input type="checkbox" id="unique-draw" checked> Draw without replacement (unique winners)</label>
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block" id="select-btn">Perform Random Selection</button>
+      <button class="btn btn-primary btn-block" id="select-btn">Run Demo Selection</button>
+      <div id="demo-error" class="demo-error" role="alert" hidden></div>
+      <p id="demo-audit-note" class="demo-note">The Process Log illustrates the steps of this demo in your browser. It is not an independent cryptographic audit or a third-party fairness proof.</p>
 
       <div class="result-display" id="result-display" style="display:none;">
         <h3>Selection Result</h3>
@@ -96,14 +99,30 @@ Contestant E</textarea>
           <button class="copy-btn" data-copy-target="result-content">Copy Result</button>
           <button class="copy-btn" id="reset-btn">Reset &amp; Try Again</button>
         </div>
-        <div id="process-log" class="process-log mt-2"></div>
+        <div id="process-log" class="process-log mt-2">
+          <h4>Process Log</h4>
+          <div id="process-log-entries"></div>
+        </div>
       </div>
     </div>
 
     <div class="content-section mt-5">
+      <h2>What makes a random selection fair?</h2>
+      <p>People often use "fair" to mean four different things. Mixing them up is how a draw can look random and still be disputed.</p>
+      <h3>Probability fairness</h3>
+      <p>Probability fairness means each eligible entry has the odds you announced. In a uniform draw, every remaining list slot has the same chance. If one person holds two tickets, that person is supposed to have two chances. The method is unfair on this dimension when the mapping from random numbers to entries is biased, or when the list does not match the published odds.</p>
+      <h3>Random unpredictability</h3>
+      <p>Random unpredictability is about whether someone can guess the next result. A cryptographically secure generator, such as the browser Web Crypto API, is built so earlier outputs are not a practical way to predict later ones. A simple pseudorandom generator can still look mixed and remain predictable if its hidden state is known or weak. Unpredictability does not, by itself, make the draw fair if the list or the rules were already stacked.</p>
+      <h3>Procedural fairness</h3>
+      <p>Procedural fairness, or rule fairness, is the work around the random step. Eligibility, duplicate rules, and the entry list are locked before anyone sees a winner. Nobody adds, drops, or rewrites entries after the result appears. A strong generator cannot repair a list that was edited after the draw.</p>
+      <h3>Independent verifiability</h3>
+      <p>Independent verifiability is whether someone outside the organizer can check what happened. The Process Log on this page shows the demo's steps in your browser so the pick is easier to explain. That local log is not an independent third-party cryptographic audit. It does not prove the list was complete, that no trial runs happened off-screen, or that an outside party reviewed the code path.</p>
+    </div>
+
+    <div class="content-section mt-4">
       <h2>How do I set up a fair random selection?</h2>
       <p>A fair everyday selection starts before the random button is clicked. The entry list should be complete, the rule for duplicate entries should be clear, and the person running the draw should not manually choose or remove entries after seeing the result.</p>
-      <p>The tool above uses the browser's Web Crypto API when available and avoids simple modulo mapping when turning random values into list positions. When you click "Perform Random Selection", the tool:</p>
+      <p>The demo above uses the browser's Web Crypto API and rejection sampling when turning random values into list positions. If secure randomness is unavailable or a draw cannot be completed, the demo stops and shows an error instead of falling back to a weaker random source. When you click "Run Demo Selection", the demo:</p>
       <ol>
         <li>Validates your list of items.</li>
         <li>Generates a random index for each selection needed.</li>
@@ -115,6 +134,59 @@ Contestant E</textarea>
     </div>
 
     <div class="content-section mt-4">
+      <h2>Which selection method fits the job?</h2>
+      <p>The right method depends on whether you need one winner, several winners, a full order, extra chances for some entries, or a guaranteed slot for each group. These methods are not interchangeable.</p>
+      <div class="table-wrap">
+        <table class="method-table">
+          <thead>
+            <tr>
+              <th>Method</th>
+              <th>Fits when</th>
+              <th>Breaks down when</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Uniform index draw</td>
+              <td>You need one item, or a few items, from a finished list.</td>
+              <td>The list is incomplete, duplicates were accidental, or the random index is mapped with a biased shortcut.</td>
+            </tr>
+            <tr>
+              <td>Fisher-Yates shuffle</td>
+              <td>Every item needs a position, or you will take the first N items of a full shuffle.</td>
+              <td>You only needed one winner and then treat the rest of the order as extra prizes you never announced.</td>
+            </tr>
+            <tr>
+              <td>Weighted selection</td>
+              <td>Some entries are supposed to have more chances, such as extra raffle tickets.</td>
+              <td>Weights were never published, or a uniform picker is used on a list that quietly repeats some names.</td>
+            </tr>
+            <tr>
+              <td>Stratified or grouped selection</td>
+              <td>Each group, class, or region must be represented.</td>
+              <td>You draw from one combined pool and hope every group appears by luck.</td>
+            </tr>
+            <tr>
+              <td>Physical draw or browser CSPRNG</td>
+              <td>A live room wants to watch slips in a hat, or a remote group needs a browser pick.</td>
+              <td>Paper slips are handled unevenly, or a browser result is treated as proof of a complete list.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Uniform index draw</h3>
+      <p>A uniform index draw picks a random position from 0 to the last item and returns that line. The teaching demo on this page uses that pattern. Pick One draws one index. Draw Multiple repeats the draw, and with replacement turned off it removes the chosen slot before the next index. This method fits a shortlist or a single winner. It fails if two lines were meant to be one person, or if the random integer is produced with a biased remainder step.</p>
+      <h3>Fisher-Yates shuffle</h3>
+      <p>Fisher-Yates walks the list and swaps each position with a random earlier or equal position, producing a full random order. The <a href="/tools/list-randomizer/">List Randomizer</a> uses that shuffle. Shuffle All returns every line. Pick N Items keeps the first N lines of the shuffled copy, which is sampling without replacement. A shuffle is the better fit when the whole order matters. For a how-to on shuffling in a browser, Excel, or Google Sheets, see <a href="/guides/how-to-randomize-a-list/">How to Randomize a List</a>.</p>
+      <h3>Weighted selection</h3>
+      <p>Weighted selection gives some entries a larger share of the odds. The usual classroom version is extra tickets: two lines for one person means two chances in a uniform draw. A dedicated weighted picker would store a weight on each entry instead of repeating the line. LetsRandomize public list tools draw uniformly from the lines you paste. If you need unequal odds, put the extra chances on the list on purpose and say so before the draw. A uniform picker will not invent weights that are not on the list.</p>
+      <h3>Stratified or grouped selection</h3>
+      <p>Stratified selection splits the pool first, then draws inside each group. Use it when each class, shift, or region needs a seat. Drawing from one combined list can leave a small group with no pick at all, even when every line had an equal chance. If the job is to split people into teams rather than pick winners, use the <a href="/tools/random-team-generator/">Random Team Generator</a>.</p>
+      <h3>Physical draws and browser-based CSPRNG picks</h3>
+      <p>Paper slips, numbered tickets, and a hat are easy for a room to watch. They fail when slips stick together, some tickets never go in, or the person drawing can feel a folded corner. A browser pick that uses a CSPRNG is harder to predict and easier to rerun from a saved list, but the people watching still cannot see the operating-system entropy. For a two-way choice, a coin or the <a href="/tools/yes-or-no-generator/">Yes or No Generator</a> is enough. For a live visual pick, the <a href="/tools/spin-the-wheel/">Spin the Wheel</a> tool is the closer fit. Numbered tickets can be drawn with the <a href="/tools/random-number-generator/">Random Number Generator</a> when every ticket number in the range is valid. For background on generators, see <a href="/guides/how-random-number-generators-work/">How Random Number Generators Work</a> and <a href="/guides/types-of-randomness/">Types of Randomness</a>.</p>
+    </div>
+
+    <div class="content-section mt-4">
       <h2>How do I run a random draw fairly?</h2>
       <ol>
         <li>Write down who or what is eligible before the draw starts.</li>
@@ -123,12 +195,23 @@ Contestant E</textarea>
         <li>Pick one item or draw multiple items without replacement.</li>
         <li>Copy the result before changing the list or rerunning the draw.</li>
       </ol>
+      <p>That short list is enough for a classroom or meeting pick. A giveaway or raffle needs published rules, a frozen entry list, alternates, and a claim window. Those steps live on <a href="/guides/how-to-run-a-random-drawing/">How to Run a Random Drawing</a>, not here.</p>
     </div>
 
     <div class="content-section mt-4">
       <h2>When should I use pick one or draw multiple?</h2>
       <p>Use <strong>Pick One</strong> when you need a single winner, speaker, student, task, or decision. Use <strong>Draw Multiple</strong> when you need several winners or a short randomized shortlist. Keep <strong>Draw without replacement</strong> on when the same entry should not win twice.</p>
-      <p>If every item needs a position instead of only a winner, use the <a href="/tools/list-randomizer/">list randomizer</a>. If people need to become groups, use the <a href="/tools/random-team-generator/">random team generator</a>.</p>
+      <p>If every item needs a position instead of only a winner, use the <a href="/tools/list-randomizer/">list randomizer</a>. If people need to become groups, use the <a href="/tools/random-team-generator/">random team generator</a>. For a name or roster pick framed as a list job, see <a href="/use-cases/random-list-picker/">Random List Picker</a> or, in a classroom, <a href="/use-cases/random-student-picker/">Random Student Picker</a>.</p>
+    </div>
+
+    <div class="content-section mt-4">
+      <h2>How do duplicates and replacement change the odds?</h2>
+      <h3>Duplicate entries</h3>
+      <p>Remove duplicates when each person or item should have one chance. Keep duplicates only when they represent an intentional extra entry, such as two raffle tickets for the same person. If duplicates are allowed, state that rule before running the selection. The demo treats each non-blank line as a separate slot, so two identical labels are two chances.</p>
+      <h3>Sampling without replacement</h3>
+      <p>Without replacement, a chosen list slot leaves the pool. In a 10-line list, the first draw gives each line a 1 in 10 chance. After one line is removed, each remaining line has a 1 in 9 chance on the next draw. The same person can still appear twice if that person occupies two lines. Without replacement unique-ifies slots, not people.</p>
+      <h3>Sampling with replacement</h3>
+      <p>With replacement, the chosen slot stays in the pool. Each draw is a fresh uniform pick from the original list, so the same line can win more than once. Use this only when a repeat is allowed, such as drawing practice questions that may come up again. For a short refresher on repeated independent trials, see <a href="/guides/probability-of-coin-flips/">Probability of Coin Flips</a>.</p>
     </div>
 
     <div class="content-section mt-4">
@@ -137,14 +220,9 @@ Contestant E</textarea>
         <li><strong>Casual contest and raffle winners:</strong> Paste all eligible entries and pick one or more winners for low-risk drawings.</li>
         <li><strong>Meeting speaker selection:</strong> Choose who presents next from a list of team members.</li>
         <li><strong>Classroom activities:</strong> Select students for questions or tasks without relying on the same volunteers each time.</li>
-        <li><strong>Resource Allocation:</strong> Randomly assign tasks, prizes, or limited resources among a group.</li>
-        <li><strong>Decision Making:</strong> Break ties or choose between equally valid options.</li>
+        <li><strong>Resource allocation:</strong> Randomly assign tasks, prizes, or limited resources among a group.</li>
+        <li><strong>Decision making:</strong> Break ties or choose between equally valid options.</li>
       </ul>
-    </div>
-
-    <div class="content-section mt-4">
-      <h2>How should I handle duplicate entries?</h2>
-      <p>Remove duplicates when each person or item should have one chance. Keep duplicates only when they represent an intentional extra entry, such as two raffle tickets for the same person. If duplicates are allowed, state that rule before running the selection.</p>
     </div>
 
     <div class="content-section mt-4">
@@ -154,7 +232,7 @@ Contestant E</textarea>
 
     <div class="content-section mt-4" style="border:1px solid #e5e7eb;border-radius:8px;padding:16px;background:#fff;">
       <h2 style="font-size:1.2rem;margin-top:0;">What does a Fisher-Yates shuffle look like in code?</h2>
-      <p>This short JavaScript example shows the swap pattern. Production code also needs an appropriate random-integer function; the LetsRandomize implementation uses browser cryptographic randomness when available.</p>
+      <p>This short JavaScript example shows the swap pattern. Production code also needs an appropriate random-integer function. The example shuffles every item into a new order. Picking one winner is a different job: you can take the first item of a shuffle, or draw one uniform index as the demo does.</p>
       <pre><code>function shuffle(items, randomInt) {
   const result = items.slice();
   for (let i = result.length - 1; i &gt; 0; i -= 1) {
@@ -167,12 +245,13 @@ Contestant E</textarea>
       <pre><code>import random
 items = ["A", "B", "C", "D"]
 random.shuffle(items)</code></pre>
-      <p>These examples explain the algorithm; they are not certifications for regulated drawings or security-sensitive work.</p>
+      <p>These examples explain the algorithm; they are not certifications for regulated drawings or security-sensitive work. The List Randomizer documents its own shuffle path, including a <code>Math.random()</code> fallback when Web Crypto is missing. That is a different code path from this demo, which stops if secure randomness is unavailable.</p>
     </div>
 
     <div class="content-section mt-4" style="border:1px solid #e5e7eb;border-radius:8px;padding:16px;background:#fff;">
       <h2 style="font-size:1.2rem;margin-top:0;">Can I review a reproducible shuffle test?</h2>
-      <p>Yes. The <a href="/methodology/list-shuffle-distribution-test/">100,000-run list shuffle distribution test</a> publishes the tested list size, expected frequency, observed position counts, environment, code path, and limitations. It is designed to catch implementation regressions and make the method inspectable.</p>
+      <p>Yes. The <a href="/methodology/list-shuffle-distribution-test/">100,000-run list shuffle distribution test</a> publishes the tested list size, expected frequency, observed position counts, environment, code path, and limitations. It is designed to catch implementation regressions on the Fisher-Yates list-shuffling approach and to make that methodology benchmark inspectable. Read the shared approach on the <a href="/methodology/">methodology</a> page as well.</p>
+      <p>That experiment does not directly audit or validate this guide's inline teaching demo. The methodology run used Node.js cryptographic random bytes on a fixed 10-item shuffle. The demo on this page is a separate browser index-draw script with its own limits and fail-closed Web Crypto check. A passing shuffle table is not a certificate for this widget, and this widget is not a certificate for the shuffle engine.</p>
     </div>
 
     <div class="content-section mt-4" style="border:1px solid #e5e7eb;border-radius:8px;padding:16px;background:#fff;">
@@ -181,13 +260,19 @@ random.shuffle(items)</code></pre>
     </div>
 
     <div class="content-section mt-4">
-      <h2>Related Tools & Guides</h2>
-      <p>Use the closest tool for the job:</p>
+      <h2>Related Tools &amp; Guides</h2>
+      <p>Use the closest page for the job:</p>
       <ul class="related-links">
-        <li><a href="/tools/list-randomizer/">List Randomizer</a> - Put every entry in a random order.</li>
+        <li><a href="/tools/list-randomizer/">List Randomizer</a> - Shuffle every entry or pick N items from a list.</li>
+        <li><a href="/tools/random-number-generator/">Random Number Generator</a> - Draw ticket numbers inside a stated range.</li>
+        <li><a href="/tools/spin-the-wheel/">Spin the Wheel</a> - Run a live visual pick when one winner is enough.</li>
+        <li><a href="/tools/yes-or-no-generator/">Yes or No Generator</a> - Settle a two-way choice.</li>
         <li><a href="/tools/random-team-generator/">Random Team Generator</a> - Split people into groups or teams.</li>
-        <li><a href="/tools/random-number-generator/">Random Number Generator</a> - Generate numbers within a range for simple draws.</li>
-        <li><a href="/guides/how-to-run-a-random-drawing/">How to Run a Random Drawing</a> - Plan a casual draw and avoid common mistakes.</li>
+        <li><a href="/guides/how-to-run-a-random-drawing/">How to Run a Random Drawing</a> - Follow the giveaway and raffle workflow.</li>
+        <li><a href="/guides/how-random-number-generators-work/">How Random Number Generators Work</a> - See how generators produce values.</li>
+        <li><a href="/guides/types-of-randomness/">Types of Randomness</a> - Compare physical, pseudorandom, and cryptographic sources.</li>
+        <li><a href="/guides/probability-of-coin-flips/">Probability of Coin Flips</a> - Review repeated independent trials.</li>
+        <li><a href="/methodology/list-shuffle-distribution-test/">List Shuffle Distribution Test</a> - Inspect the published shuffle benchmark.</li>
       </ul>
     </div>
 
@@ -195,19 +280,27 @@ random.shuffle(items)</code></pre>
       <h2>Frequently Asked Questions</h2>
       <div class="faq-item">
         <h3>What makes a random selection method fair?</h3>
-        <p>A fair everyday method starts with a complete eligible list, uses a random process that no participant controls, and records the result before manual changes are made.</p>
+        <p>A fair everyday method needs four separate things: probability fairness, so each eligible entry has the intended odds; random unpredictability, so the next result is hard to guess; procedural fairness, so the rules, eligibility, and list are locked before the draw; and independent verifiability if someone outside the organizer needs to check the process. A complete list and a recorded result still do not turn a local browser log into a third-party audit.</p>
       </div>
       <div class="faq-item">
         <h3>Can I use this tool to pick a contest winner?</h3>
-        <p>You can use it for casual drawings and low-risk selections. For legal, regulated, sponsored, or high-value contests, use the required official process and keep independent records.</p>
+        <p>You can use the demo for casual drawings and low-risk selections. For legal, regulated, sponsored, or high-value contests, use the required official process and keep independent records. For a full list workflow, use the List Randomizer.</p>
       </div>
       <div class="faq-item">
         <h3>Does this page provide an audit trail?</h3>
-        <p>No. The page shows the result and basic process notes for everyday transparency, but it does not store a certified audit trail or prove that the entry list was complete.</p>
+        <p>No. The Process Log shows how this demo made the pick in your browser. It is not an independent cryptographic audit, a certified trail, or proof that the entry list was complete.</p>
       </div>
       <div class="faq-item">
         <h3>What's the difference between 'Pick One' and 'Draw Multiple'?</h3>
-        <p>'Pick One' selects a single item from your list. 'Draw Multiple' selects several items at once, with the option to draw without replacement (unique winners) or with replacement (winners can be repeated).</p>
+        <p>Pick One selects a single item from your list. Draw Multiple selects several items. With Draw without replacement checked, selected list slots are removed so they cannot be drawn again. With that box unchecked, the same slot can be drawn more than once.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Do duplicate entries change the odds?</h3>
+        <p>Yes. Each line is a separate chance. Two identical lines give that label two chances unless you meant one person to have one chance. Keep duplicates only when they represent an intentional extra entry, and say so before the draw.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Does the shuffle distribution test validate this demo?</h3>
+        <p>No. The 100,000-run list shuffle distribution test checks the Fisher-Yates list-shuffling path used for that methodology benchmark. It does not directly audit or validate this guide's inline teaching demo, which uses a separate index-draw script.</p>
       </div>
     </div>
 
@@ -216,13 +309,13 @@ random.shuffle(items)</code></pre>
     </div>
 
     <div class="author-byline mt-5">
-      <p><strong>Reviewed by Sam Parker</strong> - Published on February 14, 2026 - Last updated September 23, 2026.</p>
+      <p><strong>Reviewed by Sam Parker</strong> - Published on February 14, 2026 - Last updated December 22, 2026.</p>
     </div>
 
   </div>
 
     <section style="margin:2rem 0;padding:1.5rem;background:#f0f4ff;border-radius:12px;">
-      <h2 style="font-size:1.25rem;margin-bottom:1rem;">More Tools You Might Like</h2>
+      <p style="font-size:1.25rem;margin-bottom:1rem;font-weight:700;">More Tools You Might Like</p>
       <div style="display:grid;gap:0.75rem;">
         <a href="/guides/random-generators-for-teachers/" style="display:flex;align-items:center;gap:0.75rem;padding:0.75rem 1rem;background:#fff;border-radius:8px;text-decoration:none;color:#333;border:1px solid #e5e7eb;transition:border-color 0.2s;">
           <span style="font-size:1.2rem;">&#128279;</span>
@@ -247,6 +340,15 @@ random.shuffle(items)</code></pre>
 
 <script>
 document.addEventListener('DOMContentLoaded', function() {
+    const LIMITS = {
+        maxItems: 200,
+        maxItemLength: 120,
+        maxTotalInputLength: 24200,
+        minDrawCount: 1,
+        maxDrawCount: 50
+    };
+    const UINT32_RANGE = 0x100000000;
+
     const itemListEl = document.getElementById('item-list');
     const modeSelectEl = document.getElementById('selection-mode');
     const drawCountGroup = document.getElementById('draw-count-group');
@@ -255,118 +357,226 @@ document.addEventListener('DOMContentLoaded', function() {
     const selectBtn = document.getElementById('select-btn');
     const resultDisplay = document.getElementById('result-display');
     const resultContent = document.getElementById('result-content');
-    const processLog = document.getElementById('process-log');
+    const processLogEntries = document.getElementById('process-log-entries');
+    const demoError = document.getElementById('demo-error');
     const copyBtn = document.querySelector('[data-copy-target="result-content"]');
     const resetBtn = document.getElementById('reset-btn');
+    let drawInProgress = false;
 
-    // Toggle draw count visibility
     function toggleDrawCount() {
-        if (modeSelectEl.value === 'draw-multiple') {
-            drawCountGroup.style.display = 'block';
-        } else {
-            drawCountGroup.style.display = 'none';
-        }
+        drawCountGroup.style.display = modeSelectEl.value === 'draw-multiple' ? 'block' : 'none';
     }
     modeSelectEl.addEventListener('change', toggleDrawCount);
     toggleDrawCount();
 
-    // Main selection function
+    function clearResults() {
+        resultDisplay.style.display = 'none';
+        resultContent.textContent = '';
+        processLogEntries.replaceChildren();
+    }
+
+    function clearError() {
+        demoError.hidden = true;
+        demoError.textContent = '';
+    }
+
+    function showError(message) {
+        clearResults();
+        demoError.hidden = false;
+        demoError.textContent = message;
+    }
+
+    function parseItems(rawText) {
+        const text = String(rawText == null ? '' : rawText);
+        if (text.length > LIMITS.maxTotalInputLength) {
+            return { error: 'The item list is too long for this demo. Use at most ' + LIMITS.maxTotalInputLength + ' characters, or open the List Randomizer for larger lists.' };
+        }
+        const items = text.split('\n').map(function(item) { return item.trim(); }).filter(function(item) { return item.length > 0; });
+        if (items.length === 0) {
+            return { error: 'Please enter at least one item.' };
+        }
+        if (items.length > LIMITS.maxItems) {
+            return { error: 'This demo accepts at most ' + LIMITS.maxItems + ' items. Use the List Randomizer for larger lists.' };
+        }
+        for (let i = 0; i < items.length; i += 1) {
+            if (items[i].length > LIMITS.maxItemLength) {
+                return { error: 'Each item must be ' + LIMITS.maxItemLength + ' characters or fewer.' };
+            }
+        }
+        return { items: items };
+    }
+
+    function parseDrawCount(rawValue) {
+        const raw = String(rawValue == null ? '' : rawValue).trim();
+        if (!/^[0-9]+$/.test(raw)) {
+            return { error: 'Please enter a whole number to draw.' };
+        }
+        const drawCount = Number(raw);
+        if (!Number.isInteger(drawCount) || drawCount < LIMITS.minDrawCount || drawCount > LIMITS.maxDrawCount) {
+            return { error: 'Please draw between ' + LIMITS.minDrawCount + ' and ' + LIMITS.maxDrawCount + ' items.' };
+        }
+        return { drawCount: drawCount };
+    }
+
+    function hasWebCrypto() {
+        return typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function';
+    }
+
+    // Return an integer in [0, maxInclusive]. Fail closed on invalid range or missing crypto.
+    function getSecureRandomInt(maxInclusive) {
+        if (!hasWebCrypto()) {
+            throw new Error('Secure random numbers are not available');
+        }
+        if (!Number.isInteger(maxInclusive) || maxInclusive < 0) {
+            throw new Error('Invalid random range');
+        }
+        const range = maxInclusive + 1;
+        if (range <= 0) {
+            throw new Error('Invalid random range');
+        }
+        if (range === 1) {
+            return 0;
+        }
+        if (range > UINT32_RANGE) {
+            throw new Error('Random range is too large');
+        }
+        const randomBuffer = new Uint32Array(1);
+        const limit = Math.floor(UINT32_RANGE / range) * range;
+        let value;
+        do {
+            crypto.getRandomValues(randomBuffer);
+            value = randomBuffer[0];
+        } while (value >= limit);
+        return value % range;
+    }
+
+    function appendLogLine(text) {
+        const line = document.createElement('p');
+        line.textContent = text;
+        processLogEntries.appendChild(line);
+    }
+
+    function renderResults(results, logEntries) {
+        resultContent.textContent = results.join(', ');
+        processLogEntries.replaceChildren();
+        for (let i = 0; i < logEntries.length; i += 1) {
+            appendLogLine(logEntries[i]);
+        }
+        resultDisplay.style.display = 'block';
+    }
+
+    function cryptoFailureMessage(err) {
+        const detail = err && err.message ? String(err.message) : '';
+        if (/not available/i.test(detail)) {
+            return "Secure random numbers aren't available in this browser, so the demo can't run. Try another browser, or use the List Randomizer.";
+        }
+        return 'Secure random number generation failed, so the demo stopped. No result is shown.';
+    }
+
     selectBtn.addEventListener('click', function() {
-        const rawText = itemListEl.value.trim();
-        if (!rawText) {
-            alert('Please enter at least one item.');
+        if (drawInProgress) {
             return;
         }
-        let items = rawText.split('\n').map(item => item.trim()).filter(item => item.length > 0);
-        const originalItems = [...items];
-        const mode = modeSelectEl.value;
-        const drawCount = mode === 'draw-multiple' ? parseInt(drawCountEl.value) : 1;
-        const unique = uniqueDrawEl.checked;
+        drawInProgress = true;
+        try {
+            clearError();
+            clearResults();
 
-        // Validation
-        if (mode === 'draw-multiple') {
-            if (isNaN(drawCount) || drawCount < 1) {
-                alert('Please enter a valid number to draw.');
+            if (!hasWebCrypto()) {
+                showError("Secure random numbers aren't available in this browser, so the demo can't run. Try another browser, or use the List Randomizer.");
                 return;
             }
-            if (unique && drawCount > items.length) {
-                alert(`Cannot draw ${drawCount} unique items from a list of only ${items.length}. Please increase your list or reduce the draw count.`);
+
+            const parsedItems = parseItems(itemListEl.value);
+            if (parsedItems.error) {
+                showError(parsedItems.error);
                 return;
             }
-            if (!unique && drawCount > 1000) {
-                alert('Please draw 1000 items or fewer for performance.');
-                return;
-            }
-        }
+            const items = parsedItems.items;
+            const mode = modeSelectEl.value;
+            const unique = uniqueDrawEl.checked;
+            let drawCount = 1;
 
-        let results = [];
-        let logEntries = [];
-
-        // Use Web Crypto API with rejection sampling when available.
-        function getSecureRandomInt(max) {
-            const range = max + 1;
-            if (range <= 0) return 0;
-            if (window.crypto && window.crypto.getRandomValues && range <= 0x100000000) {
-                const randomBuffer = new Uint32Array(1);
-                const limit = Math.floor(0x100000000 / range) * range;
-                let value;
-                do {
-                    window.crypto.getRandomValues(randomBuffer);
-                    value = randomBuffer[0];
-                } while (value >= limit);
-                return value % range;
-            }
-            return Math.floor(Math.random() * range);
-        }
-
-        if (mode === 'pick-one') {
-            const index = getSecureRandomInt(items.length - 1);
-            results = [items[index]];
-            logEntries.push(`Step 1: List has ${items.length} items.`);
-            logEntries.push(`Step 2: Generated random index: ${index} (0 to ${items.length - 1}).`);
-            logEntries.push(`Step 3: Selected item: <strong>${items[index]}</strong>.`);
-        } else if (mode === 'draw-multiple') {
-            logEntries.push(`Step 1: List has ${items.length} items. Drawing ${drawCount} item(s) ${unique ? 'without' : 'with'} replacement.`);
-            let pool = [...items];
-            for (let i = 1; i <= drawCount; i++) {
-                if (pool.length === 0) break;
-                const index = getSecureRandomInt(pool.length - 1);
-                const selected = pool[index];
-                results.push(selected);
-                logEntries.push(`Draw ${i}: Random index ${index} selected <strong>${selected}</strong> from current pool.`);
-                if (unique) {
-                    pool.splice(index, 1); // Remove selected item
-                    logEntries.push(`  (Item removed from pool. ${pool.length} items remain.)`);
+            if (mode === 'draw-multiple') {
+                const parsedCount = parseDrawCount(drawCountEl.value);
+                if (parsedCount.error) {
+                    showError(parsedCount.error);
+                    return;
+                }
+                drawCount = parsedCount.drawCount;
+                if (unique && drawCount > items.length) {
+                    showError('Cannot draw ' + drawCount + ' unique items from a list of only ' + items.length + '. Increase the list or reduce the draw count.');
+                    return;
                 }
             }
+
+            const results = [];
+            const logEntries = [];
+
+            try {
+                if (mode === 'pick-one') {
+                    const index = getSecureRandomInt(items.length - 1);
+                    results.push(items[index]);
+                    logEntries.push('Step 1: List has ' + items.length + (items.length === 1 ? ' item.' : ' items.'));
+                    logEntries.push('Step 2: Generated random index: ' + index + ' (0 to ' + (items.length - 1) + ').');
+                    logEntries.push('Step 3: Selected item: ' + items[index] + '.');
+                } else {
+                    logEntries.push('Step 1: List has ' + items.length + (items.length === 1 ? ' item. ' : ' items. ') + 'Drawing ' + drawCount + (drawCount === 1 ? ' item ' : ' items ') + (unique ? 'without' : 'with') + ' replacement.');
+                    const pool = items.slice();
+                    for (let i = 1; i <= drawCount; i += 1) {
+                        if (pool.length === 0) {
+                            throw new Error('Invalid random range');
+                        }
+                        const index = getSecureRandomInt(pool.length - 1);
+                        const selected = pool[index];
+                        results.push(selected);
+                        logEntries.push('Draw ' + i + ': Random index ' + index + ' selected ' + selected + ' from current pool.');
+                        if (unique) {
+                            pool.splice(index, 1);
+                            logEntries.push('Item removed from pool. ' + pool.length + ' items remain.');
+                        }
+                    }
+                }
+            } catch (err) {
+                showError(cryptoFailureMessage(err));
+                return;
+            }
+
+            if (results.length !== drawCount) {
+                showError('The demo could not complete the draw. No result is shown.');
+                return;
+            }
+
+            clearError();
+            renderResults(results, logEntries);
+            resultDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        } finally {
+            drawInProgress = false;
         }
-
-        // Display results
-        resultContent.textContent = results.join(', ');
-        processLog.innerHTML = '<h4>Process Log:</h4>' + logEntries.map(entry => `<p>${entry}</p>`).join('');
-        resultDisplay.style.display = 'block';
-
-        // Scroll to results
-        resultDisplay.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     });
 
-    // Copy result
     copyBtn.addEventListener('click', function() {
         const textToCopy = resultContent.textContent;
-        navigator.clipboard.writeText(textToCopy).then(() => {
+        navigator.clipboard.writeText(textToCopy).then(function() {
             const originalText = copyBtn.textContent;
             copyBtn.textContent = 'Copied!';
-            setTimeout(() => { copyBtn.textContent = originalText; }, 2000);
+            setTimeout(function() { copyBtn.textContent = originalText; }, 2000);
         });
     });
 
-    // Reset
     resetBtn.addEventListener('click', function() {
-        resultDisplay.style.display = 'none';
-        resultContent.textContent = '';
-        processLog.innerHTML = '';
+        clearError();
+        clearResults();
         itemListEl.focus();
     });
+
+    window.FairSelectionDemo = {
+        limits: LIMITS,
+        parseItems: parseItems,
+        parseDrawCount: parseDrawCount,
+        getSecureRandomInt: getSecureRandomInt,
+        hasWebCrypto: hasWebCrypto
+    };
 });
 </script>
 </body>

@@ -437,7 +437,7 @@ if (typeof window !== 'undefined') {
       }
       if (document.querySelector('script[src*="pro-preview.js"]')) return;
       var proScript = document.createElement('script');
-      proScript.src = '/assets/js/pro-preview.js?v=20261218';
+      proScript.src = '/assets/js/pro-preview.js?v=20261221';
       proScript.onload = function () {
         if (window.LRProPreview && typeof window.LRProPreview.boot === 'function') window.LRProPreview.boot();
       };
