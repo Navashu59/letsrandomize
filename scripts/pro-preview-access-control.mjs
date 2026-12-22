@@ -92,6 +92,8 @@ for (const name of fs.readdirSync(path.join(PUBLIC, 'tools'))) {
 let seoDrift = [];
 const aimTrainerFile = 'public/tools/aim-trainer/index.html';
 const aimTrainerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/aim-trainer-seo.json'), 'utf8'));
+const reactionTimeFile = 'public/tools/reaction-time-test/index.html';
+const reactionTimeBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/reaction-time-test-seo.json'), 'utf8'));
 for (const file of seoFiles) {
   if (file === aimTrainerFile) {
     const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -101,6 +103,18 @@ for (const file of seoFiles) {
       canonical: aimTrainerBaseline.canonical,
       h1: aimTrainerBaseline.h1,
       jsonLd: aimTrainerBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === reactionTimeFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: reactionTimeBaseline.title,
+      description: reactionTimeBaseline.description,
+      canonical: reactionTimeBaseline.canonical,
+      h1: reactionTimeBaseline.h1,
+      jsonLd: reactionTimeBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
