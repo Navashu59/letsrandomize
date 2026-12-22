@@ -26,7 +26,9 @@
     "test:pro-access": "node scripts/pro-preview-access-control.mjs",
     "test:pro-38c": "node scripts/pro-38c-security-acceptance.mjs",
     "test:pro-e2e": "node scripts/pro-preview-e2e.mjs",
-    "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine && npm run test:memory-challenge && npm run test:my-lists && npm run test:my-lists-seo && npm run check:my-lists-build && npm run test:pro-access"
+    "check": "npm run audit:content && npm run audit:generator-data && npm run test:engine && npm run test:memory-challenge && npm run test:my-lists && npm run test:my-lists-seo && npm run check:my-lists-build && npm run test:pro-access && npm run check:asset-versions",
+    "check:asset-versions": "node scripts/check-asset-versions.mjs",
+    "test:pro-fail-closed": "node scripts/pro-fail-closed-e2e.mjs"
   },
   "devDependencies": {
     "playwright": "1.55.1",

@@ -126,8 +126,9 @@ for (const file of seoFiles) {
 record('title, description, canonical, h1, and JSON-LD unchanged on home and 36 tools', seoDrift.length === 0, seoDrift.join(', ') || seoFiles.length + ' files');
 
 const passwordFile = 'public/tools/random-password-generator/index.html';
-const passwordSame = fs.readFileSync(path.join(ROOT, passwordFile)) .equals(Buffer.from(execSync('git show ' + BASE + ':' + passwordFile, { cwd: ROOT })));
-record('password generator page bytes unchanged', passwordSame, passwordFile);
+const stripAppJsVer = (s) => s.replace(/\/assets\/js\/app\.js\?v=\d+/g, '/assets/js/app.js?v=VERSION');
+const passwordSame = stripAppJsVer(fs.readFileSync(path.join(ROOT, passwordFile), 'utf8')) === stripAppJsVer(execSync('git show ' + BASE + ':' + passwordFile, { cwd: ROOT, encoding: 'utf8' }));
+record('password generator page bytes unchanged (ignoring app.js version query)', passwordSame, passwordFile);
 
 function start(env) {
   const state = { nextCalls: 0, nextPaths: [] };
