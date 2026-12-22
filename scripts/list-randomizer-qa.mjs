@@ -271,11 +271,11 @@ try {
     assert.match(report.canonical, /\/tools\/list-randomizer\/$/);
   });
   check('dates', () => {
-    assert.equal(report.dateModified, '2026-12-17');
+    assert.equal(report.dateModified, '2026-12-22');
     assert.ok(report.times.length >= 2);
     for (const time of report.times) {
-      assert.equal(time.datetime, '2026-12-17');
-      assert.equal(time.text, 'Dec 17, 2026');
+      assert.equal(time.datetime, '2026-12-22');
+      assert.equal(time.text, 'Dec 22, 2026');
     }
   });
   check('heading outline', () => {
@@ -322,9 +322,20 @@ try {
     assert.match(report.bodyText, /281/);
     assert.match(report.bodyText, /2\.81%/);
     assert.match(report.bodyText, /September 23, 2026/);
-    assert.match(report.bodyText, /does not prove the shuffle is absolutely fair/);
-    assert.match(report.bodyText, /not an independent certification of randomness/);
+    assert.match(report.bodyText, /The test used a standalone Node\.js implementation of Fisher-Yates with rejection sampling, rather than directly running the browser's production random engine\./);
+    assert.match(report.bodyText, /does not prove every permutation is uniform/);
+    assert.match(report.bodyText, /not a formal statistical certification of uniformity/);
     assert.equal(/proves (?:the shuffle is |absolute )fair/i.test(report.bodyText), false);
+  });
+  check('approved Pick N, Share, and experiment wording', () => {
+    assert.match(report.bodyText, /Pick N Items shuffles the list and returns the first N entries from that shuffled result\./);
+    assert.match(report.bodyText, /If sharing is unavailable or fails, the tool may attempt to copy the result and page link to your clipboard\. If the browser reports an AbortError, the tool stops without attempting to copy\./);
+    assert.equal(report.bodyText.includes('When the browser returns AbortError, clipboard fallback is not triggered'), false);
+    assert.equal(report.bodyText.includes('Other errors may trigger a copy attempt'), false);
+    assert.equal(report.bodyText.includes('Math.floor'), false);
+    assert.equal(report.bodyText.includes('clamped'), false);
+    assert.equal(report.bodyText.includes('finite number'), false);
+    assert.equal(report.bodyText.includes('last initial'), false);
   });
   check('privacy copy matches the page', () => {
     assert.equal(report.bodyText.includes('advertising providers'), false);
@@ -362,6 +373,10 @@ try {
   await page.locator('#list-input').fill('Monday\nSmith, Jordan\nWednesday');
   await page.locator('#generate-btn').click();
   await page.locator('#result-display').waitFor({ state: 'visible' });
+  const shareNoteText = await page.locator('#result-share-note').textContent();
+  check('share note keeps original wording and limits cancel to AbortError', () => {
+    assert.equal(shareNoteText, 'Copy and Download .txt use the current result, one item per line. Share is a separate action you start: it sends that result and the link to this page through the browser share sheet. If this browser has no share sheet, Share copies both. If the browser returns AbortError, closing the share sheet does nothing else. If sharing fails for another reason, the page says share failed and copies both when the clipboard allows it.');
+  });
   const numberedItems = await page.locator('.result-item').allTextContents();
   const numberedBadges = await page.locator('.result-list-item .num').count();
   const numberedCopy = numberedItems.map((item, index) => (index + 1) + '. ' + item).join('\n');
@@ -553,29 +568,157 @@ try {
     assert.equal(copyAfterFailure, 2);
   });
 
+  await clearToasts(page);
+  await page.evaluate(() => navigator.clipboard.writeText('UNTOUCHED'));
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, writable: true, value: undefined });
+    navigator.clipboard.writeText = () => Promise.reject(new Error('clipboard blocked'));
+    document.execCommand = () => false;
+  });
+  await page.locator('#share-btn').click();
+  await page.locator('.toast').last().waitFor();
+  const unsupportedFailToast = await page.locator('.toast').last().innerText();
+  const clipboardAfterUnsupportedFail = await page.evaluate(() => navigator.clipboard.readText());
+  check('unsupported share reports clipboard failure without a success message', () => {
+    assert.equal(unsupportedFailToast, 'Could not copy the result and page link.');
+    assert.equal(unsupportedFailToast.includes('Copied the result and page link.'), false);
+    assert.equal(unsupportedFailToast.includes('Shared.'), false);
+    assert.equal(clipboardAfterUnsupportedFail, 'UNTOUCHED');
+  });
+
+  await clearToasts(page);
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', {
+      configurable: true,
+      writable: true,
+      value: () => Promise.reject(Object.assign(new Error('share failed'), { name: 'NotAllowedError' }))
+    });
+    navigator.clipboard.writeText = () => Promise.reject(new Error('clipboard blocked'));
+    document.execCommand = () => false;
+  });
+  await page.locator('#share-btn').click();
+  await page.locator('.toast').last().waitFor();
+  const failedCopyToast = await page.locator('.toast').last().innerText();
+  const clipboardAfterFailedCopy = await page.evaluate(() => navigator.clipboard.readText());
+  check('non-abort share failure reports clipboard failure without a success message', () => {
+    assert.equal(failedCopyToast, 'Share failed. Could not copy the result and page link.');
+    assert.equal(failedCopyToast.includes('Copied the result and page link.'), false);
+    assert.equal(failedCopyToast.includes('Shared.'), false);
+    assert.equal(clipboardAfterFailedCopy, 'UNTOUCHED');
+  });
+  await spyClipboard(page);
+  await page.evaluate(() => {
+    document.execCommand = Document.prototype.execCommand
+      ? Document.prototype.execCommand.bind(document)
+      : document.execCommand;
+  });
+
   await page.locator('#list-mode').selectOption('pick');
   await page.locator('#list-input').fill('A\nB\nC\nD');
   const pickCases = [
-    ['-1', 1, '-1'],
-    ['0', 1, '0'],
-    ['2.7', 2, '2.7'],
-    ['', 1, 'blank'],
-    ['99', 4, '99']
+    ['', 1, 'Pick count adjusted from blank to 1; 1 item randomly selected from 4 entries.', true],
+    ['0', 1, 'Pick count adjusted from 0 to 1; 1 item randomly selected from 4 entries.', true],
+    ['-1', 1, 'Pick count adjusted from -1 to 1; 1 item randomly selected from 4 entries.', true],
+    ['0.5', 1, 'Pick count adjusted from 0.5 to 1; 1 item randomly selected from 4 entries.', true],
+    ['1', 1, '1 item randomly selected from 4 entries.', false],
+    ['2', 2, '2 items randomly selected from 4 entries.', false],
+    ['2.0', 2, '2 items randomly selected from 4 entries.', false],
+    ['2.7', 2, 'Pick count adjusted from 2.7 to 2; 2 items randomly selected from 4 entries.', true],
+    ['4', 4, '4 items randomly selected from 4 entries.', false],
+    ['99', 4, 'Pick count adjusted from 99 to 4; 4 items randomly selected from 4 entries.', true]
   ];
-  for (const [raw, expected, label] of pickCases) {
+  for (const [raw, expected, statusText, adjusted] of pickCases) {
     await page.locator('#pick-count').evaluate((el, value) => { el.value = value; }, raw);
     await page.locator('#generate-btn').click();
-    await page.waitForFunction((pickLabel) => {
+    await page.waitForFunction((expectedStatus) => {
       const summary = document.querySelector('#input-summary').textContent || '';
-      return summary.includes('Pick count ' + pickLabel + ' was floored');
-    }, label);
+      return summary.includes(expectedStatus);
+    }, statusText);
     const count = await page.locator('.result-item').count();
     const summary = await page.locator('#input-summary').innerText();
     check('pick ' + (raw === '' ? 'empty' : raw) + ' returns ' + expected, () => {
       assert.equal(count, expected);
-      assert.match(summary, new RegExp('clamped to ' + expected + ' of 4'));
+      assert.equal(summary.includes(statusText), true);
+      assert.equal(summary.includes('adjusted'), adjusted);
+      assert.equal(summary.includes('floored'), false);
+      assert.equal(summary.includes('clamped'), false);
     });
   }
+
+  await page.locator('#remove-duplicates').uncheck();
+  await page.locator('#list-input').fill('A\nA\nB\nC');
+  await page.locator('#pick-count').evaluate((el) => { el.value = '2'; });
+  await page.locator('#generate-btn').click();
+  await page.waitForFunction(() => (document.querySelector('#input-summary').textContent || '').includes('2 items randomly selected from 4 entries.'));
+  const keptDuplicateCount = await page.locator('.result-item').count();
+  const keptDuplicateSummary = await page.locator('#input-summary').innerText();
+  check('kept duplicate lines count as separate Pick N entries', () => {
+    assert.equal(keptDuplicateCount, 2);
+    assert.match(keptDuplicateSummary, /4 non-empty entries used; duplicates kept/);
+    assert.match(keptDuplicateSummary, /2 items randomly selected from 4 entries/);
+  });
+
+  await page.locator('#remove-duplicates').check();
+  await page.locator('#list-input').fill('A\nA\nB\nC');
+  await page.locator('#pick-count').evaluate((el) => { el.value = '2'; });
+  await page.locator('#generate-btn').click();
+  await page.waitForFunction(() => (document.querySelector('#input-summary').textContent || '').includes('2 items randomly selected from 3 entries.'));
+  const dedupedPickCount = await page.locator('.result-item').count();
+  const dedupedPickSummary = await page.locator('#input-summary').innerText();
+  check('Pick N uses the post-dedupe entry count', () => {
+    assert.equal(dedupedPickCount, 2);
+    assert.match(dedupedPickSummary, /1 exact duplicate removed; 3 used/);
+    assert.match(dedupedPickSummary, /2 items randomly selected from 3 entries/);
+  });
+  await page.locator('#remove-duplicates').uncheck();
+
+  await clearToasts(page);
+  const summaryBeforeRejects = await page.locator('#input-summary').innerText();
+  const resultsBeforeRejects = await page.locator('.result-item').allTextContents();
+  await page.locator('#list-input').fill('');
+  await page.locator('#generate-btn').click();
+  await page.locator('.toast').last().waitFor();
+  const emptyPickToast = await page.locator('.toast').last().innerText();
+  const summaryAfterEmptyPick = await page.locator('#input-summary').innerText();
+  const resultsAfterEmptyPick = await page.locator('.result-item').allTextContents();
+  await clearToasts(page);
+  await page.locator('#list-input').fill('OnlyOne');
+  await page.locator('#generate-btn').click();
+  await page.locator('.toast').last().waitFor();
+  const singlePickToast = await page.locator('.toast').last().innerText();
+  const summaryAfterSinglePick = await page.locator('#input-summary').innerText();
+  const resultsAfterSinglePick = await page.locator('.result-item').allTextContents();
+  check('empty and single-entry Pick N lists do not generate a result or status', () => {
+    assert.equal(emptyPickToast, 'Enter some items first.');
+    assert.equal(singlePickToast, 'Add at least 2 items.');
+    assert.equal(summaryAfterEmptyPick, summaryBeforeRejects);
+    assert.equal(summaryAfterSinglePick, summaryBeforeRejects);
+    assert.deepEqual(resultsAfterEmptyPick, resultsBeforeRejects);
+    assert.deepEqual(resultsAfterSinglePick, resultsBeforeRejects);
+    assert.equal(summaryAfterSinglePick.includes('randomly selected from 1 entry'), false);
+  });
+
+  await clearToasts(page);
+  await page.locator('#list-mode').selectOption('pick');
+  await page.locator('#remove-duplicates').check();
+  const summaryBeforeDedupePick = await page.locator('#input-summary').innerText();
+  const resultsBeforeDedupePick = await page.locator('.result-item').allTextContents();
+  const toolBeforeDedupePick = namedEvents(await gaEvents(page), 'tool_used').length;
+  await page.locator('#list-input').fill('Ann\nAnn');
+  await page.locator('#generate-btn').click();
+  await page.locator('.toast').last().waitFor();
+  const dedupePickToast = await page.locator('.toast').last().innerText();
+  const summaryAfterDedupePick = await page.locator('#input-summary').innerText();
+  const resultsAfterDedupePick = await page.locator('.result-item').allTextContents();
+  const toolAfterDedupePick = namedEvents(await gaEvents(page), 'tool_used').length;
+  await page.locator('#remove-duplicates').uncheck();
+  check('Pick N dedupe to one valid entry does not generate a result, status, or tool_used', () => {
+    assert.equal(dedupePickToast, 'Add at least 2 items.');
+    assert.equal(summaryAfterDedupePick, summaryBeforeDedupePick);
+    assert.deepEqual(resultsAfterDedupePick, resultsBeforeDedupePick);
+    assert.equal(toolAfterDedupePick, toolBeforeDedupePick);
+    assert.equal(summaryAfterDedupePick.includes('randomly selected'), true);
+  });
 
   const toolBeforeRejects = namedEvents(await gaEvents(page), 'tool_used').length;
   await page.locator('#list-mode').selectOption('shuffle');
