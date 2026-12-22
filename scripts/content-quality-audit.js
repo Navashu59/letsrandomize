@@ -119,6 +119,117 @@ function allowedPair(a, b) {
   return exact || patterned;
 }
 
+// Single-page exception to the 2026-07-30 sitewide Person "Sam Parker" author lock.
+// Match this path exactly. Similar paths and other Methodology pages keep the Person rule.
+const METHODOLOGY_ORG_AUTHOR_PATH = "/methodology/list-shuffle-distribution-test/";
+
+function isSamParkerPersonAuthor(author) {
+  return /"@type"\s*:\s*"Person"/i.test(author) && /"name"\s*:\s*"Sam Parker"/i.test(author);
+}
+
+function jsonLdScripts(html) {
+  return [...html.matchAll(/<script\b[^>]*\btype\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)]
+    .map((match) => match[1]);
+}
+
+function collectJsonLdNodes(value, nodes) {
+  if (Array.isArray(value)) {
+    for (const item of value) collectJsonLdNodes(item, nodes);
+    return;
+  }
+  if (!value || typeof value !== "object") return;
+  nodes.push(value);
+  if (value["@graph"] != null) collectJsonLdNodes(value["@graph"], nodes);
+}
+
+function nodeHasType(node, typeName) {
+  const type = node && node["@type"];
+  if (Array.isArray(type)) return type.includes(typeName);
+  return type === typeName;
+}
+
+function isApprovedLetsRandomizeOrganization(value) {
+  return Boolean(value)
+    && typeof value === "object"
+    && !Array.isArray(value)
+    && value["@type"] === "Organization"
+    && value.name === "LetsRandomize"
+    && value.url === "https://letsrandomize.org/";
+}
+
+function validateTargetTechArticle(page, failures) {
+  const blocks = jsonLdScripts(page.html);
+  if (!blocks.length) {
+    failures.push(`${page.url}: TechArticle JSON-LD is required`);
+    return;
+  }
+
+  const nodes = [];
+  for (const block of blocks) {
+    let parsed;
+    try {
+      parsed = JSON.parse(block);
+    } catch {
+      failures.push(`${page.url}: invalid JSON-LD`);
+      return;
+    }
+    collectJsonLdNodes(parsed, nodes);
+  }
+
+  const articles = nodes.filter((node) => nodeHasType(node, "TechArticle"));
+  if (!articles.length) {
+    failures.push(`${page.url}: TechArticle JSON-LD is required`);
+    return;
+  }
+
+  for (const article of articles) {
+    if (article.author == null) {
+      failures.push(`${page.url}: TechArticle author is required`);
+    } else if (!isApprovedLetsRandomizeOrganization(article.author)) {
+      failures.push(`${page.url}: TechArticle author must be Organization "LetsRandomize" with url "https://letsrandomize.org/"`);
+    }
+    if (article.publisher == null) {
+      failures.push(`${page.url}: TechArticle publisher is required`);
+    } else if (!isApprovedLetsRandomizeOrganization(article.publisher)) {
+      failures.push(`${page.url}: TechArticle publisher must be Organization "LetsRandomize" with url "https://letsrandomize.org/"`);
+    }
+  }
+}
+
+function failAuthorRuleTest(message, code = 1) {
+  console.error(message);
+  process.exit(code);
+}
+
+function runAuthorRuleTests() {
+  const { spawnSync } = require("child_process");
+  const overrideAllowed = process.env.CONTENT_AUDIT_AUTHOR_RULE_TEST_OVERRIDE === "1";
+  const command = overrideAllowed && process.env.CONTENT_AUDIT_AUTHOR_RULE_TEST_COMMAND
+    ? process.env.CONTENT_AUDIT_AUTHOR_RULE_TEST_COMMAND
+    : process.execPath;
+  const testScript = overrideAllowed && process.env.CONTENT_AUDIT_AUTHOR_RULE_TEST_SCRIPT
+    ? path.resolve(process.env.CONTENT_AUDIT_AUTHOR_RULE_TEST_SCRIPT)
+    : path.join(__dirname, "content-author-rule-test.js");
+  const args = command === process.execPath ? [testScript] : [];
+  const testRun = spawnSync(command, args, {
+    stdio: "inherit",
+    env: { ...process.env, CONTENT_AUDIT_SKIP_AUTHOR_RULE_TEST: "1" }
+  });
+
+  if (testRun.error) {
+    failAuthorRuleTest(`Content author-rule test failed to start: ${testRun.error.message}`);
+  }
+  if (testRun.signal) {
+    failAuthorRuleTest(`Content author-rule test terminated abnormally by signal ${testRun.signal}.`);
+  }
+  if (testRun.status !== 0) {
+    failAuthorRuleTest(
+      `Content author-rule test exited with status ${testRun.status === null ? "null" : testRun.status}.`,
+      Number.isInteger(testRun.status) && testRun.status !== 0 ? testRun.status : 1
+    );
+  }
+}
+
 if (!fs.existsSync(root)) {
   console.error(`Content audit: build directory not found: ${root}`);
   process.exit(2);
@@ -162,10 +273,14 @@ for (const page of pages) {
   if (/LetsRandomize Editorial Team|the LetsRandomize editorial team/i.test(page.html)) {
     failures.push(`${page.url}: legacy editorial-team author entity found`);
   }
-  const authorObjects = [...page.html.matchAll(/"author"\s*:\s*\{([\s\S]*?)\}/gi)];
-  for (const [, author] of authorObjects) {
-    if (!/"@type"\s*:\s*"Person"/i.test(author) || !/"name"\s*:\s*"Sam Parker"/i.test(author)) {
-      failures.push(`${page.url}: structured author must be Person "Sam Parker"`);
+  if (page.url === METHODOLOGY_ORG_AUTHOR_PATH) {
+    validateTargetTechArticle(page, failures);
+  } else {
+    const authorObjects = [...page.html.matchAll(/"author"\s*:\s*\{([\s\S]*?)\}/gi)];
+    for (const [, author] of authorObjects) {
+      if (!isSamParkerPersonAuthor(author)) {
+        failures.push(`${page.url}: structured author must be Person "Sam Parker"`);
+      }
     }
   }
   for (const pattern of privacyAbsolutePatterns) {
@@ -242,3 +357,11 @@ if (report.failures.length) {
   process.exit(1);
 }
 console.log(`Content audit passed for ${pages.length} indexable page(s).`);
+
+const defaultPublicRoot = path.resolve("public");
+if (
+  process.env.CONTENT_AUDIT_SKIP_AUTHOR_RULE_TEST !== "1"
+  && path.resolve(root) === defaultPublicRoot
+) {
+  runAuthorRuleTests();
+}

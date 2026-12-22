@@ -146,3 +146,21 @@ canonical, rendering, or functionality defect is confirmed.
 
 Rollback is page-specific. Do not restore the previous unsupported content or
 replace Sam Parker as the site author.
+
+## 2026-12-22 single-page exception
+
+The 2026-07-30 sitewide Sam Parker author lock remains in force. This later
+owner approval is a single-page exception, not a cancellation or general
+relaxation of that lock.
+
+- Approval reason: Nava Shu authorized LetsRandomize organization attribution
+  on `/methodology/list-shuffle-distribution-test/` only. No independent record
+  confirms Sam Parker as author or reviewer of that experiment page.
+- Implementation scope: that exact path may use TechArticle author
+  `@type` `Organization`, name `LetsRandomize`, url
+  `https://letsrandomize.org/`. Publisher remains LetsRandomize Organization.
+- Protection boundary: all other previously checked pages continue the
+  `Person` / `Sam Parker` structured-author rule. Similar paths and the parent
+  `/methodology/` page do not receive the exception. The content audit still
+  checks the experiment page and does not allow arbitrary authors sitewide.
+- Historical decision text above is unchanged.
