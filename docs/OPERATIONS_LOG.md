@@ -1,5 +1,14 @@
 # LetsRandomize Operations Log
 
+## 2026-12-22 - Single-page author exception for the shuffle distribution test
+
+- The 2026-07-30 sitewide Sam Parker author lock remains in force. This is a single-page exception, not a cancellation or general relaxation.
+- Approval reason: Nava Shu authorized LetsRandomize organization attribution on `/methodology/list-shuffle-distribution-test/` only, because no independent record confirms Sam Parker as author or reviewer of that experiment page.
+- Implementation scope: that exact path may use TechArticle `author` `@type` `Organization`, name `LetsRandomize`, url `https://letsrandomize.org/`. Publisher remains LetsRandomize Organization. Visible byline on that page is `Published by LetsRandomize.`
+- Protection boundary: every other previously checked page continues the Person `Sam Parker` structured-author rule. Similar paths and other Methodology pages do not receive the exception. Other pages, the About page, and other author/reviewer statements are unchanged.
+- The content audit still checks authors on the experiment page. It does not skip author checking there, and it does not allow arbitrary Person or Organization authors on all pages.
+- Historical 2026-07-30 records are unchanged.
+
 ## 2026-12-10 - Memory Test Challenge MVP + skill-test GA4 (feature branch only)
 
 - Branched from `84ba37d` (2026-12-10 Memory Test SEO redesign). Confirmed Title/H1/canonical match live.

@@ -119,6 +119,30 @@ function allowedPair(a, b) {
   return exact || patterned;
 }
 
+// Single-page exception to the 2026-07-30 sitewide Person "Sam Parker" author lock.
+// Match this path exactly. Similar paths and other Methodology pages keep the Person rule.
+const METHODOLOGY_ORG_AUTHOR_PATH = "/methodology/list-shuffle-distribution-test/";
+
+function jsonLdField(objectBody, key) {
+  const match = objectBody.match(new RegExp(`"${key}"\\s*:\\s*"([^"]*)"`, "i"));
+  return match ? match[1] : null;
+}
+
+function isSamParkerPersonAuthor(author) {
+  return /"@type"\s*:\s*"Person"/i.test(author) && /"name"\s*:\s*"Sam Parker"/i.test(author);
+}
+
+function isLetsRandomizeOrganizationAuthor(author) {
+  return jsonLdField(author, "@type") === "Organization"
+    && jsonLdField(author, "name") === "LetsRandomize"
+    && jsonLdField(author, "url") === "https://letsrandomize.org/";
+}
+
+function isLetsRandomizeOrganizationPublisher(publisher) {
+  return jsonLdField(publisher, "@type") === "Organization"
+    && jsonLdField(publisher, "name") === "LetsRandomize";
+}
+
 if (!fs.existsSync(root)) {
   console.error(`Content audit: build directory not found: ${root}`);
   process.exit(2);
@@ -163,9 +187,29 @@ for (const page of pages) {
     failures.push(`${page.url}: legacy editorial-team author entity found`);
   }
   const authorObjects = [...page.html.matchAll(/"author"\s*:\s*\{([\s\S]*?)\}/gi)];
-  for (const [, author] of authorObjects) {
-    if (!/"@type"\s*:\s*"Person"/i.test(author) || !/"name"\s*:\s*"Sam Parker"/i.test(author)) {
-      failures.push(`${page.url}: structured author must be Person "Sam Parker"`);
+  if (page.url === METHODOLOGY_ORG_AUTHOR_PATH) {
+    if (!authorObjects.length) {
+      failures.push(`${page.url}: structured author is required`);
+    }
+    for (const [, author] of authorObjects) {
+      if (!isLetsRandomizeOrganizationAuthor(author)) {
+        failures.push(`${page.url}: structured author must be Organization "LetsRandomize" with url "https://letsrandomize.org/"`);
+      }
+    }
+    const publisherObjects = [...page.html.matchAll(/"publisher"\s*:\s*\{([\s\S]*?)\}/gi)];
+    if (!publisherObjects.length) {
+      failures.push(`${page.url}: structured publisher is required`);
+    }
+    for (const [, publisher] of publisherObjects) {
+      if (!isLetsRandomizeOrganizationPublisher(publisher)) {
+        failures.push(`${page.url}: structured publisher must be Organization "LetsRandomize"`);
+      }
+    }
+  } else {
+    for (const [, author] of authorObjects) {
+      if (!isSamParkerPersonAuthor(author)) {
+        failures.push(`${page.url}: structured author must be Person "Sam Parker"`);
+      }
     }
   }
   for (const pattern of privacyAbsolutePatterns) {
@@ -242,3 +286,16 @@ if (report.failures.length) {
   process.exit(1);
 }
 console.log(`Content audit passed for ${pages.length} indexable page(s).`);
+
+const defaultPublicRoot = path.resolve("public");
+if (
+  process.env.CONTENT_AUDIT_SKIP_AUTHOR_RULE_TEST !== "1"
+  && path.resolve(root) === defaultPublicRoot
+) {
+  const { spawnSync } = require("child_process");
+  const testRun = spawnSync(process.execPath, [path.join(__dirname, "content-author-rule-test.js")], {
+    stdio: "inherit",
+    env: { ...process.env, CONTENT_AUDIT_SKIP_AUTHOR_RULE_TEST: "1" }
+  });
+  if (testRun.status) process.exit(testRun.status || 1);
+}
