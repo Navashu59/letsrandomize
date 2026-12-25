@@ -621,7 +621,7 @@ def rewrite_about() -> None:
                 "Random tools are appropriate only when every possible result is acceptable. They should not decide medical, legal, financial, safety, consent, grading, or other high-impact matters.",
             ]),
             ("Corrections and contact", [
-                "To report a broken tool, inaccurate statement, or accessibility problem, email navashu72@gmail.com and include the page address and a short description.",
+                "To report a broken tool, inaccurate statement, or accessibility problem, email hello@letsrandomize.org and include the page address and a short description.",
             ]),
         ]
         for heading, paragraphs in blocks:
