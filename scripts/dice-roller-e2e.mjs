@@ -16,7 +16,6 @@ const PUBLIC = path.join(ROOT, 'public');
 const ARTIFACTS = process.env.DICE_E2E_ARTIFACTS_DIR || process.env.ARTIFACTS_DIR || path.join(os.tmpdir(), 'dice-roller-e2e-artifacts');
 const TITLE = 'Dice Roller Online — Roll D4, D6, D8, D10, D12, D20';
 const DESCRIPTION = 'Roll dice online with D4, D6, D8, D10, D12, and D20 options. Roll 1-10 dice at once, add modifiers, and track your roll history. Free online dice roller.';
-const DATE_PUBLISHED = '2026-05-27';
 const DATE_MODIFIED = '2026-12-25';
 const TAP_SELECTORS = [
   '#dice-type',
@@ -72,8 +71,15 @@ async function spyClipboard(page) {
 
 async function stubDice(page, value) {
   await page.evaluate((face) => {
+    if (!window.__origRandomInt) window.__origRandomInt = RandomEngine.randomInt;
     RandomEngine.randomInt = function () { return face; };
   }, value);
+}
+
+async function restoreDice(page) {
+  await page.evaluate(() => {
+    if (window.__origRandomInt) RandomEngine.randomInt = window.__origRandomInt;
+  });
 }
 
 async function setModifier(page, raw) {
@@ -205,9 +211,9 @@ async function runFlow(page, width) {
       topText: document.querySelector('.eeat-byline time').textContent.trim(),
       bottomDate: document.querySelector('.author-byline time').getAttribute('datetime'),
       bottomText: document.querySelector('.author-byline time').textContent.trim(),
-      appPublished: app.datePublished,
+      appHasPublished: Object.prototype.hasOwnProperty.call(app, 'datePublished'),
       appModified: app.dateModified,
-      articlePublished: article.datePublished,
+      articleHasPublished: Object.prototype.hasOwnProperty.call(article, 'datePublished'),
       articleModified: article.dateModified
     };
   });
@@ -216,8 +222,8 @@ async function runFlow(page, width) {
   assert.equal(head.h1, 'Dice Roller Online');
   assert.equal(head.topDate, DATE_MODIFIED);
   assert.equal(head.bottomDate, DATE_MODIFIED);
-  assert.equal(head.appPublished, DATE_PUBLISHED);
-  assert.equal(head.articlePublished, DATE_PUBLISHED);
+  assert.equal(head.appHasPublished, false);
+  assert.equal(head.articleHasPublished, false);
   assert.equal(head.appModified, DATE_MODIFIED);
   assert.equal(head.articleModified, DATE_MODIFIED);
   assert.match(head.topText, /Dec 25, 2026/);
@@ -262,6 +268,53 @@ async function runFlow(page, width) {
   await page.selectOption('#dice-count', '10');
   await roll(page);
   await assertLayout(page, width);
+
+  await restoreDice(page);
+  const unstubbedCases = [
+    { sides: 4, count: 1, modifier: 0 },
+    { sides: 6, count: 7, modifier: 5 },
+    { sides: 20, count: 9, modifier: -3 },
+    { sides: 6, count: 10, modifier: 0 }
+  ];
+  for (const testCase of unstubbedCases) {
+    await assertUnstubbedRoll(page, testCase);
+  }
+}
+
+async function assertUnstubbedRoll(page, { sides, count, modifier }) {
+  await restoreDice(page);
+  const engineLive = await page.evaluate(() => Boolean(window.__origRandomInt) && RandomEngine.randomInt === window.__origRandomInt);
+  assert.equal(engineLive, true, 'RandomEngine.randomInt should be unstubbed');
+  await page.selectOption('#dice-type', String(sides));
+  await page.selectOption('#dice-count', String(count));
+  await setModifier(page, String(modifier));
+  await roll(page);
+  const state = await page.evaluate(() => {
+    const historyItem = document.querySelector('#history-panel .history-item');
+    return {
+      faces: [...document.querySelectorAll('#dice-visual .die-face')].map((node) => Number(node.textContent.trim())),
+      total: document.getElementById('roll-total').textContent.trim(),
+      breakdown: document.getElementById('roll-breakdown').textContent.trim(),
+      copyText: document.getElementById('result-content').textContent.trim(),
+      history: historyItem ? historyItem.textContent.replace(/\s+/g, ' ').trim() : '',
+      modifier: document.getElementById('dice-modifier').value
+    };
+  });
+  assert.equal(state.faces.length, count, 'unstubbed face count');
+  for (const face of state.faces) {
+    assert.equal(Number.isInteger(face), true, 'unstubbed face is integer: ' + face);
+    assert.ok(face >= 1 && face <= sides, 'unstubbed face in range: ' + face);
+  }
+  const sum = state.faces.reduce((total, face) => total + face, 0);
+  const breakdown = expectedBreakdown(count, sides, state.faces, modifier);
+  assert.equal(state.modifier, String(modifier));
+  assert.equal(state.total, String(sum + modifier), 'unstubbed total');
+  assert.equal(state.breakdown, breakdown, 'unstubbed breakdown');
+  assert.equal(state.copyText, breakdown, 'unstubbed copy source');
+  assert.equal(state.history.includes(breakdown), true, 'unstubbed history: ' + state.history);
+  await page.locator('.copy-btn').click();
+  const copied = await page.evaluate(() => (window.__copyCalls || []).slice(-1)[0] || '');
+  assert.equal(copied, breakdown, 'unstubbed clipboard');
 }
 
 const sitemap = fs.readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8');
