@@ -4,6 +4,7 @@
  */
 import http from 'node:http';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
@@ -12,7 +13,7 @@ import { chromium } from 'playwright';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
-const ARTIFACTS = '/opt/cursor/artifacts';
+const ARTIFACTS = process.env.DICE_E2E_ARTIFACTS_DIR || process.env.ARTIFACTS_DIR || path.join(os.tmpdir(), 'dice-roller-e2e-artifacts');
 const TITLE = 'Dice Roller Online — Roll D4, D6, D8, D10, D12, D20';
 const DESCRIPTION = 'Roll dice online with D4, D6, D8, D10, D12, and D20 options. Roll 1-10 dice at once, add modifiers, and track your roll history. Free online dice roller.';
 const DATE_PUBLISHED = '2026-05-27';
