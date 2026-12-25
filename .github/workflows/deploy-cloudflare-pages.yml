@@ -8,11 +8,12 @@ on:
 
 concurrency:
   group: letsrandomize-pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   quality:
     name: Quality check
+    if: github.ref == 'refs/heads/main'
     # Playwright 1.55.1 cannot install Chromium dependencies on ubuntu-latest (Ubuntu 26.04).
     runs-on: ubuntu-24.04
     permissions:
@@ -21,7 +22,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
         with:
+          ref: ${{ github.sha }}
           fetch-depth: 0
+
+      - name: Verify exact checked SHA
+        run: test "$(git rev-parse HEAD)" = "${{ github.sha }}"
 
       - name: Setup Node
         uses: actions/setup-node@v5
@@ -44,6 +49,12 @@ jobs:
       - name: Install Chromium for AdSense regression
         run: npx playwright install --with-deps chromium
 
+      - name: Run Aim Trainer unit tests
+        run: npm run test:aim-trainer-unit
+
+      - name: Run Aim Trainer e2e
+        run: AIM_E2E_ENGINES=chromium npm run test:aim-trainer-e2e
+
       - name: Run AdSense regression
         run: npm run test:adsense
 
@@ -52,6 +63,15 @@ jobs:
 
       - name: Run wheel skip regression
         run: npm run test:wheel-skip
+
+      - name: Run List Randomizer regression
+        run: npm run test:list-randomizer
+
+      - name: Run Yes or No regression
+        run: npm run test:yes-or-no
+
+      - name: Run Random Number regression
+        run: npm run test:random-number
 
       - name: Run random password math tests
         run: npm run test:random-password-math
@@ -71,6 +91,7 @@ jobs:
   deploy:
     name: Deploy public directory
     needs: quality
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: production
     permissions:
@@ -79,6 +100,11 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v5
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Verify exact checked SHA
+        run: test "$(git rev-parse HEAD)" = "${{ github.sha }}"
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v4
