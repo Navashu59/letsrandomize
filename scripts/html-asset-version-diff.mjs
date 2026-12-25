@@ -19,6 +19,9 @@ const AUTHORIZED_ASSETS = [
   '/assets/css/style.css',
   '/assets/js/prompt-generators.js'
 ];
+const BASELINE_PATH = path.join(ROOT, 'scripts/baselines/asset-versions.json');
+const TARGET_STYLE_VERSION = '20261225';
+const TARGET_PROMPT_VERSION = '20261225';
 
 function git(args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
@@ -47,6 +50,22 @@ function walkHtml(dir, out = []) {
     else if (p.endsWith('.html')) out.push(path.relative(ROOT, p).split(path.sep).join('/'));
   }
   return out;
+}
+
+function collectVersionMismatches(rel, html, expectedByAsset) {
+  const errors = [];
+  for (const [asset, expected] of Object.entries(expectedByAsset)) {
+    const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const re = new RegExp(escaped + '(?:\\?v=([A-Za-z0-9._-]+))?', 'g');
+    let match;
+    while ((match = re.exec(html)) !== null) {
+      const actual = match[1] || '(missing ?v=)';
+      if (actual !== expected) {
+        errors.push(rel + ': ' + asset + ' uses version "' + actual + '", expected "' + expected + '"');
+      }
+    }
+  }
+  return errors;
 }
 
 function categorize(rel, before, after) {
@@ -151,10 +170,40 @@ for (const item of changed) {
   console.log('CHANGED ' + item.rel + ' [' + item.cats.join(', ') + ']');
 }
 
+const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
+const expectedByAsset = {
+  '/assets/js/app.js': baseline.version,
+  '/assets/js/pro-preview.js': baseline.version,
+  '/assets/css/pro-page.css': baseline.version,
+  '/assets/css/style.css': TARGET_STYLE_VERSION,
+  '/assets/js/prompt-generators.js': TARGET_PROMPT_VERSION
+};
+let versionCheckedHtml = 0;
+let versionRefsChecked = 0;
+const versionErrors = [];
+for (const rel of [...diskHtml].sort()) {
+  if (rel === FROZEN_REL) continue;
+  versionCheckedHtml++;
+  const html = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+  for (const asset of Object.keys(expectedByAsset)) {
+    const escaped = asset.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    versionRefsChecked += (html.match(new RegExp(escaped + '(?:\\?v=[A-Za-z0-9._-]+)?', 'g')) || []).length;
+  }
+  versionErrors.push(...collectVersionMismatches(rel, html, expectedByAsset));
+}
+errors.push(...versionErrors);
+
+console.log('targetUnifiedVersion=' + baseline.version);
+console.log('targetStyleVersion=' + TARGET_STYLE_VERSION);
+console.log('targetPromptGeneratorsVersion=' + TARGET_PROMPT_VERSION);
+console.log('versionCheckedHtml=' + versionCheckedHtml);
+console.log('versionRefsChecked=' + versionRefsChecked);
+console.log('staleOrMissingVersionRefs=' + versionErrors.length);
+
 if (errors.length) {
   console.error('FAIL html-asset-version-diff (' + errors.length + ' error(s)):');
   for (const e of errors) console.error(' - ' + e);
   process.exit(1);
 }
 
-console.log('PASS html-asset-version-diff — 0 unauthorized HTML diffs versus ' + base);
+console.log('PASS html-asset-version-diff — 0 unauthorized HTML diffs versus ' + base + ', 0 stale target-version refs');

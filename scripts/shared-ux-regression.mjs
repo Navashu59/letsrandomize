@@ -4,6 +4,7 @@
  * decision-maker input styling, history wrapping, mobile touch targets,
  * and Share fallback toasts.
  */
+import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,9 +12,14 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
 const PUBLIC = path.resolve(__dirname, '../public');
 const ARTIFACTS = '/opt/cursor/artifacts';
 fs.mkdirSync(ARTIFACTS, { recursive: true });
+const MAIN_STYLE = execFileSync('git', ['show', 'origin/main:public/assets/css/style.css'], {
+  cwd: ROOT,
+  encoding: 'utf8'
+});
 
 const LONG = 'A'.repeat(300);
 const CHINESE = '咖啡\n茶\n水';
@@ -92,12 +98,127 @@ async function waitForToast(page, text, timeout = 3000) {
   await page.locator('.toast', { hasText: text }).first().waitFor({ timeout });
 }
 
+async function measurePrimary(page) {
+  return page.evaluate(() => {
+    const primary = document.getElementById('generate-btn');
+    const cs = getComputedStyle(primary);
+    const rect = primary.getBoundingClientRect();
+    return {
+      padding: cs.padding,
+      minHeight: cs.minHeight,
+      height: cs.height,
+      rectHeight: Math.round(rect.height * 100) / 100
+    };
+  });
+}
+
+async function measureMainPrimaryBaseline(browser, baseUrl, vp) {
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+  const page = await ctx.newPage();
+  await page.route('**/assets/css/style.css*', async (route) => {
+    await route.fulfill({ status: 200, contentType: 'text/css; charset=utf-8', body: MAIN_STYLE });
+  });
+  await page.goto(baseUrl + '/tools/random-decision-maker/', { waitUntil: 'networkidle' });
+  const baseline = await measurePrimary(page);
+  await ctx.close();
+  return baseline;
+}
+
+function primaryMatchesBaseline(current, baseline) {
+  return current.padding === baseline.padding
+    && current.minHeight === baseline.minHeight
+    && current.height === baseline.height;
+}
+
+async function inspectMobileControls(page, expectsShare) {
+  return page.evaluate((needShare) => {
+    const copy = document.querySelector('.result-actions .copy-btn, [data-copy-target="result-content"]');
+    const share = document.getElementById('share-btn');
+    const clear = document.querySelector('.history-panel .clear-btn');
+    const describe = (el, name) => {
+      if (!el) return { name, present: false };
+      const rect = el.getBoundingClientRect();
+      const cs = getComputedStyle(el);
+      return {
+        name,
+        present: true,
+        visible: rect.width > 0 && rect.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none',
+        clipped: el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1,
+        wrap: rect.height > 56,
+        left: rect.left,
+        right: rect.right,
+        top: rect.top,
+        bottom: rect.bottom,
+        width: rect.width,
+        height: rect.height
+      };
+    };
+    const controls = [describe(copy, 'copy'), describe(clear, 'clear')];
+    if (needShare) controls.splice(1, 0, describe(share, 'share'));
+    const overlaps = [];
+    for (let i = 0; i < controls.length; i++) {
+      for (let j = i + 1; j < controls.length; j++) {
+        const a = controls[i];
+        const b = controls[j];
+        if (!a.present || !b.present) continue;
+        const overlap = !(a.right <= b.left || a.left >= b.right || a.bottom <= b.top || a.top >= b.bottom);
+        if (overlap) overlaps.push(a.name + '/' + b.name);
+      }
+    }
+    const adjacent = [];
+    const heading = document.querySelector('.history-panel h3, .history-panel .history-heading, .history-panel .history-title');
+    if (heading && clear) {
+      const label = heading.querySelector('span') || heading;
+      let hr;
+      if (label !== heading) {
+        hr = label.getBoundingClientRect();
+      } else {
+        const textNode = [...heading.childNodes].find((node) => node.nodeType === 3 && node.textContent.trim());
+        if (textNode) {
+          const range = document.createRange();
+          range.selectNodeContents(textNode);
+          hr = range.getBoundingClientRect();
+        } else {
+          hr = heading.getBoundingClientRect();
+        }
+      }
+      const cr = clear.getBoundingClientRect();
+      const overlap = !(hr.right <= cr.left + 0.5 || hr.left >= cr.right || hr.bottom <= cr.top || hr.top >= cr.bottom);
+      adjacent.push({ pair: 'history-heading/clear', overlap, gap: Math.round((cr.left - hr.right) * 100) / 100 });
+    }
+    const result = document.getElementById('result-content');
+    if (result && copy) {
+      const rr = result.getBoundingClientRect();
+      const cr = copy.getBoundingClientRect();
+      const overlap = !(rr.right <= cr.left || rr.left >= cr.right || rr.bottom <= cr.top || rr.top >= cr.bottom);
+      adjacent.push({ pair: 'result/copy', overlap, gap: Math.round((cr.top - rr.bottom) * 100) / 100 });
+    }
+    const gaps = [];
+    const visible = controls.filter((c) => c.present && c.visible).sort((a, b) => a.left - b.left || a.top - b.top);
+    for (let i = 1; i < visible.length; i++) {
+      const prev = visible[i - 1];
+      const next = visible[i];
+      const sameRow = Math.abs(prev.top - next.top) < 8;
+      gaps.push(sameRow ? next.left - prev.right : next.top - prev.bottom);
+    }
+    return {
+      controls,
+      overlaps,
+      adjacent,
+      minGap: gaps.length ? Math.min(...gaps) : 0,
+      sharePresent: !!share,
+      shareVisible: !!(share && share.getClientRects().length)
+    };
+  }, expectsShare);
+}
+
 const server = await startStatic();
 const base = 'http://127.0.0.1:' + server.address().port;
 const browser = await chromium.launch({ headless: true });
 
 try {
   for (const vp of VIEWPORTS) {
+    const mainPrimary = await measureMainPrimaryBaseline(browser, base, vp);
     const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
     const page = await ctx.newPage();
     await page.goto(base + '/tools/random-decision-maker/', { waitUntil: 'networkidle' });
@@ -147,13 +268,32 @@ try {
     const zh = (await page.locator('#result-content').innerText()).trim();
     record(vp.name + ' Chinese options work', ['咖啡', '茶', '水'].includes(zh), zh);
 
-    await page.fill('#decision-options', 'OnlyOnce\nRepeatMe\nRepeatMe\nRepeatMe\nRepeatMe\nRepeatMe');
-    const picks = [];
-    for (let i = 0; i < 12; i++) {
-      await page.click('#generate-btn');
-      picks.push((await page.locator('#result-content').innerText()).trim());
-    }
-    record(vp.name + ' duplicate-line weighting can pick repeated option', picks.includes('RepeatMe'), picks.join(','));
+    await page.evaluate(() => {
+      const original = window.RandomEngine.randomPick.bind(window.RandomEngine);
+      window.__decisionPickPool = null;
+      window.RandomEngine.randomPick = function (arr) {
+        window.__decisionPickPool = Array.from(arr);
+        return arr[arr.length - 1];
+      };
+      window.__restoreDecisionPick = function () { window.RandomEngine.randomPick = original; };
+    });
+    await page.fill('#decision-options', 'OnlyOnce\nRepeatMe\nRepeatMe');
+    await page.click('#generate-btn');
+    const weighted = await page.evaluate(() => ({
+      pool: window.__decisionPickPool,
+      result: document.getElementById('result-content').textContent.trim()
+    }));
+    record(
+      vp.name + ' duplicate-line weighting keeps repeated entries',
+      Array.isArray(weighted.pool)
+        && weighted.pool.length === 3
+        && weighted.pool[0] === 'OnlyOnce'
+        && weighted.pool[1] === 'RepeatMe'
+        && weighted.pool[2] === 'RepeatMe'
+        && weighted.result === 'RepeatMe',
+      JSON.stringify(weighted)
+    );
+    await page.evaluate(() => window.__restoreDecisionPick && window.__restoreDecisionPick());
 
     const historyCount = await page.locator('.history-item').count();
     record(vp.name + ' history keeps recent picks', historyCount > 0 && historyCount <= 10, 'count=' + historyCount);
@@ -181,20 +321,19 @@ try {
       record(vp.name + ' Copy touch height >= 44', touch.copy.h >= 44, JSON.stringify(touch.copy));
       record(vp.name + ' Share touch height >= 44', touch.share.h >= 44, JSON.stringify(touch.share));
       record(vp.name + ' Clear touch target >= 44', touch.clear.h >= 44 && touch.clear.w >= 44, JSON.stringify(touch.clear));
-      record(vp.name + ' primary button padding unchanged', touch.primaryPad === '12px 24px' || touch.primary.h >= 44, JSON.stringify(touch.primary) + ' pad=' + touch.primaryPad);
     } else {
       const desktop = await page.evaluate(() => {
         const copy = document.querySelector('[data-copy-target="result-content"]');
-        const primary = document.getElementById('generate-btn');
-        return {
-          copyMinH: getComputedStyle(copy).minHeight,
-          primaryMinH: getComputedStyle(primary).minHeight,
-          primaryPad: getComputedStyle(primary).padding
-        };
+        return { copyMinH: getComputedStyle(copy).minHeight };
       });
       record(vp.name + ' desktop Copy min-height unchanged', desktop.copyMinH === '0px' || desktop.copyMinH === 'auto', desktop.copyMinH);
-      record(vp.name + ' desktop primary min-height unchanged', desktop.primaryMinH === '0px' || desktop.primaryMinH === 'auto', desktop.primaryMinH);
     }
+    const currentPrimary = await measurePrimary(page);
+    record(
+      vp.name + ' primary button unchanged versus main',
+      primaryMatchesBaseline(currentPrimary, mainPrimary),
+      JSON.stringify({ current: currentPrimary, main: mainPrimary })
+    );
 
     await page.screenshot({ path: path.join(ARTIFACTS, 'decision-maker-' + vp.name + '.png'), fullPage: false });
     await ctx.close();
@@ -226,14 +365,39 @@ try {
       try { delete Navigator.prototype.share; } catch (e) {}
       Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
     });
+    await page.addInitScript(() => {
+      window.__clipboardWrites = [];
+      const clipboard = navigator.clipboard;
+      if (clipboard && clipboard.writeText) {
+        const original = clipboard.writeText.bind(clipboard);
+        clipboard.writeText = async (text) => {
+          window.__clipboardWrites.push(String(text));
+          return original(text);
+        };
+      }
+    });
     await page.goto(base + '/tools/random-decision-maker/', { waitUntil: 'networkidle' });
     await page.click('#generate-btn');
     await page.click('#share-btn');
     await waitForToast(page, 'Copied to clipboard!');
     await page.waitForTimeout(200);
     const toasts = await collectToasts(page);
+    const expectedUrl = page.url();
+    const clipboardState = await page.evaluate(async () => {
+      let readBack = '';
+      try { readBack = await navigator.clipboard.readText(); } catch (e) { readBack = ''; }
+      return { writes: window.__clipboardWrites || [], readBack, href: window.location.href };
+    });
     record('share fallback success shows exactly one toast', toasts.length === 1 && toasts[0] === 'Copied to clipboard!', JSON.stringify(toasts));
     record('share fallback success never shows Link copied for sharing', !toasts.includes('Link copied for sharing!'), JSON.stringify(toasts));
+    record(
+      'share fallback success copies exact page URL',
+      clipboardState.href === expectedUrl
+        && clipboardState.writes.length === 1
+        && clipboardState.writes[0] === expectedUrl
+        && clipboardState.readBack === expectedUrl,
+      JSON.stringify({ expectedUrl, clipboardState })
+    );
     await ctx.close();
   }
 
@@ -291,24 +455,43 @@ try {
   }
 
   // Representative shared Copy/Share/Clear layout
-  for (const toolPath of ['/tools/random-decision-maker/', '/tools/coin-flip-simulator/', '/tools/random-word-generator/']) {
-    for (const vp of [{ name: '1280', width: 1280, height: 800 }, { name: '390', width: 390, height: 844 }]) {
+  const representativePages = [
+    { path: '/tools/random-decision-maker/', expectsShare: true, async reveal(page) { await page.click('#generate-btn'); await page.waitForSelector('#share-btn'); } },
+    { path: '/tools/coin-flip-simulator/', expectsShare: false, async reveal(page) { await page.click('#flip-btn'); await page.waitForSelector('[data-copy-target="result-content"]'); } },
+    { path: '/tools/random-word-generator/', expectsShare: true, async reveal(page) { await page.click('#generate-btn'); await page.waitForSelector('#share-btn'); } }
+  ];
+  for (const tool of representativePages) {
+    for (const vp of [{ name: '1280', width: 1280, height: 800 }, { name: '390', width: 390, height: 844 }, { name: '360', width: 360, height: 800 }]) {
       const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
       const page = await ctx.newPage();
-      await page.goto(base + toolPath, { waitUntil: 'networkidle' });
-      const layout = await page.evaluate(() => {
-        const copy = document.querySelector('.copy-btn');
-        const share = document.getElementById('share-btn') || [...document.querySelectorAll('.copy-btn')].find((b) => /share/i.test(b.textContent));
+      await page.goto(base + tool.path, { waitUntil: 'networkidle' });
+      await tool.reveal(page);
+      const layout = await page.evaluate((expectsShare) => {
+        const copy = document.querySelector('.result-actions .copy-btn, [data-copy-target="result-content"]');
+        const share = document.getElementById('share-btn');
         const clear = document.querySelector('.history-panel .clear-btn');
-        const visible = (el) => !!(el && el.getClientRects().length);
+        const rendered = (el) => !!(el && el.getClientRects().length && el.getBoundingClientRect().width > 0 && el.getBoundingClientRect().height > 0);
         return {
-          copy: !!copy,
-          share: !!share,
-          clear: !!clear,
+          copy: rendered(copy),
+          share: rendered(share),
+          sharePresent: !!share,
+          clear: rendered(clear),
+          expectsShare,
           overflow: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= document.documentElement.clientWidth + 1
         };
-      });
-      record(vp.name + ' ' + toolPath + ' shared controls render', layout.copy && layout.clear && layout.overflow, JSON.stringify(layout));
+      }, tool.expectsShare);
+      const shareOk = tool.expectsShare ? (layout.sharePresent && layout.share) : !layout.sharePresent;
+      record(vp.name + ' ' + tool.path + ' shared controls render', layout.copy && layout.clear && layout.overflow && shareOk, JSON.stringify(layout));
+      if (vp.width <= 768) {
+        const mobile = await inspectMobileControls(page, tool.expectsShare);
+        const controlsOk = mobile.controls.every((c) => c.present && c.visible && !c.clipped && !c.wrap);
+        const adjacentOk = mobile.adjacent.every((item) => !item.overlap && item.gap >= 0);
+        record(
+          vp.name + ' ' + tool.path + ' mobile controls stay visible and unclipped',
+          controlsOk && mobile.overlaps.length === 0 && adjacentOk && mobile.minGap >= 0,
+          JSON.stringify(mobile)
+        );
+      }
       await ctx.close();
     }
   }
