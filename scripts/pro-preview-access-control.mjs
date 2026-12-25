@@ -107,6 +107,12 @@ const reactionTimeFile = 'public/tools/reaction-time-test/index.html';
 const reactionTimeBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/reaction-time-test-seo.json'), 'utf8'));
 const listRandomizerFile = 'public/tools/list-randomizer/index.html';
 const listRandomizerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/list-randomizer-seo.json'), 'utf8'));
+const diceRollerFile = 'public/tools/dice-roller/index.html';
+function stripJsonLdDates(blocks) {
+  return blocks.map((block) => String(block)
+    .replace(/"datePublished"\s*:\s*"[^"]*"/g, '"datePublished":"DATE"')
+    .replace(/"dateModified"\s*:\s*"[^"]*"/g, '"dateModified":"DATE"'));
+}
 for (const file of seoFiles) {
   if (file === aimTrainerFile) {
     const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -146,6 +152,17 @@ for (const file of seoFiles) {
   }
   const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
   const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+  if (file === diceRollerFile) {
+    const currentRest = { title: current.title, description: current.description, canonical: current.canonical, h1: current.h1, jsonLd: stripJsonLdDates(current.jsonLd) };
+    const baseRest = { title: base.title, description: base.description, canonical: base.canonical, h1: base.h1, jsonLd: stripJsonLdDates(base.jsonLd) };
+    const datesOk = current.jsonLd.every((block) => {
+      const published = [...block.matchAll(/"datePublished"\s*:\s*"([^"]*)"/g)].map((m) => m[1]);
+      const modified = [...block.matchAll(/"dateModified"\s*:\s*"([^"]*)"/g)].map((m) => m[1]);
+      return published.every((value) => value === '2026-05-27') && modified.every((value) => value === '2026-12-25');
+    });
+    if (JSON.stringify(currentRest) !== JSON.stringify(baseRest) || !datesOk) seoDrift.push(file);
+    continue;
+  }
   if (JSON.stringify(current) !== JSON.stringify(base)) seoDrift.push(file);
 }
 record('title, description, canonical, h1, and JSON-LD unchanged on home and 36 tools', seoDrift.length === 0, seoDrift.join(', ') || seoFiles.length + ' files');
