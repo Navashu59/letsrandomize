@@ -270,7 +270,6 @@ const App = (function() {
       }).catch(function() {});
     } else {
       copyToClipboard(window.location.href);
-      showToast('Link copied for sharing!');
     }
   }
 

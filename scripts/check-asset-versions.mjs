@@ -106,7 +106,8 @@ function runSelfTest() {
     ['negative: stale dynamic loader in app.js fails', validateDynamicAppLoader("proScript.src = '/assets/js/pro-preview.js?v=20261218';", '20261226').length > 0],
     ['negative: stale CSS loader in pro-preview.js fails', validateDynamicCssLoader("link.href = '/assets/css/pro-preview.css?v=20261218';", '20261226').length > 0],
     ['negative: stale HTML pro-preview.js version fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/pro-preview.js?v=20261221"></script>', { version: '20261221', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
-    ['negative: stale HTML app.js?v=20261221 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261221"></script>', { version: '20261221', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
+    ['negative: stale HTML app.js?v=20261221 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261221"></script>', { version: '20261225', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
+    ['negative: stale HTML app.js?v=20261225 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261225"></script>', { version: '20261225', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
     ['negative: asset hash drift fails', validateAssetHashes({ 'public/assets/js/app.js': 'deadbeef' }, { 'public/assets/js/app.js': 'cafebabe' }).length > 0],
     ['negative: CTA missing hidden attr fails', validateProPageDefaultHiddenCtas('<a data-sandbox-cta="hero" href="/pro-preview-sandbox/">Try</a>').length > 0]
   ];

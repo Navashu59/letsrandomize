@@ -254,16 +254,19 @@ try {
   await cacheCtx.route(/google-analytics\.com|analytics\.google\.com|googletagmanager\.com/, (route) => route.fulfill({ status: 204, body: '' }));
   const oldAppJs = execSync('git show origin/main:public/assets/js/app.js', { cwd: path.resolve(__dirname, '..'), encoding: 'utf8' });
   const oldPreviewJs = execSync('git show origin/main:public/assets/js/pro-preview.js', { cwd: path.resolve(__dirname, '..'), encoding: 'utf8' });
-  await cacheCtx.route('**/assets/js/app.js?v=20261221', (route) => route.fulfill({
-    contentType: 'application/javascript; charset=utf-8',
-    headers: { 'cache-control': 'public, max-age=31536000, immutable' },
-    body: oldAppJs
-  }));
-  await cacheCtx.route('**/assets/js/pro-preview.js?v=20261221', (route) => route.fulfill({
-    contentType: 'application/javascript; charset=utf-8',
-    headers: { 'cache-control': 'public, max-age=31536000, immutable' },
-    body: oldPreviewJs
-  }));
+  const staleCacheHeaders = { 'cache-control': 'public, max-age=31536000, immutable' };
+  for (const staleVersion of ['20261221', '20261225']) {
+    await cacheCtx.route('**/assets/js/app.js?v=' + staleVersion, (route) => route.fulfill({
+      contentType: 'application/javascript; charset=utf-8',
+      headers: staleCacheHeaders,
+      body: oldAppJs
+    }));
+    await cacheCtx.route('**/assets/js/pro-preview.js?v=' + staleVersion, (route) => route.fulfill({
+      contentType: 'application/javascript; charset=utf-8',
+      headers: staleCacheHeaders,
+      body: oldPreviewJs
+    }));
+  }
   const cachePage = await cacheCtx.newPage();
   const cacheErrors = [];
   const cacheRequested = [];
@@ -303,10 +306,11 @@ try {
   });
   const requestedNewApp = cacheRequested.some((url) => url.includes('app.js?v=20261226'));
   const requestedNewPreview = cacheRequested.some((url) => url.includes('pro-preview.js?v=20261226'));
-  const requestedStaleApp = cacheRequested.some((url) => url.includes('app.js?v=20261221'));
+  const requestedStaleApp = cacheRequested.some((url) => url.includes('app.js?v=20261221') || url.includes('app.js?v=20261225'));
+  const requestedStalePreview = cacheRequested.some((url) => url.includes('pro-preview.js?v=20261221') || url.includes('pro-preview.js?v=20261225'));
   record(
     'returning visitor on app.js-only page bypasses stale immutable caches and renders the new Pro pill',
-    requestedNewApp && requestedNewPreview && !requestedStaleApp &&
+    requestedNewApp && requestedNewPreview && !requestedStaleApp && !requestedStalePreview &&
       cacheDesktop.htmlApp.length === 1 && cacheDesktop.htmlApp[0] === '/assets/js/app.js?v=20261226' &&
       cacheDesktop.text === 'Try Pro Free' && cacheDesktop.href === '/pro/?entry=nav' &&
       cacheDesktop.compactText === 'Try Pro' &&
