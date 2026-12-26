@@ -93,7 +93,7 @@
         "name": "How many options can I paste?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "You need at least two non-empty lines. There is no hardcoded option or character limit. The practical limit is your browser's performance."
+          "text": "You need at least two non-empty lines. There is no hardcoded option or character limit. The practical limit is your browser's performance. Above 5,000 non-empty options, the live duplicate-odds preview pauses while random picking still works normally."
         }
       },
       {
@@ -101,7 +101,7 @@
         "name": "Is the pick truly random and fair?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "The page prefers crypto.getRandomValues() and falls back to Math.random() when needed. Every line always has an equal chance of being selected. Repeating an option across multiple lines increases that option's combined probability of being picked. This is for everyday choices, not certified audits."
+          "text": "The page prefers crypto.getRandomValues() and falls back to Math.random() when needed. Every non-empty line always has an equal chance of being selected. Repeating an option across multiple lines increases that option's combined probability of being picked. This is for everyday choices, not certified audits."
         }
       },
       {
@@ -229,8 +229,8 @@
 <section class="faq-section">
 <h2>Frequently Asked Questions</h2>
 <div class="faq-item"><button class="faq-question">How many options do I need? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Enter at least two non-empty lines. Identical lines are allowed if you want a repeated choice to stay in the draw.</div></div></div>
-<div class="faq-item"><button class="faq-question">How many options can I paste? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">You need at least two non-empty lines. There is no hardcoded option or character limit. The practical limit is your browser's performance.</div></div></div>
-<div class="faq-item"><button class="faq-question">Is the pick truly random and fair? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">The page prefers crypto.getRandomValues() and falls back to Math.random() when needed. Every line always has an equal chance of being selected. Repeating an option across multiple lines increases that option's combined probability of being picked. This is for everyday choices, not certified audits.</div></div></div>
+<div class="faq-item"><button class="faq-question">How many options can I paste? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">You need at least two non-empty lines. There is no hardcoded option or character limit. The practical limit is your browser's performance. Above 5,000 non-empty options, the live duplicate-odds preview pauses while random picking still works normally.</div></div></div>
+<div class="faq-item"><button class="faq-question">Is the pick truly random and fair? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">The page prefers crypto.getRandomValues() and falls back to Math.random() when needed. Every non-empty line always has an equal chance of being selected. Repeating an option across multiple lines increases that option's combined probability of being picked. This is for everyday choices, not certified audits.</div></div></div>
 <div class="faq-item"><button class="faq-question">Are my options processed on a server? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">The choice is made in your browser. Technical request data may still be handled by the site's service providers; see the <a href="/privacy/">Privacy Policy</a>.</div></div></div>
 <div class="faq-item"><button class="faq-question">Are my options or results saved? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">The page does not save your option list. Recent Results keeps up to 10 past picks in this browser until you clear them or clear this site's data. Past picks do not affect future results.</div></div></div>
 <div class="faq-item"><button class="faq-question">Does Share send the selected result? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Share includes the selected result and this page's link. If Share is unavailable, it copies the result and the page link together. Copy copies only the selected result.</div></div></div>
