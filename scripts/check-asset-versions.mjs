@@ -15,7 +15,7 @@ const FROZEN_REL = 'public/pro-preview-sandbox/app/index.html';
 const BASELINE_PATH = path.join(ROOT, 'scripts/baselines/asset-versions.json');
 
 const GUARDED_REFS = [
-  { urlPath: '/assets/js/app.js', re: /\/assets\/js\/app\.js(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'version' },
+  { urlPath: '/assets/js/app.js', re: /\/assets\/js\/app\.js(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'appVersion' },
   { urlPath: '/assets/js/pro-preview.js', re: /\/assets\/js\/pro-preview\.js(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'proPreviewVersion' },
   { urlPath: '/assets/css/pro-page.css', re: /\/assets\/css\/pro-page\.css(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'version' },
   { urlPath: '/assets/css/pro-preview.css', re: /\/assets\/css\/pro-preview\.css(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'proPreviewVersion' }
@@ -23,6 +23,7 @@ const GUARDED_REFS = [
 
 function expectedVersionFor(guard, expectedVersion) {
   if (expectedVersion && typeof expectedVersion === 'object') {
+    if (guard.versionKey === 'appVersion') return expectedVersion.appVersion || expectedVersion.version || expectedVersion.default;
     return expectedVersion[guard.versionKey] || expectedVersion.version || expectedVersion.default;
   }
   return expectedVersion;
@@ -104,7 +105,8 @@ function runSelfTest() {
     ['negative: missing ?v= on app.js fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js"></script>', '20261221').length > 0],
     ['negative: stale dynamic loader in app.js fails', validateDynamicAppLoader("proScript.src = '/assets/js/pro-preview.js?v=20261218';", '20261226').length > 0],
     ['negative: stale CSS loader in pro-preview.js fails', validateDynamicCssLoader("link.href = '/assets/css/pro-preview.css?v=20261218';", '20261226').length > 0],
-    ['negative: stale HTML pro-preview.js version fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/pro-preview.js?v=20261221"></script>', { version: '20261221', proPreviewVersion: '20261226' }).length > 0],
+    ['negative: stale HTML pro-preview.js version fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/pro-preview.js?v=20261221"></script>', { version: '20261221', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
+    ['negative: stale HTML app.js?v=20261221 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261221"></script>', { version: '20261221', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
     ['negative: asset hash drift fails', validateAssetHashes({ 'public/assets/js/app.js': 'deadbeef' }, { 'public/assets/js/app.js': 'cafebabe' }).length > 0],
     ['negative: CTA missing hidden attr fails', validateProPageDefaultHiddenCtas('<a data-sandbox-cta="hero" href="/pro-preview-sandbox/">Try</a>').length > 0]
   ];
@@ -119,8 +121,13 @@ function runSelfTest() {
 function runRepoCheck() {
   const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
   const expectedVersion = baseline.version;
+  const appVersion = baseline.appVersion;
   const proPreviewVersion = baseline.proPreviewVersion || baseline.version;
-  const expectedVersions = { version: expectedVersion, proPreviewVersion };
+  if (!appVersion) {
+    console.error('FAIL check-asset-versions: scripts/baselines/asset-versions.json must set appVersion');
+    process.exit(1);
+  }
+  const expectedVersions = { version: expectedVersion, appVersion, proPreviewVersion };
   const errors = [];
 
   // 1. Asset SHA-256 baseline check
@@ -156,7 +163,7 @@ function runRepoCheck() {
     for (const e of errors) console.error(' - ' + e);
     process.exit(1);
   }
-  console.log('PASS check-asset-versions — version=' + expectedVersion + ', proPreviewVersion=' + proPreviewVersion + ', guardedAssets=' + Object.keys(baseline.assets).length + ', checkedHtml=' + checkedHtml + ', proCtasFailClosed=4');
+  console.log('PASS check-asset-versions — version=' + expectedVersion + ', appVersion=' + appVersion + ', proPreviewVersion=' + proPreviewVersion + ', guardedAssets=' + Object.keys(baseline.assets).length + ', checkedHtml=' + checkedHtml + ', proCtasFailClosed=4');
 }
 
 if (process.argv.includes('--self-test')) {
