@@ -16,6 +16,7 @@ const AUTHORIZED_ASSETS = [
   '/assets/js/app.js',
   '/assets/js/pro-preview.js',
   '/assets/css/pro-page.css',
+  '/assets/css/pro-preview.css',
   '/assets/css/style.css',
   '/assets/js/prompt-generators.js'
 ];
@@ -71,7 +72,7 @@ function collectVersionMismatches(rel, html, expectedByAsset) {
 function categorize(rel, before, after) {
   const cats = [];
   const checks = [
-    ['unified', /\/assets\/(?:js\/(?:app|pro-preview)\.js|css\/pro-page\.css)\?v=[A-Za-z0-9._-]+/g],
+    ['unified', /\/assets\/(?:js\/(?:app|pro-preview)\.js|css\/(?:pro-page|pro-preview)\.css)\?v=[A-Za-z0-9._-]+/g],
     ['style.css', /\/assets\/css\/style\.css\?v=[A-Za-z0-9._-]+/g],
     ['prompt-generators.js', /\/assets\/js\/prompt-generators\.js\?v=[A-Za-z0-9._-]+/g]
   ];
@@ -172,9 +173,10 @@ for (const item of changed) {
 
 const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
 const expectedByAsset = {
-  '/assets/js/app.js': baseline.version,
-  '/assets/js/pro-preview.js': baseline.version,
+  '/assets/js/app.js': baseline.appVersion || baseline.version,
+  '/assets/js/pro-preview.js': baseline.proPreviewVersion || baseline.version,
   '/assets/css/pro-page.css': baseline.version,
+  '/assets/css/pro-preview.css': baseline.proPreviewVersion || baseline.version,
   '/assets/css/style.css': TARGET_STYLE_VERSION,
   '/assets/js/prompt-generators.js': TARGET_PROMPT_VERSION
 };

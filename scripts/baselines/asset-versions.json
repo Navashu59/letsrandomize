@@ -1,8 +1,10 @@
 {
   "version": "20261225",
+  "appVersion": "20261226",
+  "proPreviewVersion": "20261226",
   "assets": {
-    "public/assets/js/app.js": "86f6b54e9cf029c808683d6600b7daa4d24f7dfe6443121756f48861379073a0",
-    "public/assets/js/pro-preview.js": "57672a9815cd4fa62b94e226a1ef57c313a4cf669a4ccbcedebb8d066c9a4632",
+    "public/assets/js/app.js": "78d7923a25c569022cb949755a30f79d3a20c0f36b3ecdf1e3b662435083fba4",
+    "public/assets/js/pro-preview.js": "5eb55703cd5a42789ee737a7bd7672dd5762339483f481a3548e2d7aacc8f473",
     "public/assets/css/pro-page.css": "cb21a0d992ec71f6ee7b3165ec7da4c9ed5d7d8c24c3b525dc38911357080b67"
   }
 }

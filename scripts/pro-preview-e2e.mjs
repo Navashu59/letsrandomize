@@ -8,6 +8,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execSync } from 'node:child_process';
 import { chromium } from 'playwright';
 import { onRequest } from '../functions/pro-preview-sandbox/_middleware.js';
 
@@ -228,24 +229,96 @@ try {
     shippedHome.enabled === true &&
       shippedHome.nav && shippedHome.homeOff && shippedHome.toolsOff && shippedHome.proPageOff && shippedHome.sandboxOff &&
       shippedHome.pill && shippedHome.compact &&
-      shippedHome.text === 'Pro' && shippedHome.href === '/pro/?entry=nav' &&
+      shippedHome.text === 'Try Pro Free' && shippedHome.href === '/pro/?entry=nav' &&
       shippedHome.pillVisible && shippedHome.compactDisplay === 'none' &&
       !shippedHome.home &&
       shippedHome.h1.includes('Randomize') &&
       shippedHome.configScripts === 1 && shippedHome.previewScripts === 1 &&
-      shippedTool.hidden && shippedTool.empty && shippedTool.navText === 'Pro' &&
+      shippedTool.hidden && shippedTool.empty && shippedTool.navText === 'Try Pro Free' &&
       shippedTool.configScripts === 1 && shippedTool.previewScripts === 1 &&
-      shippedPro.navText === 'Pro' && shippedPro.ctasHidden &&
+      shippedPro.navText === 'Try Pro Free' && shippedPro.ctasHidden &&
       shippedPro.configScripts === 1 && shippedPro.previewScripts === 1 &&
       !shippedSandbox.src && shippedSandbox.offVisible && shippedSandbox.pollIntervals === 0 && shippedSandbox.intervals === 0 &&
       shippedSandbox.configScripts === 1 && shippedSandbox.previewScripts === 1 &&
-      shippedMobileNav.text === 'Pro' && shippedMobileNav.href === '/pro/?entry=nav' &&
+      shippedMobileNav.text === 'Try Pro' && shippedMobileNav.href === '/pro/?entry=nav' &&
       shippedMobileNav.visible && shippedMobileNav.desktopHidden && !shippedMobileNav.home &&
-      shippedDrawer.text === 'Pro' && shippedDrawer.href === '/pro/?entry=nav' &&
+      shippedDrawer.text.includes('Try Pro Free') && shippedDrawer.text.includes('7-day free trial · Cloud lists & live stage') && !/Preview|●/.test(shippedDrawer.text) && shippedDrawer.href === '/pro/?entry=nav' &&
       shippedErrors.length === 0,
     JSON.stringify({ shippedHome, shippedTool, shippedPro, shippedSandbox, shippedMobileNav, shippedDrawer, errors: shippedErrors })
   );
   await shippedCtx.close();
+
+  // Returning visitor: old immutable app.js/pro-preview.js stay cached, but
+  // updated HTML must request app.js?v=20261226 and render the new Pro pill.
+  const cacheCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await cacheCtx.route(/google-analytics\.com|analytics\.google\.com|googletagmanager\.com/, (route) => route.fulfill({ status: 204, body: '' }));
+  const oldAppJs = execSync('git show origin/main:public/assets/js/app.js', { cwd: path.resolve(__dirname, '..'), encoding: 'utf8' });
+  const oldPreviewJs = execSync('git show origin/main:public/assets/js/pro-preview.js', { cwd: path.resolve(__dirname, '..'), encoding: 'utf8' });
+  const staleCacheHeaders = { 'cache-control': 'public, max-age=31536000, immutable' };
+  for (const staleVersion of ['20261221', '20261225']) {
+    await cacheCtx.route('**/assets/js/app.js?v=' + staleVersion, (route) => route.fulfill({
+      contentType: 'application/javascript; charset=utf-8',
+      headers: staleCacheHeaders,
+      body: oldAppJs
+    }));
+    await cacheCtx.route('**/assets/js/pro-preview.js?v=' + staleVersion, (route) => route.fulfill({
+      contentType: 'application/javascript; charset=utf-8',
+      headers: staleCacheHeaders,
+      body: oldPreviewJs
+    }));
+  }
+  const cachePage = await cacheCtx.newPage();
+  const cacheErrors = [];
+  const cacheRequested = [];
+  cachePage.on('pageerror', (error) => cacheErrors.push('pageerror:' + String(error)));
+  cachePage.on('console', (msg) => {
+    if (msg.type() === 'error') cacheErrors.push('console:' + msg.text());
+  });
+  cachePage.on('request', (request) => {
+    const url = request.url();
+    if (url.includes('/assets/js/app.js') || url.includes('/assets/js/pro-preview.js')) cacheRequested.push(url);
+  });
+  await cachePage.goto(base + '/tools/coin-flip-simulator/', { waitUntil: 'load' });
+  await cachePage.waitForSelector('.nav-pro-desktop', { timeout: 5000 });
+  const cacheDesktop = await cachePage.evaluate(() => {
+    const pill = document.querySelector('.nav-pro-desktop');
+    const compact = document.querySelector('.nav-pro-compact');
+    const htmlApp = [...document.querySelectorAll('script[src*="app.js"]')].map((el) => el.getAttribute('src'));
+    return {
+      text: pill ? pill.textContent.replace(/\s+/g, ' ').trim() : '',
+      href: pill ? pill.getAttribute('href') : '',
+      compactText: compact ? compact.textContent.replace(/\s+/g, ' ').trim() : '',
+      htmlApp,
+      previewScripts: [...document.querySelectorAll('script[src*="pro-preview.js"]')].map((el) => el.getAttribute('src'))
+    };
+  });
+  await cachePage.setViewportSize({ width: 390, height: 844 });
+  await cachePage.reload({ waitUntil: 'load' });
+  await cachePage.waitForSelector('.nav-pro-compact', { timeout: 5000 });
+  const cacheMobile = await cachePage.evaluate(() => {
+    const compact = document.querySelector('.nav-pro-compact');
+    const box = compact.getBoundingClientRect();
+    return {
+      text: compact.textContent.replace(/\s+/g, ' ').trim(),
+      href: compact.getAttribute('href'),
+      visible: box.width > 0 && box.height > 0
+    };
+  });
+  const requestedNewApp = cacheRequested.some((url) => url.includes('app.js?v=20261226'));
+  const requestedNewPreview = cacheRequested.some((url) => url.includes('pro-preview.js?v=20261226'));
+  const requestedStaleApp = cacheRequested.some((url) => url.includes('app.js?v=20261221') || url.includes('app.js?v=20261225'));
+  const requestedStalePreview = cacheRequested.some((url) => url.includes('pro-preview.js?v=20261221') || url.includes('pro-preview.js?v=20261225'));
+  record(
+    'returning visitor on app.js-only page bypasses stale immutable caches and renders the new Pro pill',
+    requestedNewApp && requestedNewPreview && !requestedStaleApp && !requestedStalePreview &&
+      cacheDesktop.htmlApp.length === 1 && cacheDesktop.htmlApp[0] === '/assets/js/app.js?v=20261226' &&
+      cacheDesktop.text === 'Try Pro Free' && cacheDesktop.href === '/pro/?entry=nav' &&
+      cacheDesktop.compactText === 'Try Pro' &&
+      cacheMobile.text === 'Try Pro' && cacheMobile.href === '/pro/?entry=nav' && cacheMobile.visible &&
+      cacheErrors.length === 0,
+    JSON.stringify({ cacheDesktop, cacheMobile, cacheRequested, cacheErrors })
+  );
+  await cacheCtx.close();
 
   const context = await browser.newContext();
   await enableProViaRoute(context);
@@ -308,7 +381,7 @@ try {
       pillVisible: pillBox.width > 0 && pillBox.height > 0
     };
   });
-  record('desktop nav Pro link links to /pro/', nav.href === '/pro/?entry=nav' && nav.text === 'Pro' && nav.pillVisible && nav.compactDisplay === 'none', JSON.stringify(nav));
+  record('desktop nav Pro link links to /pro/', nav.href === '/pro/?entry=nav' && nav.text === 'Try Pro Free' && nav.pillVisible && nav.compactDisplay === 'none', JSON.stringify(nav));
   record('homepage showcase sits above Why LetsRandomize and shows $7.35', nav.homeBeforeWhy && nav.price, '');
   await shot(desktop, 'desktop-home-nav');
   await desktop.locator('#lr-pro-home').scrollIntoViewIfNeeded();
@@ -557,13 +630,13 @@ try {
       desktopHidden: getComputedStyle(desktopPill).display === 'none'
     };
   });
-  record('mobile compact Pro link is visible', mobileNav.text === 'Pro' && mobileNav.href === '/pro/?entry=nav' && mobileNav.visible && mobileNav.desktopHidden, JSON.stringify(mobileNav));
+  record('mobile compact Pro link is visible', mobileNav.text === 'Try Pro' && mobileNav.href === '/pro/?entry=nav' && mobileNav.visible && mobileNav.desktopHidden, JSON.stringify(mobileNav));
   await shot(mobile, 'mobile-home-nav');
   await mobile.locator('.mobile-menu-btn').click();
   await mobile.waitForSelector('.site-nav.active .nav-pro-drawer');
   await shot(mobile, 'mobile-nav-drawer');
   const drawer = await mobile.locator('.nav-pro-drawer').innerText();
-  record('mobile drawer includes the Pro entry', drawer.replace(/\s+/g, ' ').trim() === 'Pro', drawer.replace(/\s+/g, ' '));
+  record('mobile drawer includes the Pro entry', drawer.includes('Try Pro Free') && drawer.includes('7-day free trial · Cloud lists & live stage') && !/Preview|●/.test(drawer), drawer.replace(/\s+/g, ' '));
   await mobile.locator('#lr-pro-home').scrollIntoViewIfNeeded();
   await shot(mobile, 'mobile-home-showcase');
   await mobile.evaluate(() => localStorage.removeItem('lr_history__tools_list-randomizer_'));
