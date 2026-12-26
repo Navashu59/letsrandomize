@@ -31,6 +31,7 @@
     "check:asset-versions": "node scripts/check-asset-versions.mjs",
     "check:html-asset-diff": "node scripts/html-asset-version-diff.mjs",
     "test:shared-ux": "node scripts/shared-ux-regression.mjs",
+    "test:rdm-boundary": "node scripts/rdm-boundary-regression.mjs",
     "test:pro-fail-closed": "node scripts/pro-fail-closed-e2e.mjs"
   },
   "devDependencies": {
