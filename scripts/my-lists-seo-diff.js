@@ -6,7 +6,9 @@ const path = require('node:path');
 const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
-// Spin the Wheel stays frozen against main.
+// Spin the Wheel title, canonical, H1, and H2 stay frozen against main.
+// Description, H3, and JSON-LD match scripts/baselines/spin-the-wheel-seo.json
+// after the approved factual Share/date/color-claim corrections.
 // List Randomizer is frozen against the approved snapshot in
 // scripts/baselines/list-randomizer-seo.json (title, description, canonical,
 // H1–H3, JSON-LD, and key internal links). Do not regenerate that file to
@@ -32,6 +34,7 @@ const PWD_PAGE = 'public/tools/random-password-generator/index.html';
 const PWD_BASELINE = path.join(ROOT, 'scripts/baselines/random-password-generator-seo.json');
 const TEAM_PAGE = 'public/tools/random-team-generator/index.html';
 const TEAM_BASELINE = path.join(ROOT, 'scripts/baselines/random-team-generator-seo.json');
+const WHEEL_BASELINE = path.join(ROOT, 'scripts/baselines/spin-the-wheel-seo.json');
 
 const APPROVED_WHEEL_SAVE_FAQ =
   "Yes. Click Save list above the entries to keep this wheel's options in this browser on this device, and reopen them later from My lists. Saved lists stay in your browser only — they are not uploaded and do not sync to other devices. To keep a copy, open Manage lists & backup and download a .json backup. Clearing your browser's site data deletes saved lists unless you exported them first.";
@@ -215,23 +218,29 @@ for (const file of PAGES) {
   };
 
   assert.equal(a.title, b.title, file + ' title changed');
-  assert.equal(a.description, b.description, file + ' description changed');
   assert.equal(a.canonical, b.canonical, file + ' canonical changed');
   assert.equal(JSON.stringify(a.h1), JSON.stringify(b.h1), file + ' H1 changed');
   assert.equal(JSON.stringify(a.h2), JSON.stringify(b.h2), file + ' H2 changed');
-  assert.equal(JSON.stringify(a.h3), JSON.stringify(b.h3), file + ' H3 changed');
 
   if (file === 'public/tools/spin-the-wheel/index.html') {
+    assert.ok(fs.existsSync(WHEEL_BASELINE), 'missing spin-the-wheel SEO baseline ' + WHEEL_BASELINE);
+    const wheelBaseline = JSON.parse(fs.readFileSync(WHEEL_BASELINE, 'utf8'));
+    const baselineJsonLd = (wheelBaseline.jsonLd || []).map((block) => JSON.parse(block));
+    assert.equal(b.description, wheelBaseline.description, file + ' description drifted from the approved baseline');
+    checks.description = b.description === wheelBaseline.description;
+    const hubHeadings = b.h3.filter((heading) => heading === 'Decision Tools');
+    const remainingH3 = b.h3.filter((heading) => heading !== 'Decision Tools');
+    assert.equal(hubHeadings.length, 1, file + ' must add exactly one Decision Tools related heading');
+    assert.equal(JSON.stringify(remainingH3), JSON.stringify(a.h3), file + ' H3 changed beyond the Decision Tools related card');
+    checks.h3 = hubHeadings.length === 1 && JSON.stringify(remainingH3) === JSON.stringify(a.h3);
     const visible = extractVisibleWheelSaveFaq(current);
     assert.equal(visible, APPROVED_WHEEL_SAVE_FAQ, 'visible wheel save FAQ must match approved text');
     const currentFaq = findWheelSaveFaq(b.jsonLd);
     assert.equal(currentFaq, APPROVED_WHEEL_SAVE_FAQ, 'JSON-LD wheel save FAQ must match approved text');
-    const normalizedA = normalizeWheelSaveFaq(a.jsonLd);
-    const normalizedB = normalizeWheelSaveFaq(b.jsonLd);
     assert.equal(
-      JSON.stringify(normalizedA),
-      JSON.stringify(normalizedB),
-      file + ' JSON-LD changed beyond approved wheel save FAQ'
+      JSON.stringify(b.jsonLd),
+      JSON.stringify(baselineJsonLd),
+      file + ' JSON-LD drifted from the approved baseline'
     );
     checks.jsonLd = true;
     checks.jsonLdOnlyApprovedFaqDelta = true;
@@ -242,6 +251,8 @@ for (const file of PAGES) {
       after: currentFaq
     });
   } else {
+    assert.equal(a.description, b.description, file + ' description changed');
+    assert.equal(JSON.stringify(a.h3), JSON.stringify(b.h3), file + ' H3 changed');
     assert.equal(JSON.stringify(a.jsonLd), JSON.stringify(b.jsonLd), file + ' JSON-LD changed');
     checks.jsonLd = true;
   }
@@ -324,5 +335,5 @@ fs.writeFileSync(
 
 console.log(
   'SEO diff vs ' + baseRef +
-    ': Title/Description/Canonical/H1-H3 unchanged; spin-the-wheel JSON-LD/FAQ only approved save-answer delta. list-randomizer matches scripts/baselines/list-randomizer-seo.json. yes-or-no-generator matches scripts/baselines/yes-or-no-generator-seo.json. random-number-generator matches scripts/baselines/random-number-generator-seo.json. random-password-generator matches scripts/baselines/random-password-generator-seo.json. random-team-generator matches scripts/baselines/random-team-generator-seo.json.'
+    ': Title/Canonical/H1-H2 unchanged; spin-the-wheel description/H3/JSON-LD match scripts/baselines/spin-the-wheel-seo.json. list-randomizer matches scripts/baselines/list-randomizer-seo.json. yes-or-no-generator matches scripts/baselines/yes-or-no-generator-seo.json. random-number-generator matches scripts/baselines/random-number-generator-seo.json. random-password-generator matches scripts/baselines/random-password-generator-seo.json. random-team-generator matches scripts/baselines/random-team-generator-seo.json.'
 );
