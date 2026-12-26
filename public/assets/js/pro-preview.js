@@ -162,7 +162,7 @@
     if (document.querySelector('link[data-lr-pro-css]')) return;
     var link = document.createElement('link');
     link.rel = 'stylesheet';
-    link.href = '/assets/css/pro-preview.css?v=20261218';
+    link.href = '/assets/css/pro-preview.css?v=20261226';
     link.setAttribute('data-lr-pro-css', '1');
     document.head.appendChild(link);
   }
@@ -180,21 +180,21 @@
     desktop.className = 'nav-pro-desktop';
     desktop.setAttribute('data-lr-pro-mounted', 'nav');
     desktop.setAttribute('data-cta-id', 'nav_desktop');
-    desktop.textContent = 'Pro';
+    desktop.textContent = 'Try Pro Free';
 
     var compact = document.createElement('a');
     compact.href = '/pro/?entry=nav';
     compact.className = 'nav-pro-compact';
     compact.setAttribute('data-lr-pro-mounted', 'nav');
     compact.setAttribute('data-cta-id', 'nav_compact');
-    compact.textContent = 'Pro';
+    compact.textContent = 'Try Pro';
 
     var drawer = document.createElement('a');
     drawer.href = '/pro/?entry=nav';
     drawer.className = 'nav-pro-drawer';
     drawer.setAttribute('data-lr-pro-mounted', 'nav');
     drawer.setAttribute('data-cta-id', 'nav_drawer');
-    drawer.textContent = 'Pro';
+    drawer.innerHTML = '<span class="nav-pro-drawer-label">Try Pro Free</span><span class="nav-pro-drawer-sub">7-day free trial · Cloud lists & live stage</span>';
 
     nav.appendChild(desktop);
     nav.appendChild(drawer);

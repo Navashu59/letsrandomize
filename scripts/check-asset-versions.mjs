@@ -15,10 +15,18 @@ const FROZEN_REL = 'public/pro-preview-sandbox/app/index.html';
 const BASELINE_PATH = path.join(ROOT, 'scripts/baselines/asset-versions.json');
 
 const GUARDED_REFS = [
-  { urlPath: '/assets/js/app.js', re: /\/assets\/js\/app\.js(?:\?v=([A-Za-z0-9._-]+))?/g },
-  { urlPath: '/assets/js/pro-preview.js', re: /\/assets\/js\/pro-preview\.js(?:\?v=([A-Za-z0-9._-]+))?/g },
-  { urlPath: '/assets/css/pro-page.css', re: /\/assets\/css\/pro-page\.css(?:\?v=([A-Za-z0-9._-]+))?/g }
+  { urlPath: '/assets/js/app.js', re: /\/assets\/js\/app\.js(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'version' },
+  { urlPath: '/assets/js/pro-preview.js', re: /\/assets\/js\/pro-preview\.js(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'proPreviewVersion' },
+  { urlPath: '/assets/css/pro-page.css', re: /\/assets\/css\/pro-page\.css(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'version' },
+  { urlPath: '/assets/css/pro-preview.css', re: /\/assets\/css\/pro-preview\.css(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'proPreviewVersion' }
 ];
+
+function expectedVersionFor(guard, expectedVersion) {
+  if (expectedVersion && typeof expectedVersion === 'object') {
+    return expectedVersion[guard.versionKey] || expectedVersion.version || expectedVersion.default;
+  }
+  return expectedVersion;
+}
 
 export function validateHtmlAssetRefs(relFile, html, expectedVersion) {
   const errors = [];
@@ -26,9 +34,10 @@ export function validateHtmlAssetRefs(relFile, html, expectedVersion) {
     g.re.lastIndex = 0;
     let m;
     while ((m = g.re.exec(html)) !== null) {
+      const expected = expectedVersionFor(g, expectedVersion);
       const actual = m[1] || '(missing ?v=)';
-      if (actual !== expectedVersion) {
-        errors.push(`${relFile}: ${g.urlPath} uses version "${actual}", expected "${expectedVersion}"`);
+      if (actual !== expected) {
+        errors.push(`${relFile}: ${g.urlPath} uses version "${actual}", expected "${expected}"`);
       }
     }
   }
@@ -40,6 +49,15 @@ export function validateDynamicAppLoader(appJsContent, expectedVersion) {
   const expected = `/assets/js/pro-preview.js?v=${expectedVersion}`;
   if (!appJsContent.includes(expected)) {
     errors.push(`public/assets/js/app.js: dynamic pro-preview.js loader must reference "${expected}"`);
+  }
+  return errors;
+}
+
+export function validateDynamicCssLoader(proPreviewJsContent, expectedVersion) {
+  const errors = [];
+  const expected = `/assets/css/pro-preview.css?v=${expectedVersion}`;
+  if (!proPreviewJsContent.includes(expected)) {
+    errors.push(`public/assets/js/pro-preview.js: dynamic pro-preview.css loader must reference "${expected}"`);
   }
   return errors;
 }
@@ -84,7 +102,9 @@ function runSelfTest() {
   const checks = [
     ['negative: stale HTML app.js?v=20261218 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261218"></script>', '20261221').length > 0],
     ['negative: missing ?v= on app.js fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js"></script>', '20261221').length > 0],
-    ['negative: stale dynamic loader in app.js fails', validateDynamicAppLoader("proScript.src = '/assets/js/pro-preview.js?v=20261218';", '20261221').length > 0],
+    ['negative: stale dynamic loader in app.js fails', validateDynamicAppLoader("proScript.src = '/assets/js/pro-preview.js?v=20261218';", '20261226').length > 0],
+    ['negative: stale CSS loader in pro-preview.js fails', validateDynamicCssLoader("link.href = '/assets/css/pro-preview.css?v=20261218';", '20261226').length > 0],
+    ['negative: stale HTML pro-preview.js version fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/pro-preview.js?v=20261221"></script>', { version: '20261221', proPreviewVersion: '20261226' }).length > 0],
     ['negative: asset hash drift fails', validateAssetHashes({ 'public/assets/js/app.js': 'deadbeef' }, { 'public/assets/js/app.js': 'cafebabe' }).length > 0],
     ['negative: CTA missing hidden attr fails', validateProPageDefaultHiddenCtas('<a data-sandbox-cta="hero" href="/pro-preview-sandbox/">Try</a>').length > 0]
   ];
@@ -99,6 +119,8 @@ function runSelfTest() {
 function runRepoCheck() {
   const baseline = JSON.parse(fs.readFileSync(BASELINE_PATH, 'utf8'));
   const expectedVersion = baseline.version;
+  const proPreviewVersion = baseline.proPreviewVersion || baseline.version;
+  const expectedVersions = { version: expectedVersion, proPreviewVersion };
   const errors = [];
 
   // 1. Asset SHA-256 baseline check
@@ -116,12 +138,14 @@ function runRepoCheck() {
     const rel = path.relative(ROOT, f);
     if (rel === FROZEN_REL) continue;
     checkedHtml++;
-    errors.push(...validateHtmlAssetRefs(rel, fs.readFileSync(f, 'utf8'), expectedVersion));
+    errors.push(...validateHtmlAssetRefs(rel, fs.readFileSync(f, 'utf8'), expectedVersions));
   }
 
-  // 3. Dynamic loader in app.js
+  // 3. Dynamic loaders in app.js and pro-preview.js
   const appJs = fs.readFileSync(path.join(ROOT, 'public/assets/js/app.js'), 'utf8');
-  errors.push(...validateDynamicAppLoader(appJs, expectedVersion));
+  errors.push(...validateDynamicAppLoader(appJs, proPreviewVersion));
+  const proPreviewJs = fs.readFileSync(path.join(ROOT, 'public/assets/js/pro-preview.js'), 'utf8');
+  errors.push(...validateDynamicCssLoader(proPreviewJs, proPreviewVersion));
 
   // 4. Default-hidden fail-closed CTAs in public/pro/index.html
   const proHtml = fs.readFileSync(path.join(ROOT, 'public/pro/index.html'), 'utf8');
@@ -132,7 +156,7 @@ function runRepoCheck() {
     for (const e of errors) console.error(' - ' + e);
     process.exit(1);
   }
-  console.log('PASS check-asset-versions — version=' + expectedVersion + ', guardedAssets=' + Object.keys(baseline.assets).length + ', checkedHtml=' + checkedHtml + ', proCtasFailClosed=4');
+  console.log('PASS check-asset-versions — version=' + expectedVersion + ', proPreviewVersion=' + proPreviewVersion + ', guardedAssets=' + Object.keys(baseline.assets).length + ', checkedHtml=' + checkedHtml + ', proCtasFailClosed=4');
 }
 
 if (process.argv.includes('--self-test')) {

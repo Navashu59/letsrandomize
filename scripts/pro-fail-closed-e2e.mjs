@@ -83,9 +83,9 @@ try {
       await page.goto(base + '/pro/', { waitUntil: 'networkidle' });
       const ctas = await inspectCtas(page);
       const allHidden = ctas.length === 4 && ctas.every((c) => !c.visible && c.hiddenAttr && c.ariaDisabled === 'true' && c.tabIndex === -1);
-      const newVerLoaded = loadedUrls.some((u) => u.includes('app.js?v=20261221')) && loadedUrls.some((u) => u.includes('pro-preview.js?v=20261221')) && loadedUrls.some((u) => u.includes('pro-page.css?v=20261221'));
+      const newVerLoaded = loadedUrls.some((u) => u.includes('app.js?v=20261221')) && loadedUrls.some((u) => u.includes('pro-preview.js?v=20261226')) && loadedUrls.some((u) => u.includes('pro-page.css?v=20261221'));
       record(`${tag}: normal enabled:false hides all 4 CTAs (incl. modal)`, allHidden, JSON.stringify(ctas.map(c => c.visible)));
-      record(`${tag}: new asset version ?v=20261221 loaded`, newVerLoaded, loadedUrls.filter(u => u.includes('20261221')).length + ' assets');
+      record(`${tag}: new asset version ?v=20261226 loaded`, newVerLoaded, loadedUrls.filter(u => u.includes('20261221') || u.includes('20261226')).length + ' assets');
       await ctx.close();
     }
 

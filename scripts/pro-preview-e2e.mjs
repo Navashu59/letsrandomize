@@ -228,20 +228,20 @@ try {
     shippedHome.enabled === true &&
       shippedHome.nav && shippedHome.homeOff && shippedHome.toolsOff && shippedHome.proPageOff && shippedHome.sandboxOff &&
       shippedHome.pill && shippedHome.compact &&
-      shippedHome.text === 'Pro' && shippedHome.href === '/pro/?entry=nav' &&
+      shippedHome.text === 'Try Pro Free' && shippedHome.href === '/pro/?entry=nav' &&
       shippedHome.pillVisible && shippedHome.compactDisplay === 'none' &&
       !shippedHome.home &&
       shippedHome.h1.includes('Randomize') &&
       shippedHome.configScripts === 1 && shippedHome.previewScripts === 1 &&
-      shippedTool.hidden && shippedTool.empty && shippedTool.navText === 'Pro' &&
+      shippedTool.hidden && shippedTool.empty && shippedTool.navText === 'Try Pro Free' &&
       shippedTool.configScripts === 1 && shippedTool.previewScripts === 1 &&
-      shippedPro.navText === 'Pro' && shippedPro.ctasHidden &&
+      shippedPro.navText === 'Try Pro Free' && shippedPro.ctasHidden &&
       shippedPro.configScripts === 1 && shippedPro.previewScripts === 1 &&
       !shippedSandbox.src && shippedSandbox.offVisible && shippedSandbox.pollIntervals === 0 && shippedSandbox.intervals === 0 &&
       shippedSandbox.configScripts === 1 && shippedSandbox.previewScripts === 1 &&
-      shippedMobileNav.text === 'Pro' && shippedMobileNav.href === '/pro/?entry=nav' &&
+      shippedMobileNav.text === 'Try Pro' && shippedMobileNav.href === '/pro/?entry=nav' &&
       shippedMobileNav.visible && shippedMobileNav.desktopHidden && !shippedMobileNav.home &&
-      shippedDrawer.text === 'Pro' && shippedDrawer.href === '/pro/?entry=nav' &&
+      shippedDrawer.text.includes('Try Pro Free') && shippedDrawer.text.includes('7-day free trial · Cloud lists & live stage') && !/Preview|●/.test(shippedDrawer.text) && shippedDrawer.href === '/pro/?entry=nav' &&
       shippedErrors.length === 0,
     JSON.stringify({ shippedHome, shippedTool, shippedPro, shippedSandbox, shippedMobileNav, shippedDrawer, errors: shippedErrors })
   );
@@ -308,7 +308,7 @@ try {
       pillVisible: pillBox.width > 0 && pillBox.height > 0
     };
   });
-  record('desktop nav Pro link links to /pro/', nav.href === '/pro/?entry=nav' && nav.text === 'Pro' && nav.pillVisible && nav.compactDisplay === 'none', JSON.stringify(nav));
+  record('desktop nav Pro link links to /pro/', nav.href === '/pro/?entry=nav' && nav.text === 'Try Pro Free' && nav.pillVisible && nav.compactDisplay === 'none', JSON.stringify(nav));
   record('homepage showcase sits above Why LetsRandomize and shows $7.35', nav.homeBeforeWhy && nav.price, '');
   await shot(desktop, 'desktop-home-nav');
   await desktop.locator('#lr-pro-home').scrollIntoViewIfNeeded();
@@ -557,13 +557,13 @@ try {
       desktopHidden: getComputedStyle(desktopPill).display === 'none'
     };
   });
-  record('mobile compact Pro link is visible', mobileNav.text === 'Pro' && mobileNav.href === '/pro/?entry=nav' && mobileNav.visible && mobileNav.desktopHidden, JSON.stringify(mobileNav));
+  record('mobile compact Pro link is visible', mobileNav.text === 'Try Pro' && mobileNav.href === '/pro/?entry=nav' && mobileNav.visible && mobileNav.desktopHidden, JSON.stringify(mobileNav));
   await shot(mobile, 'mobile-home-nav');
   await mobile.locator('.mobile-menu-btn').click();
   await mobile.waitForSelector('.site-nav.active .nav-pro-drawer');
   await shot(mobile, 'mobile-nav-drawer');
   const drawer = await mobile.locator('.nav-pro-drawer').innerText();
-  record('mobile drawer includes the Pro entry', drawer.replace(/\s+/g, ' ').trim() === 'Pro', drawer.replace(/\s+/g, ' '));
+  record('mobile drawer includes the Pro entry', drawer.includes('Try Pro Free') && drawer.includes('7-day free trial · Cloud lists & live stage') && !/Preview|●/.test(drawer), drawer.replace(/\s+/g, ' '));
   await mobile.locator('#lr-pro-home').scrollIntoViewIfNeeded();
   await shot(mobile, 'mobile-home-showcase');
   await mobile.evaluate(() => localStorage.removeItem('lr_history__tools_list-randomizer_'));
