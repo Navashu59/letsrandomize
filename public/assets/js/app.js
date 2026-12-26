@@ -270,7 +270,6 @@ const App = (function() {
       }).catch(function() {});
     } else {
       copyToClipboard(window.location.href);
-      showToast('Link copied for sharing!');
     }
   }
 
@@ -437,7 +436,7 @@ if (typeof window !== 'undefined') {
       }
       if (document.querySelector('script[src*="pro-preview.js"]')) return;
       var proScript = document.createElement('script');
-      proScript.src = '/assets/js/pro-preview.js?v=20261221';
+      proScript.src = '/assets/js/pro-preview.js?v=20261225';
       proScript.onload = function () {
         if (window.LRProPreview && typeof window.LRProPreview.boot === 'function') window.LRProPreview.boot();
       };

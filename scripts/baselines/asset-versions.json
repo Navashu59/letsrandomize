@@ -1,7 +1,7 @@
 {
-  "version": "20261221",
+  "version": "20261225",
   "assets": {
-    "public/assets/js/app.js": "92ffbe581080ed174e944296a7f3735554be57abdec694a05156e887014c4727",
+    "public/assets/js/app.js": "86f6b54e9cf029c808683d6600b7daa4d24f7dfe6443121756f48861379073a0",
     "public/assets/js/pro-preview.js": "57672a9815cd4fa62b94e226a1ef57c313a4cf669a4ccbcedebb8d066c9a4632",
     "public/assets/css/pro-page.css": "cb21a0d992ec71f6ee7b3165ec7da4c9ed5d7d8c24c3b525dc38911357080b67"
   }
