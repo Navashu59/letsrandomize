@@ -112,4 +112,4 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "3.90.0"
-          command: pages deploy public --project-name=letsrandomize --commit-dirty=true
+          command: pages deploy public --project-name=letsrandomize --branch=main --commit-dirty=true
