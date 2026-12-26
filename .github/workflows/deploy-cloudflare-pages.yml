@@ -82,6 +82,9 @@ jobs:
       - name: Run random team generator e2e
         run: npm run test:random-team
 
+      - name: Run dice roller regression
+        run: npm run test:dice-roller
+
       - name: Run Pro 38C security acceptance
         run: npm run test:pro-38c
 

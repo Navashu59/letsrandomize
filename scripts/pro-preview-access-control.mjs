@@ -107,6 +107,8 @@ const reactionTimeFile = 'public/tools/reaction-time-test/index.html';
 const reactionTimeBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/reaction-time-test-seo.json'), 'utf8'));
 const listRandomizerFile = 'public/tools/list-randomizer/index.html';
 const listRandomizerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/list-randomizer-seo.json'), 'utf8'));
+const diceRollerFile = 'public/tools/dice-roller/index.html';
+const diceRollerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/dice-roller-seo.json'), 'utf8'));
 for (const file of seoFiles) {
   if (file === aimTrainerFile) {
     const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -140,6 +142,18 @@ for (const file of seoFiles) {
       canonical: listRandomizerBaseline.canonical,
       h1: listRandomizerBaseline.h1,
       jsonLd: listRandomizerBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === diceRollerFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: diceRollerBaseline.title,
+      description: diceRollerBaseline.description,
+      canonical: diceRollerBaseline.canonical,
+      h1: diceRollerBaseline.h1,
+      jsonLd: diceRollerBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
