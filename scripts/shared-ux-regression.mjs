@@ -378,11 +378,12 @@ try {
     });
     await page.goto(base + '/tools/random-decision-maker/', { waitUntil: 'networkidle' });
     await page.click('#generate-btn');
+    const picked = (await page.locator('#result-content').innerText()).trim();
     await page.click('#share-btn');
     await waitForToast(page, 'Copied to clipboard!');
     await page.waitForTimeout(200);
     const toasts = await collectToasts(page);
-    const expectedUrl = page.url();
+    const expectedShare = 'Decision: ' + picked + ' — https://letsrandomize.org/tools/random-decision-maker/';
     const clipboardState = await page.evaluate(async () => {
       let readBack = '';
       try { readBack = await navigator.clipboard.readText(); } catch (e) { readBack = ''; }
@@ -391,12 +392,12 @@ try {
     record('share fallback success shows exactly one toast', toasts.length === 1 && toasts[0] === 'Copied to clipboard!', JSON.stringify(toasts));
     record('share fallback success never shows Link copied for sharing', !toasts.includes('Link copied for sharing!'), JSON.stringify(toasts));
     record(
-      'share fallback success copies exact page URL',
-      clipboardState.href === expectedUrl
-        && clipboardState.writes.length === 1
-        && clipboardState.writes[0] === expectedUrl
-        && clipboardState.readBack === expectedUrl,
-      JSON.stringify({ expectedUrl, clipboardState })
+      'share fallback success copies decision result and canonical URL',
+      clipboardState.writes.length === 1
+        && clipboardState.writes[0] === expectedShare
+        && clipboardState.readBack === expectedShare
+        && !String(clipboardState.writes[0] || '').includes('#items='),
+      JSON.stringify({ expectedShare, clipboardState })
     );
     await ctx.close();
   }
