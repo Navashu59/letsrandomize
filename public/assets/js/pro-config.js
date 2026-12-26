@@ -4,14 +4,14 @@
    phase1Gate only changes explanatory copy. Access to /pro-preview-sandbox/*
    is enforced by the Pages Function (PRO_PREVIEW_STAGE). This file cannot unlock it. */
 window.LR_PRO_CONFIG = {
-  enabled: false,
+  enabled: true,
   phase1Gate: true,
   surfaces: {
     nav: true,
-    home: true,
-    tools: true,
-    proPage: true,
-    sandbox: true
+    home: false,
+    tools: false,
+    proPage: false,
+    sandbox: false
   },
   dismissDays: 14
 };

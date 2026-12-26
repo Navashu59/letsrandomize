@@ -177,24 +177,24 @@
 
     var desktop = document.createElement('a');
     desktop.href = '/pro/?entry=nav';
-    desktop.className = 'nav-pro-pill nav-pro-desktop';
+    desktop.className = 'nav-pro-desktop';
     desktop.setAttribute('data-lr-pro-mounted', 'nav');
     desktop.setAttribute('data-cta-id', 'nav_desktop');
-    desktop.innerHTML = '<span class="nav-pro-dot" aria-hidden="true"></span> Pro Preview';
+    desktop.textContent = 'Pro';
 
     var compact = document.createElement('a');
     compact.href = '/pro/?entry=nav';
-    compact.className = 'nav-pro-pill nav-pro-compact';
+    compact.className = 'nav-pro-compact';
     compact.setAttribute('data-lr-pro-mounted', 'nav');
     compact.setAttribute('data-cta-id', 'nav_compact');
-    compact.innerHTML = '<span class="nav-pro-dot" aria-hidden="true"></span> Pro';
+    compact.textContent = 'Pro';
 
     var drawer = document.createElement('a');
     drawer.href = '/pro/?entry=nav';
     drawer.className = 'nav-pro-drawer';
     drawer.setAttribute('data-lr-pro-mounted', 'nav');
     drawer.setAttribute('data-cta-id', 'nav_drawer');
-    drawer.innerHTML = '<span class="nav-pro-dot" aria-hidden="true"></span><span class="nav-pro-drawer-label">Pro</span><span class="nav-pro-drawer-side">Preview</span>';
+    drawer.textContent = 'Pro';
 
     nav.appendChild(desktop);
     nav.appendChild(drawer);
