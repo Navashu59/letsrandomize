@@ -8,6 +8,13 @@
   var shareButton = document.getElementById('share-btn');
   var data = window.GeneratorData || {};
   var deck = [];
+  var DEFAULT_DECISION_OPTIONS = 'Coffee\nTea\nWater';
+  var DECISION_SHARE_URL = 'https://letsrandomize.org/tools/random-decision-maker/';
+  var DECISION_STATUS_DELAY = 150;
+  var DECISION_DUPLICATE_LIMIT = 5000;
+  var lastDecisionResult = '';
+  var originalDecisionList = null;
+  var decisionStatusTimer = null;
   var pairNouns = [
     'anchor', 'apple', 'arch', 'balloon', 'beacon', 'bell', 'bench', 'bicycle', 'book', 'bottle',
     'box', 'bridge', 'cabin', 'camera', 'candle', 'castle', 'chair', 'clock', 'cloud', 'compass',
@@ -123,12 +130,194 @@
         generate();
       });
     } else if (slug === 'random-decision-maker') {
-      var input = document.createElement('div');
-      input.className = 'option-group';
-      input.innerHTML = '<label for="decision-options">Options, one per line</label><textarea id="decision-options" rows="6" placeholder="Coffee&#10;Tea&#10;Water">Coffee\nTea\nWater</textarea><p class="field-help">Blank lines are ignored. Repeat a line to give that option a higher chance.</p>';
-      button.parentNode.insertBefore(input, button);
-      button.textContent = 'Choose an Option';
+      setupDecisionMaker();
     }
+  }
+
+  function decisionOptionsFromText(text) {
+    return String(text || '').split(/\r?\n/).map(function (value) { return value.trim(); }).filter(Boolean);
+  }
+
+  function formatDecisionCount(count) {
+    return count.toLocaleString('en-US');
+  }
+
+  function buildDecisionStatus(options) {
+    var count = options.length;
+    var noun = count === 1 ? ' option' : ' options';
+    if (count > DECISION_DUPLICATE_LIMIT) {
+      return formatDecisionCount(count) + noun + ' — duplicate breakdown paused for large lists';
+    }
+    if (count === 0) return '0 options ready';
+    var freq = {};
+    var order = [];
+    for (var i = 0; i < options.length; i++) {
+      var option = options[i];
+      if (!freq[option]) {
+        freq[option] = 0;
+        order.push(option);
+      }
+      freq[option] += 1;
+    }
+    var extras = count - order.length;
+    if (extras <= 0) return formatDecisionCount(count) + noun + ' ready';
+    var parts = [];
+    for (var j = 0; j < order.length; j++) {
+      var name = order[j];
+      if (freq[name] > 1) parts.push('"' + name + '" has a ' + freq[name] + '/' + count + ' chance');
+    }
+    return formatDecisionCount(count) + ' options · ' + extras + (extras === 1 ? ' duplicate' : ' duplicates') + ' (' + parts.join(', ') + ')';
+  }
+
+  function updateDecisionStatus(immediate) {
+    var status = document.getElementById('decision-status');
+    var input = document.getElementById('decision-options');
+    if (!status || !input) return;
+    if (decisionStatusTimer) {
+      clearTimeout(decisionStatusTimer);
+      decisionStatusTimer = null;
+    }
+    var apply = function () {
+      status.textContent = buildDecisionStatus(decisionOptionsFromText(input.value));
+    };
+    if (immediate) apply();
+    else decisionStatusTimer = setTimeout(apply, DECISION_STATUS_DELAY);
+  }
+
+  function setDecisionRemoveEnabled(enabled) {
+    var removeBtn = document.getElementById('decision-remove-btn');
+    if (!removeBtn) return;
+    removeBtn.disabled = !enabled;
+  }
+
+  function setDecisionRestoreVisible(visible) {
+    var restoreBtn = document.getElementById('decision-restore-btn');
+    if (!restoreBtn) return;
+    restoreBtn.hidden = !visible;
+  }
+
+  function showDecisionElim(visible) {
+    var elim = document.getElementById('decision-elim');
+    if (!elim) return;
+    elim.hidden = !visible;
+  }
+
+  function afterDecisionPick(value) {
+    lastDecisionResult = value;
+    showDecisionElim(true);
+    var remaining = decisionOptionsFromText(document.getElementById('decision-options').value);
+    setDecisionRemoveEnabled(remaining.length >= 2);
+    setDecisionRestoreVisible(originalDecisionList !== null);
+  }
+
+  function showFinalDecision(option) {
+    lastDecisionResult = option;
+    resultContent.textContent = 'Final choice: ' + option;
+    resultDisplay.style.display = '';
+    showDecisionElim(true);
+    setDecisionRemoveEnabled(false);
+    setDecisionRestoreVisible(originalDecisionList !== null);
+  }
+
+  function removeOneDecisionOption(text, picked) {
+    var lines = String(text || '').split(/\r?\n/);
+    var removed = false;
+    var kept = [];
+    for (var i = 0; i < lines.length; i++) {
+      if (!removed && lines[i].trim() === picked) {
+        removed = true;
+        continue;
+      }
+      kept.push(lines[i]);
+    }
+    return { text: kept.join('\n'), removed: removed };
+  }
+
+  function removeDecisionAndPickAgain() {
+    var input = document.getElementById('decision-options');
+    if (!input || !lastDecisionResult) return;
+    var current = decisionOptionsFromText(input.value);
+    if (current.length < 2) return;
+    if (originalDecisionList === null) originalDecisionList = input.value;
+    var next = removeOneDecisionOption(input.value, lastDecisionResult);
+    if (!next.removed) {
+      App.showToast('That option is no longer in the list.', 'error');
+      return;
+    }
+    input.value = next.text;
+    updateDecisionStatus(true);
+    setDecisionRestoreVisible(true);
+    var remaining = decisionOptionsFromText(input.value);
+    if (remaining.length === 1) {
+      showFinalDecision(remaining[0]);
+      return;
+    }
+    if (remaining.length >= 2) generate();
+  }
+
+  function restoreOriginalDecisionList() {
+    var input = document.getElementById('decision-options');
+    if (!input || originalDecisionList === null) return;
+    input.value = originalDecisionList;
+    originalDecisionList = null;
+    lastDecisionResult = '';
+    updateDecisionStatus(true);
+    setDecisionRestoreVisible(false);
+    setDecisionRemoveEnabled(false);
+    showDecisionElim(false);
+    resultDisplay.style.display = 'none';
+    resultContent.textContent = '';
+  }
+
+  function shareDecisionResult() {
+    var result = lastDecisionResult;
+    if (!result) {
+      result = currentResultText().replace(/^Final choice:\s*/, '');
+    }
+    if (!result) return;
+    var text = 'Decision: ' + result;
+    if (typeof navigator.share === 'function') {
+      navigator.share({
+        text: text,
+        url: DECISION_SHARE_URL
+      }).catch(function () {});
+      return;
+    }
+    App.copyToClipboard(text + ' — ' + DECISION_SHARE_URL, shareButton);
+  }
+
+  function setupDecisionMaker() {
+    var input = document.createElement('div');
+    input.className = 'option-group';
+    input.innerHTML = '<label for="decision-options">Options, one per line</label><textarea id="decision-options" rows="6" placeholder="Coffee&#10;Tea&#10;Water">' + DEFAULT_DECISION_OPTIONS + '</textarea><p class="field-help">Blank lines are ignored. Repeat a line to give that option a higher chance.</p><p class="field-help decision-status" id="decision-status" aria-live="polite"></p><button type="button" class="btn btn-secondary" id="decision-clear-btn">Clear options</button>';
+    button.parentNode.insertBefore(input, button);
+    button.textContent = 'Choose an Option';
+
+    var elim = document.createElement('div');
+    elim.className = 'decision-elim';
+    elim.id = 'decision-elim';
+    elim.hidden = true;
+    elim.innerHTML = '<p class="decision-elim-note">Remove this and pick again edits the option list above. Recent Results stays read-only.</p><div class="decision-elim-actions"><button type="button" class="btn btn-secondary" id="decision-remove-btn">Remove this and pick again</button><button type="button" class="btn btn-secondary" id="decision-restore-btn" hidden>Restore original list</button></div>';
+    resultDisplay.appendChild(elim);
+
+    var textarea = document.getElementById('decision-options');
+    textarea.addEventListener('focus', function () {
+      if (textarea.value === DEFAULT_DECISION_OPTIONS) textarea.select();
+    });
+    textarea.addEventListener('mouseup', function (event) {
+      if (textarea.value === DEFAULT_DECISION_OPTIONS && textarea.selectionStart === 0 && textarea.selectionEnd === textarea.value.length) {
+        event.preventDefault();
+      }
+    });
+    textarea.addEventListener('input', function () { updateDecisionStatus(false); });
+    document.getElementById('decision-clear-btn').addEventListener('click', function () {
+      textarea.value = '';
+      updateDecisionStatus(true);
+      textarea.focus();
+    });
+    document.getElementById('decision-remove-btn').addEventListener('click', removeDecisionAndPickAgain);
+    document.getElementById('decision-restore-btn').addEventListener('click', restoreOriginalDecisionList);
+    updateDecisionStatus(true);
   }
 
   function syncCardPresets() {
@@ -336,9 +525,15 @@
     App.flashResult(resultDisplay);
     App.addToHistory(values.join(', '));
     App.trackToolUse();
+    if (slug === 'random-decision-maker') afterDecisionPick(values[0]);
   }
 
   setupControls();
   button.addEventListener('click', generate);
-  if (shareButton) shareButton.addEventListener('click', function () { App.shareResult(currentResultText()); });
+  if (shareButton) {
+    shareButton.addEventListener('click', function () {
+      if (slug === 'random-decision-maker') shareDecisionResult();
+      else App.shareResult(currentResultText());
+    });
+  }
 })();
