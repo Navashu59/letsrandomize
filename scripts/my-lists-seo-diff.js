@@ -228,12 +228,15 @@ for (const file of PAGES) {
     const baselineJsonLd = (wheelBaseline.jsonLd || []).map((block) => JSON.parse(block));
     assert.equal(b.description, wheelBaseline.description, file + ' description drifted from the approved baseline');
     checks.description = b.description === wheelBaseline.description;
+    // Strip the approved Decision Tools related-card H3 from both sides so the
+    // freeze still holds after that heading lands on main.
+    const withoutDecisionToolsH3 = (headings) => headings.filter((heading) => heading !== 'Decision Tools');
     const hubHeadings = b.h3.filter((heading) => heading === 'Decision Tools');
-    const remainingH3 = b.h3.filter((heading) => heading !== 'Decision Tools');
-    const baseH3 = a.h3.filter((heading) => heading !== 'Decision Tools');
-    assert.equal(hubHeadings.length, 1, file + ' must add exactly one Decision Tools related heading');
-    assert.equal(JSON.stringify(remainingH3), JSON.stringify(baseH3), file + ' H3 changed beyond the Decision Tools related card');
-    checks.h3 = hubHeadings.length === 1 && JSON.stringify(remainingH3) === JSON.stringify(baseH3);
+    const remainingH3 = withoutDecisionToolsH3(b.h3);
+    const remainingBaseH3 = withoutDecisionToolsH3(a.h3);
+    assert.equal(hubHeadings.length, 1, file + ' must keep exactly one Decision Tools related heading');
+    assert.equal(JSON.stringify(remainingH3), JSON.stringify(remainingBaseH3), file + ' H3 changed beyond the Decision Tools related card');
+    checks.h3 = hubHeadings.length === 1 && JSON.stringify(remainingH3) === JSON.stringify(remainingBaseH3);
     const visible = extractVisibleWheelSaveFaq(current);
     assert.equal(visible, APPROVED_WHEEL_SAVE_FAQ, 'visible wheel save FAQ must match approved text');
     const currentFaq = findWheelSaveFaq(b.jsonLd);
