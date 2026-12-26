@@ -149,22 +149,22 @@
       return formatDecisionCount(count) + noun + ' — duplicate breakdown paused for large lists';
     }
     if (count === 0) return '0 options ready';
-    var freq = {};
+    var freq = new Map();
     var order = [];
     for (var i = 0; i < options.length; i++) {
       var option = options[i];
-      if (!freq[option]) {
-        freq[option] = 0;
+      if (!freq.has(option)) {
+        freq.set(option, 0);
         order.push(option);
       }
-      freq[option] += 1;
+      freq.set(option, freq.get(option) + 1);
     }
     var extras = count - order.length;
     if (extras <= 0) return formatDecisionCount(count) + noun + ' ready';
     var parts = [];
     for (var j = 0; j < order.length; j++) {
       var name = order[j];
-      if (freq[name] > 1) parts.push('"' + name + '" has a ' + freq[name] + '/' + count + ' chance');
+      if (freq.get(name) > 1) parts.push('"' + name + '" has a ' + freq.get(name) + '/' + count + ' chance');
     }
     return formatDecisionCount(count) + ' options · ' + extras + (extras === 1 ? ' duplicate' : ' duplicates') + ' (' + parts.join(', ') + ')';
   }
@@ -255,6 +255,16 @@
     if (remaining.length >= 2) generate();
   }
 
+  function resetDecisionRoundUi() {
+    lastDecisionResult = '';
+    originalDecisionList = null;
+    resultDisplay.style.display = 'none';
+    resultContent.textContent = '';
+    showDecisionElim(false);
+    setDecisionRemoveEnabled(false);
+    setDecisionRestoreVisible(false);
+  }
+
   function restoreOriginalDecisionList() {
     var input = document.getElementById('decision-options');
     if (!input || originalDecisionList === null) return;
@@ -271,11 +281,13 @@
 
   function shareDecisionResult() {
     var result = lastDecisionResult;
+    var displayed = currentResultText();
+    var isFinal = /^Final choice:\s*/.test(displayed);
     if (!result) {
-      result = currentResultText().replace(/^Final choice:\s*/, '');
+      result = displayed.replace(/^Final choice:\s*/, '');
     }
     if (!result) return;
-    var text = 'Decision: ' + result;
+    var text = isFinal ? ('Final choice: ' + result) : ('Decision: ' + result);
     if (typeof navigator.share === 'function') {
       navigator.share({
         text: text,
@@ -309,10 +321,14 @@
         event.preventDefault();
       }
     });
-    textarea.addEventListener('input', function () { updateDecisionStatus(false); });
+    textarea.addEventListener('input', function () {
+      updateDecisionStatus(false);
+      resetDecisionRoundUi();
+    });
     document.getElementById('decision-clear-btn').addEventListener('click', function () {
       textarea.value = '';
       updateDecisionStatus(true);
+      resetDecisionRoundUi();
       textarea.focus();
     });
     document.getElementById('decision-remove-btn').addEventListener('click', removeDecisionAndPickAgain);
