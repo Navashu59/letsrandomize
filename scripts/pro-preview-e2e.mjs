@@ -129,16 +129,16 @@ async function enableProViaRoute(target) {
 }
 
 try {
-  // Stage 1 default-off verification using shipped pro-config.js (enabled: false)
-  const defaultOffCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await defaultOffCtx.route(/google-analytics\.com|analytics\.google\.com|googletagmanager\.com/, (route) => route.fulfill({ status: 204, body: '' }));
-  const defaultOffPage = await defaultOffCtx.newPage();
-  const defaultOffErrors = [];
-  defaultOffPage.on('pageerror', (error) => defaultOffErrors.push('pageerror:' + String(error)));
-  defaultOffPage.on('console', (msg) => {
-    if (msg.type() === 'error') defaultOffErrors.push('console:' + msg.text());
+  // Stage 1 shipped config: nav-only Pro link; home/tools/proPage/sandbox stay off
+  const shippedCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await shippedCtx.route(/google-analytics\.com|analytics\.google\.com|googletagmanager\.com/, (route) => route.fulfill({ status: 204, body: '' }));
+  const shippedPage = await shippedCtx.newPage();
+  const shippedErrors = [];
+  shippedPage.on('pageerror', (error) => shippedErrors.push('pageerror:' + String(error)));
+  shippedPage.on('console', (msg) => {
+    if (msg.type() === 'error') shippedErrors.push('console:' + msg.text());
   });
-  await defaultOffPage.addInitScript(() => {
+  await shippedPage.addInitScript(() => {
     window.__lrIntervalDelays = [];
     const origSetInterval = window.setInterval;
     window.setInterval = function (...args) {
@@ -146,30 +146,54 @@ try {
       return origSetInterval.apply(this, args);
     };
   });
-  await defaultOffPage.goto(base + '/', { waitUntil: 'load' });
-  const defHome = await defaultOffPage.evaluate(() => ({
-    enabled: !!(window.LR_PRO_CONFIG && window.LR_PRO_CONFIG.enabled),
-    pill: !!document.querySelector('.nav-pro-desktop'),
-    compact: !!document.querySelector('.nav-pro-compact'),
-    home: !!document.getElementById('lr-pro-home'),
-    h1: (document.querySelector('h1') && document.querySelector('h1').textContent) || '',
-    configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
-    previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
-  }));
-  await defaultOffPage.goto(base + '/tools/random-team-generator/', { waitUntil: 'load' });
-  const defTool = await defaultOffPage.evaluate(() => ({
+  await shippedPage.goto(base + '/', { waitUntil: 'load' });
+  await shippedPage.waitForSelector('.nav-pro-desktop', { timeout: 5000 });
+  const shippedHome = await shippedPage.evaluate(() => {
+    const pill = document.querySelector('.nav-pro-desktop');
+    const compact = document.querySelector('.nav-pro-compact');
+    const surfaces = (window.LR_PRO_CONFIG && window.LR_PRO_CONFIG.surfaces) || {};
+    const pillBox = pill ? pill.getBoundingClientRect() : { width: 0, height: 0 };
+    return {
+      enabled: !!(window.LR_PRO_CONFIG && window.LR_PRO_CONFIG.enabled),
+      nav: surfaces.nav === true,
+      homeOff: surfaces.home === false,
+      toolsOff: surfaces.tools === false,
+      proPageOff: surfaces.proPage === false,
+      sandboxOff: surfaces.sandbox === false,
+      pill: !!pill,
+      compact: !!compact,
+      text: pill ? pill.textContent.replace(/\s+/g, ' ').trim() : '',
+      href: pill ? pill.getAttribute('href') : '',
+      pillVisible: pillBox.width > 0 && pillBox.height > 0,
+      compactDisplay: compact ? getComputedStyle(compact).display : '',
+      home: !!document.getElementById('lr-pro-home'),
+      h1: (document.querySelector('h1') && document.querySelector('h1').textContent) || '',
+      configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
+      previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
+    };
+  });
+  await shippedPage.goto(base + '/tools/random-team-generator/', { waitUntil: 'load' });
+  await shippedPage.waitForSelector('.nav-pro-desktop', { timeout: 5000 });
+  const shippedTool = await shippedPage.evaluate(() => ({
     hidden: document.getElementById('lr-pro-reco').hidden,
     empty: document.getElementById('lr-pro-reco').innerHTML === '',
+    navText: (document.querySelector('.nav-pro-desktop') && document.querySelector('.nav-pro-desktop').textContent.replace(/\s+/g, ' ').trim()) || '',
     configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
     previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
   }));
-  await defaultOffPage.goto(base + '/pro/', { waitUntil: 'load' });
-  const defPro = await defaultOffPage.evaluate(() => ({
-    configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
-    previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
-  }));
-  await defaultOffPage.goto(base + '/pro-preview-sandbox/', { waitUntil: 'load' });
-  const defSandbox = await defaultOffPage.evaluate(() => ({
+  await shippedPage.goto(base + '/pro/', { waitUntil: 'load' });
+  await shippedPage.waitForSelector('.nav-pro-desktop', { timeout: 5000 });
+  const shippedPro = await shippedPage.evaluate(() => {
+    const ctas = [...document.querySelectorAll('[data-sandbox-cta]')];
+    return {
+      navText: (document.querySelector('.nav-pro-desktop') && document.querySelector('.nav-pro-desktop').textContent.replace(/\s+/g, ' ').trim()) || '',
+      ctasHidden: ctas.length === 4 && ctas.every((el) => el.hasAttribute('hidden') && el.getAttribute('aria-disabled') === 'true'),
+      configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
+      previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
+    };
+  });
+  await shippedPage.goto(base + '/pro-preview-sandbox/', { waitUntil: 'load' });
+  const shippedSandbox = await shippedPage.evaluate(() => ({
     src: document.getElementById('proFrame').getAttribute('src'),
     offVisible: document.getElementById('lr-sandbox-off').hidden === false,
     intervals: window.__lrIntervalDelays.length,
@@ -177,20 +201,51 @@ try {
     configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
     previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
   }));
+  const shippedMobile = await shippedCtx.newPage();
+  await shippedMobile.setViewportSize({ width: 390, height: 844 });
+  await shippedMobile.goto(base + '/', { waitUntil: 'load' });
+  await shippedMobile.waitForSelector('.nav-pro-compact', { timeout: 5000 });
+  const shippedMobileNav = await shippedMobile.evaluate(() => {
+    const compact = document.querySelector('.nav-pro-compact');
+    const desktopPill = document.querySelector('.nav-pro-desktop');
+    const box = compact.getBoundingClientRect();
+    return {
+      text: compact.textContent.replace(/\s+/g, ' ').trim(),
+      href: compact.getAttribute('href'),
+      visible: box.width > 0,
+      desktopHidden: getComputedStyle(desktopPill).display === 'none',
+      home: !!document.getElementById('lr-pro-home')
+    };
+  });
+  await shippedMobile.locator('.mobile-menu-btn').click();
+  await shippedMobile.waitForSelector('.site-nav.active .nav-pro-drawer');
+  const shippedDrawer = await shippedMobile.locator('.nav-pro-drawer').evaluate((el) => ({
+    text: el.textContent.replace(/\s+/g, ' ').trim(),
+    href: el.getAttribute('href')
+  }));
   record(
-    'default-off shipped config hides all Pro surfaces, dedupes scripts, and stops sandbox polling with zero errors',
-    defHome.enabled === false &&
-      !defHome.pill && !defHome.compact && !defHome.home &&
-      defHome.h1.includes('Randomize') &&
-      defHome.configScripts === 1 && defHome.previewScripts === 1 &&
-      defTool.hidden && defTool.empty && defTool.configScripts === 1 && defTool.previewScripts === 1 &&
-      defPro.configScripts === 1 && defPro.previewScripts === 1 &&
-      !defSandbox.src && defSandbox.offVisible && defSandbox.pollIntervals === 0 && defSandbox.intervals === 0 &&
-      defSandbox.configScripts === 1 && defSandbox.previewScripts === 1 &&
-      defaultOffErrors.length === 0,
-    JSON.stringify({ defHome, defTool, defPro, defSandbox, errors: defaultOffErrors })
+    'shipped config shows desktop and mobile Pro nav only, hides home/tools/proPage/sandbox, dedupes scripts, and stops sandbox polling with zero errors',
+    shippedHome.enabled === true &&
+      shippedHome.nav && shippedHome.homeOff && shippedHome.toolsOff && shippedHome.proPageOff && shippedHome.sandboxOff &&
+      shippedHome.pill && shippedHome.compact &&
+      shippedHome.text === 'Pro' && shippedHome.href === '/pro/?entry=nav' &&
+      shippedHome.pillVisible && shippedHome.compactDisplay === 'none' &&
+      !shippedHome.home &&
+      shippedHome.h1.includes('Randomize') &&
+      shippedHome.configScripts === 1 && shippedHome.previewScripts === 1 &&
+      shippedTool.hidden && shippedTool.empty && shippedTool.navText === 'Pro' &&
+      shippedTool.configScripts === 1 && shippedTool.previewScripts === 1 &&
+      shippedPro.navText === 'Pro' && shippedPro.ctasHidden &&
+      shippedPro.configScripts === 1 && shippedPro.previewScripts === 1 &&
+      !shippedSandbox.src && shippedSandbox.offVisible && shippedSandbox.pollIntervals === 0 && shippedSandbox.intervals === 0 &&
+      shippedSandbox.configScripts === 1 && shippedSandbox.previewScripts === 1 &&
+      shippedMobileNav.text === 'Pro' && shippedMobileNav.href === '/pro/?entry=nav' &&
+      shippedMobileNav.visible && shippedMobileNav.desktopHidden && !shippedMobileNav.home &&
+      shippedDrawer.text === 'Pro' && shippedDrawer.href === '/pro/?entry=nav' &&
+      shippedErrors.length === 0,
+    JSON.stringify({ shippedHome, shippedTool, shippedPro, shippedSandbox, shippedMobileNav, shippedDrawer, errors: shippedErrors })
   );
-  await defaultOffCtx.close();
+  await shippedCtx.close();
 
   const context = await browser.newContext();
   await enableProViaRoute(context);
@@ -253,7 +308,7 @@ try {
       pillVisible: pillBox.width > 0 && pillBox.height > 0
     };
   });
-  record('desktop nav Pro Preview pill links to /pro/', nav.href === '/pro/?entry=nav' && nav.text.includes('Pro Preview') && nav.pillVisible && nav.compactDisplay === 'none', JSON.stringify(nav));
+  record('desktop nav Pro link links to /pro/', nav.href === '/pro/?entry=nav' && nav.text === 'Pro' && nav.pillVisible && nav.compactDisplay === 'none', JSON.stringify(nav));
   record('homepage showcase sits above Why LetsRandomize and shows $7.35', nav.homeBeforeWhy && nav.price, '');
   await shot(desktop, 'desktop-home-nav');
   await desktop.locator('#lr-pro-home').scrollIntoViewIfNeeded();
@@ -502,13 +557,13 @@ try {
       desktopHidden: getComputedStyle(desktopPill).display === 'none'
     };
   });
-  record('mobile compact Pro pill is visible', mobileNav.text === 'Pro' && mobileNav.href === '/pro/?entry=nav' && mobileNav.visible && mobileNav.desktopHidden, JSON.stringify(mobileNav));
+  record('mobile compact Pro link is visible', mobileNav.text === 'Pro' && mobileNav.href === '/pro/?entry=nav' && mobileNav.visible && mobileNav.desktopHidden, JSON.stringify(mobileNav));
   await shot(mobile, 'mobile-home-nav');
   await mobile.locator('.mobile-menu-btn').click();
   await mobile.waitForSelector('.site-nav.active .nav-pro-drawer');
   await shot(mobile, 'mobile-nav-drawer');
   const drawer = await mobile.locator('.nav-pro-drawer').innerText();
-  record('mobile drawer includes the Pro entry', drawer.includes('Pro') && drawer.includes('Preview'), drawer.replace(/\s+/g, ' '));
+  record('mobile drawer includes the Pro entry', drawer.replace(/\s+/g, ' ').trim() === 'Pro', drawer.replace(/\s+/g, ' '));
   await mobile.locator('#lr-pro-home').scrollIntoViewIfNeeded();
   await shot(mobile, 'mobile-home-showcase');
   await mobile.evaluate(() => localStorage.removeItem('lr_history__tools_list-randomizer_'));
