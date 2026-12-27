@@ -220,10 +220,14 @@ const App = (function() {
     }
   }
 
-  function addToHistory(value) {
+  function addToHistory(value, maxLen) {
+    var limit = 200;
+    if (typeof maxLen === 'number' && isFinite(maxLen) && maxLen > 0) {
+      limit = Math.min(Math.floor(maxLen), 2000);
+    }
     const history = getHistory();
     history.unshift({
-      value: String(value).substring(0, 200),
+      value: String(value).substring(0, limit),
       time: new Date().toISOString()
     });
     if (history.length > 10) history.length = 10;

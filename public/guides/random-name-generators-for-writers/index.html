@@ -44,7 +44,7 @@
     "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"},
     "publisher": {"@type": "Organization", "name": "LetsRandomize", "url": "https://letsrandomize.org/"},
     "datePublished": "2026-02-14",
-    "dateModified": "2026-12-26",
+    "dateModified": "2026-12-27",
     "mainEntityOfPage": "https://letsrandomize.org/guides/random-name-generators-for-writers/",
     "citation": [
       "https://www.ssa.gov/oact/babynames/",
@@ -68,12 +68,12 @@
       {
         "@type": "Question",
         "name": "Does the gender filter work for every name set?",
-        "acceptedAnswer": {"@type": "Answer", "text": "No. The gender filter applies only to US / UK first and full names. It is unavailable for surnames and for the Japanese and Spanish sets."}
+        "acceptedAnswer": {"@type": "Answer", "text": "Yes for first and full names. The gender filter applies to US / UK, Japanese, and Spanish first and full names. It is unavailable for Last Name Only."}
       },
       {
         "@type": "Question",
         "name": "How many names can the Random Name Generator return at once?",
-        "acceptedAnswer": {"@type": "Answer", "text": "Choose 1, 3, 5, 10, 15, or 20 names per batch. Each draw is independent, so a name can repeat in the same batch."}
+        "acceptedAnswer": {"@type": "Answer", "text": "Choose 1, 3, 5, 10, 15, 20, 30, or 50 names per batch. No duplicates in batch is on by default, so names stay unique within that batch."}
       },
       {
         "@type": "Question",
@@ -88,7 +88,7 @@
       {
         "@type": "Question",
         "name": "Are generated names unique?",
-        "acceptedAnswer": {"@type": "Answer", "text": "No. The Random Name Generator draws each name independently and does not check for repeats or for a match with a real person. Review the batch before you assign names to a cast."}
+        "acceptedAnswer": {"@type": "Answer", "text": "No duplicates in batch is on by default, so a batch does not repeat names. Unchecking it draws independently, so names can repeat. Across separate batches, names can still repeat. The tool does not check whether a combination belongs to a real person. Review the batch before you assign names to a cast."}
       }
     ]
   }
@@ -174,7 +174,7 @@
   <div class="container">
     <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>Random Name Generators for Writers</nav>
     <h1>Random Name Generators for Writers</h1>
-    <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-26">Updated Dec 26, 2026</time></div>
+    <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-27">Updated Dec 27, 2026</time></div>
     <p>Random name generators for writers work best as a starting point, not as a finished cast list. Match the naming job to the right method, then check rhythm, setting, and whether the names stay distinct on the page.</p>
   </div>
 </section>
@@ -264,18 +264,18 @@
             </tr>
             <tr>
               <td data-label="Name set">Japanese</td>
-              <td data-label="What is in the list">20 given names and 20 surnames</td>
-              <td data-label="Display notes">Latin letters, given name then surname; gender filter unavailable</td>
+              <td data-label="What is in the list">50 male given names, 50 female given names, and 60 surnames</td>
+              <td data-label="Display notes">Latin letters, given name then surname; gender can filter first and full names</td>
             </tr>
             <tr>
               <td data-label="Name set">Spanish</td>
-              <td data-label="What is in the list">20 given names and 20 surnames</td>
-              <td data-label="Display notes">Shown without accent marks; gender filter unavailable</td>
+              <td data-label="What is in the list">50 male given names, 50 female given names, and 60 surnames</td>
+              <td data-label="Display notes">Shown without accent marks; gender can filter first and full names</td>
             </tr>
           </tbody>
         </table>
       </div>
-      <p>You can request first names, last names, or full names. Batch size is 1, 3, 5, 10, 15, or 20. Each draw is independent, so a name can repeat inside one batch. The gender filter applies only to US / UK first and full names. It does not change surnames, and it is unavailable for the Japanese and Spanish sets.</p>
+      <p>You can request first names, last names, or full names. Batch size is 1, 3, 5, 10, 15, 20, 30, or 50. No duplicates in batch is on by default, so names stay unique within one batch. Unchecking it draws independently, so names can repeat. Across separate batches, names can still repeat. The gender filter applies to first and full names in the US / UK, Japanese, and Spanish sets. It does not change surnames, so it is unavailable for Last Name Only.</p>
       <p>Use a batch to collect candidates. Then edit spelling, drop repeats, and reject any combination that collides with a real person your readers would recognize. The lists are examples. They are not a sample of any country's population, and they do not rank how common a name is.</p>
     </section>
 
@@ -320,11 +320,11 @@
       </div>
       <div class="faq-item">
         <button type="button" class="faq-question">Does the gender filter work for every name set? <span class="faq-icon">&#9660;</span></button>
-        <div class="faq-answer"><div class="faq-answer-inner">No. The gender filter applies only to US / UK first and full names. It is unavailable for surnames and for the Japanese and Spanish sets.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">Yes for first and full names. The gender filter applies to US / UK, Japanese, and Spanish first and full names. It is unavailable for Last Name Only.</div></div>
       </div>
       <div class="faq-item">
         <button type="button" class="faq-question">How many names can the Random Name Generator return at once? <span class="faq-icon">&#9660;</span></button>
-        <div class="faq-answer"><div class="faq-answer-inner">Choose 1, 3, 5, 10, 15, or 20 names per batch. Each draw is independent, so a name can repeat in the same batch.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">Choose 1, 3, 5, 10, 15, 20, 30, or 50 names per batch. No duplicates in batch is on by default, so names stay unique within that batch.</div></div>
       </div>
       <div class="faq-item">
         <button type="button" class="faq-question">How can I keep a spare-name shortlist? <span class="faq-icon">&#9660;</span></button>
@@ -336,7 +336,7 @@
       </div>
       <div class="faq-item">
         <button type="button" class="faq-question">Are generated names unique? <span class="faq-icon">&#9660;</span></button>
-        <div class="faq-answer"><div class="faq-answer-inner">No. The Random Name Generator draws each name independently and does not check for repeats or for a match with a real person. Review the batch before you assign names to a cast.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">No duplicates in batch is on by default, so a batch does not repeat names. Unchecking it draws independently, so names can repeat. Across separate batches, names can still repeat. The tool does not check whether a combination belongs to a real person. Review the batch before you assign names to a cast.</div></div>
       </div>
     </section>
 
@@ -371,7 +371,7 @@
     </div>
 
     <div class="article-meta">
-      <p>Reviewed by Sam Parker | Published: <time datetime="2026-02-14">February 14, 2026</time> | Updated: <time datetime="2026-12-26">December 26, 2026</time></p>
+      <p>Reviewed by Sam Parker | Published: <time datetime="2026-02-14">February 14, 2026</time> | Updated: <time datetime="2026-12-27">December 27, 2026</time></p>
     </div>
 
   </div>
