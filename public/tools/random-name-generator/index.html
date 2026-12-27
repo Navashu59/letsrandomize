@@ -49,6 +49,13 @@
   .name-set-card p{margin:.25rem 0;font-size:.9rem;color:#374151}
   .result-actions{flex-wrap:wrap;justify-content:stretch}
   .result-actions .copy-btn{flex:1 1 calc(50% - .5rem)}
+  .use-case-table, .use-case-table thead, .use-case-table tbody, .use-case-table tr, .use-case-table th, .use-case-table td{
+    display:block;
+    width:100%;
+  }
+  .use-case-table thead{display:none}
+  .use-case-table tr{border:1px solid #e2e8f0;border-radius:10px;margin:0 0 .75rem;padding:.35rem 0;background:#fff}
+  .use-case-table td{border-bottom:none !important;padding:.35rem 1rem !important}
 }
 </style>
 </head>
@@ -199,8 +206,8 @@
     <section class="content-section" style="margin-top:2rem;">
       <h2>What can I use a random name generator for?</h2>
       <p>Random name generators serve different purposes depending on your context. Here are the most common use cases and which settings work best for each:</p>
-      <div style="overflow-x:auto;">
-      <table class="data-table" style="width:100%;border-collapse:collapse;margin:1rem 0;">
+      <div>
+      <table class="data-table use-case-table" style="width:100%;border-collapse:collapse;margin:1rem 0;">
         <thead><tr style="background:#f1f5f9;"><th style="padding:0.6rem 1rem;text-align:left;border-bottom:2px solid #e2e8f0;">Use Case</th><th style="padding:0.6rem 1rem;text-align:left;border-bottom:2px solid #e2e8f0;">Recommended Settings</th><th style="padding:0.6rem 1rem;text-align:left;border-bottom:2px solid #e2e8f0;">Why</th></tr></thead>
         <tbody>
           <tr><td style="padding:0.5rem 1rem;border-bottom:1px solid #e2e8f0;font-weight:600;">Fiction Writing</td><td style="padding:0.5rem 1rem;border-bottom:1px solid #e2e8f0;">Full Name, Any gender, 10 names</td><td style="padding:0.5rem 1rem;border-bottom:1px solid #e2e8f0;">Browse many options to find character names that feel right for your story</td></tr>
