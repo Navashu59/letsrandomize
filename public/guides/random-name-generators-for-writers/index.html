@@ -63,7 +63,7 @@
       {
         "@type": "Question",
         "name": "Can the Random Name Generator create fantasy or historical names?",
-        "acceptedAnswer": {"@type": "Answer", "text": "No. It draws from fixed US / UK, Japanese, and Spanish example lists. It is not a historical frequency database, a fantasy conlang database, or a science-fiction name database."}
+        "acceptedAnswer": {"@type": "Answer", "text": "Not specifically. It draws from fixed modern US / UK, Japanese, and Spanish example lists. It is not a historical frequency database, a fantasy conlang database, or a science-fiction name database. Writers can still use a result for its starting sound, or paste a researched or custom candidate list into the List Randomizer and draw from that list."}
       },
       {
         "@type": "Question",
@@ -114,7 +114,45 @@
 .privacy-note{margin:1.5rem 0;padding:14px 16px;background:#f8fafc;border:1px solid #e5e7eb;border-radius:8px;color:#374151;font-size:.92rem;line-height:1.6}
 .article-meta{margin:1.25rem 0 0;color:#4b5563;font-size:.9rem}
 .related-card-title{display:block;margin:0 0 4px;font-size:1.1rem;font-weight:700;color:#333}
-@media(max-width:600px){.guide-table{min-width:640px}}
+@media (max-width: 600px){
+  .table-wrap{overflow-x:visible}
+  .guide-table,
+  .guide-table tbody,
+  .guide-table tr,
+  .guide-table td{
+    display:block;
+    width:100%;
+    min-width:0;
+  }
+  .guide-table{
+    min-width:0;
+    font-size:1rem;
+    border-collapse:separate;
+  }
+  .guide-table thead{
+    display:none;
+  }
+  .guide-table tr{
+    margin:0 0 12px;
+    border:1px solid #e5e7eb;
+    border-radius:8px;
+    background:#fff;
+    overflow:hidden;
+  }
+  .guide-table td{
+    border-bottom:1px solid #e5e7eb;
+    padding:10px 12px;
+    overflow-wrap:break-word;
+  }
+  .guide-table td:last-child{border-bottom:0}
+  .guide-table td::before{
+    content:attr(data-label);
+    display:block;
+    font-weight:700;
+    color:#334155;
+    margin:0 0 4px;
+  }
+}
 </style>
 </head>
 <body>
@@ -161,29 +199,29 @@
           </thead>
           <tbody>
             <tr>
-              <td>Everyday or contemporary characters</td>
-              <td><a href="/tools/random-name-generator/">Random Name Generator</a></td>
-              <td>Setting, repetition, and whether the name looks like someone else's real identity</td>
+              <td data-label="Naming need">Everyday or contemporary characters</td>
+              <td data-label="Better starting method"><a href="/tools/random-name-generator/">Random Name Generator</a></td>
+              <td data-label="What to check afterward">Setting, repetition, and whether the name looks like someone else's real identity</td>
             </tr>
             <tr>
-              <td>Historical fiction</td>
-              <td>Census, SSA, or other era records, plus an etymology reference</td>
-              <td>Year, region, class, and spelling conventions of that period</td>
+              <td data-label="Naming need">Historical fiction</td>
+              <td data-label="Better starting method">Census, SSA, or other era records, plus an etymology reference</td>
+              <td data-label="What to check afterward">Year, region, class, and spelling conventions of that period</td>
             </tr>
             <tr>
-              <td>Fantasy worlds</td>
-              <td>A word-bank built from that world's sounds</td>
-              <td>Shared phonology, culture, and whether names stay readable in English prose</td>
+              <td data-label="Naming need">Fantasy worlds</td>
+              <td data-label="Better starting method">A word-bank built from that world's sounds</td>
+              <td data-label="What to check afterward">Shared phonology, culture, and whether names stay readable in English prose</td>
             </tr>
             <tr>
-              <td>Science-fiction handles or callsigns</td>
-              <td><a href="/tools/random-username-generator/">Random Username Generator</a> as a handle starter</td>
-              <td>Whether the handle fits the faction, rank, and spoken dialogue</td>
+              <td data-label="Naming need">Science-fiction handles or callsigns</td>
+              <td data-label="Better starting method"><a href="/tools/random-username-generator/">Random Username Generator</a> as a handle starter</td>
+              <td data-label="What to check afterward">Whether the handle fits the faction, rank, and spoken dialogue</td>
             </tr>
             <tr>
-              <td>Names you already collected</td>
-              <td><a href="/tools/list-randomizer/">List Randomizer</a> and My Lists</td>
-              <td>Duplicates, unused leftovers, and a backup copy of the shortlist</td>
+              <td data-label="Naming need">Names you already collected</td>
+              <td data-label="Better starting method"><a href="/tools/list-randomizer/">List Randomizer</a> and My Lists</td>
+              <td data-label="What to check afterward">Duplicates, unused leftovers, and a backup copy of the shortlist</td>
             </tr>
           </tbody>
         </table>
@@ -194,10 +232,12 @@
 
       <h3>Historical fiction</h3>
       <p>A modern generator is a poor authority for a historical cast. Given names rise and fall by decade, and surnames cluster by region, migration, and occupation. Check the year and place against records such as the <a href="https://www.ssa.gov/oact/babynames/" rel="noopener">U.S. Social Security Administration baby-name data</a>, local census indexes, or parish registers. Use an etymology reference such as <a href="https://www.behindthename.com/" rel="noopener">Behind the Name</a> for origin and spelling variants, then confirm that the form you chose was actually in use.</p>
-      <p>Popularity tables are still incomplete. They may omit stillbirths, names outside the reporting system, or communities that used a different naming pattern. Treat them as a check against anachronism, not as a full social history of the period.</p>
+      <p>Match the list to the character's birth year, not the story year. For a 30-year-old character in a story set in 1940, check U.S. birth-year lists around 1910 rather than 1940.</p>
+      <p>SSA baby-name records cover given names with at least 5 U.S. Social Security card applications per year since 1880. The lists come from Social Security card applications. Many people born before 1937 never applied, so pre-1936 decades reflect people who later applied for a Social Security number and early coverage is incomplete. Treat the tables as a check against anachronism, not as a full social history of the period.</p>
 
       <h3>Fantasy worlds</h3>
-      <p>Generic fantasy lists tend to recycle the same apostrophes, extra vowels, and borrowed myth names. Readers notice when every culture in a secondary world sounds the same. Build a small word-bank from the sounds that culture actually uses: preferred consonants, banned clusters, typical endings, and whether surnames, clan names, or place-names come first.</p>
+      <p>Pulling isolated names without shared sound rules can make characters from the same culture feel unrelated. Readers notice when every culture in a secondary world sounds the same. Build a small word-bank from the sounds that culture actually uses: preferred consonants, banned clusters, typical endings, and whether surnames, clan names, or place-names come first.</p>
+      <p>Fictional example: a river culture might favor soft vowels and names that end in l, r, or v, using roots such as ael-, mira-, and sova-. The writer combines and screens a few candidates by hand, such as Aelira, Miravel, and Sovaril. After those names are approved, paste them into the List Randomizer to shuffle or pick without bias.</p>
       <p>A random picker can still help after that bank exists. Put the invented names on your own list and draw from it. A general name generator cannot invent a language, and it cannot tell you whether a coined name is pronounceable in the scene you are writing.</p>
 
       <h3>Science-fiction handles and aliases</h3>
@@ -218,19 +258,19 @@
           </thead>
           <tbody>
             <tr>
-              <td>US / UK</td>
-              <td>99 male given names, 102 female given names, and 134 surnames</td>
-              <td>Gender can filter first and full names</td>
+              <td data-label="Name set">US / UK</td>
+              <td data-label="What is in the list">99 male given names, 102 female given names, and 134 surnames</td>
+              <td data-label="Display notes">Gender can filter first and full names</td>
             </tr>
             <tr>
-              <td>Japanese</td>
-              <td>20 given names and 20 surnames</td>
-              <td>Latin letters, given name then surname; gender filter unavailable</td>
+              <td data-label="Name set">Japanese</td>
+              <td data-label="What is in the list">20 given names and 20 surnames</td>
+              <td data-label="Display notes">Latin letters, given name then surname; gender filter unavailable</td>
             </tr>
             <tr>
-              <td>Spanish</td>
-              <td>20 given names and 20 surnames</td>
-              <td>Shown without accent marks; gender filter unavailable</td>
+              <td data-label="Name set">Spanish</td>
+              <td data-label="What is in the list">20 given names and 20 surnames</td>
+              <td data-label="Display notes">Shown without accent marks; gender filter unavailable</td>
             </tr>
           </tbody>
         </table>
@@ -276,7 +316,7 @@
       </div>
       <div class="faq-item">
         <button type="button" class="faq-question">Can the Random Name Generator create fantasy or historical names? <span class="faq-icon">&#9660;</span></button>
-        <div class="faq-answer"><div class="faq-answer-inner">No. It draws from fixed US / UK, Japanese, and Spanish example lists. It is not a historical frequency database, a fantasy conlang database, or a science-fiction name database.</div></div>
+        <div class="faq-answer"><div class="faq-answer-inner">Not specifically. It draws from fixed modern US / UK, Japanese, and Spanish example lists. It is not a historical frequency database, a fantasy conlang database, or a science-fiction name database. Writers can still use a result for its starting sound, or paste a researched or custom candidate list into the List Randomizer and draw from that list.</div></div>
       </div>
       <div class="faq-item">
         <button type="button" class="faq-question">Does the gender filter work for every name set? <span class="faq-icon">&#9660;</span></button>
