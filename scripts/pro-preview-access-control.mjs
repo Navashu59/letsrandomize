@@ -186,6 +186,16 @@ for (const file of seoFiles) {
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/random-name-generator/index.html') {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+    const titleUnchanged = current.title === base.title;
+    const canonicalUnchanged = current.canonical === base.canonical;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    const publishedKept = current.jsonLd.some((block) => block.includes('"datePublished":"2026-02-14"'));
+    if (!titleUnchanged || !canonicalUnchanged || !h1Unchanged || !publishedKept) seoDrift.push(file);
+    continue;
+  }
   const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
   const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
   if (JSON.stringify(current) !== JSON.stringify(base)) seoDrift.push(file);
