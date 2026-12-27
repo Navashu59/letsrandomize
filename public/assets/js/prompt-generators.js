@@ -74,7 +74,6 @@
       button.parentNode.insertBefore(notice, button.nextSibling);
       document.getElementById('prompt-category').addEventListener('change', resetQuestionDeck);
       document.getElementById('question-no-repeat').addEventListener('change', resetQuestionDeck);
-      document.getElementById('question-count').addEventListener('change', syncQuestionCopyLabel);
       syncQuestionCopyLabel();
     } else if (slug === 'would-you-rather-generator') {
       addOptions([selectField('prompt-category', 'Category', [['all','All categories'],['general','General'],['funny','Funny'],['kids','Kids'],['thoughtful','Thoughtful']])]);
@@ -471,9 +470,14 @@
     var reshuffled = false;
     while (drawn.length < drawCount) {
       if (!questionDeck.length) {
-        questionDeck = RandomEngine.randomShuffle(pool.slice()).filter(function (item) {
-          return !used[item];
+        var shuffled = RandomEngine.randomShuffle(pool.slice());
+        var deferred = [];
+        var eligible = [];
+        shuffled.forEach(function (item) {
+          if (used[item]) deferred.push(item);
+          else eligible.push(item);
         });
+        questionDeck = deferred.concat(eligible);
         reshuffled = true;
       }
       var next = questionDeck.pop();
@@ -505,7 +509,7 @@
   function syncQuestionCopyLabel() {
     var copyBtn = document.getElementById('copy-btn');
     if (!copyBtn) return;
-    copyBtn.textContent = requestedQuestionCount() > 1 ? 'Copy All' : 'Copy';
+    copyBtn.textContent = lastQuestionValues.length > 1 ? 'Copy All' : 'Copy';
   }
 
   function copyQuestionText(text, btn, onDone) {
@@ -576,11 +580,14 @@
     var text = formatQuestionResults(lastQuestionValues);
     if (!text) return;
     if (typeof navigator.share === 'function') {
-      navigator.share({
+      Promise.resolve(navigator.share({
         title: document.title,
         text: text,
         url: QUESTION_PAGE_URL
-      }).catch(function () {});
+      })).catch(function (err) {
+        if (err && err.name === 'AbortError') return;
+        copyQuestionShareFallback(text, shareButton);
+      });
       return;
     }
     copyQuestionShareFallback(text, shareButton);
@@ -765,12 +772,14 @@
       copyBtn.addEventListener('click', function () {
         var text = formatQuestionResults(lastQuestionValues);
         if (!text) return;
+        syncQuestionCopyLabel();
         copyQuestionText(text, copyBtn, function (ok) {
           if (!ok) return;
           App.trackEvent('copy_result_clicked', {
             tool_name: 'random_question_generator',
             copy_target: lastQuestionValues.length > 1 ? 'question-batch' : 'result-content'
           });
+          setTimeout(syncQuestionCopyLabel, 1500);
         });
       });
     }

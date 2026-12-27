@@ -22,7 +22,7 @@ const AUTHORIZED_ASSETS = [
 ];
 const BASELINE_PATH = path.join(ROOT, 'scripts/baselines/asset-versions.json');
 const TARGET_STYLE_VERSION = '20261227r';
-const TARGET_PROMPT_VERSION = '20261227r';
+const TARGET_PROMPT_VERSION = '20261227s';
 
 function git(args) {
   return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });

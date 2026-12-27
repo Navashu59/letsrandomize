@@ -263,7 +263,14 @@ async function loadTool(options) {
     }
   };
   if (opts.nativeShare) {
-    navigator.share = async (payload) => { dom.sharePayload = payload; };
+    navigator.share = async (payload) => {
+      dom.sharePayload = payload;
+      if (opts.shareError) {
+        const error = new Error(opts.shareError);
+        error.name = opts.shareError;
+        throw error;
+      }
+    };
   }
   const windowObj = {
     location: {
@@ -409,13 +416,17 @@ async function main() {
   assert.equal(page.includes('/tools/list-randomizer/"'), true);
   assert.match(teachersGuide, /300 built-in questions/);
   assert.equal(teachersGuide.includes('149 built-in questions'), false);
+  assert.match(teachersGuide, /draws 1, 3, 5, or 10 prompts at a time from 300 built-in questions/);
+  assert.equal(teachersGuide.includes('draws one prompt at a time'), false);
   assert.equal(jsonLdDate(teachersGuide, 'datePublished'), '2026-02-28');
   const teachersModified = jsonLdDate(teachersGuide, 'dateModified');
   assertIsoDateOnOrAfter(teachersModified, MIN_UPDATED, 'teachers guide dateModified');
   assert.equal(visibleDate(teachersGuide), teachersModified);
   assert.match(teachersGuide, new RegExp('<time datetime="' + teachersModified + '">' + visibleUpdatedLabel(teachersModified) + '</time>'));
-  assertIsoDateOnOrAfter(sitemapLastmod(sitemap, 'https://letsrandomize.org/tools/random-question-generator/'), MIN_UPDATED, 'question generator sitemap lastmod');
-  assertIsoDateOnOrAfter(sitemapLastmod(sitemap, 'https://letsrandomize.org/guides/random-generators-for-teachers/'), MIN_UPDATED, 'teachers guide sitemap lastmod');
+  assert.equal(visibleDate(page), pageModified);
+  assert.equal(sitemapLastmod(sitemap, 'https://letsrandomize.org/tools/random-question-generator/'), pageModified);
+  assert.equal(visibleDate(teachersGuide), teachersModified);
+  assert.equal(sitemapLastmod(sitemap, 'https://letsrandomize.org/guides/random-generators-for-teachers/'), teachersModified);
   assert.match(css, /\.result-text \{[\s\S]*overflow-wrap:\s*break-word;[\s\S]*word-break:\s*normal;/);
   assert.equal(/\.generated-result-list \{[^}]*list-style:\s*decimal/.test(css), false);
   assert.match(css, /\.generated-result-list--numbered \{[^}]*list-style:\s*decimal/);
@@ -461,7 +472,6 @@ async function main() {
 
   for (const count of [1, 3, 5, 10]) {
     dom.ids['question-count'].value = String(count);
-    dom.ids['question-count']._listeners.change();
     await generate(dom);
     const batch = currentQuestions(dom);
     assert.equal(batch.length, count);
@@ -510,6 +520,70 @@ async function main() {
   assert.equal(nativeTool.dom.sharePayload.url, PAGE_URL);
   assert.equal(typeof nativeTool.dom.sharePayload.text, 'string');
   assert.ok(nativeTool.dom.sharePayload.text.length > 0);
+
+  const abortTool = await loadTool({ nativeShare: true, shareError: 'AbortError' });
+  await generate(abortTool.dom);
+  await abortTool.dom.shareBtn._listeners.click();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(abortTool.dom.clipboardWrites.length, 0);
+  assert.equal(abortTool.dom.toasts.includes('Question & link copied!'), false);
+  assert.equal(abortTool.dom.toasts.includes('Failed to copy'), false);
+
+  const failShareTool = await loadTool({ nativeShare: true, shareError: 'NotAllowedError' });
+  await generate(failShareTool.dom);
+  const failShareQuestion = currentQuestions(failShareTool.dom)[0];
+  await failShareTool.dom.shareBtn._listeners.click();
+  await Promise.resolve();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert.equal(failShareTool.dom.clipboardWrites.at(-1), failShareQuestion + '\n' + PAGE_URL);
+  assert.equal(failShareTool.dom.toasts.includes('Question & link copied!'), true);
+
+  const labelTool = await loadTool();
+  await generate(labelTool.dom);
+  assert.equal(currentQuestions(labelTool.dom).length, 1);
+  assert.equal(labelTool.dom.copyBtn.textContent, 'Copy');
+  labelTool.dom.ids['question-count'].value = '5';
+  assert.equal(labelTool.dom.copyBtn.textContent, 'Copy');
+  await generate(labelTool.dom);
+  assert.equal(currentQuestions(labelTool.dom).length, 5);
+  assert.equal(labelTool.dom.copyBtn.textContent, 'Copy All');
+  labelTool.dom.ids['question-count'].value = '1';
+  assert.equal(labelTool.dom.copyBtn.textContent, 'Copy All');
+
+  await labelTool.dom.copyBtn._listeners.click();
+  await Promise.resolve();
+  await labelTool.dom.copyBtn._listeners.click();
+  await Promise.resolve();
+  assert.equal(labelTool.dom.copyBtn.textContent, 'Copied!');
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  assert.equal(labelTool.dom.copyBtn.textContent, 'Copy All');
+
+  const cycleTool = await loadTool();
+  cycleTool.dom.ids['prompt-category'].value = 'kids';
+  cycleTool.dom.ids['prompt-category']._listeners.change();
+  cycleTool.dom.ids['question-count'].value = '3';
+  const cycleCounts = Object.create(null);
+  data.questions.kids.forEach((item) => { cycleCounts[item] = 0; });
+  for (let i = 0; i < 33; i += 1) {
+    await generate(cycleTool.dom);
+    const batch = currentQuestions(cycleTool.dom);
+    assert.equal(batch.length, 3);
+    assert.equal(uniqueCount(batch), 3);
+    batch.forEach((item) => {
+      assert.equal(data.questions.kids.includes(item), true);
+      cycleCounts[item] += 1;
+    });
+  }
+  cycleTool.dom.ids['question-count'].value = '1';
+  await generate(cycleTool.dom);
+  const lastDraw = currentQuestions(cycleTool.dom)[0];
+  assert.equal(data.questions.kids.includes(lastDraw), true);
+  cycleCounts[lastDraw] += 1;
+  data.questions.kids.forEach((item) => {
+    assert.equal(cycleCounts[item], 2, item);
+  });
 
   console.log('Random question generator regression tests passed.');
 }
