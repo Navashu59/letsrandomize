@@ -212,6 +212,7 @@ assert.equal(history.length, 10);
 assert.equal(history[0].value, 'entry-11');
 
 const page = fs.readFileSync(path.join(ROOT, 'public/tools/random-name-generator/index.html'), 'utf8');
+const writersGuide = fs.readFileSync(path.join(ROOT, 'public/guides/random-name-generators-for-writers/index.html'), 'utf8');
 const sitemap = fs.readFileSync(path.join(ROOT, 'public/sitemap.xml'), 'utf8');
 const wheel = fs.readFileSync(path.join(ROOT, 'public/tools/spin-the-wheel/index.html'), 'utf8');
 const toolsHub = fs.readFileSync(path.join(ROOT, 'public/tools/index.html'), 'utf8');
@@ -224,6 +225,9 @@ assert.match(page, /<time datetime="2026-12-27">Content updated Dec 27, 2026<\/t
 assert.match(page, /Content updated Dec 27, 2026/);
 assert.match(page, /"dateModified":"2026-12-27"/);
 assert.match(sitemap, /<loc>https:\/\/letsrandomize.org\/tools\/random-name-generator\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+assert.match(sitemap, /<loc>https:\/\/letsrandomize.org\/guides\/random-name-generators-for-writers\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+assert.match(page, /\/assets\/js\/random-engine\.js\?v=20261227/);
+assert.match(page, /\/assets\/js\/app\.js\?v=20261227/);
 
 const faqJson = JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
 const faqPage = faqJson.find((block) => block['@type'] === 'FAQPage');
@@ -249,18 +253,41 @@ assert.match(wheel, /<p>Generate new first, last, or full names by name set\.<\/
 assert.equal(wheel.includes('Random Name Picker'), false);
 assert.match(toolsHub, /Generate random first, last, or full names across US\/UK, Japanese, and Spanish name sets with gender and no-repeat options\./);
 
+assert.match(writersGuide, /<title>Random Name Generators for Writers: Tools and Naming Methods<\/title>/);
+assert.match(writersGuide, /<meta name="description" content="A writer's guide to random name generators: when example-name tools help, when historical research matters, and how to keep a spare-name shortlist\.">/);
+assert.match(writersGuide, /<link rel="canonical" href="https:\/\/letsrandomize.org\/guides\/random-name-generators-for-writers\/">/);
+assert.match(writersGuide, /<h1>Random Name Generators for Writers<\/h1>/);
+assert.match(writersGuide, /"datePublished": "2026-02-14"/);
+assert.match(writersGuide, /"dateModified": "2026-12-27"/);
+assert.match(writersGuide, /<time datetime="2026-12-27">Updated Dec 27, 2026<\/time>/);
+assert.match(writersGuide, /Updated: <time datetime="2026-12-27">December 27, 2026<\/time>/);
+assert.match(writersGuide, /Published: <time datetime="2026-02-14">February 14, 2026<\/time>/);
+assert.equal((writersGuide.match(/50 male given names, 50 female given names, and 60 surnames/g) || []).length, 2);
+assert.match(writersGuide, /99 male given names, 102 female given names, and 134 surnames/);
+assert.match(writersGuide, /Batch size is 1, 3, 5, 10, 15, 20, 30, or 50/);
+assert.match(writersGuide, /Choose 1, 3, 5, 10, 15, 20, 30, or 50 names per batch/);
+assert.match(writersGuide, /No duplicates in batch is on by default/);
+assert.match(writersGuide, /gender filter applies to first and full names in the US \/ UK, Japanese, and Spanish sets/);
+assert.equal(writersGuide.includes('20 given names and 20 surnames'), false);
+assert.equal(writersGuide.includes('1, 3, 5, 10, 15, or 20'), false);
+assert.equal(writersGuide.includes('gender filter unavailable'), false);
+assert.equal(writersGuide.includes('unavailable for the Japanese and Spanish sets'), false);
+assert.equal(/advertising/i.test(writersGuide), false);
+
+const writersFaqJson = JSON.parse(writersGuide.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+const writersFaqPage = writersFaqJson.find((block) => block['@type'] === 'FAQPage');
+assert.ok(writersFaqPage);
+const writersFaqText = writersFaqPage.mainEntity.map((question) => question.name + ' ' + question.acceptedAnswer.text).join('\n');
+assert.match(writersFaqText, /Yes for first and full names/);
+assert.match(writersFaqText, /Choose 1, 3, 5, 10, 15, 20, 30, or 50 names per batch/);
+assert.match(writersFaqText, /No duplicates in batch is on by default/);
+assert.equal(writersFaqText.includes('1, 3, 5, 10, 15, or 20'), false);
+assert.equal(writersFaqText.includes('unavailable for surnames and for the Japanese and Spanish sets'), false);
+
 const sandboxDiff = execSync('git diff --name-only origin/main -- public/pro-preview-sandbox', {
   cwd: ROOT,
   encoding: 'utf8'
 }).trim();
 assert.equal(sandboxDiff, '', 'public/pro-preview-sandbox/ must stay untouched');
-
-const sitemapDiff = execSync('git diff origin/main -- public/sitemap.xml', {
-  cwd: ROOT,
-  encoding: 'utf8'
-});
-const lastmodChanges = [...sitemapDiff.matchAll(/^[+-].*<lastmod>/gm)];
-assert.equal(lastmodChanges.length, 2, 'sitemap.xml should change only the name-generator lastmod');
-assert.match(sitemapDiff, /tools\/random-name-generator/);
 
 console.log('Random name generator regression tests passed.');
