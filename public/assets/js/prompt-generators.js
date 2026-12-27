@@ -15,6 +15,10 @@
   var lastDecisionResult = '';
   var originalDecisionList = null;
   var decisionStatusTimer = null;
+  var QUESTION_PAGE_URL = 'https://letsrandomize.org/tools/random-question-generator/';
+  var questionDeck = [];
+  var questionDeckCategory = null;
+  var lastQuestionValues = [];
   var pairNouns = [
     'anchor', 'apple', 'arch', 'balloon', 'beacon', 'bell', 'bench', 'bicycle', 'book', 'bottle',
     'box', 'bridge', 'cabin', 'camera', 'candle', 'castle', 'chair', 'clock', 'cloud', 'compass',
@@ -56,7 +60,22 @@
 
   function setupControls() {
     if (slug === 'random-question-generator') {
-      addOptions([selectField('prompt-category', 'Category', [['all','All categories'],['general','Conversation'],['fun','Fun'],['deep','Thoughtful'],['kids','Kids'],['work','Work'],['writing','Writing']])]);
+      addOptions([
+        selectField('prompt-category', 'Category', [['all','All categories'],['general','Conversation'],['fun','Fun'],['deep','Thoughtful'],['kids','Kids'],['work','Work'],['writing','Writing']]),
+        selectField('question-count', 'How many?', [['1','1'],['3','3'],['5','5'],['10','10']])
+      ]);
+      var noRepeat = checkboxField('question-no-repeat', 'No-repeat deck', true);
+      button.parentNode.insertBefore(noRepeat, button);
+      var notice = document.createElement('p');
+      notice.id = 'deck-notice';
+      notice.className = 'generator-status';
+      notice.hidden = true;
+      notice.setAttribute('aria-live', 'polite');
+      button.parentNode.insertBefore(notice, button.nextSibling);
+      document.getElementById('prompt-category').addEventListener('change', resetQuestionDeck);
+      document.getElementById('question-no-repeat').addEventListener('change', resetQuestionDeck);
+      document.getElementById('question-count').addEventListener('change', syncQuestionCopyLabel);
+      syncQuestionCopyLabel();
     } else if (slug === 'would-you-rather-generator') {
       addOptions([selectField('prompt-category', 'Category', [['all','All categories'],['general','General'],['funny','Funny'],['kids','Kids'],['thoughtful','Thoughtful']])]);
     } else if (slug === 'never-have-i-ever-generator') {
@@ -392,8 +411,183 @@
     return Array.from({ length: count }, function () { return RandomEngine.randomPick(pool); });
   }
 
+  function questionPoolForCategory(category) {
+    var source = data.questions || {};
+    if (category === 'all') {
+      return Object.keys(source).reduce(function (acc, key) {
+        return acc.concat(source[key] || []);
+      }, []);
+    }
+    return (source[category] || []).slice();
+  }
+
+  function hideDeckNotice() {
+    var notice = document.getElementById('deck-notice');
+    if (!notice) return;
+    notice.hidden = true;
+    notice.textContent = '';
+  }
+
+  function showDeckNotice(poolSize) {
+    var notice = document.getElementById('deck-notice');
+    if (!notice) return;
+    notice.hidden = false;
+    notice.textContent = 'All ' + poolSize + ' questions shown — deck reshuffled';
+  }
+
+  function resetQuestionDeck() {
+    questionDeck = [];
+    questionDeckCategory = null;
+    hideDeckNotice();
+  }
+
+  function requestedQuestionCount() {
+    var raw = document.getElementById('question-count');
+    var count = raw ? Number(raw.value) : 1;
+    if (count === 1 || count === 3 || count === 5 || count === 10) return count;
+    return 1;
+  }
+
+  function noRepeatQuestions() {
+    var box = document.getElementById('question-no-repeat');
+    return !box || box.checked;
+  }
+
+  function drawQuestionBatch(count) {
+    var category = document.getElementById('prompt-category').value;
+    var pool = questionPoolForCategory(category);
+    if (!pool.length) return [];
+    var drawCount = Math.min(count, pool.length);
+    if (!noRepeatQuestions()) {
+      hideDeckNotice();
+      return pickMany(pool, drawCount, true);
+    }
+    if (questionDeckCategory !== category) {
+      questionDeck = RandomEngine.randomShuffle(pool.slice());
+      questionDeckCategory = category;
+    }
+    var drawn = [];
+    var used = {};
+    var reshuffled = false;
+    while (drawn.length < drawCount) {
+      if (!questionDeck.length) {
+        questionDeck = RandomEngine.randomShuffle(pool.slice()).filter(function (item) {
+          return !used[item];
+        });
+        reshuffled = true;
+      }
+      var next = questionDeck.pop();
+      if (!next || used[next]) continue;
+      used[next] = true;
+      drawn.push(next);
+    }
+    if (reshuffled) showDeckNotice(pool.length);
+    else hideDeckNotice();
+    return drawn;
+  }
+
+  function formatQuestionResults(values) {
+    if (!values || !values.length) return '';
+    if (values.length === 1) return values[0];
+    return values.map(function (value, index) {
+      return (index + 1) + '. ' + value;
+    }).join('\n');
+  }
+
+  function historyQuestionResults(values) {
+    if (!values || !values.length) return '';
+    if (values.length === 1) return values[0];
+    return values.map(function (value, index) {
+      return (index + 1) + '. ' + value;
+    }).join(' · ');
+  }
+
+  function syncQuestionCopyLabel() {
+    var copyBtn = document.getElementById('copy-btn');
+    if (!copyBtn) return;
+    copyBtn.textContent = requestedQuestionCount() > 1 ? 'Copy All' : 'Copy';
+  }
+
+  function copyQuestionText(text, btn, onDone) {
+    return App.copyToClipboard(text, btn, onDone);
+  }
+
+  function copyQuestionShareFallback(text, btn) {
+    var payload = text + '\n' + QUESTION_PAGE_URL;
+    function finish(ok) {
+      if (!ok) return;
+      App.showToast('Question & link copied!');
+      if (btn) {
+        var orig = btn.textContent;
+        btn.textContent = 'Question & link copied!';
+        btn.classList.add('copied');
+        setTimeout(function () {
+          btn.textContent = orig;
+          btn.classList.remove('copied');
+        }, 1500);
+      }
+      App.trackEvent('copy_result_clicked', {
+        tool_name: 'random_question_generator',
+        copy_target: 'question-share'
+      });
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(payload).then(function () {
+        finish(true);
+      }).catch(function () {
+        finish(fallbackQuestionCopy(payload));
+      });
+      return;
+    }
+    finish(fallbackQuestionCopy(payload));
+  }
+
+  function fallbackQuestionCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var copied = false;
+    try {
+      copied = document.execCommand('copy') === true;
+    } catch (e) {
+      copied = false;
+    }
+    document.body.removeChild(ta);
+    if (!copied) App.showToast('Failed to copy', 'error');
+    return copied;
+  }
+
+  function downloadQuestionTxt(text) {
+    var blob = new Blob([text + '\n'], { type: 'text/plain;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement('a');
+    link.href = url;
+    link.download = 'random-questions.txt';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  function shareQuestionResult() {
+    var text = formatQuestionResults(lastQuestionValues);
+    if (!text) return;
+    if (typeof navigator.share === 'function') {
+      navigator.share({
+        title: document.title,
+        text: text,
+        url: QUESTION_PAGE_URL
+      }).catch(function () {});
+      return;
+    }
+    copyQuestionShareFallback(text, shareButton);
+  }
+
   function valuesForSlug() {
-    if (slug === 'random-question-generator') return [RandomEngine.randomPick(promptPool('questions'))];
+    if (slug === 'random-question-generator') return drawQuestionBatch(requestedQuestionCount());
     if (slug === 'would-you-rather-generator') return [RandomEngine.randomPick(promptPool('wouldYouRather'))];
     if (slug === 'never-have-i-ever-generator') return [RandomEngine.randomPick(promptPool('neverHaveIEver'))];
     if (slug === 'truth-or-dare-generator') return [RandomEngine.randomPick(promptPool('truthOrDare'))];
@@ -511,9 +705,11 @@
       return;
     }
     if (values.length === 1) {
+      if (slug === 'random-question-generator') resultContent.classList.add('large');
       resultContent.textContent = values[0];
       return;
     }
+    if (slug === 'random-question-generator') resultContent.classList.remove('large');
     var list = document.createElement('ol');
     list.className = 'generated-result-list';
     values.forEach(function (value) {
@@ -529,6 +725,7 @@
       var copyText = document.getElementById('card-copy-text');
       if (copyText && copyText.textContent.trim()) return copyText.textContent.trim();
     }
+    if (slug === 'random-question-generator') return formatQuestionResults(lastQuestionValues);
     return resultContent.textContent.trim();
   }
 
@@ -539,7 +736,13 @@
     render(values);
     resultDisplay.style.display = '';
     App.flashResult(resultDisplay);
-    App.addToHistory(values.join(', '));
+    if (slug === 'random-question-generator') {
+      lastQuestionValues = values.slice();
+      syncQuestionCopyLabel();
+      App.addToHistory(historyQuestionResults(values), 2000);
+    } else {
+      App.addToHistory(values.join(', '));
+    }
     App.trackToolUse();
     if (slug === 'random-decision-maker') afterDecisionPick(values[0]);
   }
@@ -549,7 +752,36 @@
   if (shareButton) {
     shareButton.addEventListener('click', function () {
       if (slug === 'random-decision-maker') shareDecisionResult();
+      else if (slug === 'random-question-generator') shareQuestionResult();
       else App.shareResult(currentResultText());
     });
+  }
+  if (slug === 'random-question-generator') {
+    var copyBtn = document.getElementById('copy-btn');
+    var exportBtn = document.getElementById('export-txt-btn');
+    if (copyBtn) {
+      copyBtn.addEventListener('click', function () {
+        var text = formatQuestionResults(lastQuestionValues);
+        if (!text) return;
+        copyQuestionText(text, copyBtn, function (ok) {
+          if (!ok) return;
+          App.trackEvent('copy_result_clicked', {
+            tool_name: 'random_question_generator',
+            copy_target: lastQuestionValues.length > 1 ? 'question-batch' : 'result-content'
+          });
+        });
+      });
+    }
+    if (exportBtn) {
+      exportBtn.addEventListener('click', function () {
+        var text = formatQuestionResults(lastQuestionValues);
+        if (!text) return;
+        downloadQuestionTxt(text);
+        App.trackEvent('export_result_clicked', {
+          tool_name: 'random_question_generator',
+          export_format: 'txt'
+        });
+      });
+    }
   }
 })();

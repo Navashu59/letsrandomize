@@ -18,7 +18,7 @@ function flatten(value) {
 }
 
 const requirements = {
-  questions: 120,
+  questions: 300,
   wouldYouRather: 100,
   neverHaveIEver: 80,
   truthOrDare: 100,
