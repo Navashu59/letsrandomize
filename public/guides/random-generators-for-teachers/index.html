@@ -1,28 +1,44 @@
 <!-- template-version: 1.0 -->
 <!DOCTYPE html>
-
 <html lang="en">
 <head>
 <meta charset="utf-8"/>
-
+<link href="/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="/favicon.ico" rel="icon" sizes="any"/>
+<link href="/apple-touch-icon.png" rel="apple-touch-icon"/>
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Random Generators for Teachers: Classroom Uses and Limits</title>
-<meta content="Practical ways teachers can randomize presentation order, quick groups, and prompts, plus situations where random selection is inappropriate." name="description"/>
+<title>Random Generators for Teachers: Free Tools and How to Use Them</title>
+<meta content="Find free, ad-free tools for random student picks, presentation order, classroom groups, and discussion prompts. No student accounts needed." name="description"/>
 <meta content="index, follow, max-image-preview:large" name="robots"/>
 <link href="https://letsrandomize.org/guides/random-generators-for-teachers/" rel="canonical"/>
-<meta content="Random Generators for Teachers: Classroom Uses and Limits" property="og:title"/>
-<meta content="Practical ways teachers can randomize presentation order, quick groups, and prompts, plus situations where random selection is inappropriate." property="og:description"/>
-<meta content="website" property="og:type"/>
+<meta content="Random Generators for Teachers: Free Tools and How to Use Them" property="og:title"/>
+<meta content="Find free, ad-free tools for random student picks, presentation order, classroom groups, and discussion prompts. No student accounts needed." property="og:description"/>
+<meta content="article" property="og:type"/>
 <meta content="https://letsrandomize.org/og-image.png" property="og:image"/>
 <meta content="1200" property="og:image:width"/>
 <meta content="630" property="og:image:height"/>
-<meta content="How Can Teachers Use Random Generators in Class?" property="og:image:alt"/>
+<meta content="Random Generators for Teachers" property="og:image:alt"/>
 <meta content="https://letsrandomize.org/guides/random-generators-for-teachers/" property="og:url"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Random Generators for Teachers: Classroom Uses and Limits" name="twitter:title"/>
-<meta content="Practical ways teachers can randomize presentation order, quick groups, and prompts, plus situations where random selection is inappropriate." name="twitter:description"/>
+<meta content="Random Generators for Teachers: Free Tools and How to Use Them" name="twitter:title"/>
+<meta content="Find free, ad-free tools for random student picks, presentation order, classroom groups, and discussion prompts. No student accounts needed." name="twitter:description"/>
 <meta content="https://letsrandomize.org/og-image.png" name="twitter:image"/>
 <link href="/assets/css/style.css?v=20261225" rel="stylesheet"/>
+<style>
+.guide-wrap{max-width:800px}
+.quick-picker{margin:0 0 1.75rem}
+.quick-picker h2{font-size:1.35rem;font-weight:700;margin:0 0 0.75rem;line-height:1.3;color:#111827}
+.quick-picker p{margin:0 0 0.9rem;color:#374151;line-height:1.75}
+.quick-picker .related-grid{grid-template-columns:1fr;gap:0.85rem}
+@media (min-width:640px){.quick-picker .related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.quick-picker .tool-card{min-height:44px;overflow-wrap:anywhere;word-break:break-word}
+.quick-picker .picker-title{display:block;font-size:1.05rem;font-weight:700;color:#111827;margin:0 0 0.35rem}
+.quick-picker .tool-card p{font-size:0.95rem;color:#4b5563;line-height:1.5;margin:0}
+.card-guide ul,.card-guide ol{list-style:disc;margin:0 0 0.9rem 1.2rem}
+.card-guide li{margin:0.3rem 0;color:#374151;line-height:1.7}
+.card-guide a{overflow-wrap:anywhere}
+.tool-hero p{max-width:42rem;line-height:1.7}
+</style>
 <script type="application/ld+json">[
   {
     "@context": "https://schema.org",
@@ -43,9 +59,29 @@
       {
         "@type": "ListItem",
         "position": 3,
-        "name": "Random Generators for Teachers: Classroom Uses and Limits"
+        "name": "Random Generators for Teachers",
+        "item": "https://letsrandomize.org/guides/random-generators-for-teachers/"
       }
     ]
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Random Generators for Teachers: Free Tools and How to Use Them",
+    "description": "Find free, ad-free tools for random student picks, presentation order, classroom groups, and discussion prompts. No student accounts needed.",
+    "author": {
+      "@type": "Person",
+      "name": "Sam Parker",
+      "url": "https://letsrandomize.org/about/"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "LetsRandomize",
+      "url": "https://letsrandomize.org/"
+    },
+    "datePublished": "2026-02-28",
+    "dateModified": "2026-12-27",
+    "mainEntityOfPage": "https://letsrandomize.org/guides/random-generators-for-teachers/"
   },
   {
     "@context": "https://schema.org",
@@ -53,48 +89,71 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Can I randomly call on students?",
+        "name": "How can I call on students without picking the same person twice?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "You can, but provide thinking time and an appropriate pass option. Random calling is not a substitute for an inclusive participation plan."
+          "text": "Use Spin the Wheel with Remove winner after spin, or turn on Skip winner if the name should stay visible. Give thinking time and allow a pass when that fits the lesson. A random name still needs a participation plan."
         }
       },
       {
         "@type": "Question",
-        "name": "How do I create balanced student teams?",
+        "name": "Does Pick N keep excluding names on the next click?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Use explicit criteria and teacher review rather than pure randomness. See the balanced-team guide linked on this page."
+          "text": "Pick N draws without replacement inside one click. A later click starts again from the names currently in the box, so remove names yourself if they should stay out of the next draw."
         }
       },
       {
         "@type": "Question",
-        "name": "Do these classroom tools require student accounts?",
+        "name": "What is the difference between Remove Winner and Skip Winner?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. The linked LetsRandomize tools can be used without creating an account."
+          "text": "Remove winner takes the selected name off the wheel. Skip winner keeps the name visible and leaves it out of later spins until you restore skipped names. To leave absent students out before the first spin, take those names off the list."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I mark absent students without changing a saved class list?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On Random Team Generator, load a saved list from My Lists, then tap names to mark them absent for this session. The saved list stays the same. List Randomizer and Spin the Wheel do not show that attendance grid, so paste or edit those lists to include only the students who are present."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can Random Team Generator keep two students together or apart?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The generator splits the names you enter into 2 to 50 teams, or into a target group size. Group sizes differ by at most one person. After the split, move a student if a classroom need requires it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How many class lists can I save in this browser?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "My Lists stores up to 30 lists in this browser, with up to 500 items per list, 120 characters per item, and 60 characters in each list name. Clearing this site's data deletes those lists unless you exported a backup."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Do students need accounts, and are these classroom tools ad-free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Students do not need accounts. These free classroom tools are ad-free. Names and saved lists stay in this browser unless you copy or share a result yourself. Hosting and analytics providers may still receive technical request data."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should a teacher skip random selection?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Skip randomness for accommodations, IEP supports, anxiety-sensitive moments, sensitive topics, grades, discipline, and high-stakes or skill-differentiated tasks. Use a random tool only after every remaining outcome is acceptable."
         }
       }
     ]
   }
 ]</script>
-<script type="application/ld+json">{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "headline": "Random Generators for Teachers: Classroom Uses and Limits",
-  "author": {
-    "@type": "Person",
-    "name": "Sam Parker",
-    "url": "https://letsrandomize.org/about/"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "letsrandomize",
-    "url": "https://letsrandomize.org/"
-  },
-  "datePublished": "2026-02-28",
-  "dateModified": "2026-07-30"
-}</script>
 </head>
 <body>
 <header class="site-header">
@@ -112,28 +171,114 @@
 </header>
 <section class="tool-hero">
 <div class="container">
-<nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>How Can Teachers Use Random Generators in Class?</nav>
-<h1>How Can Teachers Use Random Generators in Class?</h1>
-<p>Random generators can speed up routine classroom choices, but they do not replace teacher judgment. Use them when every available outcome is acceptable.</p>
+<nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/guides/">Guides</a><span>/</span>Random Generators for Teachers</nav>
+<h1>Random Generators for Teachers</h1>
+<p>This is a practical guide to choosing and using free, ad-free classroom random tools. Students do not need accounts. Match the tool to the task, keep teacher judgment in charge, and review every result before it affects the class.</p>
 </div>
 </section>
 <main class="page-section">
-<div class="container" style="max-width:800px;">
-<section class="content-section"><h2>How can I randomize presentation or participation order?</h2><p>For presentations, demonstrations, reading turns, or short reports, paste one student name per line into the <a href="/tools/list-randomizer/">List Randomizer</a> and shuffle once. The result gives the whole class a visible order instead of repeatedly choosing a new person. You can copy the shuffled list into a lesson plan or display it while students prepare.</p><p>Decide the rules before shuffling. Explain whether absent students move to the next lesson, whether volunteers may swap positions, and how much preparation time each student receives. Keep the original roster available so you can confirm that nobody was omitted or entered twice.</p><p>Random calling needs more care than randomizing a presentation schedule. Give everyone thinking time, make passing possible when appropriate, and avoid treating an unexpected response as a test of confidence. A random name does not account for language needs, anxiety, accommodations, or whether a student has already contributed.</p></section><section class="content-section"><h2>How do I create quick random groups?</h2><p>Use the <a href="/tools/random-team-generator/">Random Team Generator</a> for short, low-stakes activities where any grouping is workable: review games, station rotations, peer discussion, practice rounds, or temporary project roles. Enter the roster, choose the number of teams or desired team size, generate the groups, and review the result before announcing it.</p><p>Check practical constraints after generation. Look for a student who needs a particular seat or support, a known conflict, an uneven group size, or a learner who would be isolated. You can move one or two names while keeping most of the randomized arrangement. The purpose is to save setup time, not to surrender classroom judgment.</p><p>Pure randomness is a poor method when teams need comparable skill levels, specific roles, language support, or deliberate peer combinations. For those cases, use the process in <a href="/guides/how-to-create-balanced-teams/">How to Create Balanced Teams</a>: define the balancing criteria first, distribute students intentionally, then check the result.</p></section><section class="content-section"><h2>What random prompts work for classroom warm-ups?</h2><p>The <a href="/tools/random-question-generator/">Random Question Generator</a> can provide a starting point for a journal entry, pair discussion, speaking warm-up, or end-of-lesson reflection. Generate the prompt privately first and use it only when it fits the students, subject, and learning goal. The built-in list is general-purpose, so it is not a substitute for a curriculum-specific question bank.</p><p>A simple workflow is to generate one question, give quiet thinking time, let students write one or two sentences, and then invite optional sharing. For language practice, ask students to answer with a target tense or vocabulary item. For writing practice, use the question as a five-minute draft rather than grading the opinion expressed.</p><p>You can also randomize teacher-prepared prompts. Put one reviewed prompt on each line in the List Randomizer, shuffle the list, and use the first suitable item. This gives you random order while keeping full control over reading level, safeguarding, and lesson relevance.</p></section><section class="content-section"><h2>What classroom routines can be randomized safely?</h2><p>Random tools are most useful for routine choices that have several acceptable answers. Examples include presentation order, which reviewed question to discuss, which practice problem to demonstrate, the order of learning stations, or temporary roles in a low-stakes activity.</p><p>Before using a generator, apply a three-part check: every name or option is eligible, every possible result is acceptable, and you can review the result before it affects students. If any answer is no, make the choice deliberately or narrow the input list first.</p><p>Do not place sensitive student information in a randomizer. First names, initials, or classroom identifiers may be enough for the activity. The tools process entered values and generated results in the browser, while hosting, analytics, advertising, and security providers may still receive technical request data. See the <a href="/privacy/">Privacy Policy</a> for details.</p></section><section class="content-section"><h2>When should a teacher avoid random selection?</h2><p>Do not use randomness to assign grades, decide accommodations, override safety or behavior plans, select disciplinary consequences, or make high-stakes placement decisions. Randomness is also unsuitable when one outcome would predictably disadvantage a student or when the teacher already knows that particular combinations will not work.</p><p>Fair-looking is not the same as equitable. Giving every name the same mathematical chance does not account for different support needs or prior opportunities. If the goal is balanced participation, track who has contributed and create several ways to participate instead of relying only on random calling.</p><p>The practical rule is simple: use a random generator to reduce routine setup only after deciding that every remaining outcome is acceptable. Review the result, explain the process briefly, and change it when classroom needs require a better choice.</p></section>
-<div class="faq-section"><h2>Frequently Asked Questions</h2><div class="faq-item"><button class="faq-question">Can I randomly call on students? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">You can, but provide thinking time and an appropriate pass option. Random calling is not a substitute for an inclusive participation plan.</div></div></div><div class="faq-item"><button class="faq-question">How do I create balanced student teams? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Use explicit criteria and teacher review rather than pure randomness. See the balanced-team guide linked on this page.</div></div></div><div class="faq-item"><button class="faq-question">Do these classroom tools require student accounts? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">No. The linked LetsRandomize tools can be used without creating an account.</div></div></div></div>
-<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-07-30">Updated Jul 30, 2026</time></div></div>
+<div class="container guide-wrap">
+
+<section class="quick-picker" aria-labelledby="quick-picker-heading">
+<h2 id="quick-picker-heading">Match a classroom task to a free tool</h2>
+<p>Start with the job in front of you. A visible student pick, a full speaking order, a group split, and a discussion prompt are different tasks, so they belong on different tools.</p>
+<div class="related-grid">
+<a class="card tool-card" href="/tools/spin-the-wheel/"><span class="picker-title">Spin the Wheel</span><p>Call on one student at a time, with Fullscreen for the projector.</p></a>
+<a class="card tool-card" href="/tools/list-randomizer/"><span class="picker-title">List Randomizer</span><p>Shuffle a full presentation order, or pick a few names in one draw.</p></a>
+<a class="card tool-card" href="/tools/random-team-generator/"><span class="picker-title">Random Team Generator</span><p>Split the class into random groups with even sizes.</p></a>
+<a class="card tool-card" href="/tools/random-question-generator/"><span class="picker-title">Random Question Generator</span><p>Draw a warm-up or discussion prompt from the built-in list.</p></a>
+</div>
+</section>
+
+<section class="content-section card-guide">
+<h2>Call on students without repeating names</h2>
+<p>Random calling works best as a short routine with rules the class already understands. Open <a href="/tools/spin-the-wheel/">Spin the Wheel</a>, paste one student name per line, and spin. The wheel accepts up to 100 options. For a broader classroom picker routine, see the <a href="/use-cases/random-student-picker/">random student picker</a> use case.</p>
+<h3>Give thinking time and a pass option</h3>
+<p>Say the name, then give everyone a few seconds to think before anyone answers. A pass option keeps the routine from becoming a public test of confidence. Random selection can widen who gets asked. It does not replace wait time, language support, or other ways to participate.</p>
+<h3>Remove Winner and Skip Winner</h3>
+<p>Turn on Remove winner after spin when each selected student should leave the wheel. The name disappears, so later spins draw from the remaining students. Turn on Skip winner, keep on wheel when you want the class to still see who has already been called. Skipped names stay visible and stay out of later spins until you restore them. Skips reset when the page reloads, and they are not saved to My Lists.</p>
+<h3>Handle absent students before you spin</h3>
+<p>Spin the Wheel does not offer a before-spin attendance checklist. If a student is absent, delete that name from the list, or load a saved roster and edit it for today. Skip Winner acts after a name has already been drawn. It is a way to keep that drawn name visible while leaving it out of later spins. For a wider view of classroom randomization, the <a href="/use-cases/classroom-randomizer/">classroom randomizer</a> page maps related tasks to the same tools.</p>
+</section>
+
+<section class="content-section card-guide">
+<h2>Set a fair presentation order</h2>
+<p>When every student needs a turn, shuffle the full roster once. Paste one name per line into the <a href="/tools/list-randomizer/">List Randomizer</a> and use Shuffle All. The tool runs a Fisher-Yates shuffle, so each remaining name gets a new position in one pass. Show the numbered list, copy it into the lesson plan, or download a text file if students need the order after they sit down. For speaking-order rules, see <a href="/use-cases/random-presentation-order/">random presentation order</a>.</p>
+<h3>Reuse the roster and handle makeup turns</h3>
+<p>List Randomizer splits items on line breaks only, so a comma stays inside a name. Save the class roster in My Lists if you will open it again tomorrow. On presentation day, load the list and remove anyone who is absent before you shuffle. If a student was away, keep the original order for everyone else and give the returning student a makeup slot you announce in advance. Reshuffling the whole class after students have prepared usually costs more time than it saves.</p>
+<p>Pick N Items is useful when you only need a few volunteers or a short sample of names. Each click shuffles the current list and returns the first N names, without replacement inside that one draw. A second click starts again from the names still in the box. If yesterday's presenters should stay out, remove those names before you draw again.</p>
+</section>
+
+<section class="content-section card-guide">
+<h2>Create random groups for a class activity</h2>
+<p>Use the <a href="/tools/random-team-generator/">Random Team Generator</a> for review games, station rotations, pair talk, and other low-stakes work where any grouping is workable. Paste the roster, choose Number of Teams or People per Team, and generate every group at once. Number of Teams accepts 2 to 50. People per Team accepts 2 to 20 and then calculates how many groups that target needs. Group sizes differ by at most one person. For classroom setup details, see the <a href="/guides/random-team-generator-for-classroom/">random team generator for classroom groups</a> guide.</p>
+<h3>Handle uneven class sizes</h3>
+<p>Decide the leftover rule before you click. With 21 students and People per Team set to 2, the tool makes 11 groups: ten pairs and one student alone. If you would rather have nine pairs and one trio, set Number of Teams to 10. Tell the class the rule first, and give a one-person group a planned role, such as joining the nearest pair.</p>
+<h3>Random groups and balanced teams</h3>
+<p>A random split is a fast way to mix partners for practice. It does not balance reading level, language support, or project skill. When those criteria matter, use the process in <a href="/guides/how-to-create-balanced-teams/">How to Create Balanced Teams</a>. Random grouping can start a cooperative activity by getting students into seats quickly. The teacher still designs the task, roles, and accountability. A random split is a setup step for discussion or stations. It is not a complete plan for a multi-role lesson.</p>
+<p>The generator has no keep-together or keep-apart setting. After the groups appear, move one or two students if a seating need, support plan, or known conflict requires it. That review is part of teaching. Most of the randomized arrangement can stay in place.</p>
+<p>If you loaded a saved roster from My Lists, Random Team Generator shows name chips. Tap a name to mark that student absent for this session. The saved list stays unchanged. If you typed or pasted names without loading a saved list, delete absentees from the box before you generate.</p>
+</section>
+
+<section class="content-section card-guide">
+<h2>Use random prompts for warm-ups and discussion</h2>
+<p>The <a href="/tools/random-question-generator/">Random Question Generator</a> draws one prompt at a time from 149 built-in questions. Choose All categories, Conversation, Fun, Thoughtful, Kids, Work, or Writing, then click Generate. The tool selects from that maintained list. It does not write questions with AI, store a custom question bank, or match a grade level.</p>
+<h3>Preview a random question before you use it</h3>
+<p>Read the prompt before you show it. Use it for a journal line, pair discussion, speaking warm-up, or exit reflection only when it fits the students and the lesson. If the question is too personal or off-topic, generate again or switch to a prompt you already reviewed. Give thinking time, and keep sharing optional.</p>
+<h3>Shuffle teacher-written prompts</h3>
+<p>When the questions must match the unit, put one reviewed prompt on each line in List Randomizer and shuffle. That keeps reading level, safeguarding, and lesson relevance under your control, while the order stays random. A lightweight classroom game can use the same pattern: shuffle station names, discussion roles, or review topics, then play the first suitable item.</p>
+</section>
+
+<section class="content-section card-guide">
+<h2>Save and reuse class lists</h2>
+<p>List Randomizer, Spin the Wheel, and Random Team Generator share My Lists in this browser. Click Save list to store the current names, then open My Lists later to load Period 1, Period 3, or another roster. A saved list can be loaded on any of those three tools, so one class roster can serve a speaking order, a wheel pick, and a group split.</p>
+<h3>My Lists limits and backups</h3>
+<p>This browser stores up to 30 lists, 500 items per list, 120 characters per item, and 60 characters in each list name. Saving trims an item that is longer than 120 characters and does not save items past 500. Open Manage lists and backup to download a JSON copy if you need the rosters after a device change. Clearing this site's data deletes the local lists unless you exported that backup first.</p>
+<h3>Shared classroom computers</h3>
+<p>Saved lists stay in the browser profile on that computer. The next teacher or student who uses the same profile can still open My Lists until someone clears the site data. On a shared device, delete class lists at the end of the day, or keep rosters on a teacher laptop instead. Private browsing may block saving altogether.</p>
+</section>
+
+<section class="content-section card-guide">
+<h2>Protect student privacy and show results in class</h2>
+<p>These free tools process the names you enter in the browser. Saved My Lists stay in <code>localStorage</code> on that device. Students do not create accounts, and the pages are ad-free. Loading a page still makes normal requests for HTML, scripts, styles, and analytics. See the <a href="/privacy/">Privacy Policy</a> for cookies, analytics, and hosting details.</p>
+<p>Clearing browser site data removes local lists. Copy and Share send only what you choose to copy or share. A shared classroom computer keeps <code>localStorage</code> in that browser profile until the data is cleared. LetsRandomize Pro is a separate product with its own workspace plans, so these free classroom tools should be judged on their own local storage behavior.</p>
+<h3>Fullscreen, zoom, and names on a projector</h3>
+<p>Spin the Wheel has a Fullscreen button for classroom projection. List Randomizer and Random Team Generator do not have that mode, so use the browser zoom if the shuffled list or group cards need to be larger. On a shared screen, first name plus last initial is usually enough. Leave grades, IEP notes, and accommodation details out of every generator.</p>
+</section>
+
+<section class="content-section card-guide">
+<h2>When teachers should avoid random selection</h2>
+<p>Do not use randomness to assign grades, decide accommodations, override safety or behavior plans, select disciplinary consequences, or make high-stakes placement decisions. Randomness is also a poor fit when one outcome would predictably disadvantage a student, or when you already know that particular combinations will not work.</p>
+<p>Fair-looking is not the same as equitable. Giving every name the same mathematical chance does not account for different support needs or prior opportunities. If the goal is balanced participation, track who has contributed and keep several ways to participate, rather than relying only on random calling.</p>
+<p>Skip random calling when a student has an IEP or other accommodation that changes how they should be asked, when anxiety makes an unexpected public turn harmful, or when the topic is sensitive. Use a random generator to reduce routine setup only after every remaining outcome is acceptable. Review the result, explain the process briefly, and change it when classroom needs require a better choice.</p>
+</section>
+
+<div class="faq-section">
+<h2>Frequently Asked Questions</h2>
+<div class="faq-item"><button class="faq-question">How can I call on students without picking the same person twice? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Use Spin the Wheel with Remove winner after spin, or turn on Skip winner if the name should stay visible. Give thinking time and allow a pass when that fits the lesson. A random name still needs a participation plan.</div></div></div>
+<div class="faq-item"><button class="faq-question">Does Pick N keep excluding names on the next click? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Pick N draws without replacement inside one click. A later click starts again from the names currently in the box, so remove names yourself if they should stay out of the next draw.</div></div></div>
+<div class="faq-item"><button class="faq-question">What is the difference between Remove Winner and Skip Winner? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Remove winner takes the selected name off the wheel. Skip winner keeps the name visible and leaves it out of later spins until you restore skipped names. To leave absent students out before the first spin, take those names off the list.</div></div></div>
+<div class="faq-item"><button class="faq-question">Can I mark absent students without changing a saved class list? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">On Random Team Generator, load a saved list from My Lists, then tap names to mark them absent for this session. The saved list stays the same. List Randomizer and Spin the Wheel do not show that attendance grid, so paste or edit those lists to include only the students who are present.</div></div></div>
+<div class="faq-item"><button class="faq-question">Can Random Team Generator keep two students together or apart? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">The generator splits the names you enter into 2 to 50 teams, or into a target group size. Group sizes differ by at most one person. After the split, move a student if a classroom need requires it.</div></div></div>
+<div class="faq-item"><button class="faq-question">How many class lists can I save in this browser? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">My Lists stores up to 30 lists in this browser, with up to 500 items per list, 120 characters per item, and 60 characters in each list name. Clearing this site's data deletes those lists unless you exported a backup.</div></div></div>
+<div class="faq-item"><button class="faq-question">Do students need accounts, and are these classroom tools ad-free? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Students do not need accounts. These free classroom tools are ad-free. Names and saved lists stay in this browser unless you copy or share a result yourself. Hosting and analytics providers may still receive technical request data.</div></div></div>
+<div class="faq-item"><button class="faq-question">When should a teacher skip random selection? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Skip randomness for accommodations, IEP supports, anxiety-sensitive moments, sensitive topics, grades, discipline, and high-stakes or skill-differentiated tasks. Use a random tool only after every remaining outcome is acceptable.</div></div></div>
+</div>
+
+<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-27">Updated Dec 27, 2026</time></div>
+</div>
 </main>
 <footer class="site-footer">
 <div class="container">
-<div class="footer-links">
-<a href="/">Home</a>
-<a href="/tools/">All Tools</a>
-<a href="/guides/">Guides</a>
-<a href="/about/">About</a>
-<a href="/privacy/">Privacy</a>
+<div class="footer-grid">
+<div class="footer-col"><h4>Generators</h4><a href="/tools/random-name-generator/">Name Generator</a><a href="/tools/random-team-generator/">Team Generator</a><a href="/tools/random-password-generator/">Password Generator</a><a href="/tools/random-number-generator/">Number Generator</a></div>
+<div class="footer-col"><h4>More Tools</h4><a href="/tools/random-word-generator/">Word Generator</a><a href="/tools/list-randomizer/">List Randomizer</a><a href="/tools/spin-the-wheel/">Spin the Wheel</a><a href="/tools/random-color-generator/">Color Generator</a></div>
+<div class="footer-col"><h4>Info</h4><a href="/about/">About</a><a href="/methodology/">Methodology</a><a href="/contact/">Contact</a><a href="/privacy/">Privacy Policy</a><a href="/terms/">Terms of Use</a></div>
+<div class="footer-col"><h4>LetsRandomize</h4><p style="font-size:0.8rem;color:#9ca3af;">Free random generators. No sign-up.</p></div>
 </div>
-<p class="copyright">© 2026 LetsRandomize.org. All rights reserved.</p>
+<div class="footer-bottom">© 2026 LetsRandomize.org. All rights reserved.</div>
 </div>
 </footer>
+<script src="/assets/js/app.js?v=20261226"></script>
 </body>
 </html>
