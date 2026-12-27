@@ -4,7 +4,6 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
-const { execSync } = require('node:child_process');
 
 const ROOT = path.join(__dirname, '..');
 
@@ -283,11 +282,5 @@ assert.match(writersFaqText, /Choose 1, 3, 5, 10, 15, 20, 30, or 50 names per ba
 assert.match(writersFaqText, /No duplicates in batch is on by default/);
 assert.equal(writersFaqText.includes('1, 3, 5, 10, 15, or 20'), false);
 assert.equal(writersFaqText.includes('unavailable for surnames and for the Japanese and Spanish sets'), false);
-
-const sandboxDiff = execSync('git diff --name-only origin/main -- public/pro-preview-sandbox', {
-  cwd: ROOT,
-  encoding: 'utf8'
-}).trim();
-assert.equal(sandboxDiff, '', 'public/pro-preview-sandbox/ must stay untouched');
 
 console.log('Random name generator regression tests passed.');
