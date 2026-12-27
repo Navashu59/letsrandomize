@@ -61,7 +61,7 @@
   function setupControls() {
     if (slug === 'random-question-generator') {
       addOptions([
-        selectField('prompt-category', 'Category', [['all','All categories'],['general','Conversation'],['fun','Fun'],['deep','Thoughtful'],['kids','Kids'],['work','Work'],['writing','Writing']]),
+        selectField('prompt-category', 'Category', [['all','All categories'],['general','Conversation'],['fun','Fun'],['deep','Thoughtful'],['kids','Kids'],['work','Work'],['writing','Writing Prompts']]),
         selectField('question-count', 'How many?', [['1','1'],['3','3'],['5','5'],['10','10']])
       ]);
       var noRepeat = checkboxField('question-no-repeat', 'No-repeat deck', true);
@@ -711,7 +711,9 @@
     }
     if (slug === 'random-question-generator') resultContent.classList.remove('large');
     var list = document.createElement('ol');
-    list.className = 'generated-result-list';
+    list.className = slug === 'random-question-generator'
+      ? 'generated-result-list generated-result-list--numbered'
+      : 'generated-result-list';
     values.forEach(function (value) {
       var item = document.createElement('li');
       item.textContent = value;

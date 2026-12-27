@@ -20,6 +20,45 @@ function uniqueCount(list) {
   return new Set(list).size;
 }
 
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+const MIN_UPDATED = '2026-12-27';
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function assertIsoDateOnOrAfter(value, min, label) {
+  assert.match(String(value || ''), ISO_DATE, label + ' must be YYYY-MM-DD');
+  assert.ok(value >= min, label + ' ' + value + ' is before ' + min);
+}
+
+function visibleUpdatedLabel(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return 'Updated ' + MONTHS[month - 1] + ' ' + day + ', ' + year;
+}
+
+function jsonLdDate(html, key) {
+  const match = html.match(new RegExp('"' + key + '":\\s*"([^"]+)"'));
+  assert.ok(match, 'missing JSON-LD ' + key);
+  return match[1];
+}
+
+function visibleDate(html) {
+  const match = html.match(/<time datetime="(\d{4}-\d{2}-\d{2})">Updated [^<]+<\/time>/);
+  assert.ok(match, 'missing visible updated date');
+  return match[1];
+}
+
+function sitemapLastmod(xml, loc) {
+  const escaped = loc.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = xml.match(new RegExp('<loc>' + escaped + '</loc>\\s*<lastmod>([^<]+)</lastmod>'));
+  assert.ok(match, 'missing sitemap lastmod for ' + loc);
+  return match[1];
+}
+
+function assertVersionedAsset(html, assetPath) {
+  const escaped = assetPath.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const match = html.match(new RegExp(escaped + '\\?v=([A-Za-z0-9._-]+)'));
+  assert.ok(match && match[1], assetPath + ' must include a non-empty ?v= query');
+}
+
 function loadGeneratorData() {
   const context = { window: {} };
   vm.createContext(context);
@@ -286,9 +325,13 @@ async function loadTool(options) {
 }
 
 function currentQuestions(dom) {
-  const list = dom.resultContent.children.find((child) => child.className === 'generated-result-list');
+  const list = dom.resultContent.children.find((child) => String(child.className || '').split(/\s+/).includes('generated-result-list'));
   if (list) return list.children.map((item) => item.textContent);
   return [dom.resultContent.textContent];
+}
+
+function currentResultList(dom) {
+  return dom.resultContent.children.find((child) => String(child.className || '').split(/\s+/).includes('generated-result-list')) || null;
 }
 
 async function generate(dom) {
@@ -324,9 +367,11 @@ async function main() {
   assert.match(page, /<h1>Random Question Generator<\/h1>/);
   const meta = page.match(/<meta content="([^"]+)" name="description"\/>/)[1];
   assert.ok(meta.length >= 140 && meta.length <= 160, 'meta description length ' + meta.length);
-  assert.match(page, /"datePublished": "2026-02-28"/);
-  assert.match(page, /"dateModified": "2026-12-27"/);
-  assert.match(page, /Updated Dec 27, 2026/);
+  assert.equal(jsonLdDate(page, 'datePublished'), '2026-02-28');
+  const pageModified = jsonLdDate(page, 'dateModified');
+  assertIsoDateOnOrAfter(pageModified, MIN_UPDATED, 'question generator dateModified');
+  assert.equal(visibleDate(page), pageModified);
+  assert.match(page, new RegExp('<time datetime="' + pageModified + '">' + visibleUpdatedLabel(pageModified) + '</time>'));
   assert.equal(/advertising/i.test(page), false);
   assert.equal(page.includes('maintained list in the page code'), false);
   assert.match(page, /built-in curated question bank/);
@@ -364,15 +409,30 @@ async function main() {
   assert.equal(page.includes('/tools/list-randomizer/"'), true);
   assert.match(teachersGuide, /300 built-in questions/);
   assert.equal(teachersGuide.includes('149 built-in questions'), false);
-  assert.match(teachersGuide, /"datePublished": "2026-02-28"/);
-  assert.match(teachersGuide, /"dateModified": "2026-12-27"/);
-  assert.match(sitemap, /<loc>https:\/\/letsrandomize.org\/tools\/random-question-generator\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
-  assert.match(sitemap, /<loc>https:\/\/letsrandomize.org\/guides\/random-generators-for-teachers\/<\/loc>\s*<lastmod>2026-12-27<\/lastmod>/);
+  assert.equal(jsonLdDate(teachersGuide, 'datePublished'), '2026-02-28');
+  const teachersModified = jsonLdDate(teachersGuide, 'dateModified');
+  assertIsoDateOnOrAfter(teachersModified, MIN_UPDATED, 'teachers guide dateModified');
+  assert.equal(visibleDate(teachersGuide), teachersModified);
+  assert.match(teachersGuide, new RegExp('<time datetime="' + teachersModified + '">' + visibleUpdatedLabel(teachersModified) + '</time>'));
+  assertIsoDateOnOrAfter(sitemapLastmod(sitemap, 'https://letsrandomize.org/tools/random-question-generator/'), MIN_UPDATED, 'question generator sitemap lastmod');
+  assertIsoDateOnOrAfter(sitemapLastmod(sitemap, 'https://letsrandomize.org/guides/random-generators-for-teachers/'), MIN_UPDATED, 'teachers guide sitemap lastmod');
   assert.match(css, /\.result-text \{[\s\S]*overflow-wrap:\s*break-word;[\s\S]*word-break:\s*normal;/);
+  assert.equal(/\.generated-result-list \{[^}]*list-style:\s*decimal/.test(css), false);
+  assert.match(css, /\.generated-result-list--numbered \{[^}]*list-style:\s*decimal/);
   assert.equal(crypto.createHash('sha256').update(sandbox).digest('hex'), SANDBOX_SHA);
-  assert.match(page, /generator-data\.js\?v=20261227q/);
-  assert.match(page, /prompt-generators\.js\?v=20261227q/);
-  assert.match(page, /style\.css\?v=20261227q/);
+  assertVersionedAsset(page, 'generator-data.js');
+  assertVersionedAsset(page, 'prompt-generators.js');
+  assertVersionedAsset(page, 'style.css');
+  const promptJs = fs.readFileSync(path.join(ROOT, 'public/assets/js/prompt-generators.js'), 'utf8');
+  const contentJson = fs.readFileSync(path.join(ROOT, 'public/_content/tools_random-question-generator.json'), 'utf8');
+  assert.match(promptJs, /\['writing','Writing Prompts'\]/);
+  assert.equal(promptJs.includes("['writing','Writing']"), false);
+  assert.match(page, /or Writing Prompts/);
+  assert.match(page, /Choose Writing Prompts/);
+  assert.equal(/or Writing,/.test(page), false);
+  assert.match(teachersGuide, /or Writing Prompts/);
+  assert.equal(/or Writing,/.test(teachersGuide), false);
+  assert.match(contentJson, /Writing Prompts/);
 
   const tool = await loadTool();
   const { dom, store } = tool;
@@ -406,8 +466,12 @@ async function main() {
     const batch = currentQuestions(dom);
     assert.equal(batch.length, count);
     assert.equal(uniqueCount(batch), count);
-    if (count > 1) assert.equal(dom.copyBtn.textContent, 'Copy All');
-    else assert.equal(dom.copyBtn.textContent, 'Copy');
+    if (count > 1) {
+      assert.equal(dom.copyBtn.textContent, 'Copy All');
+      const list = currentResultList(dom);
+      assert.ok(list);
+      assert.equal(String(list.className).split(/\s+/).includes('generated-result-list--numbered'), true);
+    } else assert.equal(dom.copyBtn.textContent, 'Copy');
   }
 
   const history = JSON.parse(store['lr_history__tools_random-question-generator_']);
