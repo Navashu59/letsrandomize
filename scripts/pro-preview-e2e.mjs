@@ -183,14 +183,16 @@ try {
     previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
   }));
   await shippedPage.goto(base + '/pro/', { waitUntil: 'load' });
-  await shippedPage.waitForSelector('.nav-pro-desktop', { timeout: 5000 });
   const shippedPro = await shippedPage.evaluate(() => {
-    const ctas = [...document.querySelectorAll('[data-sandbox-cta]')];
+    const robots = (document.querySelector('meta[name="robots"]') && document.querySelector('meta[name="robots"]').content) || '';
+    const canonical = (document.querySelector('link[rel="canonical"]') && document.querySelector('link[rel="canonical"]').href) || '';
+    const html = document.documentElement.outerHTML;
     return {
-      navText: (document.querySelector('.nav-pro-desktop') && document.querySelector('.nav-pro-desktop').textContent.replace(/\s+/g, ' ').trim()) || '',
-      ctasHidden: ctas.length === 4 && ctas.every((el) => el.hasAttribute('hidden') && el.getAttribute('aria-disabled') === 'true'),
-      configScripts: document.querySelectorAll('script[src*="pro-config.js"]').length,
-      previewScripts: document.querySelectorAll('script[src*="pro-preview.js"]').length
+      robots,
+      canonical,
+      stale: /Coming soon|Planned \$7\.35|Planned price|No Stripe/.test(html),
+      redirected: location.hostname !== '127.0.0.1',
+      sandboxCtas: document.querySelectorAll('[data-sandbox-cta]').length
     };
   });
   await shippedPage.goto(base + '/pro-preview-sandbox/', { waitUntil: 'load' });
@@ -236,8 +238,8 @@ try {
       shippedHome.configScripts === 1 && shippedHome.previewScripts === 1 &&
       shippedTool.hidden && shippedTool.empty && shippedTool.navText === 'Try Pro Free' &&
       shippedTool.configScripts === 1 && shippedTool.previewScripts === 1 &&
-      shippedPro.navText === 'Try Pro Free' && shippedPro.ctasHidden &&
-      shippedPro.configScripts === 1 && shippedPro.previewScripts === 1 &&
+      shippedPro.robots.includes('noindex') && shippedPro.canonical === 'https://letsrandomize.org/pro/' &&
+      !shippedPro.stale && !shippedPro.redirected && shippedPro.sandboxCtas === 0 &&
       !shippedSandbox.src && shippedSandbox.offVisible && shippedSandbox.pollIntervals === 0 && shippedSandbox.intervals === 0 &&
       shippedSandbox.configScripts === 1 && shippedSandbox.previewScripts === 1 &&
       shippedMobileNav.text === 'Try Pro' && shippedMobileNav.href === '/pro/?entry=nav' &&
@@ -376,15 +378,14 @@ try {
       href: pill ? pill.getAttribute('href') : '',
       text: pill ? pill.textContent.replace(/\s+/g, ' ').trim() : '',
       compactDisplay: compactStyle,
-      homeBeforeWhy: !!(home && why && (home.compareDocumentPosition(why) & Node.DOCUMENT_POSITION_FOLLOWING)),
-      price: home ? home.textContent.includes('$7.35') : false,
+      homePresent: !!home,
+      homeCopy: home ? home.textContent : '',
       pillVisible: pillBox.width > 0 && pillBox.height > 0
     };
   });
   record('desktop nav Pro link links to /pro/', nav.href === '/pro/?entry=nav' && nav.text === 'Try Pro Free' && nav.pillVisible && nav.compactDisplay === 'none', JSON.stringify(nav));
-  record('homepage showcase sits above Why LetsRandomize and shows $7.35', nav.homeBeforeWhy && nav.price, '');
+  record('homepage no longer ships the obsolete Coming soon showcase', !nav.homePresent && !/Coming soon|Planned price|Cloud sync is coming soon/.test(nav.homeCopy), JSON.stringify(nav));
   await shot(desktop, 'desktop-home-nav');
-  await desktop.locator('#lr-pro-home').scrollIntoViewIfNeeded();
   await shot(desktop, 'desktop-home-showcase');
   await desktop.waitForTimeout(1200);
   const shifts = await desktop.evaluate(() => window.__shifts || []);
@@ -443,61 +444,31 @@ try {
   record('tool card dismisses for 14 days and returns after that window', !!keys.map && !!keys.single && hiddenNow && back, 'hiddenNow=' + hiddenNow + ' back=' + back);
 
   await desktop.goto(base + '/pro/?entry=home', { waitUntil: 'domcontentloaded' });
-  await desktop.waitForSelector('[data-sandbox-cta="hero"]');
   const proInfo = await desktop.evaluate(() => {
-    const ctas = [...document.querySelectorAll('[data-sandbox-cta]')].map((node) => node.getAttribute('href'));
-    const note = document.getElementById('lp-phase-note').textContent;
+    const html = document.documentElement.outerHTML;
     return {
       canonical: document.querySelector('link[rel="canonical"]').href,
       robots: document.querySelector('meta[name="robots"]').content,
-      price: document.getElementById('pricing').textContent.includes('$7.35'),
-      ctas,
-      note,
-      h1: document.querySelector('h1').textContent
+      stale: /Coming soon|Planned \$7\.35|Planned price|No Stripe/.test(html),
+      sandboxCtas: document.querySelectorAll('[data-sandbox-cta]').length,
+      emailInputs: document.querySelectorAll('input[type="email"]').length,
+      host: location.hostname,
+      link: (document.querySelector('a[href="https://letsrandomize.org/pro/"]') && document.querySelector('a[href="https://letsrandomize.org/pro/"]').href) || ''
     };
   });
   record(
-    '/pro/ canonical, price, and sandbox CTAs',
-    proInfo.canonical === 'https://letsrandomize.org/pro/' && proInfo.robots.includes('index') && proInfo.price && proInfo.ctas.every((href) => href === '/pro-preview-sandbox/') && proInfo.note.includes('invite code'),
-    JSON.stringify({ canonical: proInfo.canonical, ctas: proInfo.ctas.length })
+    '/pro/ Pages stub is noindex, canonical, and free of stale preview copy',
+    proInfo.canonical === 'https://letsrandomize.org/pro/' && proInfo.robots.includes('noindex') && !proInfo.stale && proInfo.sandboxCtas === 0 && proInfo.host === '127.0.0.1' && proInfo.link === 'https://letsrandomize.org/pro/',
+    JSON.stringify(proInfo)
   );
   await shot(desktop, 'desktop-pro-hero');
-  await desktop.locator('#pricing').scrollIntoViewIfNeeded();
-  await desktop.waitForTimeout(1700);
+  record('pro stub has no email field', proInfo.emailInputs === 0, '');
   await shot(desktop, 'desktop-pro-pricing');
-
-  const heroCta = desktop.locator('.lp-hero [data-sandbox-cta="hero"]');
-  await heroCta.evaluate((el) => {
-    el.addEventListener('click', (event) => event.preventDefault(), true);
-  });
-  await heroCta.click();
-  const emailFields = await desktop.locator('#lp-optional-form input[type="email"], #lp-email').count();
-  await desktop.locator('#optional-notify').scrollIntoViewIfNeeded();
   await shot(desktop, 'desktop-pro-anonymous');
-  await desktop.locator('#lp-demand-count').click();
-  const formState = await desktop.evaluate(() => ({
-    success: document.getElementById('lp-form-success').innerText,
-    note: document.getElementById('lp-demand-note').innerText,
-    stored: JSON.stringify(localStorage) + JSON.stringify(sessionStorage),
-    emailInputs: document.querySelectorAll('input[type="email"]').length
-  }));
-  record(
-    'pro page has no email field and the demand button is anonymous',
-    emailFields === 0 && formState.emailInputs === 0 && formState.note.includes('not an email subscription') && formState.note.includes('No email address is collected or saved') && formState.success.includes('not an email subscription') && formState.success.includes('No email address was collected or saved') && !formState.stored.includes('@'),
-    formState.success.slice(0, 160)
-  );
 
-  const proEvents = await eventsOf(desktop);
-  const names = proEvents.map((event) => event.name);
-  record('pro page fires view, pricing, CTA, and notify events', ['pro_page_view', 'pro_pricing_viewed', 'pro_sandbox_cta_click', 'pro_optional_notify_clicked'].every((name) => names.includes(name)), names.join(','));
-  const notify = proEvents.find((event) => event.name === 'pro_optional_notify_clicked');
-  record('notify event is an anonymous demand count', notify && notify.params.location === 'pro_page' && notify.params.signal_type === 'anonymous_demand_count_only' && !JSON.stringify(notify.params).includes('@'), JSON.stringify(notify && notify.params));
-  const notifySent = await waitForCollect(desktop, 'pro_optional_notify_clicked');
-  record('notify collect is flushed before the next navigation', notifySent, notifySent ? 'seen' : collectEventNames().join(','));
-
-  await desktop.goto(base + '/pro/?utm_campaign=pro_38e_recruited', { waitUntil: 'load' });
+  await desktop.goto(base + '/?utm_campaign=pro_38e_recruited', { waitUntil: 'load' });
   const recruited = await desktop.evaluate(() => window.LRProPreview.cohort());
-  await desktop.goto(base + '/pro/?lr_qa=1&utm_campaign=pro_38e_recruited', { waitUntil: 'load' });
+  await desktop.goto(base + '/?lr_qa=1&utm_campaign=pro_38e_recruited', { waitUntil: 'load' });
   const qa = await desktop.evaluate(() => window.LRProPreview.cohort());
   record('cohort separates recruited from internal_qa', recruited === 'recruited' && qa === 'internal_qa', recruited + ' / ' + qa);
 
@@ -637,7 +608,6 @@ try {
   await shot(mobile, 'mobile-nav-drawer');
   const drawer = await mobile.locator('.nav-pro-drawer').innerText();
   record('mobile drawer includes the Pro entry', drawer.includes('Try Pro Free') && drawer.includes('7-day free trial · Cloud lists & live stage') && !/Preview|●/.test(drawer), drawer.replace(/\s+/g, ' '));
-  await mobile.locator('#lr-pro-home').scrollIntoViewIfNeeded();
   await shot(mobile, 'mobile-home-showcase');
   await mobile.evaluate(() => localStorage.removeItem('lr_history__tools_list-randomizer_'));
   await mobile.goto(base + '/tools/list-randomizer/', { waitUntil: 'load' });
@@ -645,7 +615,6 @@ try {
   await shot(mobile, 'mobile-tool-list-randomizer');
   await mobile.goto(base + '/pro/', { waitUntil: 'load' });
   await shot(mobile, 'mobile-pro-hero');
-  await mobile.locator('#optional-notify').scrollIntoViewIfNeeded();
   await shot(mobile, 'mobile-pro-anonymous');
   record('mobile pro page has no email input', await mobile.locator('input[type="email"]').count() === 0, '');
   await mobile.goto(base + '/pro-preview-sandbox/', { waitUntil: 'load' });
@@ -701,7 +670,7 @@ try {
   const collectBlob = collects.map((hit) => hit.url + '\n' + hit.post).join('\n');
   assertNoSentinel(collectBlob, 'GA collect payloads contain no PII');
   const collectEvents = collectEventNames();
-  const wanted = ['pro_entry_impression', 'pro_entry_click', 'pro_reco_dismissed', 'pro_page_view', 'pro_pricing_viewed', 'pro_sandbox_cta_click', 'pro_sandbox_entered', 'pro_usage_depth', 'pro_feature_used', 'pro_task_completed', 'pro_returning_day_active', 'pro_feedback_submitted', 'pro_optional_notify_clicked'];
+  const wanted = ['pro_entry_impression', 'pro_entry_click', 'pro_reco_dismissed', 'pro_sandbox_entered', 'pro_usage_depth', 'pro_feature_used', 'pro_task_completed', 'pro_returning_day_active', 'pro_feedback_submitted'];
   if (gtagStatus.loaded) {
     record('gtag.js loaded and collect requests include Pro events', wanted.every((name) => collectEvents.includes(name)), 'events=' + [...new Set(collectEvents)].join(','));
   } else {

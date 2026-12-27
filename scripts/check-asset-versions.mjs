@@ -63,17 +63,64 @@ export function validateDynamicCssLoader(proPreviewJsContent, expectedVersion) {
   return errors;
 }
 
-export function validateProPageDefaultHiddenCtas(proHtml) {
+const STALE_PRO_COPY = [
+  'Coming soon',
+  'Planned $7.35',
+  'Planned price',
+  'No Stripe',
+  'Cloud sync is coming soon'
+];
+
+export function validateProPagesStub(proHtml) {
   const errors = [];
-  const tags = proHtml.match(/<a\b[^>]*data-sandbox-cta[^>]*>/gi) || [];
-  if (tags.length === 0) {
-    errors.push('public/pro/index.html: no [data-sandbox-cta] anchors found');
-    return errors;
+  if (!/<meta\s+name=["']robots["']\s+content=["']noindex,\s*nofollow["']/i.test(proHtml)) {
+    errors.push('public/pro/index.html: stub must set robots noindex, nofollow');
   }
-  for (const tag of tags) {
-    if (!/\bhidden\b/i.test(tag)) errors.push(`public/pro/index.html: CTA missing hidden attr -> ${tag.slice(0, 90)}`);
-    if (!/aria-disabled=["']true["']/i.test(tag)) errors.push(`public/pro/index.html: CTA missing aria-disabled="true" -> ${tag.slice(0, 90)}`);
-    if (!/tabindex=["']-1["']/i.test(tag)) errors.push(`public/pro/index.html: CTA missing tabindex="-1" -> ${tag.slice(0, 90)}`);
+  if (!/<link\s+rel=["']canonical["']\s+href=["']https:\/\/letsrandomize\.org\/pro\/["']/i.test(proHtml)) {
+    errors.push('public/pro/index.html: stub must canonicalize to https://letsrandomize.org/pro/');
+  }
+  if (!/host\s*===\s*['"]letsrandomize\.pages\.dev['"]/.test(proHtml) || !/\.pages\.dev/.test(proHtml)) {
+    errors.push('public/pro/index.html: stub must redirect only on *.pages.dev hosts');
+  }
+  if (!/location\.replace\(\s*['"]https:\/\/letsrandomize\.org\/pro\//.test(proHtml)) {
+    errors.push('public/pro/index.html: stub must send Pages hosts to https://letsrandomize.org/pro/');
+  }
+  if (/location\.(replace|assign|href)\s*=/.test(proHtml) && !/pages\.dev/.test(proHtml)) {
+    errors.push('public/pro/index.html: stub must not redirect without a Pages host check');
+  }
+  if (/data-sandbox-cta|data-lr-pro-page/.test(proHtml)) {
+    errors.push('public/pro/index.html: Pages stub must not keep a second Pro sales/preview page');
+  }
+  for (const phrase of STALE_PRO_COPY) {
+    if (proHtml.includes(phrase)) errors.push(`public/pro/index.html: stale copy remains: ${phrase}`);
+  }
+  return errors;
+}
+
+export function validateHomepageProResidue(homeHtml) {
+  const errors = [];
+  if (/id=["']lr-pro-home["']/.test(homeHtml)) {
+    errors.push('public/index.html: obsolete #lr-pro-home block must be removed');
+  }
+  for (const phrase of STALE_PRO_COPY) {
+    if (homeHtml.includes(phrase)) errors.push(`public/index.html: stale copy remains: ${phrase}`);
+  }
+  return errors;
+}
+
+export function validateProHeadersSeoGuard(headersText) {
+  const errors = [];
+  const blocks = headersText.split(/\n(?=\S)/);
+  for (const block of blocks) {
+    const pathLine = (block.split('\n')[0] || '').trim();
+    if (!pathLine || pathLine.startsWith('#')) continue;
+    if (pathLine === '/*' || pathLine.startsWith('/pro-preview-sandbox')) continue;
+    if (/^\/pro(\/|\*|$)/.test(pathLine) && /noindex/i.test(block)) {
+      errors.push(`public/_headers: ${pathLine} must not apply noindex to /pro/`);
+    }
+  }
+  if (/^\/\*\s*$/m.test(headersText) && /X-Robots-Tag:\s*noindex/i.test(headersText.split('/assets/')[0] || '')) {
+    errors.push('public/_headers: global /* rule must not set X-Robots-Tag noindex');
   }
   return errors;
 }
@@ -109,7 +156,9 @@ function runSelfTest() {
     ['negative: stale HTML app.js?v=20261221 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261221"></script>', { version: '20261225', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
     ['negative: stale HTML app.js?v=20261225 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261225"></script>', { version: '20261225', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
     ['negative: asset hash drift fails', validateAssetHashes({ 'public/assets/js/app.js': 'deadbeef' }, { 'public/assets/js/app.js': 'cafebabe' }).length > 0],
-    ['negative: CTA missing hidden attr fails', validateProPageDefaultHiddenCtas('<a data-sandbox-cta="hero" href="/pro-preview-sandbox/">Try</a>').length > 0]
+    ['negative: indexable Pro stub fails', validateProPagesStub('<meta name="robots" content="index, follow"><link rel="canonical" href="https://letsrandomize.org/pro/">').length > 0],
+    ['negative: homepage Coming soon residue fails', validateHomepageProResidue('<section id="lr-pro-home">Coming soon</section>').length > 0],
+    ['negative: /pro noindex header fails', validateProHeadersSeoGuard('/pro/*\n  X-Robots-Tag: noindex\n').length > 0]
   ];
   let ok = true;
   for (const [label, passed] of checks) {
@@ -155,16 +204,20 @@ function runRepoCheck() {
   const proPreviewJs = fs.readFileSync(path.join(ROOT, 'public/assets/js/pro-preview.js'), 'utf8');
   errors.push(...validateDynamicCssLoader(proPreviewJs, proPreviewVersion));
 
-  // 4. Default-hidden fail-closed CTAs in public/pro/index.html
+  // 4. Pages /pro/ is a noindex stub; homepage residue is gone; _headers must not noindex formal /pro/.
   const proHtml = fs.readFileSync(path.join(ROOT, 'public/pro/index.html'), 'utf8');
-  errors.push(...validateProPageDefaultHiddenCtas(proHtml));
+  errors.push(...validateProPagesStub(proHtml));
+  const homeHtml = fs.readFileSync(path.join(ROOT, 'public/index.html'), 'utf8');
+  errors.push(...validateHomepageProResidue(homeHtml));
+  const headersText = fs.readFileSync(path.join(ROOT, 'public/_headers'), 'utf8');
+  errors.push(...validateProHeadersSeoGuard(headersText));
 
   if (errors.length > 0) {
     console.error('FAIL check-asset-versions (' + errors.length + ' error(s)):');
     for (const e of errors) console.error(' - ' + e);
     process.exit(1);
   }
-  console.log('PASS check-asset-versions — version=' + expectedVersion + ', appVersion=' + appVersion + ', proPreviewVersion=' + proPreviewVersion + ', guardedAssets=' + Object.keys(baseline.assets).length + ', checkedHtml=' + checkedHtml + ', proCtasFailClosed=4');
+  console.log('PASS check-asset-versions — version=' + expectedVersion + ', appVersion=' + appVersion + ', proPreviewVersion=' + proPreviewVersion + ', guardedAssets=' + Object.keys(baseline.assets).length + ', checkedHtml=' + checkedHtml + ', proPagesStub=1');
 }
 
 if (process.argv.includes('--self-test')) {
