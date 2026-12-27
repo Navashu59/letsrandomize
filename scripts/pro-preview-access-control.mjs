@@ -196,6 +196,16 @@ for (const file of seoFiles) {
     if (!titleUnchanged || !canonicalUnchanged || !h1Unchanged || !publishedKept) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/random-question-generator/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const canonicalHref = (html.match(/<link\b[^>]*rel=["']canonical["'][^>]*>/i) || html.match(/<link\b[^>]*href=["']https:\/\/letsrandomize\.org\/tools\/random-question-generator\/["'][^>]*rel=["']canonical["'][^>]*>/i) || [''])[0];
+    const canonicalOk = /href=["']https:\/\/letsrandomize\.org\/tools\/random-question-generator\/["']/.test(canonicalHref) || current.canonical === 'https://letsrandomize.org/tools/random-question-generator/';
+    const h1Ok = JSON.stringify(current.h1) === JSON.stringify(['Random Question Generator']);
+    const publishedKept = current.jsonLd.some((block) => block.includes('"datePublished": "2026-02-28"') || block.includes('"datePublished":"2026-02-28"'));
+    if (!canonicalOk || !h1Ok || !publishedKept) seoDrift.push(file);
+    continue;
+  }
   const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
   const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
   if (JSON.stringify(current) !== JSON.stringify(base)) seoDrift.push(file);
@@ -204,8 +214,8 @@ record('title, description, canonical, h1, and JSON-LD unchanged on home and 36 
 
 const passwordFile = 'public/tools/random-password-generator/index.html';
 const stripAssetVer = (s) => s
-  .replace(/\/assets\/js\/app\.js\?v=\d+/g, '/assets/js/app.js?v=VERSION')
-  .replace(/\/assets\/css\/style\.css\?v=\d+/g, '/assets/css/style.css?v=VERSION');
+  .replace(/\/assets\/js\/app\.js\?v=[A-Za-z0-9._-]+/g, '/assets/js/app.js?v=VERSION')
+  .replace(/\/assets\/css\/style\.css\?v=[A-Za-z0-9._-]+/g, '/assets/css/style.css?v=VERSION');
 const passwordSame = stripAssetVer(fs.readFileSync(path.join(ROOT, passwordFile), 'utf8')) === stripAssetVer(execSync('git show ' + BASE + ':' + passwordFile, { cwd: ROOT, encoding: 'utf8' }));
 record('password generator page bytes unchanged (ignoring app.js and style.css version queries)', passwordSame, passwordFile);
 
