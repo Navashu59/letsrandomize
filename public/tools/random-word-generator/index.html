@@ -26,7 +26,7 @@
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20261227r">
 <script type="application/ld+json">
-[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Word Generator","url":"https://letsrandomize.org/tools/random-word-generator/","description":"Generate up to 20 random English words with no repeats in each batch. Filter by word type and length, then copy your list.","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-14","dateModified":"2026-12-28"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Random Word Generator","item":"https://letsrandomize.org/tools/random-word-generator/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many words are in the generator?","acceptedAnswer":{"@type":"Answer","text":"The generator draws from 365 unique English words: 140 nouns, 133 verbs, and 98 adjectives. That is 371 part-of-speech entries, because 6 words appear in more than one type: work, right, change, light, dance, and love. In Any mode those shared words are counted once."}},{"@type":"Question","name":"Can the same word appear twice in one batch?","acceptedAnswer":{"@type":"Answer","text":"No. Each click of Generate Words draws without replacement, so a batch never repeats a word. The next click is a new independent draw, so a word from an earlier batch can appear again. If your filters match fewer unique words than the count you asked for, the tool returns every matching word and tells you how many it found. If nothing matches, the previous result stays on the page."}},{"@type":"Question","name":"Does this page send my generated words to analytics?","acceptedAnswer":{"@type":"Answer","text":"Word selection and recent history stay in this browser, and you can clear the recent history at any time. Like other pages on this site, this page uses Google Analytics for usage events, such as whether Generate or Copy was used. Those events do not include the generated words. Hosting and security providers may also receive technical request data. Copy and Share send the list only after you press that button."}},{"@type":"Question","name":"Can I use these words as a secure passphrase?","acceptedAnswer":{"@type":"Answer","text":"No. This list is a small set of common everyday English words for prompts, games, and practice. It is not a password word list, and the tool does not measure passphrase strength. For a password or passphrase, use the Random Password Generator at /tools/random-password-generator/."}},{"@type":"Question","name":"Is the random word generator free, ad-free, and usable offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool is free and the page has no ads. After the page and its scripts have loaded, generation runs in your browser and can continue without a network connection. Opening the page still requires a network request."}},{"@type":"Question","name":"What length range should I use?","acceptedAnswer":{"@type":"Answer","text":"The length filters accept whole numbers from 1 to 20. The word list is richest in 4 to 6 letter words and thinner at 9 to 11 letters, so a narrow long-word filter may return fewer words than you requested."}}]}]
+[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Word Generator","url":"https://letsrandomize.org/tools/random-word-generator/","description":"Generate up to 20 random English words with no repeats in each batch. Filter by word type and length, then copy your list.","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-14","dateModified":"2026-12-28"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Random Word Generator","item":"https://letsrandomize.org/tools/random-word-generator/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many words are in the generator?","acceptedAnswer":{"@type":"Answer","text":"The generator draws from 365 unique English words: 140 nouns, 133 verbs, and 98 adjectives. That is 371 part-of-speech entries, because 6 words appear in more than one type: work, right, change, light, dance, and love. In Any mode those shared words are counted once."}},{"@type":"Question","name":"Can the same word appear twice in one batch?","acceptedAnswer":{"@type":"Answer","text":"No. Each click of Generate Words draws without replacement, so a batch never repeats a word. The next click is a new independent draw, so a word from an earlier batch can appear again. If your filters match fewer unique words than the count you asked for, the tool returns every matching word and tells you how many it found. If nothing matches, the previous result stays on the page."}},{"@type":"Question","name":"Does this page send my generated words to analytics?","acceptedAnswer":{"@type":"Answer","text":"Word selection and recent history stay in this browser, and you can clear the recent history at any time. Like other pages on this site, this page uses Google Analytics for usage events, such as whether Generate or Copy was used. Those events do not include the generated words. Hosting and security providers may also receive technical request data. Copy and Share send the list only after you press that button."}},{"@type":"Question","name":"Can I use these words as a secure passphrase?","acceptedAnswer":{"@type":"Answer","text":"No. This generator uses a small list of common English words for writing, games, and learning. It is not designed to generate secure passphrases. For a random character password, use our Random Password Generator. For a passphrase, use a dedicated generator with a large word list."}},{"@type":"Question","name":"Is the random word generator free, ad-free, and usable offline?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool is free and the page has no ads. After the page and its scripts have loaded, generation runs in your browser and can continue without a network connection. Opening the page still requires a network request."}},{"@type":"Question","name":"What length range should I use?","acceptedAnswer":{"@type":"Answer","text":"The length filters accept whole numbers from 1 to 20. The word list is richest in 4 to 6 letter words and thinner at 9 to 11 letters, so a narrow long-word filter may return fewer words than you requested."}}]}]
 </script>
 <style>
 .eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}
@@ -120,8 +120,8 @@
       <div class="result-display" id="result-display" style="display:none;">
         <div id="result-content" class="result-list"></div>
         <div class="result-actions">
-          <button class="copy-btn" id="copy-all-btn" type="button">Copy All</button>
-          <button class="copy-btn" id="share-btn" type="button">Share</button>
+          <button class="copy-btn" id="copy-all-btn" type="button" data-default-label="Copy All">Copy All</button>
+          <button class="copy-btn" id="share-btn" type="button" data-default-label="Share">Share</button>
         </div>
       </div>
     </div>
@@ -166,7 +166,7 @@
     <section class="content-section">
       <h2>How Random Words Are Selected</h2>
       <p>The page reads the shared English word lists and builds a fresh local list for the current filters. It never edits those shared lists. Nouns contribute 140 unique words, verbs 133, and adjectives 98. Together that is 371 entries and 365 unique spellings, because work, right, change, light, dance, and love appear in two types, and the noun list itself contains door twice. The generator drops that extra door and, in Any mode, keeps one copy of each shared spelling.</p>
-      <p>Each draw uses the browser Web Crypto API through <code>crypto.getRandomValues</code>. That is a cryptographically secure pseudorandom number generator. Within one click, the tool draws without replacement, so the batch has no repeated words. The next click starts over from the filtered list, so a later batch can include a word you already saw.</p>
+      <p>The generator uses the browser's Web Crypto API when available, with a Math.random() fallback for environments that do not support it. Within one click, the tool draws without replacement, so the batch has no repeated words. The next click starts over from the filtered list, so a later batch can include a word you already saw.</p>
       <p>If the filters match at least as many unique words as the count, you get exactly that many words. If they match some words but fewer than the count, you get every unique match and a note with the actual number. If they match none, the previous result stays in place and nothing new is saved to history. Narrow length filters are the usual reason a batch comes back short, especially above 8 letters.</p>
     </section>
 
@@ -175,7 +175,7 @@
       <div class="faq-item"><button class="faq-question">How many words are in the generator? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">The generator draws from 365 unique English words: 140 nouns, 133 verbs, and 98 adjectives. That is 371 part-of-speech entries, because 6 words appear in more than one type: work, right, change, light, dance, and love. In Any mode those shared words are counted once.</div></div></div>
       <div class="faq-item"><button class="faq-question">Can the same word appear twice in one batch? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. Each click of Generate Words draws without replacement, so a batch never repeats a word. The next click is a new independent draw, so a word from an earlier batch can appear again. If your filters match fewer unique words than the count you asked for, the tool returns every matching word and tells you how many it found. If nothing matches, the previous result stays on the page.</div></div></div>
       <div class="faq-item"><button class="faq-question">Does this page send my generated words to analytics? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Word selection and recent history stay in this browser, and you can clear the recent history at any time. Like other pages on this site, this page uses Google Analytics for usage events, such as whether Generate or Copy was used. Those events do not include the generated words. Hosting and security providers may also receive technical request data. Copy and Share send the list only after you press that button.</div></div></div>
-      <div class="faq-item"><button class="faq-question">Can I use these words as a secure passphrase? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. This list is a small set of common everyday English words for prompts, games, and practice. It is not a password word list, and the tool does not measure passphrase strength. For a password or passphrase, use the Random Password Generator at /tools/random-password-generator/.</div></div></div>
+      <div class="faq-item"><button class="faq-question">Can I use these words as a secure passphrase? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No. This generator uses a small list of common English words for writing, games, and learning. It is not designed to generate secure passphrases. For a random character password, use our <a href="/tools/random-password-generator/">Random Password Generator</a>. For a passphrase, use a dedicated generator with a large word list.</div></div></div>
       <div class="faq-item"><button class="faq-question">Is the random word generator free, ad-free, and usable offline? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. The tool is free and the page has no ads. After the page and its scripts have loaded, generation runs in your browser and can continue without a network connection. Opening the page still requires a network request.</div></div></div>
       <div class="faq-item"><button class="faq-question">What length range should I use? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">The length filters accept whole numbers from 1 to 20. The word list is richest in 4 to 6 letter words and thinner at 9 to 11 letters, so a narrow long-word filter may return fewer words than you requested.</div></div></div>
     </section>
@@ -239,6 +239,9 @@
   var copyAllBtn = document.getElementById('copy-all-btn');
   var shareBtn = document.getElementById('share-btn');
   var lastWords = [];
+  var copiedTimers = {};
+  copyAllBtn.setAttribute('data-default-label', 'Copy All');
+  shareBtn.setAttribute('data-default-label', 'Share');
 
   function showNotice(message, isError) {
     noticeEl.hidden = !message;
@@ -342,14 +345,39 @@
     return Promise.resolve(fallbackCopy(text));
   }
 
+  function defaultButtonLabel(btn) {
+    return btn.getAttribute('data-default-label') || '';
+  }
+
+  function resetCopiedButton(btn) {
+    if (!btn) return;
+    if (copiedTimers[btn.id]) {
+      clearTimeout(copiedTimers[btn.id]);
+      copiedTimers[btn.id] = null;
+    }
+    var label = defaultButtonLabel(btn);
+    if (label) btn.textContent = label;
+    btn.classList.remove('copied');
+  }
+
+  function resetCopiedButtons() {
+    resetCopiedButton(copyAllBtn);
+    resetCopiedButton(shareBtn);
+  }
+
   function markCopied(btn) {
     if (!btn) return;
-    var orig = btn.textContent;
+    var label = defaultButtonLabel(btn);
+    if (!label) return;
+    if (copiedTimers[btn.id]) {
+      clearTimeout(copiedTimers[btn.id]);
+    }
     btn.textContent = 'Copied!';
     btn.classList.add('copied');
-    setTimeout(function() {
-      btn.textContent = orig;
+    copiedTimers[btn.id] = setTimeout(function() {
+      btn.textContent = label;
       btn.classList.remove('copied');
+      copiedTimers[btn.id] = null;
     }, 1500);
   }
 
@@ -377,6 +405,7 @@
     var words = drawWithoutReplacement(filtered, count);
     lastWords = words.slice();
     renderWords(words);
+    resetCopiedButtons();
     App.flashResult(resultDisplay);
     App.addToHistory(words.join(', '), HISTORY_MAX_LEN);
     App.trackToolUse('random_word_generator');

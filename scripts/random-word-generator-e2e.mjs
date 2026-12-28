@@ -180,8 +180,10 @@ try {
   assert.match(html, /<h1>Random Word Generator<\/h1>/);
   assert.match(html, /<h2>Further Reading<\/h2>/);
   assert.doesNotMatch(html, /<h3>Recent Results/);
-  const inlineScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
-  assert.equal(inlineScripts.includes('Math.random'), false, 'page script must not use Math.random()');
+  const pageScripts = [...html.matchAll(/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>([\s\S]*?)<\/script>/gi)].map((m) => m[1]).join('\n');
+  assert.equal(pageScripts.includes('Math.random'), false, 'page inline script does not call Math.random() directly');
+  assert.match(html, /The generator uses the browser's Web Crypto API when available, with a Math\.random\(\) fallback for environments that do not support it\./);
+  assert.match(html, /For a random character password, use our <a href="\/tools\/random-password-generator\/">Random Password Generator<\/a>\. For a passphrase, use a dedicated generator with a large word list\./);
 
   const wordsBefore = await snapshotWords(page);
 
@@ -368,6 +370,92 @@ try {
   await page.waitForTimeout(150);
   assert.deepEqual(await page.evaluate(() => window.__clipboardWrites), [copiedSource.join('\n') + '\n' + CANONICAL]);
   console.log('PASS Share native, cancel, failure, and unsupported fallback');
+
+  async function buttonLabel(selector) {
+    return page.locator(selector).innerText();
+  }
+  async function waitForLabel(selector, label) {
+    await page.waitForFunction(
+      ({ selector, label }) => document.querySelector(selector).textContent === label,
+      { selector, label }
+    );
+  }
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+  });
+  await page.locator('#copy-all-btn').click();
+  await waitForLabel('#copy-all-btn', 'Copied!');
+  await page.locator('#copy-all-btn').click();
+  await page.locator('#copy-all-btn').click();
+  await page.waitForTimeout(1700);
+  assert.equal(await buttonLabel('#copy-all-btn'), 'Copy All');
+  assert.equal(await page.locator('#copy-all-btn').evaluate((el) => el.classList.contains('copied')), false);
+
+  await page.locator('#share-btn').click();
+  await waitForLabel('#share-btn', 'Copied!');
+  await page.locator('#share-btn').click();
+  await page.locator('#share-btn').click();
+  await page.waitForTimeout(1700);
+  assert.equal(await buttonLabel('#share-btn'), 'Share');
+  assert.equal(await page.locator('#share-btn').evaluate((el) => el.classList.contains('copied')), false);
+
+  await page.locator('#copy-all-btn').click();
+  await waitForLabel('#copy-all-btn', 'Copied!');
+  await page.locator('#share-btn').click();
+  await waitForLabel('#share-btn', 'Copied!');
+  await generate(page);
+  assert.equal(await buttonLabel('#copy-all-btn'), 'Copy All');
+  assert.equal(await buttonLabel('#share-btn'), 'Share');
+  assert.equal(await page.locator('#copy-all-btn').evaluate((el) => el.classList.contains('copied')), false);
+  assert.equal(await page.locator('#share-btn').evaluate((el) => el.classList.contains('copied')), false);
+  console.log('PASS rapid Copy All and Share fallback restore default labels; generate resets copied state');
+
+  await page.evaluate(() => {
+    window.__execCopyCalls = 0;
+    window.__origExecCommand = document.execCommand.bind(document);
+    document.execCommand = function(cmd) {
+      if (String(cmd).toLowerCase() === 'copy') window.__execCopyCalls += 1;
+      return window.__origExecCommand(cmd);
+    };
+    window.__origClipboard = navigator.clipboard;
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+  });
+  await page.locator('#copy-all-btn').click();
+  await waitForLabel('#copy-all-btn', 'Copied!');
+  assert.ok((await page.evaluate(() => window.__execCopyCalls)) >= 1);
+  await page.waitForTimeout(1700);
+  assert.equal(await buttonLabel('#copy-all-btn'), 'Copy All');
+
+  await page.evaluate(() => {
+    window.__execCopyCalls = 0;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: async () => { throw new Error('clipboard denied'); }
+      }
+    });
+  });
+  await page.locator('#copy-all-btn').click();
+  await waitForLabel('#copy-all-btn', 'Copied!');
+  assert.ok((await page.evaluate(() => window.__execCopyCalls)) >= 1);
+  await page.waitForTimeout(1700);
+  assert.equal(await buttonLabel('#copy-all-btn'), 'Copy All');
+
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+    document.execCommand = function() { return false; };
+  });
+  await page.locator('#copy-all-btn').click();
+  await page.waitForTimeout(200);
+  assert.equal(await buttonLabel('#copy-all-btn'), 'Copy All');
+  assert.equal(await page.locator('#copy-all-btn').evaluate((el) => el.classList.contains('copied')), false);
+
+  await page.evaluate(() => {
+    document.execCommand = window.__origExecCommand;
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: window.__origClipboard });
+  });
+  console.log('PASS clipboard missing or writeText rejection falls back to execCommand; total copy failure does not show Copied!');
 
   await page.evaluate(() => {
     const original = RandomEngine.randomPick.bind(RandomEngine);
