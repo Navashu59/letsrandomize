@@ -415,7 +415,7 @@ try {
   assert.equal(swatchContrast[0].hex, '#000000');
   assert.match(swatchContrast[0].color, /255,\s*255,\s*255/);
   assert.equal(swatchContrast[1].hex, '#FFFFFF');
-  assert.match(swatchContrast[1].color, /17,\s*24,\s*39/);
+  assert.match(swatchContrast[1].color, /0,\s*0,\s*0/);
 
   await page.locator('.palette-swatch').first().focus();
   await page.keyboard.press('Enter');
@@ -475,6 +475,51 @@ try {
     }
     await mobile.close();
   }
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await stubChannels(page, [255, 0, 0]);
+  await page.selectOption('#color-count', '1');
+  await page.click('#generate-btn');
+  assert.equal((await page.locator('#main-swatch').textContent()).trim(), '#FF0000');
+  await page.click('#main-swatch');
+  await page.waitForFunction(() => document.getElementById('main-swatch').textContent === 'Copied!');
+  await stubChannels(page, [0, 0, 255]);
+  await page.click('#generate-btn');
+  assert.equal((await page.locator('#single-hex').textContent()).trim(), '#0000FF');
+  await page.waitForTimeout(1700);
+  assert.equal((await page.locator('#main-swatch').textContent()).trim(), '#0000FF', 'regenerate must keep the new HEX after copied-state timeout');
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.click('#copy-all-btn');
+  await page.waitForFunction(() => document.getElementById('copy-all-btn').textContent === 'Copied!');
+  await page.selectOption('#color-format', 'rgb');
+  assert.equal(await page.locator('#copy-all-btn').textContent(), 'Copy all RGB');
+  await page.waitForTimeout(1700);
+  assert.equal(await page.locator('#copy-all-btn').textContent(), 'Copy all RGB', 'format switch must keep Copy all RGB after copied-state timeout');
+  await page.click('#copy-all-btn');
+  await page.waitForFunction(() => document.getElementById('copy-all-btn').textContent === 'Copied!');
+  await page.selectOption('#color-format', 'hsl');
+  assert.equal(await page.locator('#copy-all-btn').textContent(), 'Copy all HSL');
+  await page.waitForTimeout(1700);
+  assert.equal(await page.locator('#copy-all-btn').textContent(), 'Copy all HSL', 'format switch must keep Copy all HSL after copied-state timeout');
+
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.locator('#palette-grid .lock-btn').nth(0).click();
+  await page.locator('#palette-grid .lock-btn').nth(1).click();
+  const beforePresetReject = await snapshot(page);
+  const eventsBeforePresetReject = (await readEvents(page)).filter((e) => e.name === 'tool_used').length;
+  await page.selectOption('#color-mode', 'warm');
+  assert.equal((await snapshot(page)).pendingHidden, false);
+  await page.click('.preset-btn[data-preset-mode="any"][data-preset-size="1"]');
+  state = await snapshot(page);
+  assert.match(state.status, /Unlock colors or pick a larger size/);
+  assert.equal(state.mode, 'warm');
+  assert.equal(state.pendingHidden, false);
+  assert.deepEqual(state.hexes, beforePresetReject.hexes);
+  assert.deepEqual(state.locks, beforePresetReject.locks);
+  assert.equal(state.history.length, beforePresetReject.history.length);
+  assert.equal(state.counter, beforePresetReject.counter);
+  assert.equal((await readEvents(page)).filter((e) => e.name === 'tool_used').length, eventsBeforePresetReject);
 
   await context.close();
   console.log('random-color-generator e2e passed');

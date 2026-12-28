@@ -99,9 +99,13 @@ assert.ok(math.contrastRatio('#FFFFFF', '#047857') >= 4.5);
 assert.ok(math.contrastRatio('#4B5563', '#FFFFFF') >= 4.5);
 assert.ok(math.contrastRatio('#E2E8F0', '#111827') >= 4.5);
 assert.equal(math.contrastText('#000000'), '#FFFFFF');
-assert.equal(math.contrastText('#FFFFFF'), '#111827');
+assert.equal(math.contrastText('#FFFFFF'), '#000000');
 assert.equal(math.contrastText('#111827'), '#FFFFFF');
-assert.equal(math.contrastText('#F8FAFC'), '#111827');
+assert.equal(math.contrastText('#F8FAFC'), '#000000');
+assert.equal(math.contrastText('#FF0000'), '#000000');
+assert.equal(math.contrastText('#808080'), '#000000');
+assert.ok(math.contrastRatio(math.contrastText('#FF0000'), '#FF0000') >= 4.5, '#FF0000 swatch contrast');
+assert.ok(math.contrastRatio(math.contrastText('#808080'), '#808080') >= 4.5, '#808080 swatch contrast');
 
 const css = html.match(/id="css-example"[\s\S]*?<code>([\s\S]*?)<\/code>/);
 assert.ok(css, 'CSS example missing');

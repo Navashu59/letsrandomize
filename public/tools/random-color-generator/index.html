@@ -473,10 +473,10 @@ window.RandomColorMath = (function() {
 
   function contrastText(hex) {
     var rgb = hexToRgb(hex);
-    if (!rgb) return '#111827';
-    var dark = contrastRatio(hex, '#111827');
+    if (!rgb) return '#000000';
+    var dark = contrastRatio(hex, '#000000');
     var light = contrastRatio(hex, '#FFFFFF');
-    return dark >= light ? '#111827' : '#FFFFFF';
+    return dark >= light ? '#000000' : '#FFFFFF';
   }
 
   function parsePaletteSize(value) {
@@ -630,7 +630,44 @@ window.RandomColorMath = (function() {
     if (target && typeof target.focus === 'function') target.focus();
   }
 
+  function persistentCopyButtons() {
+    return [
+      mainSwatch,
+      copyAllBtn,
+      document.getElementById('copy-single-hex'),
+      document.getElementById('copy-single-rgb'),
+      document.getElementById('copy-single-hsl')
+    ];
+  }
+
+  function restoredCopyLabel(btn) {
+    if (!btn) return '';
+    if (btn.id === 'main-swatch') return slots[0] ? slots[0].hex : '';
+    if (btn.id === 'copy-all-btn') return 'Copy all ' + formatLabel(paletteFormat);
+    if (btn.id === 'copy-single-hex') return 'Copy HEX';
+    if (btn.id === 'copy-single-rgb') return 'Copy RGB';
+    if (btn.id === 'copy-single-hsl') return 'Copy HSL';
+    var slot = btn.getAttribute('data-slot');
+    var role = btn.getAttribute('data-role');
+    if (role === 'swatch' && slot != null && slots[slot]) return slots[slot].hex;
+    if (role === 'copy') return 'Copy ' + formatLabel(paletteFormat);
+    return btn.getAttribute('data-orig-label') || btn.textContent;
+  }
+
+  function clearCopyFeedback() {
+    Object.keys(copyTimers).forEach(function(key) {
+      clearTimeout(copyTimers[key]);
+    });
+    copyTimers = {};
+    persistentCopyButtons().forEach(function(btn) {
+      if (!btn) return;
+      btn.classList.remove('copied');
+      btn.removeAttribute('data-orig-label');
+    });
+  }
+
   function render() {
+    clearCopyFeedback();
     var focusInfo = rememberFocus();
     var size = slots.length;
     var single = size === 1;
@@ -697,15 +734,15 @@ window.RandomColorMath = (function() {
 
   function markCopied(btn, key) {
     if (!btn) return;
-    var orig = btn.getAttribute('data-orig-label') || btn.textContent;
-    btn.setAttribute('data-orig-label', orig);
+    btn.setAttribute('data-orig-label', restoredCopyLabel(btn));
     btn.textContent = 'Copied!';
     btn.classList.add('copied');
     if (copyTimers[key]) clearTimeout(copyTimers[key]);
     copyTimers[key] = setTimeout(function() {
       if (btn.isConnected) {
-        btn.textContent = orig;
+        btn.textContent = restoredCopyLabel(btn);
         btn.classList.remove('copied');
+        btn.removeAttribute('data-orig-label');
       }
       delete copyTimers[key];
     }, 1500);
@@ -812,10 +849,6 @@ window.RandomColorMath = (function() {
 
   function validateAndGenerate(targetMode, targetSize, options) {
     options = options || {};
-    if (options.preset) {
-      modeSelect.value = appliedMode;
-      sizeSelect.value = String(appliedSize);
-    }
     if (targetSize == null) {
       setStatus('Choose a palette size from 1 to 10.');
       modeSelect.value = appliedMode;
@@ -826,20 +859,10 @@ window.RandomColorMath = (function() {
     var locks = lockedCount();
     if (targetSize < locks) {
       setStatus('Unlock colors or pick a larger size. ' + locks + ' colors are locked, so size ' + targetSize + ' cannot keep them all.');
-      if (options.preset) {
-        modeSelect.value = appliedMode;
-        sizeSelect.value = String(appliedSize);
-      }
-      updatePendingNote();
       return false;
     }
     if (locks === slots.length && slots.length > 0 && targetSize === slots.length) {
       setStatus('All colors are locked. Unlock at least one color to generate.');
-      if (options.preset) {
-        modeSelect.value = appliedMode;
-        sizeSelect.value = String(appliedSize);
-      }
-      updatePendingNote();
       return false;
     }
     var nextSlots = options.initial
