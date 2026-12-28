@@ -71,6 +71,13 @@ function pad4(n) {
   return String(n).padStart(4, '0');
 }
 
+function formatVisibleDate(iso) {
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  assert.ok(match, 'expected YYYY-MM-DD, got ' + iso);
+  return months[Number(match[2]) - 1] + ' ' + Number(match[3]) + ', ' + match[1];
+}
+
 function formatIso(iso, fmt, weekday) {
   const date = utcDate(iso);
   const year = date.getUTCFullYear();
@@ -280,10 +287,18 @@ try {
   assert.equal((html.match(/<meta name="twitter:description" content="([^"]*)"/) || [])[1], DESCRIPTION);
   assert.match(html, /<h1>Random Date Generator<\/h1>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/letsrandomize.org\/tools\/random-date-generator\/">/);
-  assert.match(html, /datetime="2026-12-28">Updated Dec 28, 2026/);
-  assert.match(html, /Updated Dec 28, 2026/);
-  assert.match(html, /"datePublished":"2026-02-14"/);
-  assert.match(html, /"dateModified":"2026-12-28"/);
+  const jsonLd = JSON.parse((html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1] || 'null');
+  const software = jsonLd.find((node) => node['@type'] === 'SoftwareApplication');
+  assert.equal(software.datePublished, '2026-02-14');
+  assert.match(software.dateModified, /^\d{4}-\d{2}-\d{2}$/);
+  assert.ok(software.dateModified >= software.datePublished, 'dateModified must be on or after datePublished');
+  const heroTime = (html.match(/<time datetime="([^"]+)">Updated ([^<]+)<\/time>/) || []);
+  assert.equal(heroTime[1], software.dateModified);
+  const formattedModified = formatVisibleDate(software.dateModified);
+  assert.equal(heroTime[2], formattedModified);
+  const bottomByline = (html.match(/<div class="author-byline">[\s\S]*?<\/div>\s*<\/div>/) || [''])[0];
+  assert.equal(bottomByline.includes('Updated ' + formattedModified), true);
+  assert.equal(software.description, 'Generate up to 50 random dates from 0001-01-01 through 9999-12-31 with multiple date formats, weekday labels, and chronological sorting.');
   assert.doesNotMatch(html, /"@type":"Article"/);
   assert.doesNotMatch(html, /data-copy-target="result-content"/);
   assert.doesNotMatch(html, /<h3>Recent Results/);
@@ -307,7 +322,8 @@ try {
   assert.match(related, /\/tools\/random-name-generator\//);
   assert.match(related, /\/tools\/spin-the-wheel\//);
   const sitemap = fs.readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8');
-  assert.match(sitemap, /<loc>https:\/\/letsrandomize.org\/tools\/random-date-generator\/<\/loc>\s*<lastmod>2026-12-28<\/lastmod>/);
+  const sitemapLastmod = (sitemap.match(/<loc>https:\/\/letsrandomize.org\/tools\/random-date-generator\/<\/loc>\s*<lastmod>([^<]+)<\/lastmod>/) || [])[1];
+  assert.equal(sitemapLastmod, software.dateModified);
 
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
