@@ -217,7 +217,9 @@ try {
   assert.equal(state.history[0], historyLine(10, 5, 5));
   console.log('PASS tie shows Heads and full batch counts');
 
-  // 7a. Normal Reset Stats
+  // 7a. Normal Reset Stats preserves completed history
+  const historyBeforeReset = (await snapshot(page)).history;
+  assert.ok(historyBeforeReset.length > 0);
   await page.click('[data-copy-target="result-content"]');
   await page.waitForFunction(() => document.querySelector('[data-copy-target="result-content"]').classList.contains('copied'));
   await page.click('#reset-stats-btn');
@@ -229,11 +231,11 @@ try {
   assert.equal(state.resultVisible, false);
   assert.equal(state.result, '');
   assert.equal(state.coin, '?');
-  assert.deepEqual(state.history, []);
+  assert.deepEqual(state.history, historyBeforeReset);
   assert.equal(state.copyLabel, 'Copy');
   assert.equal(state.copyCopied, false);
   assert.equal(state.flipDisabled, false);
-  console.log('PASS normal Reset Stats clears stats, history, result, and Copy state');
+  console.log('PASS normal Reset Stats clears stats, result, and Copy state while preserving history');
 
   // 7b. Reset during an active flip animation
   await setBits(page, [0, 0, 0, 0, 0, 0, 0, 0, 0, 0]);
@@ -254,11 +256,32 @@ try {
   assert.equal(state.result, '');
   assert.equal(state.coin, '?');
   assert.equal(state.flipping, false);
-  assert.deepEqual(state.history, []);
+  assert.deepEqual(state.history, historyBeforeReset);
   assert.equal(state.flipDisabled, false);
-  console.log('PASS reset during active flip does not apply the canceled batch');
+  console.log('PASS reset during active flip cancels the batch and preserves prior history');
+
+  // Independent history Clear still empties completed results
+  await page.click('.history-panel .clear-btn');
+  state = await snapshot(page);
+  assert.deepEqual(state.history, []);
+  console.log('PASS history Clear button empties completed history');
+
+  // Lightweight 100-coin batch verification
+  const batch100 = Array.from({ length: 100 }, (_, i) => (i < 37 ? 0 : 1));
+  const c = headsTails(batch100);
+  await flip(page, 100, batch100);
+  state = await snapshot(page);
+  assert.equal(state.result, batchLine(100, c.heads, c.tails));
+  assert.equal(state.total, '100');
+  assert.equal(state.heads, '37');
+  assert.equal(state.tails, '63');
+  assert.equal(state.headsPct, '37.0');
+  assert.equal(state.tailsPct, '63.0');
+  assert.deepEqual(state.history, [historyLine(100, 37, 63)]);
+  console.log('PASS 100-coin batch counts, percentages, and history');
 
   // 7c. Rapid repeated clicks during an active flip
+  await page.click('#reset-stats-btn');
   await setBits(page, [0, 0, 0, 0, 1, 1, 1, 1, 1, 1]);
   await page.selectOption('#flip-count', '10');
   await page.evaluate(() => {
@@ -275,7 +298,8 @@ try {
   assert.equal(state.heads, '4');
   assert.equal(state.tails, '6');
   assert.equal(state.result, batchLine(10, 4, 6));
-  assert.deepEqual(state.history, [historyLine(10, 4, 6)]);
+  assert.equal(state.history[0], historyLine(10, 4, 6));
+  assert.equal(state.history.filter((line) => line === historyLine(10, 4, 6)).length, 1);
   console.log('PASS rapid repeated clicks apply only one batch');
 
   assert.equal(errors.length, 0, errors.join(' | '));
