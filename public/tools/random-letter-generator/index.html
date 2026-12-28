@@ -133,7 +133,7 @@
       </div>
 
       <button class="btn btn-primary btn-block" id="generate-btn">Generate Letters</button>
-      <p id="letter-notice" hidden></p>
+      <p id="letter-notice" hidden role="status" aria-live="polite"></p>
 
       <div class="result-display" id="result-display" style="display:none;">
         <div id="result-content" class="result-text large" style="letter-spacing:0.25em;"></div>
@@ -330,11 +330,36 @@
     return arr;
   }
 
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var copied = false;
+    try {
+      copied = document.execCommand('copy') === true;
+    } catch (e) {
+      copied = false;
+    }
+    if (ta.parentNode) ta.parentNode.removeChild(ta);
+    return copied;
+  }
+
   function writeClipboard(text) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      return navigator.clipboard.writeText(text).then(function() { return true; }).catch(function() { return false; });
+      return navigator.clipboard.writeText(text).then(function() { return true; }).catch(function() {
+        return fallbackCopy(text);
+      });
     }
-    return Promise.resolve(false);
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function sharePageUrl() {
+    var canonicalEl = document.querySelector('link[rel="canonical"]');
+    return (canonicalEl && canonicalEl.href) ? canonicalEl.href : window.location.href;
   }
 
   generateBtn.addEventListener('click', function() {
@@ -394,7 +419,8 @@
     }
     var generatedAtClick = lastGeneratedText;
     var shareText = 'Random letters: ' + generatedAtClick;
-    var fallbackText = shareText + ' — ' + window.location.href;
+    var shareUrl = sharePageUrl();
+    var fallbackText = shareText + ' — ' + shareUrl;
     var shareFn = navigator.share;
 
     function copyFallback(failedShare) {
@@ -416,7 +442,7 @@
     Promise.resolve(shareFn.call(navigator, {
       title: document.title,
       text: shareText,
-      url: window.location.href
+      url: shareUrl
     })).then(function() {
       App.showToast('Shared.');
     }, function(err) {
