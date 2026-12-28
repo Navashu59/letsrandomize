@@ -248,8 +248,11 @@
     maxInput.setAttribute('aria-invalid', isError ? 'true' : 'false');
   }
 
-  function parseLength(raw, fallback) {
-    var value = String(raw == null ? '' : raw).trim();
+  function parseLength(inputEl, fallback) {
+    if (inputEl.validity && inputEl.validity.badInput) {
+      return { ok: false, error: 'Enter a whole number from 1 to 20 for minimum and maximum length.' };
+    }
+    var value = String(inputEl.value == null ? '' : inputEl.value).trim();
     if (value === '') return { ok: true, value: fallback };
     if (!/^\d+$/.test(value)) {
       return { ok: false, error: 'Enter a whole number from 1 to 20 for minimum and maximum length.' };
@@ -351,8 +354,8 @@
   }
 
   generateBtn.addEventListener('click', function() {
-    var minParsed = parseLength(minInput.value, DEFAULT_MIN);
-    var maxParsed = parseLength(maxInput.value, DEFAULT_MAX);
+    var minParsed = parseLength(minInput, DEFAULT_MIN);
+    var maxParsed = parseLength(maxInput, DEFAULT_MAX);
     if (!minParsed.ok || !maxParsed.ok) {
       showNotice((!minParsed.ok ? minParsed.error : maxParsed.error), true);
       return;
@@ -378,7 +381,12 @@
     App.addToHistory(words.join(', '), HISTORY_MAX_LEN);
     App.trackToolUse('random_word_generator');
     if (words.length < count) {
-      showNotice('Only ' + words.length + ' unique words match your filters. Showing all ' + words.length + '. Try a wider length range or "Any" word type.', false);
+      showNotice(
+        words.length === 1
+          ? 'Only 1 unique word matches your filters. Showing 1. Try a wider length range or "Any" word type.'
+          : 'Only ' + words.length + ' unique words match your filters. Showing all ' + words.length + '. Try a wider length range or "Any" word type.',
+        false
+      );
     } else {
       showNotice('', false);
     }

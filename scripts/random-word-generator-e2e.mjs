@@ -17,7 +17,7 @@ const PAGE = '/tools/random-word-generator/';
 const CANONICAL = 'https://letsrandomize.org/tools/random-word-generator/';
 const TITLE = 'Random Word Generator – Pick Words by Type &amp; Length';
 const DESCRIPTION = 'Generate up to 20 random English words with no repeats in each batch. Filter by word type and length, then copy your list. Free and ad-free.';
-const NOTICE_PARTIAL = /Only \d+ unique words match your filters\. Showing all \d+\. Try a wider length range or "Any" word type\./;
+const NOTICE_PARTIAL = /Only (?:1 unique word matches your filters\. Showing 1|\d+ unique words match your filters\. Showing all \d+)\. Try a wider length range or "Any" word type\./;
 
 function contentType(filePath) {
   if (filePath.endsWith('.html')) return 'text/html; charset=utf-8';
@@ -240,7 +240,7 @@ try {
   words = await resultWords(page);
   assert.deepEqual(words, ['information']);
   assert.match(await page.locator('#word-notice').innerText(), NOTICE_PARTIAL);
-  assert.match(await page.locator('#word-notice').innerText(), /Only 1 unique words match/);
+  assert.match(await page.locator('#word-notice').innerText(), /Only 1 unique word matches your filters\. Showing 1\./);
 
   await setFilters(page, { type: 'any', count: 5, min: 10, max: 11 });
   await generate(page);
@@ -278,6 +278,27 @@ try {
     assert.equal(await page.locator('#word-notice').evaluate((el) => el.classList.contains('is-error')), true);
     assert.ok((await page.locator('#word-notice').innerText()).length > 0);
   }
+
+  await page.fill('#word-max-len', '20');
+  await page.locator('#word-min-len').click({ clickCount: 3 });
+  await page.keyboard.press('Backspace');
+  await page.locator('#word-min-len').pressSequentially('5e');
+  const badInputState = await page.locator('#word-min-len').evaluate((el) => ({
+    value: el.value,
+    badInput: el.validity.badInput
+  }));
+  assert.equal(badInputState.value, '');
+  assert.equal(badInputState.badInput, true);
+  const priorBadInput = await resultWords(page);
+  const histBadInput = await historyValues(page);
+  const eventsBadInput = await eventCounts(page);
+  await generate(page);
+  assert.deepEqual(await resultWords(page), priorBadInput);
+  assert.deepEqual(await historyValues(page), histBadInput);
+  assert.deepEqual(await eventCounts(page), eventsBadInput);
+  assert.equal(await page.locator('#word-notice').evaluate((el) => el.classList.contains('is-error')), true);
+  assert.match(await page.locator('#word-notice').innerText(), /whole number from 1 to 20/);
+  console.log('PASS number-input badInput is rejected without replacing the prior result');
 
   await page.fill('#word-min-len', '');
   await page.fill('#word-max-len', '');
