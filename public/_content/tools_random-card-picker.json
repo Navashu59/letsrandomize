@@ -70,7 +70,7 @@
     },
     {
       "question": "Are my draws saved?",
-      "answer": "Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, advertising, and security providers may still receive technical request data."
+      "answer": "Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, and security providers may still receive technical request data."
     },
     {
       "question": "Does this deck include jokers?",

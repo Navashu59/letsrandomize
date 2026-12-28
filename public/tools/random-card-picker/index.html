@@ -23,6 +23,163 @@
 <meta content="Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup." name="twitter:description"/>
 <meta content="https://letsrandomize.org/og-image.png" name="twitter:image"/>
 <link href="/assets/css/style.css?v=20261227r" rel="stylesheet"/>
+<style>
+#generate-btn.btn-primary,
+#generate-btn.btn-primary:focus,
+#generate-btn.btn-primary:focus-visible {
+  background: #047857;
+  color: #ffffff;
+}
+#generate-btn.btn-primary:hover,
+#generate-btn.btn-primary:focus:hover,
+#generate-btn.btn-primary:focus-visible:hover {
+  background: #065f46;
+  color: #ffffff;
+}
+#generate-btn.btn-primary:active,
+#generate-btn.btn-primary:focus:active,
+#generate-btn.btn-primary:focus-visible:active {
+  background: #064e3b;
+  color: #ffffff;
+}
+#generate-btn.btn-primary:disabled,
+#generate-btn.btn-primary:disabled:hover,
+#generate-btn.btn-primary:disabled:focus,
+#generate-btn.btn-primary:disabled:focus-visible,
+#generate-btn.btn-primary:disabled:active {
+  background: #047857;
+  color: #ffffff;
+  opacity: 1;
+  cursor: not-allowed;
+}
+#generate-btn.btn-primary:focus-visible,
+.history-panel .clear-btn:focus-visible,
+#clear-history-btn:focus-visible {
+  outline: 2px solid #064e3b;
+  outline-offset: 2px;
+}
+.history-panel .history-heading {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.history-panel .history-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #111827;
+}
+.history-panel .clear-btn,
+#clear-history-btn,
+.history-panel .clear-btn:focus,
+#clear-history-btn:focus,
+.history-panel .clear-btn:focus-visible,
+#clear-history-btn:focus-visible {
+  color: #1f2937;
+  background: transparent;
+  opacity: 1;
+}
+.history-panel .clear-btn:hover,
+#clear-history-btn:hover,
+.history-panel .clear-btn:focus:hover,
+#clear-history-btn:focus:hover,
+.history-panel .clear-btn:focus-visible:hover,
+#clear-history-btn:focus-visible:hover {
+  color: #991b1b;
+  background: transparent;
+}
+.history-panel .clear-btn:active,
+#clear-history-btn:active,
+.history-panel .clear-btn:focus:active,
+#clear-history-btn:focus:active,
+.history-panel .clear-btn:focus-visible:active,
+#clear-history-btn:focus-visible:active {
+  color: #7f1d1d;
+  background: transparent;
+}
+.history-panel .clear-btn:disabled,
+#clear-history-btn:disabled,
+.history-panel .clear-btn:disabled:hover,
+#clear-history-btn:disabled:hover,
+.history-panel .clear-btn:disabled:focus,
+#clear-history-btn:disabled:focus,
+.history-panel .clear-btn:disabled:focus-visible,
+#clear-history-btn:disabled:focus-visible,
+.history-panel .clear-btn:disabled:active,
+#clear-history-btn:disabled:active {
+  color: #1f2937;
+  background: transparent;
+  opacity: 1;
+  cursor: not-allowed;
+}
+@media (max-width: 480px) {
+  .decision-tool-table-wrap {
+    overflow-x: visible;
+    max-width: 100%;
+  }
+  .decision-tool-table {
+    width: 100%;
+    font-size: 0.9rem;
+  }
+  .decision-tool-table,
+  .decision-tool-table tbody,
+  .decision-tool-table tr,
+  .decision-tool-table th,
+  .decision-tool-table td {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+  }
+  .decision-tool-table thead {
+    display: block;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    border: 0;
+  }
+  .decision-tool-table tbody tr {
+    border: 1px solid #e5e7eb;
+    border-radius: 0.5rem;
+    margin: 0 0 0.75rem;
+    padding: 0.65rem 0.75rem;
+    background: #fff;
+  }
+  .decision-tool-table tbody th,
+  .decision-tool-table tbody td {
+    min-width: 0;
+    border-bottom: 0;
+    padding: 0.2rem 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  .decision-tool-table tbody th {
+    font-size: 0.95rem;
+    padding-bottom: 0.45rem;
+  }
+  .decision-tool-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+  .decision-tool-table tbody td::before {
+    flex: 0 0 auto;
+    font-weight: 600;
+    color: #374151;
+  }
+  .decision-tool-table tbody td:nth-child(2)::before { content: "Fraction"; }
+  .decision-tool-table tbody td:nth-child(3)::before { content: "Percent"; }
+}
+</style>
 <script type="application/ld+json">[
   {
     "@context": "https://schema.org",
@@ -131,7 +288,7 @@
         "name": "Are my draws saved?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, advertising, and security providers may still receive technical request data."
+          "text": "Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, and security providers may still receive technical request data."
         }
       },
       {
@@ -152,7 +309,7 @@
     "description": "Draw 1 to 13 random playing cards from a 52-card deck, with optional jokers. Draw without replacement like a real deck, or return cards. Free, no signup.",
     "image": "https://letsrandomize.org/og-image.png",
     "datePublished": "2026-02-28",
-    "dateModified": "2026-12-17",
+    "dateModified": "2026-12-29",
     "author": {
       "@type": "Person",
       "name": "Sam Parker",
@@ -195,7 +352,7 @@
     }
   },
   "datePublished": "2026-02-28",
-  "dateModified": "2026-12-17"
+  "dateModified": "2026-12-29"
 }</script>
 </head>
 <body>
@@ -232,10 +389,13 @@
 </div>
 </div>
 </div>
-<div class="history-panel" id="history-panel">
-<h3>Recent Results <button class="clear-btn">Clear</button></h3>
-<div class="history-list"></div>
+<section class="history-panel" id="history-panel" aria-labelledby="recent-results-title">
+<div class="history-heading">
+<p class="history-title" id="recent-results-title">Recent Results</p>
+<button class="clear-btn" id="clear-history-btn" type="button">Clear</button>
 </div>
+<div class="history-list"></div>
+</section>
 <section class="content-section card-guide">
 <h2>How to Use This Random Card Picker</h2>
 <p>Choose a count, decide whether drawn cards go back, then click Generate. The random card picker shows each result as a card face, with the rank and suit symbol, and keeps the written name for Copy, Share, and Recent Results.</p>
@@ -344,14 +504,14 @@
 <div class="faq-item"><button class="faq-question">Are online random card generators truly random? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">This page uses crypto.getRandomValues() when the browser provides it, rejects values that would bias the range, and shuffles with Fisher-Yates. That is a cryptographically secure pseudorandom path, not a hardware true random generator, and not a certified gambling device. If Web Crypto is missing, the engine falls back to Math.random().</div></div></div>
 <div class="faq-item"><button class="faq-question">What happens when not enough cards remain? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Generate does not draw. It shows the message "Reset the deck or choose fewer cards." Lower How many?, click Reset Deck, or check Return cards to the deck.</div></div></div>
 <div class="faq-item"><button class="faq-question">Can the same card appear twice in one draw? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes, when Return cards to the deck is checked. Each card in that click is picked separately from the full deck, so one draw can repeat a name. With the box unchecked, the cards come from the shuffled deck and names do not repeat until Reset Deck, a reload, or a joker toggle builds a new deck.</div></div></div>
-<div class="faq-item"><button class="faq-question">Are my draws saved? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, advertising, and security providers may still receive technical request data.</div></div></div>
+<div class="faq-item"><button class="faq-question">Are my draws saved? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Recent Results keeps up to 10 draws in this browser's localStorage, and each saved line is cut at 200 characters. Clear removes them. The deck itself is not stored, and Generate does not upload the card names. Hosting, analytics, and security providers may still receive technical request data.</div></div></div>
 <div class="faq-item"><button class="faq-question">Does this deck include jokers? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Only when Include two jokers is checked. That adds Red Joker and Black Joker and reshuffles a 54-card deck. Unchecking the box reshuffles a 52-card deck. Jokers have no suit.</div></div></div>
 </section>
 <section class="related-section">
 <h2 class="section-title">Related Generators</h2>
 <div class="related-grid"><a class="card tool-card" href="/tools/dice-roller/"><h3>Dice Roller</h3><p>Roll D4 through D20.</p></a><a class="card tool-card" href="/tools/random-decision-maker/"><h3>Random Decision Maker</h3><p>Choose from custom options.</p></a><a class="card tool-card" href="/tools/random-number-generator/"><h3>Random Number Generator</h3><p>Pick numbers in any range.</p></a><a class="card tool-card" href="/tools/coin-flip-simulator/"><h3>Coin Flip Simulator</h3><p>Flip heads or tails online.</p></a></div>
 </section>
-<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-17">Updated Dec 17, 2026</time></div>
+<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-29">Updated Dec 29, 2026</time></div>
 </div>
 </main>
 <footer class="site-footer">

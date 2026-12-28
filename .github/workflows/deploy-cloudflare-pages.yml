@@ -85,6 +85,9 @@ jobs:
       - name: Run dice roller regression
         run: npm run test:dice-roller
 
+      - name: Run random card picker A1 regression
+        run: npm run test:card-picker-a1
+
       - name: Run Pro 38C security acceptance
         run: npm run test:pro-38c
 

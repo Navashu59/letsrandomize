@@ -220,6 +220,23 @@ for (const file of seoFiles) {
     if (!canonicalOk || !h1Ok || !publishedKept) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/random-card-picker/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const baseHtml = execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' });
+    const base = extractSeo(baseHtml);
+    const headingText = (source, tag) => [...source.matchAll(new RegExp('<' + tag + '\\b[^>]*>([\\s\\S]*?)</' + tag + '>', 'gi'))]
+      .map((match) => match[1].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim());
+    const titleUnchanged = current.title === base.title;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    const h2Unchanged = JSON.stringify(headingText(html, 'h2')) === JSON.stringify(headingText(baseHtml, 'h2'));
+    const publishedKept = current.jsonLd.some((block) => block.includes('"datePublished": "2026-02-28"') || block.includes('"datePublished":"2026-02-28"'));
+    const modifiedOk = current.jsonLd.filter((block) => block.includes('"dateModified": "2026-12-29"') || block.includes('"dateModified":"2026-12-29"')).length >= 2;
+    const faqFixed = html.includes('Hosting, analytics, and security providers may still receive technical request data.')
+      && !/advertising/i.test(html);
+    if (!titleUnchanged || !h1Unchanged || !h2Unchanged || !publishedKept || !modifiedOk || !faqFixed) seoDrift.push(file);
+    continue;
+  }
   const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
   const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
   if (JSON.stringify(current) !== JSON.stringify(base)) seoDrift.push(file);
