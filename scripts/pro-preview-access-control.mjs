@@ -220,6 +220,22 @@ for (const file of seoFiles) {
     if (!canonicalOk || !h1Ok || !publishedKept) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/random-card-picker/index.html') {
+    const currentHtml = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(currentHtml);
+    const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+    const titleUnchanged = current.title === base.title;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    const publishedKept = current.jsonLd.some((block) => block.includes('"datePublished": "2026-02-28"') || block.includes('"datePublished":"2026-02-28"'));
+    const allowedFaq = 'Hosting, analytics, and security providers may still receive technical request data.';
+    const previousFaq = 'Hosting, analytics, advertising, and security providers may still receive technical request data.';
+    const normalizedCurrent = current.jsonLd.map((block) => block
+      .replaceAll(allowedFaq, previousFaq)
+      .replaceAll('"dateModified": "2026-12-29"', '"dateModified": "2026-12-17"'));
+    const jsonLdOnlyApprovedDelta = JSON.stringify(normalizedCurrent) === JSON.stringify(base.jsonLd);
+    if (!titleUnchanged || !h1Unchanged || !publishedKept || !jsonLdOnlyApprovedDelta) seoDrift.push(file);
+    continue;
+  }
   const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
   const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
   if (JSON.stringify(current) !== JSON.stringify(base)) seoDrift.push(file);
