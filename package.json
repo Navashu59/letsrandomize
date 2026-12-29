@@ -22,6 +22,7 @@
     "test:random-password": "node scripts/random-password-generator-e2e.mjs",
     "test:random-team": "node scripts/random-team-generator-e2e.mjs",
     "test:dice-roller": "node scripts/dice-roller-e2e.mjs",
+    "test:random-letter": "node scripts/random-letter-generator-e2e.mjs",
     "test:coin-flip": "node scripts/coin-flip-simulator-e2e.mjs",
     "test:random-card-picker": "node scripts/random-card-picker-a1.mjs",
     "test:random-word": "node scripts/random-word-generator-e2e.mjs",
