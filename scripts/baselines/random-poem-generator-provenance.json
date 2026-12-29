@@ -5,15 +5,15 @@
   "aiAssistedDrafting": true,
   "aiReviewStatus": "round_1_2_2.1_reviewed_by_chatgpt_dev_go",
   "contentQualityApproval": {
-    "status": "pending_human_review",
-    "reviewer": null,
-    "reviewedAt": null
+    "status": "approved_by_owner",
+    "reviewer": "Nava Shu",
+    "reviewedAt": "2026-12-29"
   },
   "rightsStatus": {
-    "status": "pending_owner_confirmation",
-    "legalOwner": null,
-    "rightsBasis": "ai_assisted_original_text_unverified_legal_clearance",
-    "note": "Content quality approval does not equate to legal copyright clearance."
+    "status": "owner_publication_confirmed",
+    "legalOwner": "Nava Shu / LetsRandomize",
+    "rightsBasis": "ai_assisted_original_draft_approved_for_publication_by_owner_without_formal_legal_opinion",
+    "note": "Content quality approval does not equate to legal copyright clearance; commercial use is governed by /terms/."
   },
   "cmudict": {
     "source": "https://svn.code.sf.net/p/cmusphinx/code/trunk/cmudict/cmudict-0.7b",
