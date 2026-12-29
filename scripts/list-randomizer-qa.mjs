@@ -193,6 +193,14 @@ try {
   await installGaGuard(page, gaBag);
   await page.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
   await spyClipboard(page);
+  const promptBeforeGenerate = await page.locator('#lr-pro-context').evaluate((el) => ({
+    hidden: el.hidden,
+    visible: !!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)
+  }));
+  check('pro context prompt stays hidden before generate', () => {
+    assert.equal(promptBeforeGenerate.hidden, true);
+    assert.equal(promptBeforeGenerate.visible, false);
+  });
 
   const report = await page.evaluate(() => {
     const outline = [...document.querySelectorAll('h1,h2,h3,h4,h5,h6')].map((el) => [
@@ -870,6 +878,239 @@ try {
   gaBag.blocked.push(...mobileBag.blocked);
   gaBag.leaked.push(...mobileBag.leaked);
   await mobile.close();
+
+  const PRO_CONTEXT_COPY = {
+    title: 'Working with the same people regularly?',
+    body: 'Organize your rosters, run recurring activities and keep your progress across sessions.',
+    cta: 'Explore Pro Workspace',
+    dismiss: 'Not now',
+    note: 'My Lists remains free on this browser.'
+  };
+  const PII_TOKENS = ['PiiTokenAlice', 'PiiTokenBob', 'pii.user@example.test'];
+
+  function contextEvents(all, name) {
+    return namedEvents(all, name);
+  }
+
+  function assertContextPayload(payload, tokens) {
+    assert.equal(payload.placement, 'post_result');
+    assert.equal(payload.source_page, '/tools/list-randomizer/');
+    assert.equal(payload.tool, 'list_randomizer');
+    assertNoListPayload(payload, tokens);
+    const blob = JSON.stringify(payload);
+    for (const token of tokens) {
+      assert.equal(blob.includes(token), false, 'context payload leaked ' + token);
+    }
+    assert.equal(Object.prototype.hasOwnProperty.call(payload, 'entry'), false);
+    assert.equal(String(payload.page_location || '').includes('entry='), false);
+  }
+
+  async function promptBoxRatio(page) {
+    return page.locator('#lr-pro-context').evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const visible = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+      return rect.height ? visible / rect.height : 0;
+    });
+  }
+
+  const contextBag = { blocked: [], leaked: [] };
+  const contextDesk = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const contextPage = await contextDesk.newPage();
+  await installGaGuard(contextPage, contextBag);
+  await contextPage.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
+  const seoSnapshot = await contextPage.evaluate(() => ({
+    title: document.title,
+    h1: document.querySelector('h1') && document.querySelector('h1').textContent.trim(),
+    opening: document.querySelector('#opening-answer') && document.querySelector('#opening-answer').textContent.trim()
+  }));
+  check('SEO title, H1, and opening stay unchanged', () => {
+    assert.equal(seoSnapshot.title, 'List Randomizer: Shuffle Any List Into Random Order Online');
+    assert.equal(seoSnapshot.h1, 'List Randomizer');
+    assert.equal(seoSnapshot.opening, OPENING);
+  });
+  await contextPage.locator('#list-input').fill('OnlyOne');
+  await contextPage.locator('#generate-btn').click();
+  await contextPage.waitForTimeout(200);
+  const hiddenAfterInvalid = await contextPage.locator('#lr-pro-context').isHidden();
+  check('invalid generate does not reveal the pro context prompt', () => {
+    assert.equal(hiddenAfterInvalid, true);
+  });
+  await contextPage.locator('#list-input').fill(PII_TOKENS.join('\n'));
+  await contextPage.locator('#generate-btn').click();
+  await contextPage.locator('#result-display').waitFor({ state: 'visible' });
+  const promptAfterGenerate = await contextPage.locator('#lr-pro-context').evaluate((el) => ({
+    hidden: el.hidden,
+    title: (el.querySelector('.lr-pro-context-title') || {}).textContent || '',
+    body: (el.querySelector('.lr-pro-context-body') || {}).textContent || '',
+    cta: (el.querySelector('#lr-pro-context-cta') || {}).textContent || '',
+    href: (el.querySelector('#lr-pro-context-cta') || {}).getAttribute('href') || '',
+    dismiss: (el.querySelector('#lr-pro-context-dismiss') || {}).textContent || '',
+    note: (el.querySelector('.lr-pro-context-note') || {}).textContent || '',
+    afterActions: !!(el.previousElementSibling && el.previousElementSibling.classList.contains('result-actions')),
+    navDesktop: (document.querySelector('.nav-pro-desktop') || {}).textContent || '',
+    focused: document.activeElement && document.activeElement.id
+  }));
+  check('pro context prompt appears after first successful generate with exact copy', () => {
+    assert.equal(promptAfterGenerate.hidden, false);
+    assert.equal(promptAfterGenerate.title, PRO_CONTEXT_COPY.title);
+    assert.equal(promptAfterGenerate.body, PRO_CONTEXT_COPY.body);
+    assert.equal(promptAfterGenerate.cta, PRO_CONTEXT_COPY.cta);
+    assert.equal(promptAfterGenerate.href, '/pro/');
+    assert.equal(promptAfterGenerate.dismiss, PRO_CONTEXT_COPY.dismiss);
+    assert.equal(promptAfterGenerate.note, PRO_CONTEXT_COPY.note);
+    assert.equal(promptAfterGenerate.afterActions, true);
+    assert.equal(promptAfterGenerate.focused === 'lr-pro-context-cta' || promptAfterGenerate.focused === 'lr-pro-context-dismiss', false);
+  });
+  await contextPage.waitForSelector('.nav-pro-desktop', { timeout: 5000 });
+  const navAfterGenerate = await contextPage.locator('.nav-pro-desktop').evaluate((el) => ({
+    text: el.textContent.replace(/\s+/g, ' ').trim(),
+    href: el.getAttribute('href')
+  }));
+  check('header Try Pro Free stays intact', () => {
+    assert.equal(navAfterGenerate.text, 'Try Pro Free');
+    assert.equal(navAfterGenerate.href, '/pro/?entry=nav');
+  });
+
+  await contextPage.evaluate(() => window.scrollTo(0, 0));
+  await contextPage.waitForTimeout(250);
+  const earlyImpressions = contextEvents(await gaEvents(contextPage), 'pro_context_impression');
+  const earlyRatio = await promptBoxRatio(contextPage);
+  check('pro_context_impression does not fire before 50% visibility for 1s', () => {
+    assert.equal(earlyImpressions.length, 0, 'ratio=' + earlyRatio);
+  });
+
+  await contextPage.locator('#lr-pro-context').scrollIntoViewIfNeeded();
+  await contextPage.waitForTimeout(400);
+  const midImpressions = contextEvents(await gaEvents(contextPage), 'pro_context_impression');
+  check('pro_context_impression waits a full second in view', () => {
+    assert.equal(midImpressions.length, 0);
+  });
+  await contextPage.waitForTimeout(800);
+  const impressions = contextEvents(await gaEvents(contextPage), 'pro_context_impression');
+  const visibleRatio = await promptBoxRatio(contextPage);
+  check('pro_context_impression fires once after >=50% visible for 1s', () => {
+    assert.ok(visibleRatio >= 0.5, 'ratio=' + visibleRatio);
+    assert.equal(impressions.length, 1);
+    assertContextPayload(impressions[0], PII_TOKENS);
+  });
+  await contextPage.locator('#again-btn').click();
+  await contextPage.locator('#result-display').waitFor({ state: 'visible' });
+  await contextPage.locator('#lr-pro-context').scrollIntoViewIfNeeded();
+  await contextPage.waitForTimeout(1200);
+  const impressionsAfterAgain = contextEvents(await gaEvents(contextPage), 'pro_context_impression');
+  const stillVisible = await contextPage.locator('#lr-pro-context').isVisible();
+  check('prompt stays visible on re-generate and impression stays once per session', () => {
+    assert.equal(stillVisible, true);
+    assert.equal(impressionsAfterAgain.length, 1);
+  });
+
+  await contextPage.locator('#lr-pro-context-dismiss').click();
+  const afterDismiss = await contextPage.evaluate(() => ({
+    hidden: document.getElementById('lr-pro-context').hidden,
+    stored: sessionStorage.getItem('lr_pro_context_dismissed_list_randomizer')
+  }));
+  const dismissEvents = contextEvents(await gaEvents(contextPage), 'pro_context_dismiss');
+  check('pro_context_dismiss hides the prompt for the session', () => {
+    assert.equal(afterDismiss.hidden, true);
+    assert.equal(afterDismiss.stored, '1');
+    assert.equal(dismissEvents.length, 1);
+    assertContextPayload(dismissEvents[0], PII_TOKENS);
+  });
+  await contextPage.locator('#generate-btn').click();
+  await contextPage.locator('#result-display').waitFor({ state: 'visible' });
+  const hiddenAfterRegen = await contextPage.locator('#lr-pro-context').isHidden();
+  check('dismissed prompt stays hidden after re-generate', () => {
+    assert.equal(hiddenAfterRegen, true);
+  });
+  await contextPage.reload({ waitUntil: 'domcontentloaded' });
+  await contextPage.locator('#list-input').fill(PII_TOKENS.join('\n'));
+  await contextPage.locator('#generate-btn').click();
+  await contextPage.locator('#result-display').waitFor({ state: 'visible' });
+  const hiddenAfterReload = await contextPage.locator('#lr-pro-context').isHidden();
+  check('session dismiss survives reload', () => {
+    assert.equal(hiddenAfterReload, true);
+  });
+  gaBag.blocked.push(...contextBag.blocked);
+  gaBag.leaked.push(...contextBag.leaked);
+  await contextDesk.close();
+
+  const clickBag = { blocked: [], leaked: [] };
+  const clickCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const clickPage = await clickCtx.newPage();
+  await installGaGuard(clickPage, clickBag);
+  await clickPage.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
+  await clickPage.locator('#list-input').fill(PII_TOKENS.join('\n'));
+  await clickPage.locator('#generate-btn').click();
+  await clickPage.locator('#lr-pro-context').waitFor({ state: 'visible' });
+  const ctaHref = await clickPage.locator('#lr-pro-context-cta').getAttribute('href');
+  await clickPage.locator('#lr-pro-context-cta').evaluate((el) => {
+    el.addEventListener('click', (event) => event.preventDefault(), { once: true });
+  });
+  await clickPage.locator('#lr-pro-context-cta').click();
+  const clickEvents = contextEvents(await gaEvents(clickPage), 'pro_context_click');
+  const clickUrl = clickPage.url();
+  check('pro_context_click fires on CTA and opens /pro/ with no list data', () => {
+    assert.equal(ctaHref, '/pro/');
+    assert.equal(clickEvents.length, 1);
+    assertContextPayload(clickEvents[0], PII_TOKENS);
+    assert.equal(new URL(clickUrl).pathname, '/tools/list-randomizer/');
+    assert.equal(new URL(clickUrl).search, '');
+    for (const token of PII_TOKENS) assert.equal(clickUrl.includes(token), false);
+  });
+  await clickPage.locator('#lr-pro-context-cta').click();
+  await clickPage.waitForURL((url) => url.pathname === '/pro/' || url.pathname === '/pro');
+  const landed = clickPage.url();
+  check('CTA navigates to /pro/ without query params or list data', () => {
+    assert.equal(new URL(landed).pathname.replace(/\/$/, '') || '/', '/pro');
+    assert.equal(new URL(landed).search, '');
+    for (const token of PII_TOKENS) assert.equal(landed.includes(token), false);
+  });
+  gaBag.blocked.push(...clickBag.blocked);
+  gaBag.leaked.push(...clickBag.leaked);
+  await clickCtx.close();
+
+  for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '360', width: 360, height: 800 }]) {
+    const layoutBag = { blocked: [], leaked: [] };
+    const layoutCtx = await browser.newContext({ viewport: { width: vp.width, height: vp.height } });
+    const layoutPage = await layoutCtx.newPage();
+    await installGaGuard(layoutPage, layoutBag);
+    await layoutPage.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
+    await layoutPage.locator('#list-input').fill('North\nSouth\nEast');
+    await layoutPage.locator('#generate-btn').click();
+    await layoutPage.locator('#lr-pro-context').waitFor({ state: 'visible' });
+    await layoutPage.locator('#lr-pro-context').scrollIntoViewIfNeeded();
+    const layout = await layoutPage.evaluate(() => {
+      const prompt = document.getElementById('lr-pro-context');
+      const cta = document.getElementById('lr-pro-context-cta');
+      const dismiss = document.getElementById('lr-pro-context-dismiss');
+      const compact = document.querySelector('.nav-pro-compact');
+      const box = prompt.getBoundingClientRect();
+      return {
+        overflow: Math.max(document.documentElement.scrollWidth, document.body.scrollWidth) <= document.documentElement.clientWidth + 1,
+        promptRight: box.right,
+        promptLeft: box.left,
+        ctaWidth: cta.getBoundingClientRect().width,
+        dismissWidth: dismiss.getBoundingClientRect().width,
+        promptWidth: box.width,
+        position: getComputedStyle(prompt).position,
+        compactText: compact ? compact.textContent.replace(/\s+/g, ' ').trim() : '',
+        compactHref: compact ? compact.getAttribute('href') : ''
+      };
+    });
+    check(vp.name + ' pro context stacks without horizontal overflow or a fixed bar', () => {
+      assert.equal(layout.overflow, true, JSON.stringify(layout));
+      assert.ok(layout.promptLeft >= -1);
+      assert.ok(layout.promptRight <= vp.width + 1, 'right=' + layout.promptRight);
+      assert.ok(layout.ctaWidth <= layout.promptWidth + 1);
+      assert.ok(layout.dismissWidth <= layout.promptWidth + 1);
+      assert.notEqual(layout.position, 'fixed');
+      assert.equal(layout.compactText, 'Try Pro');
+      assert.equal(layout.compactHref, '/pro/?entry=nav');
+    });
+    gaBag.blocked.push(...layoutBag.blocked);
+    gaBag.leaked.push(...layoutBag.leaked);
+    await layoutCtx.close();
+  }
 
   check('GA4 hosts were blocked and none completed', () => {
     assert.ok(gaBag.blocked.some((url) => url.includes('googletagmanager.com')), 'expected the gtag script request');

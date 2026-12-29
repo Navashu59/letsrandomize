@@ -224,6 +224,24 @@
 .limits-table th,.limits-table td{padding:0.55rem 0.75rem;text-align:left;vertical-align:top;border-bottom:1px solid #e2e8f0}
 .limits-table th{background:#f1f5f9;font-weight:600}
 .section-label{font-size:1.25rem;font-weight:700;margin:0 0 1rem;color:#111827}
+.lr-pro-context{display:flex;flex-wrap:wrap;align-items:center;gap:0.65rem 0.85rem;margin:0.75rem 0 0;padding:0.75rem 0.9rem;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;box-sizing:border-box;max-width:100%;overflow-wrap:anywhere}
+.lr-pro-context[hidden]{display:none!important}
+.lr-pro-context-copy{flex:1 1 16rem;min-width:0}
+.lr-pro-context-title{margin:0;font-size:0.95rem;font-weight:700;color:#111827;line-height:1.35}
+.lr-pro-context-body{margin:0.2rem 0 0;font-size:0.84rem;color:#4b5563;line-height:1.45}
+.lr-pro-context-actions{display:flex;flex-wrap:wrap;align-items:center;gap:0.45rem;flex:0 1 auto}
+.lr-pro-context-cta{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0.4rem 0.85rem;border-radius:999px;background:#111827;color:#fff!important;font-weight:650;font-size:0.86rem;text-decoration:none;white-space:nowrap}
+.lr-pro-context-cta:hover{background:#1f2937;color:#fff!important}
+.lr-pro-context-cta:focus-visible,.lr-pro-context-dismiss:focus-visible{outline:2px solid #10b981;outline-offset:2px}
+.lr-pro-context-dismiss{min-height:40px;padding:0.4rem 0.8rem;border:1px solid #d1d5db;border-radius:999px;background:#fff;color:#374151;font-size:0.86rem;font-weight:600;cursor:pointer}
+.lr-pro-context-dismiss:hover{border-color:#9ca3af;color:#111827}
+.lr-pro-context-note{flex:1 1 100%;margin:0;font-size:0.78rem;color:#6b7280;line-height:1.4}
+@media (max-width: 640px){
+  .lr-pro-context{flex-direction:column;align-items:stretch;padding:0.8rem}
+  .lr-pro-context-copy,.lr-pro-context-actions{flex:1 1 auto;width:100%}
+  .lr-pro-context-actions{flex-direction:column;align-items:stretch}
+  .lr-pro-context-cta,.lr-pro-context-dismiss{width:100%;white-space:normal;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -305,6 +323,17 @@
           <button class="copy-btn" id="download-btn" type="button">Download .txt</button>
           <button class="copy-btn" id="share-btn" type="button">Share</button>
         </div>
+        <aside id="lr-pro-context" class="lr-pro-context" hidden aria-label="Pro Workspace suggestion">
+          <div class="lr-pro-context-copy">
+            <p class="lr-pro-context-title">Working with the same people regularly?</p>
+            <p class="lr-pro-context-body">Organize your rosters, run recurring activities and keep your progress across sessions.</p>
+          </div>
+          <div class="lr-pro-context-actions">
+            <a class="lr-pro-context-cta" id="lr-pro-context-cta" href="/pro/">Explore Pro Workspace</a>
+            <button type="button" class="lr-pro-context-dismiss" id="lr-pro-context-dismiss">Not now</button>
+          </div>
+          <p class="lr-pro-context-note">My Lists remains free on this browser.</p>
+        </aside>
         <div class="field-note" id="result-share-note" style="margin-top:0.65rem;">Copy and Download .txt use the current result, one item per line. Share is a separate action you start: it sends that result and the link to this page through the browser share sheet. If this browser has no share sheet, Share copies both. If the browser returns AbortError, closing the share sheet does nothing else. If sharing fails for another reason, the page says share failed and copies both when the clipboard allows it.</div>
         <div id="session-counter" style="text-align:center;margin-top:8px;font-size:0.8rem;color:#888;"></div>
       </div>
@@ -626,6 +655,97 @@
   var sessionCounter = document.getElementById('session-counter');
   var inputSummary = document.getElementById('input-summary');
   var lastResult = null;
+  var PRO_CONTEXT_DISMISS_KEY = 'lr_pro_context_dismissed_list_randomizer';
+  var PRO_CONTEXT_IMP_KEY = 'lr_pro_context_impression_list_randomizer';
+  var proContextEl = document.getElementById('lr-pro-context');
+  var proContextObserver = null;
+  var proContextTimer = null;
+  var proContextParams = {
+    placement: 'post_result',
+    source_page: '/tools/list-randomizer/',
+    tool: 'list_randomizer'
+  };
+
+  function sessionFlag(key) {
+    try { return sessionStorage.getItem(key) === '1'; } catch (e) { return false; }
+  }
+  function setSessionFlag(key) {
+    try { sessionStorage.setItem(key, '1'); } catch (e) {}
+  }
+  function trackProContext(eventName) {
+    if (!window.App || typeof App.trackEvent !== 'function') return;
+    App.trackEvent(eventName, {
+      placement: proContextParams.placement,
+      source_page: proContextParams.source_page,
+      tool: proContextParams.tool
+    });
+  }
+  function stopProContextWatch() {
+    if (proContextTimer) {
+      clearTimeout(proContextTimer);
+      proContextTimer = null;
+    }
+    if (proContextObserver) {
+      proContextObserver.disconnect();
+      proContextObserver = null;
+    }
+  }
+  function watchProContextImpression() {
+    if (!proContextEl || proContextEl.hidden) return;
+    if (sessionFlag(PRO_CONTEXT_IMP_KEY)) return;
+    if (typeof IntersectionObserver !== 'function') return;
+    stopProContextWatch();
+    proContextObserver = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
+          if (proContextTimer) return;
+          proContextTimer = setTimeout(function() {
+            proContextTimer = null;
+            if (!proContextEl || proContextEl.hidden) return;
+            if (sessionFlag(PRO_CONTEXT_IMP_KEY)) return;
+            setSessionFlag(PRO_CONTEXT_IMP_KEY);
+            trackProContext('pro_context_impression');
+            stopProContextWatch();
+          }, 1000);
+        } else if (proContextTimer) {
+          clearTimeout(proContextTimer);
+          proContextTimer = null;
+        }
+      });
+    }, { threshold: [0.5] });
+    proContextObserver.observe(proContextEl);
+  }
+  function hideProContext() {
+    if (!proContextEl) return;
+    stopProContextWatch();
+    proContextEl.hidden = true;
+  }
+  function maybeShowProContext() {
+    if (!proContextEl) return;
+    if (sessionFlag(PRO_CONTEXT_DISMISS_KEY)) {
+      hideProContext();
+      return;
+    }
+    proContextEl.hidden = false;
+    watchProContextImpression();
+  }
+
+  if (proContextEl) {
+    var proContextCta = document.getElementById('lr-pro-context-cta');
+    var proContextDismiss = document.getElementById('lr-pro-context-dismiss');
+    if (proContextCta) {
+      proContextCta.addEventListener('click', function() {
+        trackProContext('pro_context_click');
+      });
+    }
+    if (proContextDismiss) {
+      proContextDismiss.addEventListener('click', function() {
+        setSessionFlag(PRO_CONTEXT_DISMISS_KEY);
+        trackProContext('pro_context_dismiss');
+        hideProContext();
+      });
+    }
+  }
 
   // Math.floor(n), then clamp to [1, list.length]. Non-finite values become 1.
   // A request above the list length returns every item.
@@ -721,6 +841,7 @@
       result_size_bucket: App.getListSizeBucket(result.length)
     });
     if (lrListsApi) lrListsApi.notifyUsed();
+    maybeShowProContext();
   });
 
   document.getElementById('again-btn').addEventListener('click', function() {
