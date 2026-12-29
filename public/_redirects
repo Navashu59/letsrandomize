@@ -1,4 +1,7 @@
 https://www.letsrandomize.org/* https://letsrandomize.org/:splat 301
+https://letsrandomize.pages.dev/pro https://letsrandomize.org/pro/ 301
+https://letsrandomize.pages.dev/pro/ https://letsrandomize.org/pro/ 301
+https://letsrandomize.pages.dev/pro/* https://letsrandomize.org/pro/ 301
 /templates/tool /404.html 404
 /templates/tool.html /404.html 404
 /templates/guide /404.html 404
