@@ -521,6 +521,29 @@ try {
   assert.equal(state.counter, beforePresetReject.counter);
   assert.equal((await readEvents(page)).filter((e) => e.name === 'tool_used').length, eventsBeforePresetReject);
 
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.selectOption('#color-count', '1');
+  await page.click('#generate-btn');
+  const singleCopyButtons = [
+    { id: 'copy-single-hex', label: 'Copy HEX' },
+    { id: 'copy-single-rgb', label: 'Copy RGB' },
+    { id: 'copy-single-hsl', label: 'Copy HSL' }
+  ];
+  for (const trigger of ['lock', 'generate']) {
+    for (const button of singleCopyButtons) {
+      await page.click('#' + button.id);
+      await page.waitForFunction((id) => document.getElementById(id).textContent === 'Copied!', button.id);
+      if (trigger === 'lock') await page.click('#single-lock-btn');
+      else await page.click('#generate-btn');
+      assert.equal(await page.locator('#' + button.id).textContent(), button.label, button.id + ' must restore immediately after ' + trigger);
+      await page.waitForTimeout(1700);
+      assert.equal(await page.locator('#' + button.id).textContent(), button.label, button.id + ' must stay restored after ' + trigger);
+      if (trigger === 'lock' && (await page.locator('#single-lock-btn').getAttribute('aria-pressed')) === 'true') {
+        await page.click('#single-lock-btn');
+      }
+    }
+  }
+
   await context.close();
   console.log('random-color-generator e2e passed');
 } finally {

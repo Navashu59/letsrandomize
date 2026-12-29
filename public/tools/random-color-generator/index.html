@@ -661,6 +661,7 @@ window.RandomColorMath = (function() {
     copyTimers = {};
     persistentCopyButtons().forEach(function(btn) {
       if (!btn) return;
+      btn.textContent = restoredCopyLabel(btn);
       btn.classList.remove('copied');
       btn.removeAttribute('data-orig-label');
     });
