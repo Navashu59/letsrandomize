@@ -47,6 +47,7 @@ jobs:
       - run: npm run test:random-color-unit
       - run: npm run test:random-color
       - run: npm run test:random-emoji
+      - run: npm run test:random-country
       - run: npm run test:pro-38c
       - run: npm run test:pro-e2e
       - run: npm run test:shared-ux
