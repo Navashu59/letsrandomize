@@ -29,6 +29,7 @@
     "test:random-date": "node scripts/random-date-generator-e2e.mjs",
     "test:random-color-unit": "node scripts/random-color-generator-unit-test.mjs",
     "test:random-color": "node scripts/random-color-generator-e2e.mjs",
+    "test:random-emoji": "node scripts/random-emoji-generator-e2e.mjs",
     "test:aim-trainer-unit": "node scripts/aim-trainer-unit-test.mjs",
     "test:aim-trainer-e2e": "node scripts/aim-trainer-e2e.mjs",
     "build:my-lists": "node scripts/build-my-lists.js",
