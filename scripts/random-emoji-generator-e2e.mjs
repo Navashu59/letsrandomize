@@ -506,6 +506,59 @@ try {
   await runViewport(1280, 800);
   await runViewport(360, 780);
 
+  const regression = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await grantClipboard(regression);
+  const regressionPage = await regression.newPage();
+  const regressionErrors = attachErrorCollectors(regressionPage);
+  await regressionPage.route(GA_HOST, (route) => route.fulfill({ status: 204, body: '' }));
+  await regressionPage.goto(base + PAGE, { waitUntil: 'networkidle' });
+
+  await regressionPage.locator('#copy-all-btn').click();
+  await regressionPage.waitForFunction(() => document.getElementById('copy-all-btn').textContent === 'Copied!');
+  await regressionPage.waitForTimeout(200);
+  await regressionPage.locator('#copy-all-btn').click();
+  await regressionPage.waitForFunction(() => document.getElementById('copy-all-btn').textContent === 'Copied!');
+  await regressionPage.waitForTimeout(1700);
+  assert.equal(await regressionPage.locator('#copy-all-btn').textContent(), 'Copy All');
+  assert.equal(await regressionPage.locator('#copy-all-btn').evaluate((el) => el.classList.contains('copied')), false);
+  console.log('PASS rapid Copy All clicks restore Copy All and remove .copied');
+
+  await regressionPage.locator('.preset-btn[data-count="5"]').click();
+  await generate(regressionPage);
+  const originalTiles = await resultEmojis(regressionPage);
+  assert.equal(originalTiles.length, 5);
+  const clickedIndex = 4;
+  const clickedEmoji = originalTiles[clickedIndex];
+  const clickedLabel = await regressionPage.locator('#result-content .emoji-result').nth(clickedIndex).getAttribute('aria-label');
+  const clickedName = clickedLabel.replace(/^Copy /, '').replace(/ emoji$/, '');
+  await regressionPage.evaluate(() => {
+    window.__pendingCopies = [];
+    navigator.clipboard.writeText = (text) => new Promise((resolve) => {
+      window.__pendingCopies.push({ text: String(text), resolve });
+    });
+  });
+  await regressionPage.locator('#result-content .emoji-result').nth(clickedIndex).click();
+  await regressionPage.waitForFunction(() => (window.__pendingCopies || []).length === 1);
+  await regressionPage.locator('.preset-btn[data-count="1"]').click();
+  await generate(regressionPage);
+  const regenerated = await resultEmojis(regressionPage);
+  assert.equal(regenerated.length, 1);
+  await regressionPage.evaluate(() => {
+    window.__pendingCopies[0].resolve();
+  });
+  await regressionPage.waitForFunction((name) => document.getElementById('emoji-status').textContent === 'Copied ' + name + ' emoji.', clickedName);
+  const statusAfterPending = (await regressionPage.locator('#emoji-status').textContent()).trim();
+  assert.equal(statusAfterPending, 'Copied ' + clickedName + ' emoji.');
+  assert.equal(statusAfterPending.includes('undefined'), false);
+  if (regenerated[0] !== clickedEmoji) {
+    const newLabel = await regressionPage.locator('#result-content .emoji-result').first().getAttribute('aria-label');
+    const newName = newLabel.replace(/^Copy /, '').replace(/ emoji$/, '');
+    assert.notEqual(statusAfterPending, 'Copied ' + newName + ' emoji.');
+  }
+  assert.deepEqual(regressionErrors.pageErrors, []);
+  await regression.close();
+  console.log('PASS pending single-emoji copy keeps the originally clicked name after a smaller regenerate');
+
   const blocked = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const blockedPage = await blocked.newPage();
   const blockedErrors = attachErrorCollectors(blockedPage);
