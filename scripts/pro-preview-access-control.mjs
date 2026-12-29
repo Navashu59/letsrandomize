@@ -109,6 +109,14 @@ const listRandomizerFile = 'public/tools/list-randomizer/index.html';
 const listRandomizerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/list-randomizer-seo.json'), 'utf8'));
 const diceRollerFile = 'public/tools/dice-roller/index.html';
 const diceRollerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/dice-roller-seo.json'), 'utf8'));
+const coinFlipFile = 'public/tools/coin-flip-simulator/index.html';
+const coinFlipBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/coin-flip-simulator-seo.json'), 'utf8'));
+const wordGeneratorFile = 'public/tools/random-word-generator/index.html';
+const wordGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-word-generator-seo.json'), 'utf8'));
+const dateGeneratorFile = 'public/tools/random-date-generator/index.html';
+const dateGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-date-generator-seo.json'), 'utf8'));
+const colorGeneratorFile = 'public/tools/random-color-generator/index.html';
+const colorGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-color-generator-seo.json'), 'utf8'));
 const decisionMakerFile = 'public/tools/random-decision-maker/index.html';
 const decisionMakerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-decision-maker-seo.json'), 'utf8'));
 const spinTheWheelFile = 'public/tools/spin-the-wheel/index.html';
@@ -160,6 +168,54 @@ for (const file of seoFiles) {
       canonical: diceRollerBaseline.canonical,
       h1: diceRollerBaseline.h1,
       jsonLd: diceRollerBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === coinFlipFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: coinFlipBaseline.title,
+      description: coinFlipBaseline.description,
+      canonical: coinFlipBaseline.canonical,
+      h1: coinFlipBaseline.h1,
+      jsonLd: coinFlipBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === wordGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: wordGeneratorBaseline.title,
+      description: wordGeneratorBaseline.description,
+      canonical: wordGeneratorBaseline.canonical,
+      h1: wordGeneratorBaseline.h1,
+      jsonLd: wordGeneratorBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === dateGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: dateGeneratorBaseline.title,
+      description: dateGeneratorBaseline.description,
+      canonical: dateGeneratorBaseline.canonical,
+      h1: dateGeneratorBaseline.h1,
+      jsonLd: dateGeneratorBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === colorGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: colorGeneratorBaseline.title,
+      description: colorGeneratorBaseline.description,
+      canonical: colorGeneratorBaseline.canonical,
+      h1: colorGeneratorBaseline.h1,
+      jsonLd: colorGeneratorBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
@@ -218,6 +274,22 @@ for (const file of seoFiles) {
     const h1Ok = JSON.stringify(current.h1) === JSON.stringify(['Random Question Generator']);
     const publishedKept = current.jsonLd.some((block) => block.includes('"datePublished": "2026-02-28"') || block.includes('"datePublished":"2026-02-28"'));
     if (!canonicalOk || !h1Ok || !publishedKept) seoDrift.push(file);
+    continue;
+  }
+  if (file === 'public/tools/random-card-picker/index.html') {
+    const currentHtml = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(currentHtml);
+    const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+    const titleUnchanged = current.title === base.title;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    const publishedKept = current.jsonLd.some((block) => block.includes('"datePublished": "2026-02-28"') || block.includes('"datePublished":"2026-02-28"'));
+    const allowedFaq = 'Hosting, analytics, and security providers may still receive technical request data.';
+    const previousFaq = 'Hosting, analytics, advertising, and security providers may still receive technical request data.';
+    const normalizedCurrent = current.jsonLd.map((block) => block
+      .replaceAll(allowedFaq, previousFaq)
+      .replaceAll('"dateModified": "2026-12-29"', '"dateModified": "2026-12-17"'));
+    const jsonLdOnlyApprovedDelta = JSON.stringify(normalizedCurrent) === JSON.stringify(base.jsonLd);
+    if (!titleUnchanged || !h1Unchanged || !publishedKept || !jsonLdOnlyApprovedDelta) seoDrift.push(file);
     continue;
   }
   const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
