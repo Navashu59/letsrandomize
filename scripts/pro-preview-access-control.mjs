@@ -123,6 +123,8 @@ const spinTheWheelFile = 'public/tools/spin-the-wheel/index.html';
 const spinTheWheelBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/spin-the-wheel-seo.json'), 'utf8'));
 const letterGeneratorFile = 'public/tools/random-letter-generator/index.html';
 const letterGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-letter-generator-seo.json'), 'utf8'));
+const emojiGeneratorFile = 'public/tools/random-emoji-generator/index.html';
+const emojiGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-emoji-generator-seo.json'), 'utf8'));
 for (const file of seoFiles) {
   if (file === aimTrainerFile) {
     const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -252,6 +254,18 @@ for (const file of seoFiles) {
       canonical: letterGeneratorBaseline.canonical,
       h1: letterGeneratorBaseline.h1,
       jsonLd: letterGeneratorBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === emojiGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: emojiGeneratorBaseline.title,
+      description: emojiGeneratorBaseline.description,
+      canonical: emojiGeneratorBaseline.canonical,
+      h1: emojiGeneratorBaseline.h1,
+      jsonLd: emojiGeneratorBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
