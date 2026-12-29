@@ -1,0 +1,11 @@
+{
+  "title": "Random Poem Generator – Haiku, Couplets, Free Verse &amp; Quatrains",
+  "description": "Generate random poems in one click. Choose 5-7-5 haiku-style verses, rhyming couplets, free verse, or rhyming quatrains. Free, ad-free, and no login required.",
+  "canonical": "https://letsrandomize.org/tools/random-poem-generator/",
+  "h1": [
+    "Random Poem Generator"
+  ],
+  "jsonLd": [
+    "[{\"@context\":\"https://schema.org\",\"@type\":\"SoftwareApplication\",\"name\":\"Random Poem Generator\",\"url\":\"https://letsrandomize.org/tools/random-poem-generator/\",\"description\":\"Generate random poems in one click. Choose 5-7-5 haiku-style verses, rhyming couplets, free verse, or rhyming quatrains. Free, ad-free, and no login required.\",\"applicationCategory\":\"CreativeApplication\",\"operatingSystem\":\"Any\",\"offers\":{\"@type\":\"Offer\",\"price\":\"0\",\"priceCurrency\":\"USD\"},\"author\":{\"@type\":\"Person\",\"name\":\"Sam Parker\",\"url\":\"https://letsrandomize.org/about/\"},\"dateModified\":\"2026-12-29\"},{\"@context\":\"https://schema.org\",\"@type\":\"BreadcrumbList\",\"itemListElement\":[{\"@type\":\"ListItem\",\"position\":1,\"name\":\"Home\",\"item\":\"https://letsrandomize.org/\"},{\"@type\":\"ListItem\",\"position\":2,\"name\":\"Tools\",\"item\":\"https://letsrandomize.org/tools/\"},{\"@type\":\"ListItem\",\"position\":3,\"name\":\"Random Poem Generator\",\"item\":\"https://letsrandomize.org/tools/random-poem-generator/\"}]}]"
+  ]
+}

@@ -127,6 +127,8 @@ const emojiGeneratorFile = 'public/tools/random-emoji-generator/index.html';
 const emojiGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-emoji-generator-seo.json'), 'utf8'));
 const countryGeneratorFile = 'public/tools/random-country-generator/index.html';
 const countryGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-country-generator-seo.json'), 'utf8'));
+const poemGeneratorFile = 'public/tools/random-poem-generator/index.html';
+const poemGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-poem-generator-seo.json'), 'utf8'));
 for (const file of seoFiles) {
   if (file === aimTrainerFile) {
     const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -280,6 +282,18 @@ for (const file of seoFiles) {
       canonical: countryGeneratorBaseline.canonical,
       h1: countryGeneratorBaseline.h1,
       jsonLd: countryGeneratorBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === poemGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: poemGeneratorBaseline.title,
+      description: poemGeneratorBaseline.description,
+      canonical: poemGeneratorBaseline.canonical,
+      h1: poemGeneratorBaseline.h1,
+      jsonLd: poemGeneratorBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
