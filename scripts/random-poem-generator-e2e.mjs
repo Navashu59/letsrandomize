@@ -341,6 +341,10 @@ const CMUDICT = {
   "goes": [
     "G OW1 Z"
   ],
+  "good": [
+    "G UH1 D",
+    "G IH0 D"
+  ],
   "grain": [
     "G R EY1 N"
   ],
@@ -724,6 +728,9 @@ const CMUDICT = {
   ],
   "seam": [
     "S IY1 M"
+  ],
+  "seat": [
+    "S IY1 T"
   ],
   "seed": [
     "S IY1 D"
@@ -1281,6 +1288,14 @@ assert.equal(/fully offline/i.test(html), false);
 assert.equal(/cryptographically secure poetry/i.test(html), false);
 for (const marker of LEGACY_MARKERS) assert.equal(html.includes(marker), false, 'legacy marker ' + marker);
 assert.equal(html.includes(' / '), false);
+assert.match(html, /function indefiniteArticle\(/);
+assert.match(html, /Generated ' \+ indefiniteArticle\(linePhrase\)/);
+assert.equal(html.includes("Generated a ' + lines"), false);
+assert.match(html, /#generate-btn:focus-visible/);
+assert.match(html, /outline:3px solid #1e3a8a/);
+assert.match(html, /querySelector\('\.mobile-menu-btn'\)/);
+assert.match(html, /querySelectorAll\('\.faq-question'\)/);
+assert.match(html, /navigator\.share\(\{\s*title: 'Random Poem Generator',\s*text: snapshot,\s*url: CANONICAL_URL\s*\}\)/);
 assert.match(html, /href="\/tools\/random-quote-generator\/"/);
 assert.match(html, /href="\/tools\/random-sentence-generator\/"/);
 assert.match(html, /href="\/tools\/random-word-generator\/"/);
@@ -1504,10 +1519,12 @@ async function runViewport(browser, base, width, height) {
 
   await page.evaluate(() => {
     window.__clipboardWrites = [];
+    window.__sharePayload = null;
     Object.defineProperty(navigator, 'share', {
       configurable: true,
       writable: true,
-      value: async () => {
+      value: async (payload) => {
+        window.__sharePayload = payload;
         const err = new Error('cancel');
         err.name = 'AbortError';
         throw err;
@@ -1517,6 +1534,10 @@ async function runViewport(browser, base, width, height) {
   await page.locator('#share-btn').click();
   await page.waitForTimeout(80);
   assert.deepEqual(await page.evaluate(() => window.__clipboardWrites), []);
+  const sharePayload = await page.evaluate(() => window.__sharePayload);
+  assert.equal(sharePayload && sharePayload.url, CANONICAL, width + ' share url');
+  assert.equal(typeof sharePayload.text, 'string');
+  assert.equal(sharePayload.title, 'Random Poem Generator');
 
   await page.evaluate(() => {
     window.__clipboardWrites = [];
@@ -1537,8 +1558,63 @@ async function runViewport(browser, base, width, height) {
 
   const contrast = await contrastRatio(page, '#generate-btn');
   assert.ok(contrast >= 7, width + ' generate contrast ' + contrast);
-  await page.locator('#generate-btn').focus();
-  const outline = await page.locator('#generate-btn').evaluate((el) => getComputedStyle(el).outlineStyle + ' ' + getComputedStyle(el).outlineWidth);
+  await page.locator('#copy-btn').hover();
+  const copyHoverContrast = await contrastRatio(page, '#copy-btn');
+  assert.ok(copyHoverContrast >= 4.5, width + ' copy hover contrast ' + copyHoverContrast);
+
+  await page.selectOption('#poem-style', 'free');
+  await page.selectOption('#poem-length', 'medium');
+  await generate(page);
+  const eightLineStatus = (await page.locator('#poem-status').textContent()).trim();
+  assert.match(eightLineStatus, /Generated an 8-line /, width + ' status ' + eightLineStatus);
+  assert.equal(eightLineStatus.includes('a 8-line'), false, width + ' bad article ' + eightLineStatus);
+  await page.selectOption('#poem-style', 'haiku');
+  await page.selectOption('#poem-length', 'short');
+  await generate(page);
+  const threeLineStatus = (await page.locator('#poem-status').textContent()).trim();
+  assert.match(threeLineStatus, /Generated a 3-line /, width + ' status ' + threeLineStatus);
+
+  await page.locator('body').click({ position: { x: 1, y: 1 } });
+  let generateFocused = false;
+  for (let i = 0; i < 40; i += 1) {
+    await page.keyboard.press('Tab');
+    generateFocused = await page.locator('#generate-btn').evaluate((el) => el === document.activeElement);
+    if (generateFocused) break;
+  }
+  assert.equal(generateFocused, true, width + ' tab did not reach generate');
+  await page.waitForTimeout(300);
+  const outlineWidth = await page.locator('#generate-btn').evaluate((el) => getComputedStyle(el).outlineWidth);
+  assert.notEqual(outlineWidth, '0px', width + ' generate focus outline ' + outlineWidth);
+  for (const selector of ['#copy-btn', '#share-btn', '#clear-btn']) {
+    await page.locator(selector).focus();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Tab');
+    const focused = await page.locator(selector).evaluate((el) => el === document.activeElement);
+    assert.equal(focused, true, width + ' keyboard focus ' + selector);
+    await page.waitForTimeout(300);
+    const buttonOutline = await page.locator(selector).evaluate((el) => getComputedStyle(el).outlineWidth);
+    assert.notEqual(buttonOutline, '0px', width + ' ' + selector + ' focus outline ' + buttonOutline);
+  }
+
+  const firstFaq = page.locator('.faq-question').first();
+  assert.equal(await firstFaq.getAttribute('aria-expanded'), 'false');
+  await firstFaq.click();
+  assert.equal(await firstFaq.getAttribute('aria-expanded'), 'true');
+  assert.equal(await firstFaq.evaluate((el) => el.classList.contains('active')), true);
+  await firstFaq.click();
+  assert.equal(await firstFaq.getAttribute('aria-expanded'), 'false');
+
+  if (width <= 768) {
+    const menuBtn = page.locator('.mobile-menu-btn');
+    assert.equal(await menuBtn.getAttribute('aria-expanded'), 'false');
+    await menuBtn.click();
+    assert.equal(await menuBtn.getAttribute('aria-expanded'), 'true');
+    assert.equal(await page.locator('.site-nav').evaluate((el) => el.classList.contains('active')), true);
+    await menuBtn.click();
+    assert.equal(await menuBtn.getAttribute('aria-expanded'), 'false');
+    assert.equal(await page.locator('.site-nav').evaluate((el) => el.classList.contains('active')), false);
+  }
+
   assert.equal(await page.locator('#poem-status').getAttribute('aria-live'), 'polite');
   assert.equal(await page.locator('#poem-text').getAttribute('aria-live'), null);
   await page.keyboard.press('Tab');

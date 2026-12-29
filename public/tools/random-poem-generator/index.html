@@ -58,9 +58,9 @@
 #manual-copy-wrap[hidden]{display:none}
 #manual-copy{width:100%;min-height:8rem;padding:0.7rem;border:1px solid #d1d5db;border-radius:8px;font:inherit;resize:vertical}
 .content-section a,.faq-answer-inner a{color:#065f46}
-.faq-answer{max-height:none;overflow:visible}
-.faq-question{cursor:default}
-.preset-btn:focus-visible,#generate-btn:focus-visible,.copy-btn:focus-visible,#poem-style:focus-visible,#poem-length:focus-visible,#manual-copy:focus-visible,#clear-btn:focus-visible,.faq-question:focus-visible{outline:3px solid #111827;outline-offset:2px}
+#copy-btn:hover,#share-btn:hover,#clear-btn:hover{color:#065f46;border-color:#065f46;background:#fff}
+#copy-btn.copied:hover,#share-btn.copied:hover,#clear-btn.copied:hover{background:#065f46;color:#fff;border-color:#065f46}
+.preset-btn:focus-visible,#generate-btn:focus-visible,#copy-btn:focus-visible,#share-btn:focus-visible,#clear-btn:focus-visible,.copy-btn:focus-visible,#poem-style:focus-visible,#poem-length:focus-visible,#manual-copy:focus-visible,.faq-question:focus-visible,.mobile-menu-btn:focus-visible{outline:3px solid #1e3a8a;outline-offset:2px}
 @media (max-width:768px){
   .preset-btn,.copy-btn{min-height:44px}
 }
@@ -78,8 +78,8 @@
 <header class="site-header">
   <div class="container">
     <a href="/" class="site-logo"><span>&#9858;</span> LetsRandomize</a>
-    <button class="mobile-menu-btn" aria-label="Toggle menu">&#9776;</button>
-    <nav class="site-nav">
+    <button class="mobile-menu-btn" type="button" aria-label="Toggle menu" aria-expanded="false" aria-controls="site-nav">&#9776;</button>
+    <nav class="site-nav" id="site-nav">
       <a href="/tools/">All Tools</a>
       <a href="/tools/random-name-generator/">Names</a>
       <a href="/tools/random-number-generator/">Numbers</a>
@@ -183,11 +183,11 @@
 
     <section class="faq-section">
       <h2>Frequently Asked Questions</h2>
-      <div class="faq-item"><button class="faq-question" type="button">How do I generate a poem? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Choose a style and length, then click Generate Poem. Quick presets switch to Haiku, Rhyming Couplets, Free Verse, or Rhyming Quatrain and generate immediately. The poems are assembled from original text written specifically for this generator. Your use of generated output is governed by our <a href="/terms/">Terms of Service</a>.</div></div></div>
-      <div class="faq-item"><button class="faq-question" type="button">What does Any Style do? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Any Style first picks one of the four forms at random, then picks one sequence from that form. The result stays in a single form, and the page shows the selected form name with the exact line count.</div></div></div>
-      <div class="faq-item"><button class="faq-question" type="button">Are these published poems or AI server results? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Neither. The generator selects from 32 original sequences written for this page. It does not fetch poem text from an AI service, and it does not assemble lines from previously published poems.</div></div></div>
-      <div class="faq-item"><button class="faq-question" type="button">Is my poem text included in analytics? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No AI service is used to generate your poems. Poem generation happens in your browser, and poem text is not included in usage analytics. The website may collect general tool usage statistics.</div></div></div>
-      <div class="faq-item"><button class="faq-question" type="button">Can I copy or share a generated poem? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. Copy Poem copies the full poem with its line breaks. Share uses your device share sheet when one is available. On a desktop browser without native sharing, Share copies the poem and this page URL together.</div></div></div>
+      <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false">How do I generate a poem? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Choose a style and length, then click Generate Poem. Quick presets switch to Haiku, Rhyming Couplets, Free Verse, or Rhyming Quatrain and generate immediately. The poems are assembled from original text written specifically for this generator. Your use of generated output is governed by our <a href="/terms/">Terms of Service</a>.</div></div></div>
+      <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false">What does Any Style do? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Any Style first picks one of the four forms at random, then picks one sequence from that form. The result stays in a single form, and the page shows the selected form name with the exact line count.</div></div></div>
+      <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false">Are these published poems or AI server results? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Neither. The generator selects from 32 original sequences written for this page. It does not fetch poem text from an AI service, and it does not assemble lines from previously published poems.</div></div></div>
+      <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false">Is my poem text included in analytics? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">No AI service is used to generate your poems. Poem generation happens in your browser, and poem text is not included in usage analytics. The website may collect general tool usage statistics.</div></div></div>
+      <div class="faq-item"><button class="faq-question" type="button" aria-expanded="false">Can I copy or share a generated poem? <span class="faq-icon">&#9660;</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. Copy Poem copies the full poem with its line breaks. Share uses your device share sheet when one is available. On a desktop browser without native sharing, Share copies the poem and this page URL together.</div></div></div>
     </section>
 
     <section class="related-section">
@@ -424,7 +424,7 @@
     "stanzas": [
       [
         "The latch is cold. The morning grass is wet.",
-        "I walk the rows the snails have crossed, and yet"
+        "The snails have crossed the rows, and I have not walked yet."
       ],
       [
         "The beans still climb. Last night the garden rain",
@@ -927,7 +927,7 @@
       [
         "The shop lamp clicks. I clear the waiting wood",
         "And set a length of oak across the vise.",
-        "The grain runs straight. I check the mark I should",
+        "The grain runs straight. The pencil mark looks good.",
         "And measure from the end and mark it twice."
       ],
       [
@@ -964,7 +964,7 @@
       ],
       [
         "At dusk I coil the hose and shut the gate;",
-        "The garden keeps the cool the evening late.",
+        "The garden cools, and evening settles late.",
         "I leave the beds to drink the falling dew;",
         "Tomorrow I will come and work them through."
       ]
@@ -1003,8 +1003,8 @@
     "theme": "river",
     "stanzas": [
       [
-        "The dock boards hold the heat of afternoon;",
-        "I sit until the shadows cross at noon.",
+        "At noon the dock boards hold a steady heat;",
+        "I stay until the shade has reached my seat.",
         "Small fish hang still beneath the shaded side;",
         "A cloud goes over, and they scatter wide."
       ],
@@ -1176,6 +1176,12 @@
     return candidates[randomInt(candidates.length)];
   }
 
+  function indefiniteArticle(phrase) {
+    var text = String(phrase);
+    if (/^(8|11|18)/.test(text) || /^[aeiou]/i.test(text)) return 'an';
+    return 'a';
+  }
+
   function generatePoem(source) {
     var length = lengthSelect.value;
     var requested = styleSelect.value;
@@ -1187,7 +1193,8 @@
     var text = showPoem(sequence, length, false);
     lastGeneratedText = text;
     var lines = lineCount(text);
-    setStatus('Generated a ' + lines + '-line ' + FORM_NAMES[style] + ' poem.', false);
+    var linePhrase = lines + '-line';
+    setStatus('Generated ' + indefiniteArticle(linePhrase) + ' ' + linePhrase + ' ' + FORM_NAMES[style] + ' poem.', false);
     if (source && window.LRAnalytics && typeof window.LRAnalytics.trackToolUse === 'function') {
       window.LRAnalytics.trackToolUse('random_poem_generator');
     }
@@ -1266,7 +1273,8 @@
     shareLock = true;
     Promise.resolve(navigator.share({
       title: 'Random Poem Generator',
-      text: snapshot
+      text: snapshot,
+      url: CANONICAL_URL
     })).then(function() {
       setStatus('Poem shared.', false);
     }, function(err) {
@@ -1286,6 +1294,33 @@
     resetCopyLabel();
     hideManualCopy();
     setStatus('Poem cleared.', false);
+  });
+
+  var menuBtn = document.querySelector('.mobile-menu-btn');
+  var siteNav = document.querySelector('.site-nav');
+  if (menuBtn && siteNav) {
+    menuBtn.addEventListener('click', function() {
+      var open = siteNav.classList.toggle('active');
+      menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  }
+
+  var faqQuestions = document.querySelectorAll('.faq-question');
+  faqQuestions.forEach(function(question) {
+    question.addEventListener('click', function() {
+      var answer = this.nextElementSibling;
+      var isOpen = this.classList.contains('active');
+      faqQuestions.forEach(function(other) {
+        other.classList.remove('active');
+        other.setAttribute('aria-expanded', 'false');
+        if (other.nextElementSibling) other.nextElementSibling.style.maxHeight = null;
+      });
+      if (!isOpen) {
+        this.classList.add('active');
+        this.setAttribute('aria-expanded', 'true');
+        answer.style.maxHeight = answer.scrollHeight + 'px';
+      }
+    });
   });
 
   showSample();
