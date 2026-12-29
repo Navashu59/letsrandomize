@@ -125,6 +125,8 @@ const letterGeneratorFile = 'public/tools/random-letter-generator/index.html';
 const letterGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-letter-generator-seo.json'), 'utf8'));
 const emojiGeneratorFile = 'public/tools/random-emoji-generator/index.html';
 const emojiGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-emoji-generator-seo.json'), 'utf8'));
+const countryGeneratorFile = 'public/tools/random-country-generator/index.html';
+const countryGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-country-generator-seo.json'), 'utf8'));
 for (const file of seoFiles) {
   if (file === aimTrainerFile) {
     const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -266,6 +268,18 @@ for (const file of seoFiles) {
       canonical: emojiGeneratorBaseline.canonical,
       h1: emojiGeneratorBaseline.h1,
       jsonLd: emojiGeneratorBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === countryGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: countryGeneratorBaseline.title,
+      description: countryGeneratorBaseline.description,
+      canonical: countryGeneratorBaseline.canonical,
+      h1: countryGeneratorBaseline.h1,
+      jsonLd: countryGeneratorBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
