@@ -12,7 +12,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const PUBLIC = path.join(ROOT, 'public');
 const FROZEN_REL = 'public/pro-preview-sandbox/app/index.html';
+const SANDBOX_PREFIX = 'public/pro-preview-sandbox/';
+const STYLE_CSS_REL = 'public/assets/css/style.css';
 const BASELINE_PATH = path.join(ROOT, 'scripts/baselines/asset-versions.json');
+const STYLE_CSS_REF_RE = /\/assets\/css\/style\.css(?:\?v=([A-Za-z0-9._-]+))?/g;
 
 const GUARDED_REFS = [
   { urlPath: '/assets/js/app.js', re: /\/assets\/js\/app\.js(?:\?v=([A-Za-z0-9._-]+))?/g, versionKey: 'appVersion' },
@@ -138,7 +141,28 @@ export function validateAssetHashes(actualHashes, baselineAssets) {
   for (const [rel, expectedSha] of Object.entries(baselineAssets)) {
     const actual = actualHashes[rel];
     if (actual !== expectedSha) {
-      errors.push(`${rel}: SHA-256 changed (${actual?.slice(0, 12)} != ${expectedSha.slice(0, 12)}). Bump ?v= across HTML/JS refs and update scripts/baselines/asset-versions.json.`);
+      if (rel === STYLE_CSS_REL) {
+        errors.push(`${rel}: SHA-256 changed (${actual?.slice(0, 12)} != ${expectedSha.slice(0, 12)}). Bump styleVersion, update HTML style.css?v= references, and record the new hash in scripts/baselines/asset-versions.json.`);
+      } else {
+        errors.push(`${rel}: SHA-256 changed (${actual?.slice(0, 12)} != ${expectedSha.slice(0, 12)}). Bump ?v= across HTML/JS refs and update scripts/baselines/asset-versions.json.`);
+      }
+    }
+  }
+  return errors;
+}
+
+export function validateHtmlStyleCssRefs(relFile, html, styleVersion) {
+  const errors = [];
+  const normalized = String(relFile).replace(/\\/g, '/');
+  if (normalized === 'public/pro-preview-sandbox' || normalized.startsWith(SANDBOX_PREFIX)) {
+    return errors;
+  }
+  STYLE_CSS_REF_RE.lastIndex = 0;
+  let match;
+  while ((match = STYLE_CSS_REF_RE.exec(html)) !== null) {
+    const actual = match[1] || '(missing ?v=)';
+    if (actual !== styleVersion) {
+      errors.push(`${normalized}: /assets/css/style.css uses version "${actual}", expected "${styleVersion}"`);
     }
   }
   return errors;
@@ -164,6 +188,12 @@ function runSelfTest() {
     ['negative: stale HTML app.js?v=20261221 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261221"></script>', { version: '20261225', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
     ['negative: stale HTML app.js?v=20261225 fails', validateHtmlAssetRefs('test.html', '<script src="/assets/js/app.js?v=20261225"></script>', { version: '20261225', appVersion: '20261226', proPreviewVersion: '20261226' }).length > 0],
     ['negative: asset hash drift fails', validateAssetHashes({ 'public/assets/js/app.js': 'deadbeef' }, { 'public/assets/js/app.js': 'cafebabe' }).length > 0],
+    ['negative: stale HTML style.css?v=20261227r fails', validateHtmlStyleCssRefs('public/index.html', '<link rel="stylesheet" href="/assets/css/style.css?v=20261227r">', '20261229a').length > 0],
+    ['negative: missing ?v= on style.css fails', validateHtmlStyleCssRefs('public/index.html', '<link rel="stylesheet" href="/assets/css/style.css">', '20261229a').length > 0],
+    ['positive: matching style.css?v=20261229a passes', validateHtmlStyleCssRefs('public/index.html', '<link rel="stylesheet" href="/assets/css/style.css?v=20261229a">', '20261229a').length === 0],
+    ['positive: page without style.css link is ignored', validateHtmlStyleCssRefs('public/pro/index.html', '<p>LetsRandomize Pro</p>', '20261229a').length === 0],
+    ['positive: sandbox HTML is excluded from style.css version checks', validateHtmlStyleCssRefs('public/pro-preview-sandbox/index.html', '<link rel="stylesheet" href="/assets/css/style.css?v=20261227r">', '20261229a').length === 0],
+    ['negative: style.css hash drift fails with styleVersion guidance', validateAssetHashes({ [STYLE_CSS_REL]: 'deadbeef' }, { [STYLE_CSS_REL]: 'cafebabe' }).some((msg) => msg.includes('Bump styleVersion') && msg.includes('HTML style.css?v='))],
     ['negative: indexable Pro stub fails', validateProPagesStub('<meta name="robots" content="index, follow"><link rel="canonical" href="https://letsrandomize.org/pro/">').length > 0],
     ['negative: homepage Coming soon residue fails', validateHomepageProResidue('<section id="lr-pro-home">Coming soon</section>').length > 0],
     ['negative: /pro noindex header fails', validateProHeadersSeoGuard('/pro/*\n  X-Robots-Tag: noindex\n').length > 0]
@@ -181,11 +211,20 @@ function runRepoCheck() {
   const expectedVersion = baseline.version;
   const appVersion = baseline.appVersion;
   const proPreviewVersion = baseline.proPreviewVersion || baseline.version;
+  const styleVersion = baseline.styleVersion;
   if (!appVersion) {
     console.error('FAIL check-asset-versions: scripts/baselines/asset-versions.json must set appVersion');
     process.exit(1);
   }
-  const expectedVersions = { version: expectedVersion, appVersion, proPreviewVersion };
+  if (!styleVersion) {
+    console.error('FAIL check-asset-versions: scripts/baselines/asset-versions.json must set styleVersion');
+    process.exit(1);
+  }
+  if (!baseline.assets || !baseline.assets[STYLE_CSS_REL]) {
+    console.error('FAIL check-asset-versions: scripts/baselines/asset-versions.json must record the public/assets/css/style.css SHA-256 hash');
+    process.exit(1);
+  }
+  const expectedVersions = { version: expectedVersion, appVersion, proPreviewVersion, styleVersion };
   const errors = [];
 
   // 1. Asset SHA-256 baseline check
@@ -200,10 +239,12 @@ function runRepoCheck() {
   const htmlFiles = walkHtml(PUBLIC);
   let checkedHtml = 0;
   for (const f of htmlFiles) {
-    const rel = path.relative(ROOT, f);
+    const rel = path.relative(ROOT, f).split(path.sep).join('/');
     if (rel === FROZEN_REL) continue;
     checkedHtml++;
-    errors.push(...validateHtmlAssetRefs(rel, fs.readFileSync(f, 'utf8'), expectedVersions));
+    const html = fs.readFileSync(f, 'utf8');
+    errors.push(...validateHtmlAssetRefs(rel, html, expectedVersions));
+    errors.push(...validateHtmlStyleCssRefs(rel, html, styleVersion));
   }
 
   // 3. Dynamic loaders in app.js and pro-preview.js
@@ -225,7 +266,7 @@ function runRepoCheck() {
     for (const e of errors) console.error(' - ' + e);
     process.exit(1);
   }
-  console.log('PASS check-asset-versions — version=' + expectedVersion + ', appVersion=' + appVersion + ', proPreviewVersion=' + proPreviewVersion + ', guardedAssets=' + Object.keys(baseline.assets).length + ', checkedHtml=' + checkedHtml + ', proPagesStub=1');
+  console.log('PASS check-asset-versions — version=' + expectedVersion + ', appVersion=' + appVersion + ', proPreviewVersion=' + proPreviewVersion + ', styleVersion=' + styleVersion + ', guardedAssets=' + Object.keys(baseline.assets).length + ', checkedHtml=' + checkedHtml + ', proPagesStub=1');
 }
 
 if (process.argv.includes('--self-test')) {
