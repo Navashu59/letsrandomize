@@ -326,7 +326,7 @@
         <aside id="lr-pro-context" class="lr-pro-context" hidden aria-label="Pro Workspace suggestion">
           <div class="lr-pro-context-copy">
             <p class="lr-pro-context-title">Working with the same people regularly?</p>
-            <p class="lr-pro-context-body">Organize your rosters, run recurring activities and keep your progress across sessions.</p>
+            <p class="lr-pro-context-body">Save your rosters in one cloud workspace. Use them across devices for team activities, wheels and fair draws.</p>
           </div>
           <div class="lr-pro-context-actions">
             <a class="lr-pro-context-cta" id="lr-pro-context-cta" href="/pro/">Explore Pro Workspace</a>
@@ -660,6 +660,8 @@
   var proContextEl = document.getElementById('lr-pro-context');
   var proContextObserver = null;
   var proContextTimer = null;
+  var proContextIntersecting = false;
+  var proContextVisibilityBound = false;
   var proContextParams = {
     placement: 'post_result',
     source_page: '/tools/list-randomizer/',
@@ -680,37 +682,73 @@
       tool: proContextParams.tool
     });
   }
-  function stopProContextWatch() {
+  function pageIsVisible() {
+    return document.visibilityState === 'visible';
+  }
+  function clearProContextTimer() {
     if (proContextTimer) {
       clearTimeout(proContextTimer);
       proContextTimer = null;
     }
+  }
+  function unbindProContextVisibility() {
+    if (!proContextVisibilityBound) return;
+    document.removeEventListener('visibilitychange', onProContextVisibilityChange);
+    proContextVisibilityBound = false;
+  }
+  function bindProContextVisibility() {
+    if (proContextVisibilityBound) return;
+    document.addEventListener('visibilitychange', onProContextVisibilityChange);
+    proContextVisibilityBound = true;
+  }
+  function canCountProContextImpression() {
+    return !!(
+      proContextEl &&
+      !proContextEl.hidden &&
+      proContextIntersecting &&
+      pageIsVisible() &&
+      !sessionFlag(PRO_CONTEXT_IMP_KEY) &&
+      !sessionFlag(PRO_CONTEXT_DISMISS_KEY)
+    );
+  }
+  function startProContextTimer() {
+    if (proContextTimer) return;
+    if (!canCountProContextImpression()) return;
+    proContextTimer = setTimeout(function() {
+      proContextTimer = null;
+      if (!canCountProContextImpression()) return;
+      setSessionFlag(PRO_CONTEXT_IMP_KEY);
+      trackProContext('pro_context_impression');
+      stopProContextWatch();
+    }, 1000);
+  }
+  function onProContextVisibilityChange() {
+    if (!pageIsVisible()) {
+      clearProContextTimer();
+      return;
+    }
+    startProContextTimer();
+  }
+  function stopProContextWatch() {
+    clearProContextTimer();
     if (proContextObserver) {
       proContextObserver.disconnect();
       proContextObserver = null;
     }
+    unbindProContextVisibility();
+    proContextIntersecting = false;
   }
   function watchProContextImpression() {
     if (!proContextEl || proContextEl.hidden) return;
     if (sessionFlag(PRO_CONTEXT_IMP_KEY)) return;
     if (typeof IntersectionObserver !== 'function') return;
-    stopProContextWatch();
+    if (proContextObserver) return;
+    bindProContextVisibility();
     proContextObserver = new IntersectionObserver(function(entries) {
       entries.forEach(function(entry) {
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.5) {
-          if (proContextTimer) return;
-          proContextTimer = setTimeout(function() {
-            proContextTimer = null;
-            if (!proContextEl || proContextEl.hidden) return;
-            if (sessionFlag(PRO_CONTEXT_IMP_KEY)) return;
-            setSessionFlag(PRO_CONTEXT_IMP_KEY);
-            trackProContext('pro_context_impression');
-            stopProContextWatch();
-          }, 1000);
-        } else if (proContextTimer) {
-          clearTimeout(proContextTimer);
-          proContextTimer = null;
-        }
+        proContextIntersecting = !!(entry.isIntersecting && entry.intersectionRatio >= 0.5);
+        if (proContextIntersecting) startProContextTimer();
+        else clearProContextTimer();
       });
     }, { threshold: [0.5] });
     proContextObserver.observe(proContextEl);
@@ -726,6 +764,7 @@
       hideProContext();
       return;
     }
+    if (!proContextEl.hidden && proContextObserver != null) return;
     proContextEl.hidden = false;
     watchProContextImpression();
   }

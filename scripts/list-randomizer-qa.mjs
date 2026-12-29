@@ -881,7 +881,7 @@ try {
 
   const PRO_CONTEXT_COPY = {
     title: 'Working with the same people regularly?',
-    body: 'Organize your rosters, run recurring activities and keep your progress across sessions.',
+    body: 'Save your rosters in one cloud workspace. Use them across devices for team activities, wheels and fair draws.',
     cta: 'Explore Pro Workspace',
     dismiss: 'Not now',
     note: 'My Lists remains free on this browser.'
@@ -1070,6 +1070,91 @@ try {
   gaBag.blocked.push(...clickBag.blocked);
   gaBag.leaked.push(...clickBag.leaked);
   await clickCtx.close();
+
+  async function setPageVisibility(page, state) {
+    await page.evaluate((next) => {
+      Object.defineProperty(document, 'visibilityState', {
+        configurable: true,
+        get() { return next; }
+      });
+      Object.defineProperty(document, 'hidden', {
+        configurable: true,
+        get() { return next !== 'visible'; }
+      });
+      document.dispatchEvent(new Event('visibilitychange'));
+    }, state);
+  }
+
+  const visBag = { blocked: [], leaked: [] };
+  const visCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  const visPage = await visCtx.newPage();
+  await installGaGuard(visPage, visBag);
+  await visPage.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
+  await visPage.locator('#list-input').fill(PII_TOKENS.join('\n'));
+  await visPage.locator('#generate-btn').click();
+  await visPage.locator('#lr-pro-context').waitFor({ state: 'visible' });
+  await visPage.locator('#lr-pro-context').scrollIntoViewIfNeeded();
+  await visPage.waitForTimeout(250);
+  await setPageVisibility(visPage, 'hidden');
+  await visPage.waitForTimeout(1200);
+  const hiddenImpressions = contextEvents(await gaEvents(visPage), 'pro_context_impression');
+  const hiddenState = await visPage.evaluate(() => document.visibilityState);
+  check('hidden tab does not accumulate impression time after 1000ms', () => {
+    assert.equal(hiddenState, 'hidden');
+    assert.equal(hiddenImpressions.length, 0);
+  });
+  await setPageVisibility(visPage, 'visible');
+  await visPage.waitForTimeout(400);
+  const visMidImpressions = contextEvents(await gaEvents(visPage), 'pro_context_impression');
+  check('returning to a visible tab restarts a fresh continuous 1000ms impression timer', () => {
+    assert.equal(visMidImpressions.length, 0);
+  });
+  await visPage.waitForTimeout(800);
+  const visImpressions = contextEvents(await gaEvents(visPage), 'pro_context_impression');
+  check('visible tab fires pro_context_impression once after continuous 1000ms', () => {
+    assert.equal(visImpressions.length, 1);
+    assertContextPayload(visImpressions[0], PII_TOKENS);
+  });
+  gaBag.blocked.push(...visBag.blocked);
+  gaBag.leaked.push(...visBag.leaked);
+  await visCtx.close();
+
+  const regenBag = { blocked: [], leaked: [] };
+  const regenCtx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await regenCtx.addInitScript(() => {
+    window.__lrIoCreated = 0;
+    const Orig = window.IntersectionObserver;
+    window.IntersectionObserver = function(callback, options) {
+      window.__lrIoCreated += 1;
+      return new Orig(callback, options);
+    };
+    window.IntersectionObserver.prototype = Orig.prototype;
+  });
+  const regenPage = await regenCtx.newPage();
+  await installGaGuard(regenPage, regenBag);
+  await regenPage.goto(base + '/tools/list-randomizer/', { waitUntil: 'domcontentloaded' });
+  await regenPage.waitForSelector('.nav-pro-desktop', { timeout: 5000 });
+  await regenPage.locator('#list-input').fill(PII_TOKENS.join('\n'));
+  await regenPage.locator('#generate-btn').click();
+  await regenPage.locator('#lr-pro-context').waitFor({ state: 'visible' });
+  await regenPage.locator('#lr-pro-context').scrollIntoViewIfNeeded();
+  await regenPage.waitForTimeout(400);
+  const observersAfterShow = await regenPage.evaluate(() => window.__lrIoCreated);
+  const midRegenImpressions = contextEvents(await gaEvents(regenPage), 'pro_context_impression');
+  await regenPage.locator('#generate-btn').click();
+  await regenPage.locator('#again-btn').click();
+  await regenPage.waitForTimeout(700);
+  const observersAfterRegen = await regenPage.evaluate(() => window.__lrIoCreated);
+  const regenImpressions = contextEvents(await gaEvents(regenPage), 'pro_context_impression');
+  check('consecutive generate does not reset the active impression observer or timer', () => {
+    assert.equal(midRegenImpressions.length, 0);
+    assert.equal(observersAfterRegen, observersAfterShow);
+    assert.equal(regenImpressions.length, 1);
+    assertContextPayload(regenImpressions[0], PII_TOKENS);
+  });
+  gaBag.blocked.push(...regenBag.blocked);
+  gaBag.leaked.push(...regenBag.leaked);
+  await regenCtx.close();
 
   for (const vp of [{ name: '390', width: 390, height: 844 }, { name: '360', width: 360, height: 800 }]) {
     const layoutBag = { blocked: [], leaked: [] };
