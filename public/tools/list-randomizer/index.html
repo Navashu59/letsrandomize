@@ -743,6 +743,8 @@
         setSessionFlag(PRO_CONTEXT_DISMISS_KEY);
         trackProContext('pro_context_dismiss');
         hideProContext();
+        var againBtn = document.getElementById('again-btn');
+        if (againBtn) againBtn.focus();
       });
     }
   }

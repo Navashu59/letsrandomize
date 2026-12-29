@@ -1007,12 +1007,14 @@ try {
   await contextPage.locator('#lr-pro-context-dismiss').click();
   const afterDismiss = await contextPage.evaluate(() => ({
     hidden: document.getElementById('lr-pro-context').hidden,
-    stored: sessionStorage.getItem('lr_pro_context_dismissed_list_randomizer')
+    stored: sessionStorage.getItem('lr_pro_context_dismissed_list_randomizer'),
+    focused: document.activeElement && document.activeElement.id
   }));
   const dismissEvents = contextEvents(await gaEvents(contextPage), 'pro_context_dismiss');
   check('pro_context_dismiss hides the prompt for the session', () => {
     assert.equal(afterDismiss.hidden, true);
     assert.equal(afterDismiss.stored, '1');
+    assert.equal(afterDismiss.focused, 'again-btn');
     assert.equal(dismissEvents.length, 1);
     assertContextPayload(dismissEvents[0], PII_TOKENS);
   });
