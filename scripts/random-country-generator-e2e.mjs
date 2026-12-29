@@ -81,6 +81,118 @@ function extractDataset(html) {
   return ctx.COUNTRIES;
 }
 
+const UNPAIRED_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
+const LONG_COUNTRY_NAMES = [
+  'Saint Vincent and the Grenadines',
+  'Bosnia and Herzegovina',
+  'Central African Republic',
+  'United Arab Emirates',
+  'Antigua and Barbuda',
+  'Trinidad and Tobago',
+  'Sao Tome and Principe'
+];
+
+function extractHistoryLine(html) {
+  const start = html.indexOf('function continentLabel');
+  const end = html.indexOf('function escapeHtml');
+  assert.ok(start !== -1 && end !== -1, 'historyLine block missing');
+  const ctx = {};
+  vm.runInNewContext(html.slice(start, end) + '\nthis.historyLine = historyLine;', ctx);
+  return ctx.historyLine;
+}
+
+function continentLabelForTest(value) {
+  return value === 'all' ? 'All Continents' : value;
+}
+
+function historyPrefix(actual, requested, continent, capped) {
+  return capped
+    ? (actual + ' countries (requested ' + requested + ', ' + continentLabelForTest(continent) + '): ')
+    : (actual + ' countries (' + continentLabelForTest(continent) + '): ');
+}
+
+function assertBoundedHistory(line, items, requested, actual, continent, capped, label) {
+  assert.equal(typeof line, 'string', label + ' history type');
+  assert.ok(line.length <= 200, label + ' history UTF-16 length ' + line.length);
+  assert.equal(UNPAIRED_SURROGATE.test(line), false, label + ' unpaired UTF-16 surrogate');
+  if (items.length === 1 && !capped) {
+    assert.equal(line, items[0].f + ' ' + items[0].n + ' (' + items[0].cap + ')', label + ' single-country history');
+    return;
+  }
+  const prefix = historyPrefix(actual, requested, continent, capped);
+  assert.ok(line.startsWith(prefix), label + ' history prefix: ' + line);
+  let rest = line.slice(prefix.length);
+  const more = rest.match(/, \+(\d+) more$/) || rest.match(/, \+ (\d+) more$/);
+  let shownCount = items.length;
+  if (more) {
+    shownCount = items.length - Number(more[1]);
+    rest = rest.slice(0, more.index);
+    assert.equal(Number(more[1]), items.length - shownCount, label + ' + N more count');
+  }
+  assert.ok(shownCount >= 1 && shownCount <= items.length, label + ' shown count ' + shownCount);
+  const expectedShown = items.slice(0, shownCount).map((item) => item.f + ' ' + item.n).join(', ');
+  assert.equal(rest, expectedShown, label + ' complete country tokens only');
+  for (const item of items.slice(0, shownCount)) {
+    assert.ok(line.includes(item.n), label + ' complete name ' + item.n);
+    assert.ok(line.includes(item.f + ' ' + item.n), label + ' complete flag+name ' + item.n);
+  }
+  if (shownCount < items.length) {
+    assert.ok(more, label + ' missing + N more');
+    assert.equal(Number(more[1]), items.length - shownCount, label + ' remainder');
+  } else {
+    assert.equal(more, null, label + ' unexpected + N more');
+  }
+}
+
+function longestCountries(dataset, count, continent) {
+  const pool = continent && continent !== 'all' ? dataset.filter((item) => item.co === continent) : dataset.slice();
+  return pool
+    .slice()
+    .sort((a, b) => (b.f + ' ' + b.n).length - (a.f + ' ' + a.n).length || a.n.localeCompare(b.n))
+    .slice(0, count);
+}
+
+async function forceShuffleOrder(page, ids) {
+  await page.evaluate((order) => {
+    RandomEngine.randomShuffle = function(pool) {
+      const byId = {};
+      pool.forEach((item) => { byId[item.id] = item; });
+      const picked = [];
+      order.forEach((id) => { if (byId[id]) picked.push(byId[id]); });
+      pool.forEach((item) => { if (order.indexOf(item.id) === -1) picked.push(item); });
+      return picked;
+    };
+  }, ids);
+}
+
+async function assertCopyAndShareContainAll(page, countries, label) {
+  await page.evaluate(() => {
+    window.__clipboardWrites = [];
+    const orig = navigator.clipboard.writeText.bind(navigator.clipboard);
+    navigator.clipboard.writeText = async (text) => {
+      window.__clipboardWrites.push(String(text));
+      return orig(text);
+    };
+    Object.defineProperty(navigator, 'share', { configurable: true, value: undefined });
+  });
+  const expected = countries.map(formatCountry).join('\n\n');
+  await page.locator('#copy-all-btn').click();
+  await page.waitForTimeout(80);
+  const copied = await readClipboard(page);
+  assert.equal(copied, expected, label + ' Copy All full batch');
+  for (const country of countries) {
+    assert.ok(copied.includes(country.n), label + ' Copy All includes ' + country.n);
+  }
+  await page.locator('#share-btn').click();
+  await page.waitForTimeout(120);
+  const writes = await page.evaluate(() => window.__clipboardWrites);
+  const shared = writes[writes.length - 1];
+  assert.equal(shared, expected + '\n\n' + CANONICAL, label + ' Share full batch');
+  for (const country of countries) {
+    assert.ok(shared.includes(country.n), label + ' Share includes ' + country.n);
+  }
+}
+
 function isFlagEmoji(value) {
   const points = [...String(value)].map((ch) => ch.codePointAt(0));
   return points.length === 2 && points.every((cp) => cp >= 0x1F1E6 && cp <= 0x1F1FF);
@@ -309,6 +421,50 @@ assert.equal(dataset.find((item) => item.n === 'Netherlands').capitalNote, 'Capi
 assert.equal(dataset.find((item) => item.n === 'Vatican City').co, 'Europe');
 assert.equal(dataset.find((item) => item.n === 'Palestine').co, 'Asia');
 console.log('PASS SEO baseline, FAQ sync, and 196-country dataset integrity');
+
+const historyLine = extractHistoryLine(html);
+const newZealand = dataset.find((item) => item.n === 'New Zealand');
+assert.ok(newZealand);
+assertBoundedHistory(
+  historyLine([newZealand], 1, 1, 'all', false),
+  [newZealand],
+  1,
+  1,
+  'all',
+  false,
+  'single-country uncapped'
+);
+assert.equal(historyLine([newZealand], 1, 1, 'all', false), newZealand.f + ' ' + newZealand.n + ' (' + newZealand.cap + ')');
+
+const longNamed = LONG_COUNTRY_NAMES.map((name) => {
+  const item = dataset.find((entry) => entry.n === name);
+  assert.ok(item, 'missing long country ' + name);
+  return item;
+});
+const longestTwenty = longestCountries(dataset, 20, 'all');
+assert.equal(longestTwenty.length, 20);
+for (const name of LONG_COUNTRY_NAMES) {
+  assert.ok(longestTwenty.some((item) => item.n === name) || longNamed.some((item) => item.n === name), name);
+}
+const longBatch = longNamed.concat(longestTwenty.filter((item) => !LONG_COUNTRY_NAMES.includes(item.n))).slice(0, 20);
+assert.equal(longBatch.length, 20);
+assertBoundedHistory(historyLine(longBatch, 20, 20, 'all', false), longBatch, 20, 20, 'all', false, 'direct long-name 20-country batch');
+assert.match(historyLine(longBatch, 20, 20, 'all', false), /^20 countries \(All Continents\): /);
+assert.match(historyLine(longBatch, 20, 20, 'all', false), /, \+\d+ more$/);
+
+const southAmericaLong = longestCountries(dataset, 12, 'South America');
+assert.equal(southAmericaLong.length, 12);
+assertBoundedHistory(
+  historyLine(southAmericaLong, 20, 12, 'South America', true),
+  southAmericaLong,
+  20,
+  12,
+  'South America',
+  true,
+  'direct South America cap'
+);
+assert.match(historyLine(southAmericaLong, 20, 12, 'South America', true), /^12 countries \(requested 20, South America\): /);
+console.log('PASS historyLine stays within 200 UTF-16 units for long names and capped batches');
 
 const { server, base } = await startServer();
 const browser = await chromium.launch();
@@ -738,6 +894,55 @@ try {
   assert.deepEqual(legacyErrors.pageErrors, []);
   await legacy.close();
   console.log('PASS legacy single-country history entries still render');
+
+  const historyContext = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await grantClipboard(historyContext);
+  const historyPage = await historyContext.newPage();
+  const historyErrors = attachErrorCollectors(historyPage);
+  await historyPage.route(GA_HOST, (route) => route.fulfill({ status: 204, body: '' }));
+  await historyPage.goto(base + PAGE, { waitUntil: 'networkidle' });
+
+  await historyPage.locator('.preset-btn[data-count="20"]').click();
+  await historyPage.locator('#country-unique').check();
+  await historyPage.selectOption('#continent-filter', 'all');
+  await generate(historyPage);
+  let historyCards = await resultCards(historyPage);
+  assert.equal(historyCards.length, 20, '20-country All Continents cards');
+  let historyCountries = historyCards.map((item) => dataset.find((entry) => entry.id === item.id));
+  assert.equal(historyCountries.every(Boolean), true);
+  assertBoundedHistory((await historyValues(historyPage))[0], historyCountries, 20, 20, 'all', false, '20-country All Continents history');
+  assert.equal(historyCards.map((item) => item.name).join('|'), historyCountries.map((item) => item.n).join('|'));
+  await assertCopyAndShareContainAll(historyPage, historyCountries, '20-country All Continents');
+
+  await forceShuffleOrder(historyPage, longBatch.map((item) => item.id));
+  await generate(historyPage);
+  historyCards = await resultCards(historyPage);
+  assert.equal(historyCards.length, 20, 'long-name batch cards');
+  historyCountries = historyCards.map((item) => dataset.find((entry) => entry.id === item.id));
+  assert.deepEqual(historyCountries.map((item) => item.n), longBatch.map((item) => item.n));
+  for (const name of LONG_COUNTRY_NAMES) {
+    assert.ok(historyCountries.some((item) => item.n === name), 'long-name batch includes ' + name);
+  }
+  assertBoundedHistory((await historyValues(historyPage))[0], historyCountries, 20, 20, 'all', false, 'long-name 20-country history');
+  assert.match((await historyValues(historyPage))[0], /, \+\d+ more$/);
+  await assertCopyAndShareContainAll(historyPage, historyCountries, 'long-name 20-country');
+
+  await historyPage.selectOption('#continent-filter', 'South America');
+  await historyPage.locator('.preset-btn[data-count="20"]').click();
+  await historyPage.locator('#country-unique').check();
+  await forceShuffleOrder(historyPage, southAmericaLong.map((item) => item.id));
+  await generate(historyPage);
+  historyCards = await resultCards(historyPage);
+  assert.equal(historyCards.length, 12, 'South America cap cards');
+  historyCountries = historyCards.map((item) => dataset.find((entry) => entry.id === item.id));
+  assert.equal(historyCountries.length, 12);
+  assertBoundedHistory((await historyValues(historyPage))[0], historyCountries, 20, 12, 'South America', true, 'South America cap history');
+  assert.match((await historyValues(historyPage))[0], /^12 countries \(requested 20, South America\): /);
+  await assertCopyAndShareContainAll(historyPage, historyCountries, 'South America cap');
+
+  assert.deepEqual(historyErrors.pageErrors, []);
+  await historyContext.close();
+  console.log('PASS history summaries stay <= 200 UTF-16 units while Copy All and Share keep full batches');
 } finally {
   await browser.close();
   server.close();

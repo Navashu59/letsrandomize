@@ -589,10 +589,24 @@
   }
 
   function historyLine(items, requested, actual, continent, capped) {
-    var names = items.map(function(item) { return item.f + ' ' + item.n; }).join(', ');
     if (items.length === 1 && !capped) return items[0].f + ' ' + items[0].n + ' (' + items[0].cap + ')';
-    if (capped) return actual + ' countries (requested ' + requested + ', ' + continentLabel(continent) + '): ' + names;
-    return actual + ' countries (' + continentLabel(continent) + '): ' + names;
+    var prefix = capped
+      ? (actual + ' countries (requested ' + requested + ', ' + continentLabel(continent) + '): ')
+      : (actual + ' countries (' + continentLabel(continent) + '): ');
+    var line = prefix;
+    var shown = 0;
+    for (var i = 0; i < items.length; i++) {
+      var token = items[i].f + ' ' + items[i].n;
+      var remaining = items.length - (i + 1);
+      var candidate = shown === 0 ? (prefix + token) : (line + ', ' + token);
+      if (remaining > 0) candidate += ', +' + remaining + ' more';
+      if (candidate.length > 200) break;
+      line = shown === 0 ? (prefix + token) : (line + ', ' + token);
+      shown++;
+    }
+    var unshown = items.length - shown;
+    if (unshown > 0) line += ', +' + unshown + ' more';
+    return line;
   }
 
   function escapeHtml(str) {
