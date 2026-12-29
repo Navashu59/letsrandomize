@@ -40,6 +40,7 @@ jobs:
       - run: npm run test:random-team
       - run: npm run test:dice-roller
       - run: npm run test:coin-flip
+      - run: npm run test:random-word
       - run: npm run test:random-date
       - run: npm run test:pro-38c
       - run: npm run test:pro-e2e

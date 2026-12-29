@@ -111,6 +111,8 @@ const diceRollerFile = 'public/tools/dice-roller/index.html';
 const diceRollerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/dice-roller-seo.json'), 'utf8'));
 const coinFlipFile = 'public/tools/coin-flip-simulator/index.html';
 const coinFlipBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/coin-flip-simulator-seo.json'), 'utf8'));
+const wordGeneratorFile = 'public/tools/random-word-generator/index.html';
+const wordGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-word-generator-seo.json'), 'utf8'));
 const dateGeneratorFile = 'public/tools/random-date-generator/index.html';
 const dateGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-date-generator-seo.json'), 'utf8'));
 const decisionMakerFile = 'public/tools/random-decision-maker/index.html';
@@ -174,6 +176,18 @@ for (const file of seoFiles) {
       canonical: coinFlipBaseline.canonical,
       h1: coinFlipBaseline.h1,
       jsonLd: coinFlipBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === wordGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: wordGeneratorBaseline.title,
+      description: wordGeneratorBaseline.description,
+      canonical: wordGeneratorBaseline.canonical,
+      h1: wordGeneratorBaseline.h1,
+      jsonLd: wordGeneratorBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
