@@ -6,12 +6,12 @@
 <meta charset="utf-8"/>
 
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Random Question Generator for Prompts and Conversation</title>
-<meta content="Pick one random conversation or writing prompt. Copy, share, or review recent questions stored in this browser." name="description"/>
+<title>Random Question Generator – Free Conversation &amp; Icebreaker Prompts</title>
+<meta content="Generate 1 to 10 random questions from 300 prompts in six categories, with a no-repeat deck. Free, no ads or signup. Runs locally in your browser." name="description"/>
 <meta content="index, follow, max-image-preview:large" name="robots"/>
 <link href="https://letsrandomize.org/tools/random-question-generator/" rel="canonical"/>
-<meta content="Random Question Generator for Prompts and Conversation" property="og:title"/>
-<meta content="Pick one random conversation or writing prompt. Copy, share, or review recent questions stored in this browser." property="og:description"/>
+<meta content="Random Question Generator – Free Conversation &amp; Icebreaker Prompts" property="og:title"/>
+<meta content="Generate 1 to 10 random questions from 300 prompts in six categories, with a no-repeat deck. Free, no ads or signup. Runs locally in your browser." property="og:description"/>
 <meta content="website" property="og:type"/>
 <meta content="https://letsrandomize.org/og-image.png" property="og:image"/>
 <meta content="1200" property="og:image:width"/>
@@ -19,15 +19,24 @@
 <meta content="Random Question Generator" property="og:image:alt"/>
 <meta content="https://letsrandomize.org/tools/random-question-generator/" property="og:url"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Random Question Generator for Prompts and Conversation" name="twitter:title"/>
-<meta content="Pick one random conversation or writing prompt. Copy, share, or review recent questions stored in this browser." name="twitter:description"/>
+<meta content="Random Question Generator – Free Conversation &amp; Icebreaker Prompts" name="twitter:title"/>
+<meta content="Generate 1 to 10 random questions from 300 prompts in six categories, with a no-repeat deck. Free, no ads or signup. Runs locally in your browser." name="twitter:description"/>
 <meta content="https://letsrandomize.org/og-image.png" name="twitter:image"/>
-<link href="/assets/css/style.css?v=20261225" rel="stylesheet"/>
+<link href="/assets/css/style.css?v=20261227r" rel="stylesheet"/>
+<style>
+.history-panel .history-heading{font-size:1rem;font-weight:600;margin-bottom:.75rem;display:flex;align-items:center;justify-content:space-between}
+.result-text,.result-text.large,.generated-result-list,.generated-result-list li{overflow-wrap:break-word;word-break:normal}
+.result-actions{flex-wrap:wrap}
+.deck-help{margin:.65rem 0 0;color:#4b5563;font-size:.875rem}
+@media (max-width:480px){
+  .result-text.large{font-size:1.35rem;line-height:1.35}
+}
+</style>
 <script type="application/ld+json">[
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "Random Question Generator - Conversation & Writing Prompts",
+    "name": "Random Question Generator – Free Conversation & Icebreaker Prompts",
     "url": "https://letsrandomize.org/tools/random-question-generator/",
     "applicationCategory": "UtilityApplication",
     "operatingSystem": "Any",
@@ -36,7 +45,7 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Pick one random conversation or writing prompt. Copy, share, or review recent questions stored in this browser."
+    "description": "Generate 1 to 10 random questions from 300 prompts in six categories, with a no-repeat deck. Free, no ads or signup. Runs locally in your browser."
   },
   {
     "@context": "https://schema.org",
@@ -57,7 +66,7 @@
       {
         "@type": "ListItem",
         "position": 3,
-        "name": "Random Question Generator - Conversation & Writing Prompts"
+        "name": "Random Question Generator"
       }
     ]
   },
@@ -67,18 +76,18 @@
     "mainEntity": [
       {
         "@type": "Question",
-        "name": "Can I add my own questions?",
+        "name": "Does no-repeat mode stop questions from coming back?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. This version selects from a fixed built-in list."
+          "text": "Yes, while the deck lasts. With No-repeat deck on, each question in the selected category is shown once before the tool reshuffles. When every question in that category has appeared, the deck reshuffles and a short notice confirms it. Switching categories starts a fresh deck."
         }
       },
       {
         "@type": "Question",
-        "name": "Does the tool use AI to write questions?",
+        "name": "Can I generate more than one question at a time?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. Each result is selected from a maintained list in the page code."
+          "text": "Yes. Choose 1, 3, 5, or 10 questions. A batch stays unique, and Copy All or Export TXT saves the current set. Count 1 keeps a single question on screen."
         }
       },
       {
@@ -86,7 +95,15 @@
         "name": "Are recent questions uploaded?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Recent results are stored in this browser. Technical request data may still be handled by the site's hosting, analytics, advertising, and security providers."
+          "text": "Recent results stay in this browser so you can review them and clear the list. Question selection runs locally on this page. Hosting, analytics, and security providers may still receive technical request data."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is the Random Question Generator free?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The tool is free, with no ads and no signup. It draws from a built-in curated question bank and does not write new questions with AI."
         }
       }
     ]
@@ -95,7 +112,7 @@
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Random Question Generator - Conversation & Writing Prompts",
+  "headline": "Random Question Generator – Free Conversation & Icebreaker Prompts",
   "author": {
     "@type": "Person",
     "name": "Sam Parker",
@@ -107,7 +124,7 @@
     "url": "https://letsrandomize.org/"
   },
   "datePublished": "2026-02-28",
-  "dateModified": "2026-08-02"
+  "dateModified": "2026-12-27"
 }</script>
 </head>
 <body>
@@ -128,7 +145,7 @@
 <div class="container">
 <nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/</span>Random Question Generator</nav>
 <h1>Random Question Generator</h1>
-<p>Need a prompt for a conversation, journal entry, or group warm-up? Select one question from the built-in list with each click.</p>
+<p>Pick a category, choose how many questions you want, and generate conversation starters, icebreakers, classroom prompts, work warm-ups, or writing prompts from a built-in bank of 300 questions.</p>
 </div>
 </section>
 <main class="page-section">
@@ -138,22 +155,28 @@
 <div class="result-display" id="result-display" style="display:none;">
 <div class="result-text large" id="result-content"></div>
 <div class="result-actions">
-<button class="copy-btn" data-copy-target="result-content">Copy</button>
-<button class="copy-btn" id="share-btn">Share</button>
+<button class="copy-btn" id="copy-btn" type="button">Copy</button>
+<button class="copy-btn" id="share-btn" type="button">Share</button>
+<button class="copy-btn" id="export-txt-btn" type="button">Export TXT</button>
 </div>
 </div>
 </div>
 <div class="history-panel" id="history-panel">
-<h3>Recent Results <button class="clear-btn">Clear</button></h3>
+<div class="history-heading">Recent Results <button class="clear-btn">Clear</button></div>
 <div class="history-list"></div>
 </div>
-<section class="content-section"><h2>How do I generate a random question?</h2><p>Click Generate to select one general-audience question from the built-in list. Generate again when the first question does not suit the moment. Use Copy or Share for the current result, or review recent questions in the history panel.</p><p>The tool selects from 149 maintained prompts rather than writing questions with AI. Choose Conversation, Fun, Thoughtful, Kids, Work, or Writing before generating. It does not provide answer keys, difficulty levels, favorites, or a custom question database. If you have your own reviewed questions, put one per line in the <a href="/tools/list-randomizer/">List Randomizer</a> and shuffle them.</p></section><section class="content-section"><h2>What can I use a random question for?</h2><p>Use a question as an icebreaker, conversation starter, journal prompt, meeting warm-up, interview practice cue, or a way to begin a one-to-one discussion. The list mixes opinions, everyday experiences, preferences, and hypothetical choices, so most prompts do not require specialist knowledge.</p><p>A random question works best when it opens a conversation rather than tests the person answering. Ask a follow-up based on what they say instead of immediately generating another prompt. For a group, give everyone a moment to think and make passing acceptable.</p></section><section class="content-section"><h2>How can I use the questions as writing prompts?</h2><p>Generate one question and answer it for five minutes without editing. If the question is personal, answer through a fictional character instead. Then underline one specific image, conflict, or opinion that could become a longer piece.</p><p>For story practice, change the point of view or add a constraint: answer in the voice of someone who cannot tell the truth, set the response ten years in the future, or turn the answer into dialogue. The random question provides a starting direction; it does not need to become the final topic.</p></section><section class="content-section"><h2>How can teachers use a random question?</h2><p>Preview the result, then use it for a quick-write, pair discussion, speaking exercise, or exit reflection when it supports the lesson. Ask students to use a target vocabulary word, tense, or evidence structure in the response.</p><p>The list is not aligned to a grade level or curriculum. Do not generate a prompt publicly and require students to answer before checking it. Avoid questions that ask for sensitive personal disclosure, and provide an alternative prompt or pass option.</p></section><section class="content-section"><h2>What works for meetings and team icebreakers?</h2><p>Choose prompts that can be answered briefly and do not depend on private information. Preferences, harmless hypotheticals, favorite ways of working, and lessons from ordinary experiences are usually easier than questions about family, health, finances, politics, religion, or workplace complaints.</p><p>State how long each answer should take and whether participation is optional. In a short meeting, one shared question with thirty-second answers is often more useful than generating a different question for every person.</p></section><section class="content-section"><h2>What should I check before asking a group?</h2><p>Read the question before asking it aloud. Consider the participants' ages, relationships, cultural context, accessibility needs, and the purpose of the session. Skip anything too personal, confusing, or unrelated to the activity.</p><p>Random selection does not make a prompt automatically neutral or appropriate. A facilitator remains responsible for the question chosen and for allowing people to decline without explanation.</p></section><section class="content-section"><h2>How is recent history handled?</h2><p>Recent generated questions are stored in this browser so you can see what appeared during the current use and clear the list when finished. The question selection and displayed results are processed by the tool in the browser. Hosting, analytics, advertising, and security providers may still receive technical request data; see the <a href="/privacy/">Privacy Policy</a>.</p></section>
-<section class="faq-section"><h2>Frequently Asked Questions</h2><div class="faq-item"><button class="faq-question">Can I add my own questions? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">No. This version selects from a fixed built-in list.</div></div></div><div class="faq-item"><button class="faq-question">Does the tool use AI to write questions? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">No. Each result is selected from a maintained list in the page code.</div></div></div><div class="faq-item"><button class="faq-question">Are recent questions uploaded? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Recent results are stored in this browser. Technical request data may still be handled by the site's hosting, analytics, advertising, and security providers.</div></div></div></section>
+<section class="content-section"><h2>How do I pick a category, batch size, and no-repeat deck?</h2><p>Choose All categories, Conversation, Fun, Thoughtful, Kids, Work, or Writing Prompts, then set How many? to 1, 3, 5, or 10. Click Generate. Count 1 shows one question in the large result area. A larger batch appears as a numbered list, and every question in that batch is unique.</p><p>No-repeat deck is on by default. The tool shuffles the selected category and deals questions without putting one back until the deck is empty. After every question in that category has been shown, the deck reshuffles and a short notice appears. Changing the category starts a new deck. Turn the toggle off if you want each click to pick independently. Copy, Copy All, Share, and Export TXT use the questions currently on screen. If you have your own reviewed list, shuffle it with the <a href="/tools/list-randomizer/">List Randomizer</a>.</p></section>
+<section class="content-section"><h2>How can I use random questions for conversation and icebreakers?</h2><p>Use one question to open a conversation, a first meeting, or a small-group warm-up. The Conversation and Fun lists lean on everyday experiences, preferences, and light hypotheticals, so most people can answer without specialist knowledge. Thoughtful prompts work better when there is time for a longer reply.</p><p>A random question is most useful when it starts a conversation rather than tests the person answering. Ask a follow-up based on what they say before generating another prompt. In a group, give people a moment to think and make passing acceptable.</p></section>
+<section class="content-section"><h2>What works for work meetings and team warm-ups?</h2><p>The Work list stays on projects, collaboration, tools, and ordinary work habits. Choose prompts that can be answered briefly and that do not depend on private information. Preferences, harmless hypotheticals, and lessons from ordinary work are usually easier than questions about family, health, pay, politics, religion, or workplace complaints.</p><p>Say how long each answer should take and whether participation is optional. In a short meeting, one shared question with thirty-second answers is often more useful than a different question for every person. Generate a batch of 3 or 5 when you want a few backup prompts ready.</p></section>
+<section class="content-section"><h2>How can teachers and families use the Kids questions?</h2><p>The Kids list is written for younger speakers: favorite games, outdoor play, stories, and simple “what if” questions. Preview the result, then use it for a quick-write, pair discussion, speaking exercise, or exit reflection when it fits the lesson. Ask students to use a target vocabulary word, tense, or evidence structure in the response.</p><p>The list is not aligned to a grade level or curriculum. Do not generate a prompt publicly and require students to answer before checking it. Avoid questions that ask for sensitive personal disclosure, and provide an alternative prompt or pass option. For a mixed-age family activity, Kids or Fun is usually a safer starting point than Thoughtful.</p></section>
+<section class="content-section"><h2>How can I use the Writing prompts?</h2><p>Choose Writing Prompts, generate one prompt, and write for five minutes without editing. If the prompt feels too close to home, answer it through a fictional character. Then underline one specific image, conflict, or opinion that could become a longer piece.</p><p>For story practice, change the point of view or add a constraint: answer in the voice of someone who cannot tell the truth, set the response ten years in the future, or turn the answer into dialogue. A batch of 3 gives you a short list to choose from. The prompt is a starting direction; it does not need to become the final topic.</p></section>
+<section class="content-section"><h2>How do randomness and local history work?</h2><p>Each draw uses the site’s random engine to shuffle the selected category. With no-repeat on, the shuffle is a deck: questions leave the deck as they appear, so a category of 50 can show 50 different prompts before any repeat. All categories uses the full bank of 300. The questions come from a built-in curated question bank. The tool does not write questions with AI, score answers, or store a custom question database.</p><p>Recent generated questions are stored in this browser so you can see what appeared during the current use and clear the list when finished. A single question is saved in full. A batch is saved as a short numbered summary. Hosting, analytics, and security providers may still receive technical request data; see the <a href="/privacy/">Privacy Policy</a>.</p></section>
+<section class="faq-section"><h2>Frequently Asked Questions</h2><div class="faq-item"><button class="faq-question">Does no-repeat mode stop questions from coming back? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes, while the deck lasts. With No-repeat deck on, each question in the selected category is shown once before the tool reshuffles. When every question in that category has appeared, the deck reshuffles and a short notice confirms it. Switching categories starts a fresh deck.</div></div></div><div class="faq-item"><button class="faq-question">Can I generate more than one question at a time? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. Choose 1, 3, 5, or 10 questions. A batch stays unique, and Copy All or Export TXT saves the current set. Count 1 keeps a single question on screen.</div></div></div><div class="faq-item"><button class="faq-question">Are recent questions uploaded? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Recent results stay in this browser so you can review them and clear the list. Question selection runs locally on this page. Hosting, analytics, and security providers may still receive technical request data.</div></div></div><div class="faq-item"><button class="faq-question">Is the Random Question Generator free? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. The tool is free, with no ads and no signup. It draws from a built-in curated question bank and does not write new questions with AI.</div></div></div></section>
 <section class="related-section">
 <h2 class="section-title">Related Generators</h2>
-<div class="related-grid"><a class="card tool-card" href="/tools/spin-the-wheel/"><h3>Spin the Wheel</h3><p>Pick a random prompt visually.</p></a><a class="card tool-card" href="/tools/random-decision-maker/"><h3>Random Decision Maker</h3><p>Choose between custom options.</p></a><a class="card tool-card" href="/tools/random-team-generator/"><h3>Random Team Generator</h3><p>Split groups for team questions.</p></a><a class="card tool-card" href="/tools/list-randomizer/"><h3>List Randomizer</h3><p>Shuffle questions or participant names.</p></a></div>
+<div class="related-grid"><a class="card tool-card" href="/tools/would-you-rather-generator/"><h3>Would You Rather Generator</h3><p>Pick a light either-or question for conversation.</p></a><a class="card tool-card" href="/tools/truth-or-dare-generator/"><h3>Truth or Dare Generator</h3><p>Generate a truth question or low-risk dare.</p></a><a class="card tool-card" href="/tools/never-have-i-ever-generator/"><h3>Never Have I Ever Generator</h3><p>Pick a light general-audience statement.</p></a><a class="card tool-card" href="/tools/spin-the-wheel/"><h3>Spin the Wheel</h3><p>Randomize a custom reviewed list of prompts.</p></a></div>
 </section>
-<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-08-02">Updated Aug 2, 2026</time></div>
+<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-27">Updated Dec 27, 2026</time></div>
 </div>
 </main>
 <footer class="site-footer">
@@ -167,8 +190,8 @@
 <div class="footer-bottom">© 2026 LetsRandomize.org. All rights reserved.</div>
 </div>
 </footer>
-<script src="/assets/js/generator-data.js?v=20260802"></script>
+<script src="/assets/js/generator-data.js?v=20261227q"></script>
 <script src="/assets/js/random-engine.js?v=20260802"></script>
-<script src="/assets/js/app.js?v=20261226"></script><script src="/assets/js/prompt-generators.js?v=20261225"></script>
+<script src="/assets/js/app.js?v=20261226"></script><script src="/assets/js/prompt-generators.js?v=20261227s"></script>
 </body>
 </html>

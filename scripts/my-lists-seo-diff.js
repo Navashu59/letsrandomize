@@ -231,10 +231,14 @@ for (const file of PAGES) {
     // Strip the approved Decision Tools related-card H3 from both sides so the
     // freeze still holds after that heading lands on main.
     const withoutDecisionToolsH3 = (headings) => headings.filter((heading) => heading !== 'Decision Tools');
+    const normalizeNameCardH3 = (headings) => headings.map((heading) => (
+      heading === 'Random Name Picker' || heading === 'Random Name Generator' ? 'Random Name Card' : heading
+    ));
     const hubHeadings = b.h3.filter((heading) => heading === 'Decision Tools');
-    const remainingH3 = withoutDecisionToolsH3(b.h3);
-    const remainingBaseH3 = withoutDecisionToolsH3(a.h3);
+    const remainingH3 = normalizeNameCardH3(withoutDecisionToolsH3(b.h3));
+    const remainingBaseH3 = normalizeNameCardH3(withoutDecisionToolsH3(a.h3));
     assert.equal(hubHeadings.length, 1, file + ' must keep exactly one Decision Tools related heading');
+    assert.equal(b.h3.filter((heading) => heading === 'Random Name Generator').length, 1, file + ' must label the related name card Random Name Generator');
     assert.equal(JSON.stringify(remainingH3), JSON.stringify(remainingBaseH3), file + ' H3 changed beyond the Decision Tools related card');
     checks.h3 = hubHeadings.length === 1 && JSON.stringify(remainingH3) === JSON.stringify(remainingBaseH3);
     const visible = extractVisibleWheelSaveFaq(current);

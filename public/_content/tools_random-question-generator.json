@@ -1,47 +1,47 @@
 {
   "slug": "tools/random-question-generator",
-  "title": "Random Question Generator - Conversation & Writing Prompts",
-  "meta_description": "Pick one random conversation or writing prompt. Copy, share, or review recent questions stored in this browser.",
+  "title": "Random Question Generator – Free Conversation & Icebreaker Prompts",
+  "meta_description": "Generate 1 to 10 random questions from 300 prompts in six categories, with a no-repeat deck. Free, no ads or signup. Runs locally in your browser.",
   "h1": "Random Question Generator",
-  "intro": "Generate a conversation, fun, thoughtful, kids, work, or writing prompt from 149 maintained questions.",
+  "intro": "Pick a category, choose 1, 3, 5, or 10 questions, and generate from a built-in bank of 300 Conversation, Fun, Thoughtful, Kids, Work, and Writing Prompts.",
   "sections": [
     {
-      "h2": "How do I generate a random question?",
-      "content": "Click Generate to pick one general-audience prompt from the built-in list. Generate again if the first question does not fit the moment.\n\nYou can copy the result, share it, or review recent results saved in this browser. The tool does not create questions with AI and it does not accept custom question lists.",
+      "h2": "How do I pick a category, batch size, and no-repeat deck?",
+      "content": "Choose a category and a count, then click Generate. No-repeat deck is on by default, so questions in the selected category do not repeat until the deck is finished.",
       "key_points": []
     },
     {
-      "h2": "What can I use a random question for?",
-      "content": "Use a question as an icebreaker, a short writing prompt, a meeting warm-up, or a starting point for a one-to-one conversation. The list mixes opinions, everyday experiences, and hypothetical choices, so no specialist knowledge is required.",
-      "key_points": []
-    },
-    {
-      "h2": "What should I check before asking a group?",
-      "content": "Read the question before asking it aloud. Skip anything that feels too personal for the group, and allow people to pass. For lessons or facilitated sessions, choose the prompt yourself when safeguarding, accommodations, or learning goals require more control.",
+      "h2": "How can I use random questions for conversation and icebreakers?",
+      "content": "Use one question to open a conversation or group warm-up, then ask a follow-up based on the answer.",
       "key_points": []
     }
   ],
   "key_takeaways": [],
   "faq": [
     {
-      "question": "Can I add my own questions?",
-      "answer": "No. This version selects from a fixed built-in list."
+      "question": "Does no-repeat mode stop questions from coming back?",
+      "answer": "Yes, while the deck lasts. With No-repeat deck on, each question in the selected category is shown once before the tool reshuffles."
     },
     {
-      "question": "Does the tool use AI to write questions?",
-      "answer": "No. Each result is selected from a maintained list in the page code."
+      "question": "Can I generate more than one question at a time?",
+      "answer": "Yes. Choose 1, 3, 5, or 10 questions. A batch stays unique."
     },
     {
       "question": "Are recent questions uploaded?",
-      "answer": "Recent results are stored in this browser. Technical request data may still be handled by the site's hosting, analytics, advertising, and security providers."
+      "answer": "Recent results stay in this browser. Hosting, analytics, and security providers may still receive technical request data."
+    },
+    {
+      "question": "Is the Random Question Generator free?",
+      "answer": "Yes. The tool is free, with no ads and no signup."
     }
   ],
   "internal_links": {
-    "tool_cta": "tools/spin-the-wheel",
+    "tool_cta": "tools/would-you-rather-generator",
     "related_guides": [
-      "tools/random-question-generator",
-      "tools/random-word-generator",
-      "tools/random-team-generator"
+      "tools/would-you-rather-generator",
+      "tools/truth-or-dare-generator",
+      "tools/never-have-i-ever-generator",
+      "tools/spin-the-wheel"
     ]
   },
   "word_count_target": "Approximately 400 words",

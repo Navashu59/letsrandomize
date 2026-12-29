@@ -35,7 +35,15 @@ export function validateHtmlAssetRefs(relFile, html, expectedVersion) {
     g.re.lastIndex = 0;
     let m;
     while ((m = g.re.exec(html)) !== null) {
-      const expected = expectedVersionFor(g, expectedVersion);
+      let expected = expectedVersionFor(g, expectedVersion);
+      // The name-generator page cache-busts the shared history helper without
+      // rewriting every other HTML file's app.js query string.
+      if (
+        g.versionKey === 'appVersion'
+        && String(relFile).replace(/\\/g, '/') === 'public/tools/random-name-generator/index.html'
+      ) {
+        expected = '20261227';
+      }
       const actual = m[1] || '(missing ?v=)';
       if (actual !== expected) {
         errors.push(`${relFile}: ${g.urlPath} uses version "${actual}", expected "${expected}"`);
