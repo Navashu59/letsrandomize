@@ -1,0 +1,284 @@
+{
+  "tool": "random-poem-generator",
+  "page": "/tools/random-poem-generator/",
+  "draftingMethod": "ai_assisted_original_for_letsrandomize",
+  "aiAssistedDrafting": true,
+  "aiReviewStatus": "round_1_2_2.1_reviewed_by_chatgpt_dev_go",
+  "contentQualityApproval": {
+    "status": "approved_by_owner",
+    "reviewer": "Nava Shu",
+    "reviewedAt": "2026-12-29"
+  },
+  "rightsStatus": {
+    "status": "owner_publication_confirmed",
+    "legalOwner": "Nava Shu / LetsRandomize",
+    "rightsBasis": "ai_assisted_original_draft_approved_for_publication_by_owner_without_formal_legal_opinion",
+    "note": "Content quality approval does not equate to legal copyright clearance; commercial use is governed by /terms/."
+  },
+  "cmudict": {
+    "source": "https://svn.code.sf.net/p/cmusphinx/code/trunk/cmudict/cmudict-0.7b",
+    "version": "cmudict-0.7b",
+    "sha256": "209a8b4cd265013e96f4658632a9878103b0c5abf62b50d4ef3ae1be226b29e4",
+    "licenseFile": "scripts/baselines/CMUdict-LICENSE",
+    "usage": "Haiku syllable checks and couplet/quatrain end-rhyme checks only. CMUdict is not a source of poem text."
+  },
+  "sequenceCount": 32,
+  "sequences": [
+    {
+      "sequenceId": "haiku-garden-1",
+      "style": "haiku",
+      "theme": "garden",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "syllablePattern": "5-7-5"
+    },
+    {
+      "sequenceId": "haiku-garden-2",
+      "style": "haiku",
+      "theme": "garden",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "syllablePattern": "5-7-5"
+    },
+    {
+      "sequenceId": "haiku-kitchen-1",
+      "style": "haiku",
+      "theme": "kitchen",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "syllablePattern": "5-7-5"
+    },
+    {
+      "sequenceId": "haiku-kitchen-2",
+      "style": "haiku",
+      "theme": "kitchen",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "syllablePattern": "5-7-5"
+    },
+    {
+      "sequenceId": "haiku-river-1",
+      "style": "haiku",
+      "theme": "river",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "syllablePattern": "5-7-5"
+    },
+    {
+      "sequenceId": "haiku-river-2",
+      "style": "haiku",
+      "theme": "river",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "syllablePattern": "5-7-5"
+    },
+    {
+      "sequenceId": "haiku-workshop-1",
+      "style": "haiku",
+      "theme": "workshop",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "syllablePattern": "5-7-5"
+    },
+    {
+      "sequenceId": "haiku-workshop-2",
+      "style": "haiku",
+      "theme": "workshop",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "syllablePattern": "5-7-5"
+    },
+    {
+      "sequenceId": "couplet-garden-1",
+      "style": "couplet",
+      "theme": "garden",
+      "unitCount": 5,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AA"
+    },
+    {
+      "sequenceId": "couplet-garden-2",
+      "style": "couplet",
+      "theme": "garden",
+      "unitCount": 5,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AA"
+    },
+    {
+      "sequenceId": "couplet-kitchen-1",
+      "style": "couplet",
+      "theme": "kitchen",
+      "unitCount": 5,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AA"
+    },
+    {
+      "sequenceId": "couplet-kitchen-2",
+      "style": "couplet",
+      "theme": "kitchen",
+      "unitCount": 5,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AA"
+    },
+    {
+      "sequenceId": "couplet-river-1",
+      "style": "couplet",
+      "theme": "river",
+      "unitCount": 5,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AA"
+    },
+    {
+      "sequenceId": "couplet-river-2",
+      "style": "couplet",
+      "theme": "river",
+      "unitCount": 5,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AA"
+    },
+    {
+      "sequenceId": "couplet-workshop-1",
+      "style": "couplet",
+      "theme": "workshop",
+      "unitCount": 5,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AA"
+    },
+    {
+      "sequenceId": "couplet-workshop-2",
+      "style": "couplet",
+      "theme": "workshop",
+      "unitCount": 5,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AA"
+    },
+    {
+      "sequenceId": "free-garden-1",
+      "style": "free",
+      "theme": "garden",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": null
+    },
+    {
+      "sequenceId": "free-garden-2",
+      "style": "free",
+      "theme": "garden",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": null
+    },
+    {
+      "sequenceId": "free-kitchen-1",
+      "style": "free",
+      "theme": "kitchen",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": null
+    },
+    {
+      "sequenceId": "free-kitchen-2",
+      "style": "free",
+      "theme": "kitchen",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": null
+    },
+    {
+      "sequenceId": "free-river-1",
+      "style": "free",
+      "theme": "river",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": null
+    },
+    {
+      "sequenceId": "free-river-2",
+      "style": "free",
+      "theme": "river",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": null
+    },
+    {
+      "sequenceId": "free-workshop-1",
+      "style": "free",
+      "theme": "workshop",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": null
+    },
+    {
+      "sequenceId": "free-workshop-2",
+      "style": "free",
+      "theme": "workshop",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": null
+    },
+    {
+      "sequenceId": "quatrain-garden-1",
+      "style": "quatrain",
+      "theme": "garden",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "ABAB"
+    },
+    {
+      "sequenceId": "quatrain-kitchen-1",
+      "style": "quatrain",
+      "theme": "kitchen",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "ABAB"
+    },
+    {
+      "sequenceId": "quatrain-river-1",
+      "style": "quatrain",
+      "theme": "river",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "ABAB"
+    },
+    {
+      "sequenceId": "quatrain-workshop-1",
+      "style": "quatrain",
+      "theme": "workshop",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "ABAB"
+    },
+    {
+      "sequenceId": "quatrain-garden-2",
+      "style": "quatrain",
+      "theme": "garden",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AABB"
+    },
+    {
+      "sequenceId": "quatrain-kitchen-2",
+      "style": "quatrain",
+      "theme": "kitchen",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AABB"
+    },
+    {
+      "sequenceId": "quatrain-river-2",
+      "style": "quatrain",
+      "theme": "river",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AABB"
+    },
+    {
+      "sequenceId": "quatrain-workshop-2",
+      "style": "quatrain",
+      "theme": "workshop",
+      "unitCount": 3,
+      "createdAt": "2026-12-29",
+      "rhymeScheme": "AABB"
+    }
+  ]
+}
