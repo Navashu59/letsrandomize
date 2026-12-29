@@ -42,6 +42,8 @@ jobs:
       - run: npm run test:coin-flip
       - run: npm run test:random-word
       - run: npm run test:random-date
+      - run: npm run test:random-color-unit
+      - run: npm run test:random-color
       - run: npm run test:pro-38c
       - run: npm run test:pro-e2e
       - run: npm run test:shared-ux

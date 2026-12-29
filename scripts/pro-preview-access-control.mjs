@@ -115,6 +115,8 @@ const wordGeneratorFile = 'public/tools/random-word-generator/index.html';
 const wordGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-word-generator-seo.json'), 'utf8'));
 const dateGeneratorFile = 'public/tools/random-date-generator/index.html';
 const dateGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-date-generator-seo.json'), 'utf8'));
+const colorGeneratorFile = 'public/tools/random-color-generator/index.html';
+const colorGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-color-generator-seo.json'), 'utf8'));
 const decisionMakerFile = 'public/tools/random-decision-maker/index.html';
 const decisionMakerBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-decision-maker-seo.json'), 'utf8'));
 const spinTheWheelFile = 'public/tools/spin-the-wheel/index.html';
@@ -200,6 +202,18 @@ for (const file of seoFiles) {
       canonical: dateGeneratorBaseline.canonical,
       h1: dateGeneratorBaseline.h1,
       jsonLd: dateGeneratorBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === colorGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: colorGeneratorBaseline.title,
+      description: colorGeneratorBaseline.description,
+      canonical: colorGeneratorBaseline.canonical,
+      h1: colorGeneratorBaseline.h1,
+      jsonLd: colorGeneratorBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
