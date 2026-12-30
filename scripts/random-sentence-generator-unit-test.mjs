@@ -1,0 +1,259 @@
+#!/usr/bin/env node
+/**
+ * Vocabulary, grammar, classification, and protected-file checks for
+ * /tools/random-sentence-generator/. Reads RandomEngine.WORDS dynamically.
+ */
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(__dirname, '..');
+const PUBLIC = path.join(ROOT, 'public');
+
+function sha256(rel) {
+  return crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex');
+}
+
+function loadRuntime() {
+  const context = { console, crypto: globalThis.crypto };
+  context.window = context;
+  context.globalThis = context;
+  vm.createContext(context);
+  vm.runInContext(fs.readFileSync(path.join(PUBLIC, 'assets/js/random-engine.js'), 'utf8'), context);
+  vm.runInContext(fs.readFileSync(path.join(PUBLIC, 'assets/js/random-sentence-generator.js'), 'utf8'), context);
+  return {
+    RandomEngine: JSON.parse(JSON.stringify({ WORDS: context.RandomEngine.WORDS })),
+    RandomSentenceGenerator: context.RandomSentenceGenerator,
+    raw: context
+  };
+}
+
+function unique(list) {
+  return [...new Set(list)];
+}
+
+const ctx = loadRuntime();
+const WORDS = ctx.raw.RandomEngine.WORDS;
+const G = ctx.RandomSentenceGenerator;
+const table = JSON.parse(JSON.stringify(G.classificationTable()));
+const classified = JSON.parse(JSON.stringify(G.classifyLexicon(WORDS)));
+
+assert.equal(sha256('public/assets/js/app.js'), '208433a412e08e999e2fd4efb953b51c092b8fc3babce0a7f78a53e678049167');
+assert.equal(sha256('public/assets/css/style.css'), 'ccf03ac30ca496675b6d6f159b5f18ad67e25c1add0d21bca9920f82f4488468');
+assert.equal(sha256('public/assets/js/random-engine.js'), 'e9db7afee81ed0521197e2143a386ba79a740a34cf70f83783252f828b48185e');
+assert.equal(sha256('public/sitemap-not-indexed.xml'), 'e857cc792ffb5d17aa870ed35a6f957ffd8f2e9065fedcdaad4d4da366ddb1cf');
+assert.equal(sha256('public/pro-preview-sandbox/app/index.html'), 'a0d40bbd76007d4525f98dcce1814cbb3cbfd8b94d4c469d4c78b87fbb9be4bc');
+
+assert.deepEqual(classified.unclassified, { nouns: [], verbs: [], adjectives: [] });
+assert.equal(classified.unclassifiedCount, 0);
+
+for (const word of unique(WORDS.nouns)) {
+  assert.ok(table.nouns[word], 'unclassified noun must be listed: ' + word);
+  assert.ok(table.nouns[word].class, word + ' missing noun class');
+  assert.ok(table.nouns[word].sense, word + ' missing noun sense');
+  assert.ok(table.nouns[word].reason, word + ' missing noun reason');
+}
+for (const word of unique(WORDS.verbs)) {
+  const rec = table.verbs[word];
+  assert.ok(rec, 'unclassified verb must be listed: ' + word);
+  assert.equal(rec.base, word);
+  assert.ok(Array.isArray(rec.styles), word + ' missing allowed styles');
+  assert.ok(rec.sense, word + ' missing verb sense');
+  assert.ok(rec.structure, word + ' missing typical structure');
+  assert.ok(rec.reason, word + ' missing classification reason');
+  assert.ok(rec.review, word + ' missing review field');
+}
+for (const word of unique(WORDS.adjectives)) {
+  assert.ok(table.adjectives[word], 'unclassified adjective must be listed: ' + word);
+}
+
+const injected = {
+  nouns: WORDS.nouns.concat(['zzznoun']),
+  verbs: WORDS.verbs.concat(['zzzverb']),
+  adjectives: WORDS.adjectives.concat(['zzzadj'])
+};
+const flagged = JSON.parse(JSON.stringify(G.classifyLexicon(injected)));
+assert.deepEqual(flagged.unclassified.nouns, ['zzznoun']);
+assert.deepEqual(flagged.unclassified.verbs, ['zzzverb']);
+assert.deepEqual(flagged.unclassified.adjectives, ['zzzadj']);
+assert.equal(flagged.nouns.includes('zzznoun'), false);
+assert.equal(flagged.verbs.includes('zzzverb'), false);
+assert.equal(flagged.adjectives.includes('zzzadj'), false);
+assert.ok(flagged.unclassifiedCount >= 3, 'unclassified words must be flagged');
+
+assert.equal(G.thirdPersonSingular('be'), 'is');
+assert.equal(G.thirdPersonSingular('have'), 'has');
+assert.equal(G.thirdPersonSingular('do'), 'does');
+assert.equal(G.thirdPersonSingular('go'), 'goes');
+assert.equal(G.thirdPersonSingular('try'), 'tries');
+assert.equal(G.thirdPersonSingular('carry'), 'carries');
+assert.equal(G.thirdPersonSingular('fly'), 'flies');
+assert.equal(G.thirdPersonSingular('watch'), 'watches');
+assert.equal(G.thirdPersonSingular('reach'), 'reaches');
+assert.equal(G.thirdPersonSingular('pass'), 'passes');
+assert.equal(G.thirdPersonSingular('catch'), 'catches');
+assert.equal(G.thirdPersonSingular('teach'), 'teaches');
+assert.equal(G.thirdPersonSingular('guess'), 'guesses');
+assert.equal(G.thirdPersonSingular('fix'), 'fixes');
+assert.equal(G.thirdPersonSingular('push'), 'pushes');
+assert.equal(G.thirdPersonSingular('miss'), 'misses');
+assert.equal(G.thirdPersonSingular('wish'), 'wishes');
+assert.equal(G.inflectVerb('be', 'plural'), 'are');
+assert.equal(G.inflectVerb('be', 'singular_countable'), 'is');
+assert.equal(G.inflectVerb('walk', 'plural'), 'walk');
+assert.equal(G.inflectVerb('watch', 'plural'), 'watch');
+
+assert.equal(G.indefiniteArticle('old', true), 'An');
+assert.equal(G.indefiniteArticle('useful', true), 'A');
+assert.equal(G.indefiniteArticle('honest', true), 'An');
+assert.equal(G.indefiniteArticle('hour', false), 'an');
+assert.equal(G.indefiniteArticle('ugly', true), 'An');
+assert.equal(G.indefiniteArticle('history', true), 'A');
+
+assert.equal(classified.nouns.includes('others'), false);
+assert.equal(classified.adjectives.includes('own'), false);
+assert.equal(classified.adjectives.includes('other'), true);
+assert.equal(table.nouns.people.class, 'plural');
+assert.equal(table.nouns.child.class, 'singular_countable');
+assert.equal(table.verbs.be.styles.length, 0);
+assert.equal(table.verbs.die.styles.includes('simple'), true);
+assert.equal(table.verbs.die.styles.includes('standard'), false);
+assert.equal(table.verbs.give.styles.length, 0);
+assert.equal(table.verbs.put.styles.length, 0);
+
+function detsFor(noun, adjective) {
+  return JSON.parse(JSON.stringify(G.subjectDeterminers(table.nouns[noun].class, adjective)));
+}
+assert.deepEqual(JSON.parse(JSON.stringify(detsFor('people', 'happy'))).sort(), ['Some', 'The']);
+assert.equal(detsFor('people', 'happy').includes('This'), false);
+assert.equal(detsFor('people', 'happy').includes('That'), false);
+assert.equal(detsFor('water', 'cold').includes('A'), false);
+assert.equal(detsFor('water', 'cold').includes('An'), false);
+assert.equal(detsFor('water', 'cold').includes('One'), false);
+assert.equal(detsFor('water', 'cold').includes('Every'), false);
+assert.equal(detsFor('water', 'cold').includes('Each'), false);
+assert.ok(detsFor('water', 'cold').includes('Some'));
+assert.ok(detsFor('dog', 'happy').includes('A'));
+assert.ok(detsFor('dog', 'happy').includes('Every'));
+assert.equal(detsFor('dog', 'other').includes('A'), false);
+assert.equal(detsFor('dog', 'other').includes('Each'), false);
+assert.ok(detsFor('dog', 'other').includes('Another'));
+assert.ok(detsFor('dog', 'other').includes('One'));
+assert.ok(detsFor('people', 'other').includes('Some'));
+assert.equal(detsFor('dog', 'same').includes('A'), false);
+assert.ok(detsFor('dog', 'same').includes('The'));
+assert.deepEqual(detsFor('people', 'same'), ['The']);
+assert.deepEqual(detsFor('people', 'next'), ['The']);
+assert.equal(detsFor('people', 'same').includes('Some'), false);
+
+const SIMPLE_INTRANSITIVE_BLOCKLIST = ['have', 'put', 'give', 'become', 'seem', 'be', 'die'];
+for (const verb of SIMPLE_INTRANSITIVE_BLOCKLIST) {
+  if (verb === 'die') continue;
+  assert.equal(table.verbs[verb].styles.includes('simple'), false, verb + ' must stay out of Simple');
+}
+
+function parseSentence(sentence, style) {
+  assert.match(sentence, /^[A-Z].*\.$/, sentence);
+  assert.equal(/\bbe\b/.test(sentence), false, 'bare be leaked: ' + sentence);
+  assert.equal(/\bothers\b/.test(sentence), false, sentence);
+  assert.equal(/\bown\b/.test(sentence), false, sentence);
+  assert.equal(/\bA other\b|\bAn other\b|\ba other\b|\ban other\b/.test(sentence), false, sentence);
+  assert.equal(/\bEach other\b|\beach other\b/.test(sentence), false, sentence);
+  assert.equal(/\bThis people\b|\bThat people\b|\bA people\b|\bAn people\b/.test(sentence), false, sentence);
+  assert.equal(/\bdies a\b|\bdies an\b|\bdies the\b|\bdies some\b/.test(sentence), false, sentence);
+
+  const body = sentence.slice(0, -1);
+  const words = body.split(' ');
+  if (style === 'simple') {
+    assert.ok(words.length === 4 || (words[0] === 'Another' && words.length === 3), sentence);
+  } else if (style === 'standard') {
+    assert.ok(words.length === 7 || words.length === 6 || words.length === 5, sentence);
+  } else {
+    assert.ok(words.length === 8 || words.length === 7 || words.length === 6, sentence);
+  }
+
+  const articleMatch = sentence.match(/\b([Aa]|[Aa]n)\s+([A-Za-z]+)/g) || [];
+  for (const pair of articleMatch) {
+    const [, article, next] = pair.match(/\b([Aa]|[Aa]n)\s+([A-Za-z]+)/);
+    const expected = G.indefiniteArticle(next, article[0] === article[0].toUpperCase());
+    assert.equal(article, expected, sentence + ' article mismatch for ' + next);
+  }
+
+  if (/\bpeople\b/.test(sentence)) {
+    const peopleVerb = sentence.match(/\bpeople\s+(?:[a-z]+\s+)?([a-z]+)/);
+    if (peopleVerb) {
+      const form = peopleVerb[1];
+      if (JSON.parse(JSON.stringify(G.ADVERBS)).includes(form)) {
+        const afterAdv = sentence.match(/\bpeople\s+[a-z]+\s+([a-z]+)/);
+        assert.ok(afterAdv, sentence);
+        assert.equal(afterAdv[1].endsWith('s') && afterAdv[1] !== 'is' && !table.verbs[afterAdv[1]], false);
+        const base = Object.keys(table.verbs).find((verb) => verb === afterAdv[1] || table.verbs[verb].thirdSingular === afterAdv[1]);
+        if (base) assert.equal(afterAdv[1], table.verbs[base].plural, sentence);
+      } else {
+        const base = Object.keys(table.verbs).find((verb) => verb === form || table.verbs[verb].thirdSingular === form);
+        if (base) assert.equal(form, table.verbs[base].plural, sentence);
+      }
+    }
+  }
+}
+
+for (const style of ['simple', 'standard', 'extended']) {
+  const batch = [];
+  for (let i = 0; i < 20; i += 1) {
+    const sentence = G.makeSentence(style, WORDS);
+    parseSentence(sentence, style);
+    batch.push(sentence);
+  }
+  assert.equal(batch.length, 20);
+}
+
+const stats = JSON.parse(JSON.stringify(G.combinationStats(WORDS)));
+assert.ok(stats.simpleVerbs > 0 && stats.standardVerbs > 0);
+assert.ok(stats.simple > 0 && stats.standard > stats.simple);
+assert.equal(stats.extended, stats.standard * JSON.parse(JSON.stringify(G.ADVERBS)).length);
+
+const reviewTable = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/random-sentence-generator-classification.json'), 'utf8'));
+assert.deepEqual(Object.keys(reviewTable.nouns).sort(), Object.keys(table.nouns).sort());
+assert.deepEqual(Object.keys(reviewTable.verbs).sort(), Object.keys(table.verbs).sort());
+assert.deepEqual(Object.keys(reviewTable.adjectives).sort(), Object.keys(table.adjectives).sort());
+
+const html = fs.readFileSync(path.join(PUBLIC, 'tools/random-sentence-generator/index.html'), 'utf8');
+assert.equal(html.includes('<title>Random Sentence Generator — Generate Random Sentences</title>'), true);
+assert.equal(html.includes('unique random sentences'), false);
+assert.equal(html.includes('Copy individual sentences'), false);
+assert.equal(html.includes('Generate random English sentences for writing prompts and typing practice. Choose a style and generate 1 to 20 results. Some combinations may sound unnatural, so review them before use.'), true);
+assert.equal(html.includes('Simple uses a subject–verb pattern. Standard adds an object, while Extended places an adverb before the verb and object.'), true);
+assert.equal(html.includes('Results can repeat or need editing'), true);
+assert.equal(html.includes('Some combinations can sound unnatural'), true);
+assert.equal(html.includes('"@type":"Article"'), false);
+assert.match(html, /"datePublished":"2026-02-14"/);
+assert.match(html, /href="\/tools\/random-word-generator\/"/);
+assert.match(html, /href="\/tools\/random-noun-generator\/"/);
+assert.match(html, /href="\/tools\/random-adjective-generator\/"/);
+assert.match(html, /href="\/tools\/random-poem-generator\/"/);
+const schema = JSON.parse((html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1]);
+assert.deepEqual(schema.map((node) => node['@type']), ['SoftwareApplication', 'BreadcrumbList', 'FAQPage']);
+const faqVisible = [...html.matchAll(/<div class="faq-answer-inner">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
+const faqSchema = schema.find((node) => node['@type'] === 'FAQPage').mainEntity.map((q) => q.acceptedAnswer.text);
+assert.deepEqual(faqVisible, faqSchema);
+const hero = (html.match(/<section class="tool-hero">[\s\S]*?<p>([\s\S]*?)<\/p>/) || [])[1];
+assert.ok(hero);
+assert.equal(html.includes('<main') && html.slice(html.indexOf('<main')).includes(hero), false);
+
+const hub = fs.readFileSync(path.join(PUBLIC, 'tools/index.html'), 'utf8');
+assert.equal(hub.includes('Template-based English sentences for writing and typing practice.'), true);
+assert.equal(hub.includes('Generate grammatically correct random sentences.'), false);
+
+console.log(JSON.stringify({
+  result: 'pass',
+  uniqueLexicon: unique(WORDS.nouns.concat(WORDS.verbs, WORDS.adjectives)).length,
+  usableNouns: stats.usableNouns,
+  usableAdjectives: stats.usableAdjectives,
+  simpleVerbs: stats.simpleVerbs,
+  standardVerbs: stats.standardVerbs,
+  combinations: { simple: stats.simple, standard: stats.standard, extended: stats.extended }
+}, null, 2));

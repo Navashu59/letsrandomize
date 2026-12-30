@@ -1,0 +1,3171 @@
+{
+  "note": "Page-level classification for Random Sentence Generator. Runtime source of truth is public/assets/js/random-sentence-generator.js. This table is the review copy.",
+  "independentReview": {
+    "status": "completed",
+    "reviewer": "independent second model (grok-4.6) plus Wiktionary valency spot-checks",
+    "verdict": "agree",
+    "note": "This is a second check, not the source of truth. Full notes: scripts/data/random-sentence-generator-independent-review.md. Runtime source of truth remains public/assets/js/random-sentence-generator.js.",
+    "followUp": "Plural + same/next now limited to The after the second check noted Some same/next people."
+  },
+  "nouns": {
+    "time": {
+      "class": "uncountable",
+      "sense": "duration or clock time as a mass",
+      "reason": "Mass sense: some/the time; not a counted occasion in this generator.",
+      "review": "classified"
+    },
+    "year": {
+      "class": "singular_countable",
+      "sense": "a calendar year",
+      "reason": "Counted unit.",
+      "review": "classified"
+    },
+    "people": {
+      "class": "plural",
+      "sense": "persons as a group",
+      "reason": "Plural noun; takes base verbs and Some/The, never This/That.",
+      "review": "classified"
+    },
+    "way": {
+      "class": "singular_countable",
+      "sense": "a manner or route",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "day": {
+      "class": "singular_countable",
+      "sense": "a calendar day",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "man": {
+      "class": "singular_countable",
+      "sense": "an adult male person",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "woman": {
+      "class": "singular_countable",
+      "sense": "an adult female person",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "child": {
+      "class": "singular_countable",
+      "sense": "a young person",
+      "reason": "Lexicon has child, not children.",
+      "review": "classified"
+    },
+    "world": {
+      "class": "singular_countable",
+      "sense": "the earth or a domain",
+      "reason": "Counted/definite world sense.",
+      "review": "classified"
+    },
+    "life": {
+      "class": "singular_countable",
+      "sense": "a living existence",
+      "reason": "A/every life is the sense used here.",
+      "review": "classified"
+    },
+    "hand": {
+      "class": "singular_countable",
+      "sense": "a body part",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "part": {
+      "class": "singular_countable",
+      "sense": "a piece of a whole",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "place": {
+      "class": "singular_countable",
+      "sense": "a location",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "case": {
+      "class": "singular_countable",
+      "sense": "an instance or container",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "week": {
+      "class": "singular_countable",
+      "sense": "a seven-day period",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "company": {
+      "class": "singular_countable",
+      "sense": "a business firm",
+      "reason": "Counted firm sense.",
+      "review": "classified"
+    },
+    "system": {
+      "class": "singular_countable",
+      "sense": "an organized set",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "program": {
+      "class": "singular_countable",
+      "sense": "a plan or software program",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "question": {
+      "class": "singular_countable",
+      "sense": "an inquiry",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "work": {
+      "class": "uncountable",
+      "sense": "labor or effort",
+      "reason": "Mass labor sense; not a counted artwork.",
+      "review": "classified"
+    },
+    "government": {
+      "class": "singular_countable",
+      "sense": "a governing body",
+      "reason": "Counted institution.",
+      "review": "classified"
+    },
+    "number": {
+      "class": "singular_countable",
+      "sense": "a numeral or quantity label",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "night": {
+      "class": "singular_countable",
+      "sense": "a night-time period",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "point": {
+      "class": "singular_countable",
+      "sense": "a detail or location",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "home": {
+      "class": "singular_countable",
+      "sense": "a dwelling",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "water": {
+      "class": "uncountable",
+      "sense": "the liquid",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "room": {
+      "class": "singular_countable",
+      "sense": "an indoor space",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "mother": {
+      "class": "singular_countable",
+      "sense": "a female parent",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "area": {
+      "class": "singular_countable",
+      "sense": "a region",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "money": {
+      "class": "uncountable",
+      "sense": "currency as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "story": {
+      "class": "singular_countable",
+      "sense": "a narrative",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "fact": {
+      "class": "singular_countable",
+      "sense": "a true piece of information",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "month": {
+      "class": "singular_countable",
+      "sense": "a calendar month",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "lot": {
+      "class": "singular_countable",
+      "sense": "a set or plot",
+      "reason": "Counted lot sense, not the quantifier a lot of.",
+      "review": "classified"
+    },
+    "right": {
+      "class": "singular_countable",
+      "sense": "a moral or legal entitlement",
+      "reason": "Counted right, not the adjective.",
+      "review": "classified"
+    },
+    "study": {
+      "class": "singular_countable",
+      "sense": "a research project or room",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "book": {
+      "class": "singular_countable",
+      "sense": "a written volume",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "eye": {
+      "class": "singular_countable",
+      "sense": "an organ of sight",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "job": {
+      "class": "singular_countable",
+      "sense": "a paid role or task",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "word": {
+      "class": "singular_countable",
+      "sense": "a lexical item",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "business": {
+      "class": "singular_countable",
+      "sense": "a commercial firm",
+      "reason": "Counted firm sense.",
+      "review": "classified"
+    },
+    "issue": {
+      "class": "singular_countable",
+      "sense": "a problem or edition",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "side": {
+      "class": "singular_countable",
+      "sense": "a face or faction",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "kind": {
+      "class": "singular_countable",
+      "sense": "a type",
+      "reason": "Counted kind, not the adjective.",
+      "review": "classified"
+    },
+    "head": {
+      "class": "singular_countable",
+      "sense": "a body part or leader",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "house": {
+      "class": "singular_countable",
+      "sense": "a building",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "service": {
+      "class": "singular_countable",
+      "sense": "a helpful act or public service",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "friend": {
+      "class": "singular_countable",
+      "sense": "a companion",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "father": {
+      "class": "singular_countable",
+      "sense": "a male parent",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "power": {
+      "class": "uncountable",
+      "sense": "strength or authority as a mass",
+      "reason": "Mass sense used here.",
+      "review": "classified"
+    },
+    "hour": {
+      "class": "singular_countable",
+      "sense": "a 60-minute period",
+      "reason": "Counted; silent h so an hour.",
+      "review": "classified"
+    },
+    "game": {
+      "class": "singular_countable",
+      "sense": "a contest or pastime",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "line": {
+      "class": "singular_countable",
+      "sense": "a mark or row",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "end": {
+      "class": "singular_countable",
+      "sense": "a finish or extremity",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "member": {
+      "class": "singular_countable",
+      "sense": "a person in a group",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "law": {
+      "class": "singular_countable",
+      "sense": "a rule",
+      "reason": "Counted statute sense.",
+      "review": "classified"
+    },
+    "car": {
+      "class": "singular_countable",
+      "sense": "a vehicle",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "city": {
+      "class": "singular_countable",
+      "sense": "a large town",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "community": {
+      "class": "singular_countable",
+      "sense": "a group of people",
+      "reason": "Counted group, grammatically singular.",
+      "review": "classified"
+    },
+    "name": {
+      "class": "singular_countable",
+      "sense": "a label for a person or thing",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "president": {
+      "class": "singular_countable",
+      "sense": "a head of state or organization",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "team": {
+      "class": "singular_countable",
+      "sense": "a group acting as one",
+      "reason": "Counted; singular agreement in this generator.",
+      "review": "classified"
+    },
+    "minute": {
+      "class": "singular_countable",
+      "sense": "a 60-second period",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "idea": {
+      "class": "singular_countable",
+      "sense": "a thought",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "body": {
+      "class": "singular_countable",
+      "sense": "a physical body",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "information": {
+      "class": "uncountable",
+      "sense": "facts as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "back": {
+      "class": "singular_countable",
+      "sense": "the rear body part or reverse side",
+      "reason": "Counted noun sense.",
+      "review": "classified"
+    },
+    "parent": {
+      "class": "singular_countable",
+      "sense": "a mother or father",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "face": {
+      "class": "singular_countable",
+      "sense": "the front of the head",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "others": {
+      "class": "excluded",
+      "sense": "other people",
+      "reason": "Pronoun-like plural; excluded from this page.",
+      "review": "classified"
+    },
+    "level": {
+      "class": "singular_countable",
+      "sense": "a stage or height",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "office": {
+      "class": "singular_countable",
+      "sense": "a workplace room or bureau",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "door": {
+      "class": "singular_countable",
+      "sense": "a hinged barrier",
+      "reason": "Counted. Shared lexicon lists door twice; pools unique it.",
+      "review": "classified"
+    },
+    "health": {
+      "class": "uncountable",
+      "sense": "wellbeing as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "person": {
+      "class": "singular_countable",
+      "sense": "a human being",
+      "reason": "Counted; plural people is a separate lemma.",
+      "review": "classified"
+    },
+    "art": {
+      "class": "uncountable",
+      "sense": "creative work as a mass",
+      "reason": "Mass sense used here.",
+      "review": "classified"
+    },
+    "war": {
+      "class": "singular_countable",
+      "sense": "an armed conflict",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "history": {
+      "class": "uncountable",
+      "sense": "the past as a field",
+      "reason": "Mass/academic sense.",
+      "review": "classified"
+    },
+    "party": {
+      "class": "singular_countable",
+      "sense": "a gathering or political group",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "result": {
+      "class": "singular_countable",
+      "sense": "an outcome",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "change": {
+      "class": "singular_countable",
+      "sense": "an alteration",
+      "reason": "Counted noun sense.",
+      "review": "classified"
+    },
+    "morning": {
+      "class": "singular_countable",
+      "sense": "the early day",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "reason": {
+      "class": "singular_countable",
+      "sense": "a cause or justification",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "research": {
+      "class": "uncountable",
+      "sense": "investigation as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "girl": {
+      "class": "singular_countable",
+      "sense": "a female child",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "guy": {
+      "class": "singular_countable",
+      "sense": "a man, informal",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "moment": {
+      "class": "singular_countable",
+      "sense": "a short time",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "air": {
+      "class": "uncountable",
+      "sense": "the atmosphere as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "teacher": {
+      "class": "singular_countable",
+      "sense": "an educator",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "force": {
+      "class": "singular_countable",
+      "sense": "a power or organized group",
+      "reason": "Counted force sense.",
+      "review": "classified"
+    },
+    "education": {
+      "class": "uncountable",
+      "sense": "learning as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "dog": {
+      "class": "singular_countable",
+      "sense": "the animal",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "cat": {
+      "class": "singular_countable",
+      "sense": "the animal",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "tree": {
+      "class": "singular_countable",
+      "sense": "the plant",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "bird": {
+      "class": "singular_countable",
+      "sense": "the animal",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "sun": {
+      "class": "singular_countable",
+      "sense": "the star",
+      "reason": "Counted/definite sun sense.",
+      "review": "classified"
+    },
+    "star": {
+      "class": "singular_countable",
+      "sense": "a celestial body",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "moon": {
+      "class": "singular_countable",
+      "sense": "the natural satellite",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "fire": {
+      "class": "singular_countable",
+      "sense": "a burning event",
+      "reason": "Counted fire sense.",
+      "review": "classified"
+    },
+    "ocean": {
+      "class": "singular_countable",
+      "sense": "a large sea",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "river": {
+      "class": "singular_countable",
+      "sense": "a flowing watercourse",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "mountain": {
+      "class": "singular_countable",
+      "sense": "a large landform",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "flower": {
+      "class": "singular_countable",
+      "sense": "a bloom",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "rain": {
+      "class": "uncountable",
+      "sense": "falling water as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "wind": {
+      "class": "uncountable",
+      "sense": "moving air as a mass",
+      "reason": "Mass sense used here.",
+      "review": "classified"
+    },
+    "stone": {
+      "class": "singular_countable",
+      "sense": "a small rock",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "cloud": {
+      "class": "singular_countable",
+      "sense": "a visible vapor mass",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "island": {
+      "class": "singular_countable",
+      "sense": "land surrounded by water",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "bridge": {
+      "class": "singular_countable",
+      "sense": "a crossing structure",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "garden": {
+      "class": "singular_countable",
+      "sense": "a cultivated plot",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "forest": {
+      "class": "singular_countable",
+      "sense": "a large wooded area",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "snow": {
+      "class": "uncountable",
+      "sense": "frozen precipitation as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "light": {
+      "class": "singular_countable",
+      "sense": "a lamp or beam",
+      "reason": "Counted noun sense.",
+      "review": "classified"
+    },
+    "shadow": {
+      "class": "singular_countable",
+      "sense": "a dark shape from blocked light",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "dream": {
+      "class": "singular_countable",
+      "sense": "a sleep vision or hope",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "music": {
+      "class": "uncountable",
+      "sense": "organized sound as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "song": {
+      "class": "singular_countable",
+      "sense": "a musical piece",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "dance": {
+      "class": "singular_countable",
+      "sense": "a dance event or form",
+      "reason": "Counted noun sense.",
+      "review": "classified"
+    },
+    "food": {
+      "class": "uncountable",
+      "sense": "nourishment as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "heart": {
+      "class": "singular_countable",
+      "sense": "the organ or center",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "love": {
+      "class": "uncountable",
+      "sense": "affection as a mass",
+      "reason": "Mass noun sense.",
+      "review": "classified"
+    },
+    "hope": {
+      "class": "uncountable",
+      "sense": "expectation as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "fear": {
+      "class": "uncountable",
+      "sense": "the emotion as a mass",
+      "reason": "Mass emotion sense.",
+      "review": "classified"
+    },
+    "peace": {
+      "class": "uncountable",
+      "sense": "calm or absence of war",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "truth": {
+      "class": "uncountable",
+      "sense": "that which is true, as a mass",
+      "reason": "Mass noun.",
+      "review": "classified"
+    },
+    "window": {
+      "class": "singular_countable",
+      "sense": "an opening in a wall",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "road": {
+      "class": "singular_countable",
+      "sense": "a route for vehicles",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "path": {
+      "class": "singular_countable",
+      "sense": "a track",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "field": {
+      "class": "singular_countable",
+      "sense": "an open area or domain",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "wave": {
+      "class": "singular_countable",
+      "sense": "a moving ridge of water or a gesture",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "flame": {
+      "class": "singular_countable",
+      "sense": "a tongue of fire",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "seed": {
+      "class": "singular_countable",
+      "sense": "a plant seed",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "leaf": {
+      "class": "singular_countable",
+      "sense": "a plant leaf",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "root": {
+      "class": "singular_countable",
+      "sense": "an underground plant part",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "sky": {
+      "class": "singular_countable",
+      "sense": "the atmosphere overhead",
+      "reason": "Counted/definite sky sense.",
+      "review": "classified"
+    },
+    "earth": {
+      "class": "singular_countable",
+      "sense": "the planet or soil",
+      "reason": "Counted/definite earth sense.",
+      "review": "classified"
+    },
+    "spirit": {
+      "class": "singular_countable",
+      "sense": "a soul or mood",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "voice": {
+      "class": "singular_countable",
+      "sense": "speaking sound",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "sound": {
+      "class": "singular_countable",
+      "sense": "an audible event",
+      "reason": "Counted.",
+      "review": "classified"
+    },
+    "color": {
+      "class": "singular_countable",
+      "sense": "a hue",
+      "reason": "Counted.",
+      "review": "classified"
+    }
+  },
+  "verbs": {
+    "be": {
+      "base": "be",
+      "styles": [],
+      "sense": "copula",
+      "structure": "linking; needs a complement",
+      "reason": "Not used in SV/SVO templates. Inflection is/are is still defined. Keep out of Simple.",
+      "review": "classified",
+      "thirdSingular": "is",
+      "plural": "are"
+    },
+    "have": {
+      "base": "have",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "possess or hold",
+      "structure": "transitive object",
+      "reason": "Needs an object in this generator; not a Simple SV verb.",
+      "review": "classified",
+      "thirdSingular": "has",
+      "plural": "have"
+    },
+    "do": {
+      "base": "do",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "perform",
+      "structure": "transitive object",
+      "reason": "Simple \"does\" is incomplete; takes an object.",
+      "review": "classified",
+      "thirdSingular": "does",
+      "plural": "do"
+    },
+    "say": {
+      "base": "say",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "utter words",
+      "structure": "transitive object",
+      "reason": "Typically needs said content as object.",
+      "review": "classified",
+      "thirdSingular": "says",
+      "plural": "say"
+    },
+    "go": {
+      "base": "go",
+      "styles": [
+        "simple"
+      ],
+      "sense": "move or travel",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence; not a direct-object verb here.",
+      "review": "classified",
+      "thirdSingular": "goes",
+      "plural": "go"
+    },
+    "get": {
+      "base": "get",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "obtain",
+      "structure": "transitive object",
+      "reason": "Needs an object in the common obtain sense.",
+      "review": "classified",
+      "thirdSingular": "gets",
+      "plural": "get"
+    },
+    "make": {
+      "base": "make",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "create or cause",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "makes",
+      "plural": "make"
+    },
+    "know": {
+      "base": "know",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "have knowledge of",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "knows",
+      "plural": "know"
+    },
+    "think": {
+      "base": "think",
+      "styles": [
+        "simple"
+      ],
+      "sense": "use the mind",
+      "structure": "intransitive SV",
+      "reason": "Simple \"thinks\" can stand; \"thinks a noun\" is not the common pattern.",
+      "review": "classified",
+      "thirdSingular": "thinks",
+      "plural": "think"
+    },
+    "take": {
+      "base": "take",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "grab or accept",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "takes",
+      "plural": "take"
+    },
+    "see": {
+      "base": "see",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "perceive with the eyes",
+      "structure": "transitive object",
+      "reason": "Common sense takes an object; Simple \"sees\" is too incomplete.",
+      "review": "classified",
+      "thirdSingular": "sees",
+      "plural": "see"
+    },
+    "come": {
+      "base": "come",
+      "styles": [
+        "simple"
+      ],
+      "sense": "move toward",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "comes",
+      "plural": "come"
+    },
+    "want": {
+      "base": "want",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "desire",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "wants",
+      "plural": "want"
+    },
+    "look": {
+      "base": "look",
+      "styles": [],
+      "sense": "direct the eyes",
+      "structure": "needs a complement or particle",
+      "reason": "Simple \"looks\" is incomplete; \"looks a noun\" is not English. Excluded.",
+      "review": "classified",
+      "thirdSingular": "looks",
+      "plural": "look"
+    },
+    "use": {
+      "base": "use",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "employ",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "uses",
+      "plural": "use"
+    },
+    "find": {
+      "base": "find",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "discover",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "finds",
+      "plural": "find"
+    },
+    "give": {
+      "base": "give",
+      "styles": [],
+      "sense": "transfer to a recipient",
+      "structure": "ditransitive / two-object",
+      "reason": "Cambridge: typically two objects or to-recipient. One object is incomplete here.",
+      "review": "classified",
+      "thirdSingular": "gives",
+      "plural": "give"
+    },
+    "tell": {
+      "base": "tell",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "narrate or inform of",
+      "structure": "transitive object",
+      "reason": "Can take a single object such as a story or fact.",
+      "review": "classified",
+      "thirdSingular": "tells",
+      "plural": "tell"
+    },
+    "work": {
+      "base": "work",
+      "styles": [
+        "simple"
+      ],
+      "sense": "perform labor",
+      "structure": "intransitive SV",
+      "reason": "Simple \"works\" stands; transitive \"work the land\" is a different sense.",
+      "review": "classified",
+      "thirdSingular": "works",
+      "plural": "work"
+    },
+    "call": {
+      "base": "call",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "name or phone",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "calls",
+      "plural": "call"
+    },
+    "try": {
+      "base": "try",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "attempt; sample",
+      "structure": "SV or transitive object",
+      "reason": "Simple attempt sense and Standard sample/attempt-object sense reviewed separately.",
+      "review": "classified",
+      "thirdSingular": "tries",
+      "plural": "try"
+    },
+    "ask": {
+      "base": "ask",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "pose a question",
+      "structure": "SV or transitive object",
+      "reason": "Simple \"asks\" can stand; Standard takes a question/person object.",
+      "review": "classified",
+      "thirdSingular": "asks",
+      "plural": "ask"
+    },
+    "need": {
+      "base": "need",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "require",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "needs",
+      "plural": "need"
+    },
+    "feel": {
+      "base": "feel",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "experience by touch or emotion",
+      "structure": "transitive object",
+      "reason": "Simple \"feels\" needs a complement; object sense is used in Standard.",
+      "review": "classified",
+      "thirdSingular": "feels",
+      "plural": "feel"
+    },
+    "become": {
+      "base": "become",
+      "styles": [],
+      "sense": "come to be",
+      "structure": "linking; needs complement",
+      "reason": "Requires a complement, not a bare object or Simple SV.",
+      "review": "classified",
+      "thirdSingular": "becomes",
+      "plural": "become"
+    },
+    "leave": {
+      "base": "leave",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "depart; go away from",
+      "structure": "SV or transitive object",
+      "reason": "Simple depart and Standard leave-a-place senses reviewed separately.",
+      "review": "classified",
+      "thirdSingular": "leaves",
+      "plural": "leave"
+    },
+    "put": {
+      "base": "put",
+      "styles": [],
+      "sense": "place somewhere",
+      "structure": "object + location",
+      "reason": "Needs a locative complement; \"puts a book\" is incomplete.",
+      "review": "classified",
+      "thirdSingular": "puts",
+      "plural": "put"
+    },
+    "mean": {
+      "base": "mean",
+      "styles": [],
+      "sense": "signify",
+      "structure": "typically clausal or specific complement",
+      "reason": "Random noun objects are usually unnatural; excluded rather than force SVO.",
+      "review": "classified",
+      "thirdSingular": "means",
+      "plural": "mean"
+    },
+    "keep": {
+      "base": "keep",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "retain",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "keeps",
+      "plural": "keep"
+    },
+    "let": {
+      "base": "let",
+      "styles": [],
+      "sense": "allow",
+      "structure": "object + verb",
+      "reason": "Needs a following verb/object pattern this generator does not build.",
+      "review": "classified",
+      "thirdSingular": "lets",
+      "plural": "let"
+    },
+    "begin": {
+      "base": "begin",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "start",
+      "structure": "SV or transitive object",
+      "reason": "Events can begin alone; Standard can begin an activity noun.",
+      "review": "classified",
+      "thirdSingular": "begins",
+      "plural": "begin"
+    },
+    "seem": {
+      "base": "seem",
+      "styles": [],
+      "sense": "appear to be",
+      "structure": "linking; needs complement",
+      "reason": "Requires a complement.",
+      "review": "classified",
+      "thirdSingular": "seems",
+      "plural": "seem"
+    },
+    "help": {
+      "base": "help",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "assist",
+      "structure": "SV or transitive object",
+      "reason": "Can stand alone or take an object.",
+      "review": "classified",
+      "thirdSingular": "helps",
+      "plural": "help"
+    },
+    "show": {
+      "base": "show",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "display",
+      "structure": "transitive object",
+      "reason": "Needs an object in this generator.",
+      "review": "classified",
+      "thirdSingular": "shows",
+      "plural": "show"
+    },
+    "hear": {
+      "base": "hear",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "perceive sound",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a sound/object.",
+      "review": "classified",
+      "thirdSingular": "hears",
+      "plural": "hear"
+    },
+    "play": {
+      "base": "play",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "engage in play; perform",
+      "structure": "SV or transitive object",
+      "reason": "Simple play and Standard play-a-game reviewed separately.",
+      "review": "classified",
+      "thirdSingular": "plays",
+      "plural": "play"
+    },
+    "run": {
+      "base": "run",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "move fast; operate",
+      "structure": "SV or transitive object",
+      "reason": "Simple run and Standard run-a-company/system reviewed separately.",
+      "review": "classified",
+      "thirdSingular": "runs",
+      "plural": "run"
+    },
+    "move": {
+      "base": "move",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "change position",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "moves",
+      "plural": "move"
+    },
+    "live": {
+      "base": "live",
+      "styles": [
+        "simple"
+      ],
+      "sense": "be alive or reside",
+      "structure": "intransitive SV",
+      "reason": "Simple \"lives\" stands; \"live a life\" is a cognate object, not used.",
+      "review": "classified",
+      "thirdSingular": "lives",
+      "plural": "live"
+    },
+    "believe": {
+      "base": "believe",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "accept as true",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "believes",
+      "plural": "believe"
+    },
+    "hold": {
+      "base": "hold",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "grasp",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "holds",
+      "plural": "hold"
+    },
+    "bring": {
+      "base": "bring",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "carry to a place",
+      "structure": "transitive object",
+      "reason": "Takes a direct object; location can be omitted more readily than with put.",
+      "review": "classified",
+      "thirdSingular": "brings",
+      "plural": "bring"
+    },
+    "happen": {
+      "base": "happen",
+      "styles": [
+        "simple"
+      ],
+      "sense": "occur",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "happens",
+      "plural": "happen"
+    },
+    "write": {
+      "base": "write",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "form words",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a text object.",
+      "review": "classified",
+      "thirdSingular": "writes",
+      "plural": "write"
+    },
+    "provide": {
+      "base": "provide",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "supply",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "provides",
+      "plural": "provide"
+    },
+    "sit": {
+      "base": "sit",
+      "styles": [
+        "simple"
+      ],
+      "sense": "be seated",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "sits",
+      "plural": "sit"
+    },
+    "stand": {
+      "base": "stand",
+      "styles": [
+        "simple"
+      ],
+      "sense": "be upright",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "stands",
+      "plural": "stand"
+    },
+    "lose": {
+      "base": "lose",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "fail to win; misplace",
+      "structure": "SV or transitive object",
+      "reason": "Team can lose alone; Standard can lose an object.",
+      "review": "classified",
+      "thirdSingular": "loses",
+      "plural": "lose"
+    },
+    "pay": {
+      "base": "pay",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "give money",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a payment/object.",
+      "review": "classified",
+      "thirdSingular": "pays",
+      "plural": "pay"
+    },
+    "meet": {
+      "base": "meet",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "encounter",
+      "structure": "transitive object",
+      "reason": "Typically needs an object.",
+      "review": "classified",
+      "thirdSingular": "meets",
+      "plural": "meet"
+    },
+    "include": {
+      "base": "include",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "contain as a part",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "includes",
+      "plural": "include"
+    },
+    "continue": {
+      "base": "continue",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "keep going",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an activity object.",
+      "review": "classified",
+      "thirdSingular": "continues",
+      "plural": "continue"
+    },
+    "set": {
+      "base": "set",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "put in place or assign",
+      "structure": "transitive object",
+      "reason": "Needs an object in the common sense.",
+      "review": "classified",
+      "thirdSingular": "sets",
+      "plural": "set"
+    },
+    "learn": {
+      "base": "learn",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "gain knowledge",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a subject/skill object.",
+      "review": "classified",
+      "thirdSingular": "learns",
+      "plural": "learn"
+    },
+    "change": {
+      "base": "change",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "become different; alter",
+      "structure": "SV or transitive object",
+      "reason": "Simple change-of-state and Standard alter-object reviewed separately.",
+      "review": "classified",
+      "thirdSingular": "changes",
+      "plural": "change"
+    },
+    "lead": {
+      "base": "lead",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "guide",
+      "structure": "transitive object",
+      "reason": "Typically needs an object or path; object sense used here.",
+      "review": "classified",
+      "thirdSingular": "leads",
+      "plural": "lead"
+    },
+    "understand": {
+      "base": "understand",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "grasp meaning",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "understands",
+      "plural": "understand"
+    },
+    "watch": {
+      "base": "watch",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "observe",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "watches",
+      "plural": "watch"
+    },
+    "follow": {
+      "base": "follow",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "go after",
+      "structure": "transitive object",
+      "reason": "Typically needs an object.",
+      "review": "classified",
+      "thirdSingular": "follows",
+      "plural": "follow"
+    },
+    "stop": {
+      "base": "stop",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "cease; halt",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "stops",
+      "plural": "stop"
+    },
+    "create": {
+      "base": "create",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "bring into being",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "creates",
+      "plural": "create"
+    },
+    "speak": {
+      "base": "speak",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "talk; use a language",
+      "structure": "SV or transitive object",
+      "reason": "Simple speak and Standard speak-a-language/word reviewed separately.",
+      "review": "classified",
+      "thirdSingular": "speaks",
+      "plural": "speak"
+    },
+    "read": {
+      "base": "read",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "interpret writing",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a text object.",
+      "review": "classified",
+      "thirdSingular": "reads",
+      "plural": "read"
+    },
+    "allow": {
+      "base": "allow",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "permit",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "allows",
+      "plural": "allow"
+    },
+    "add": {
+      "base": "add",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "combine or include",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "adds",
+      "plural": "add"
+    },
+    "spend": {
+      "base": "spend",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "use up time or money",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "spends",
+      "plural": "spend"
+    },
+    "grow": {
+      "base": "grow",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "increase; cultivate",
+      "structure": "SV or transitive object",
+      "reason": "Simple grow and Standard grow-food reviewed separately.",
+      "review": "classified",
+      "thirdSingular": "grows",
+      "plural": "grow"
+    },
+    "open": {
+      "base": "open",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "become or make unshut",
+      "structure": "SV or transitive object",
+      "reason": "Door can open; person can open an object.",
+      "review": "classified",
+      "thirdSingular": "opens",
+      "plural": "open"
+    },
+    "walk": {
+      "base": "walk",
+      "styles": [
+        "simple"
+      ],
+      "sense": "go on foot",
+      "structure": "intransitive SV",
+      "reason": "Simple \"walks\" stands; \"walk the dog\" is a narrower sense not used.",
+      "review": "classified",
+      "thirdSingular": "walks",
+      "plural": "walk"
+    },
+    "win": {
+      "base": "win",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "be victorious",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a prize/game object.",
+      "review": "classified",
+      "thirdSingular": "wins",
+      "plural": "win"
+    },
+    "offer": {
+      "base": "offer",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "present for acceptance",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "offers",
+      "plural": "offer"
+    },
+    "remember": {
+      "base": "remember",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "keep in mind",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "remembers",
+      "plural": "remember"
+    },
+    "love": {
+      "base": "love",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "feel deep affection",
+      "structure": "transitive object",
+      "reason": "Typically needs an object.",
+      "review": "classified",
+      "thirdSingular": "loves",
+      "plural": "love"
+    },
+    "consider": {
+      "base": "consider",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "think about",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "considers",
+      "plural": "consider"
+    },
+    "appear": {
+      "base": "appear",
+      "styles": [
+        "simple"
+      ],
+      "sense": "become visible",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "appears",
+      "plural": "appear"
+    },
+    "buy": {
+      "base": "buy",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "purchase",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "buys",
+      "plural": "buy"
+    },
+    "wait": {
+      "base": "wait",
+      "styles": [
+        "simple"
+      ],
+      "sense": "stay until something happens",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence; \"wait for\" is not this template.",
+      "review": "classified",
+      "thirdSingular": "waits",
+      "plural": "wait"
+    },
+    "serve": {
+      "base": "serve",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "perform duty; provide",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "serves",
+      "plural": "serve"
+    },
+    "die": {
+      "base": "die",
+      "styles": [
+        "simple"
+      ],
+      "sense": "stop living",
+      "structure": "intransitive SV",
+      "reason": "Wiktionary: primarily intransitive. Cognate \"die a death\" is not used. Never Standard object.",
+      "review": "classified",
+      "thirdSingular": "dies",
+      "plural": "die"
+    },
+    "send": {
+      "base": "send",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "cause to go",
+      "structure": "transitive object",
+      "reason": "Takes a direct object.",
+      "review": "classified",
+      "thirdSingular": "sends",
+      "plural": "send"
+    },
+    "expect": {
+      "base": "expect",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "anticipate",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "expects",
+      "plural": "expect"
+    },
+    "build": {
+      "base": "build",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "construct",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "builds",
+      "plural": "build"
+    },
+    "stay": {
+      "base": "stay",
+      "styles": [
+        "simple"
+      ],
+      "sense": "remain in place",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "stays",
+      "plural": "stay"
+    },
+    "fall": {
+      "base": "fall",
+      "styles": [
+        "simple"
+      ],
+      "sense": "drop downward",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "falls",
+      "plural": "fall"
+    },
+    "cut": {
+      "base": "cut",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "divide with a blade",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "cuts",
+      "plural": "cut"
+    },
+    "reach": {
+      "base": "reach",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "arrive at or stretch to",
+      "structure": "transitive object",
+      "reason": "Needs an object in the common sense.",
+      "review": "classified",
+      "thirdSingular": "reaches",
+      "plural": "reach"
+    },
+    "kill": {
+      "base": "kill",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "cause death",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "kills",
+      "plural": "kill"
+    },
+    "remain": {
+      "base": "remain",
+      "styles": [
+        "simple"
+      ],
+      "sense": "stay behind or continue",
+      "structure": "intransitive SV",
+      "reason": "Can complete a Simple sentence in the stay sense.",
+      "review": "classified",
+      "thirdSingular": "remains",
+      "plural": "remain"
+    },
+    "suggest": {
+      "base": "suggest",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "propose",
+      "structure": "transitive object",
+      "reason": "Takes an idea/plan object.",
+      "review": "classified",
+      "thirdSingular": "suggests",
+      "plural": "suggest"
+    },
+    "raise": {
+      "base": "raise",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "lift or increase",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "raises",
+      "plural": "raise"
+    },
+    "pass": {
+      "base": "pass",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "go by; hand over",
+      "structure": "SV or transitive object",
+      "reason": "Time can pass; Standard can pass an object.",
+      "review": "classified",
+      "thirdSingular": "passes",
+      "plural": "pass"
+    },
+    "sell": {
+      "base": "sell",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "exchange for money",
+      "structure": "SV or transitive object",
+      "reason": "Goods can sell; Standard can sell an object.",
+      "review": "classified",
+      "thirdSingular": "sells",
+      "plural": "sell"
+    },
+    "require": {
+      "base": "require",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "need",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "requires",
+      "plural": "require"
+    },
+    "report": {
+      "base": "report",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "give an account",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a fact object.",
+      "review": "classified",
+      "thirdSingular": "reports",
+      "plural": "report"
+    },
+    "decide": {
+      "base": "decide",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "make a choice",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an issue object.",
+      "review": "classified",
+      "thirdSingular": "decides",
+      "plural": "decide"
+    },
+    "pull": {
+      "base": "pull",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "draw toward oneself",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "pulls",
+      "plural": "pull"
+    },
+    "develop": {
+      "base": "develop",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "grow or create",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "develops",
+      "plural": "develop"
+    },
+    "eat": {
+      "base": "eat",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "consume food",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a food object.",
+      "review": "classified",
+      "thirdSingular": "eats",
+      "plural": "eat"
+    },
+    "draw": {
+      "base": "draw",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "make a picture; pull",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "draws",
+      "plural": "draw"
+    },
+    "fight": {
+      "base": "fight",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "struggle",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an opponent/object.",
+      "review": "classified",
+      "thirdSingular": "fights",
+      "plural": "fight"
+    },
+    "carry": {
+      "base": "carry",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "transport in the hands",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "carries",
+      "plural": "carry"
+    },
+    "sleep": {
+      "base": "sleep",
+      "styles": [
+        "simple"
+      ],
+      "sense": "rest in sleep",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "sleeps",
+      "plural": "sleep"
+    },
+    "wish": {
+      "base": "wish",
+      "styles": [],
+      "sense": "want something to happen",
+      "structure": "typically clausal or for-phrase",
+      "reason": "Simple \"wishes\" is incomplete; random noun objects are the wrong pattern.",
+      "review": "classified",
+      "thirdSingular": "wishes",
+      "plural": "wish"
+    },
+    "dance": {
+      "base": "dance",
+      "styles": [
+        "simple"
+      ],
+      "sense": "move rhythmically",
+      "structure": "intransitive SV",
+      "reason": "Simple \"dances\" stands; cognate \"dance a dance\" is not used.",
+      "review": "classified",
+      "thirdSingular": "dances",
+      "plural": "dance"
+    },
+    "sing": {
+      "base": "sing",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "produce song",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a song object.",
+      "review": "classified",
+      "thirdSingular": "sings",
+      "plural": "sing"
+    },
+    "cook": {
+      "base": "cook",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "prepare food",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a food object.",
+      "review": "classified",
+      "thirdSingular": "cooks",
+      "plural": "cook"
+    },
+    "catch": {
+      "base": "catch",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "capture",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "catches",
+      "plural": "catch"
+    },
+    "fly": {
+      "base": "fly",
+      "styles": [
+        "simple"
+      ],
+      "sense": "move through air",
+      "structure": "intransitive SV",
+      "reason": "Simple \"flies\" stands; \"fly a plane\" is a narrower sense not used.",
+      "review": "classified",
+      "thirdSingular": "flies",
+      "plural": "fly"
+    },
+    "drive": {
+      "base": "drive",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "operate a vehicle",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a vehicle object.",
+      "review": "classified",
+      "thirdSingular": "drives",
+      "plural": "drive"
+    },
+    "jump": {
+      "base": "jump",
+      "styles": [
+        "simple"
+      ],
+      "sense": "spring upward",
+      "structure": "intransitive SV",
+      "reason": "Simple \"jumps\" stands.",
+      "review": "classified",
+      "thirdSingular": "jumps",
+      "plural": "jump"
+    },
+    "teach": {
+      "base": "teach",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "instruct",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a person/subject object.",
+      "review": "classified",
+      "thirdSingular": "teaches",
+      "plural": "teach"
+    },
+    "climb": {
+      "base": "climb",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "go upward",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a mountain/object.",
+      "review": "classified",
+      "thirdSingular": "climbs",
+      "plural": "climb"
+    },
+    "hide": {
+      "base": "hide",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "conceal oneself or something",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "hides",
+      "plural": "hide"
+    },
+    "choose": {
+      "base": "choose",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "select",
+      "structure": "transitive object",
+      "reason": "Typically needs an object.",
+      "review": "classified",
+      "thirdSingular": "chooses",
+      "plural": "choose"
+    },
+    "throw": {
+      "base": "throw",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "propel through the air",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "throws",
+      "plural": "throw"
+    },
+    "paint": {
+      "base": "paint",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "apply paint",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "paints",
+      "plural": "paint"
+    },
+    "laugh": {
+      "base": "laugh",
+      "styles": [
+        "simple"
+      ],
+      "sense": "express amusement",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "laughs",
+      "plural": "laugh"
+    },
+    "guess": {
+      "base": "guess",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "estimate without certainty",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "guesses",
+      "plural": "guess"
+    },
+    "smile": {
+      "base": "smile",
+      "styles": [
+        "simple"
+      ],
+      "sense": "form a smile",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "smiles",
+      "plural": "smile"
+    },
+    "travel": {
+      "base": "travel",
+      "styles": [
+        "simple"
+      ],
+      "sense": "go from place to place",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "travels",
+      "plural": "travel"
+    },
+    "burn": {
+      "base": "burn",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "be on fire; destroy by fire",
+      "structure": "SV or transitive object",
+      "reason": "Fire can burn; Standard can burn an object.",
+      "review": "classified",
+      "thirdSingular": "burns",
+      "plural": "burn"
+    },
+    "fix": {
+      "base": "fix",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "repair",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "fixes",
+      "plural": "fix"
+    },
+    "pour": {
+      "base": "pour",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "cause to flow",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "pours",
+      "plural": "pour"
+    },
+    "count": {
+      "base": "count",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "enumerate",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "counts",
+      "plural": "count"
+    },
+    "drop": {
+      "base": "drop",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "fall; let fall",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "drops",
+      "plural": "drop"
+    },
+    "push": {
+      "base": "push",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "press forward",
+      "structure": "transitive object",
+      "reason": "Needs an object in the common sense.",
+      "review": "classified",
+      "thirdSingular": "pushes",
+      "plural": "push"
+    },
+    "drink": {
+      "base": "drink",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "consume liquid",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take a drink object.",
+      "review": "classified",
+      "thirdSingular": "drinks",
+      "plural": "drink"
+    },
+    "miss": {
+      "base": "miss",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "fail to hit or feel absence",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "misses",
+      "plural": "miss"
+    },
+    "fill": {
+      "base": "fill",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "make full",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "fills",
+      "plural": "fill"
+    },
+    "plant": {
+      "base": "plant",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "put in the ground",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "plants",
+      "plural": "plant"
+    },
+    "swim": {
+      "base": "swim",
+      "styles": [
+        "simple"
+      ],
+      "sense": "move through water",
+      "structure": "intransitive SV",
+      "reason": "Completes a Simple sentence.",
+      "review": "classified",
+      "thirdSingular": "swims",
+      "plural": "swim"
+    },
+    "lift": {
+      "base": "lift",
+      "styles": [
+        "standard",
+        "extended"
+      ],
+      "sense": "raise",
+      "structure": "transitive object",
+      "reason": "Needs an object.",
+      "review": "classified",
+      "thirdSingular": "lifts",
+      "plural": "lift"
+    },
+    "spread": {
+      "base": "spread",
+      "styles": [
+        "simple",
+        "standard",
+        "extended"
+      ],
+      "sense": "extend over an area",
+      "structure": "SV or transitive object",
+      "reason": "Can stand or take an object.",
+      "review": "classified",
+      "thirdSingular": "spreads",
+      "plural": "spread"
+    }
+  },
+  "adjectives": {
+    "good": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "new": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "first": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "last": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "long": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "great": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "little": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "old": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "right": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "big": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "high": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "different": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "small": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "large": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "early": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "young": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "important": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "public": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "bad": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "able": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "free": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "strong": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "sure": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "true": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "full": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "fast": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "special": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "easy": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "clear": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "warm": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "cool": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "dark": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "bright": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "soft": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "hard": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "smooth": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "sharp": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "sweet": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "bitter": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "fresh": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "clean": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "quiet": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "loud": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "deep": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "wide": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "narrow": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "thick": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "thin": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "flat": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "round": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "straight": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "empty": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "dry": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "wet": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "hot": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "cold": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "rich": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "poor": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "happy": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "sad": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "angry": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "calm": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "brave": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "gentle": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "wild": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "simple": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "complex": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "modern": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "ancient": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "quick": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "slow": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "tall": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "short": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "heavy": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "light": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "rare": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "common": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "famous": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "secret": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "safe": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "lucky": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "perfect": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "strange": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "beautiful": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "ugly": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "smart": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "silly": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "proud": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "humble": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "hungry": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "tired": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "busy": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "lazy": {
+      "use": true,
+      "reason": "Attributive adjective compatible with Art+adj+noun in this generator.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "own": {
+      "use": false,
+      "reason": "Excluded from this page: own is not used as a free attributive adjective here.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "few": {
+      "use": false,
+      "reason": "Quantifier that does not fit Art+adj+noun; \"a few\" is outside this determiner set.",
+      "review": "classified",
+      "determinerMode": "default"
+    },
+    "other": {
+      "use": true,
+      "reason": "Kept, with determiner limits: no A/An other and no Each other + noun.",
+      "review": "classified",
+      "determinerMode": "other"
+    },
+    "same": {
+      "use": true,
+      "reason": "Usually needs the/this/that; a/every/each same is ungrammatical in this template.",
+      "review": "classified",
+      "determinerMode": "definite"
+    },
+    "next": {
+      "use": true,
+      "reason": "Usually needs the/this/that; a next + noun is ungrammatical in this template.",
+      "review": "classified",
+      "determinerMode": "definite"
+    }
+  },
+  "unclassifiedHandling": "Words in RandomEngine.WORDS without a classification record are excluded from generation pools and reported in classifyLexicon().unclassified. Tests fail if any current lexicon word is unclassified."
+}
