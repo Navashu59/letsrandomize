@@ -115,6 +115,39 @@ async function generate(page) {
   await page.waitForSelector('#result-display', { state: 'visible' });
 }
 
+async function forceDisplayedFirstShuffle(page, displayed) {
+  await page.evaluate((prompt) => {
+    window.__originalShuffle = window.__originalShuffle || RandomEngine.randomShuffle.bind(RandomEngine);
+    RandomEngine.randomShuffle = function (pool) {
+      const copy = pool.slice();
+      const idx = copy.indexOf(prompt);
+      if (idx > 0) {
+        const tmp = copy[0];
+        copy[0] = copy[idx];
+        copy[idx] = tmp;
+      }
+      return copy;
+    };
+  }, displayed);
+}
+
+async function restoreShuffle(page) {
+  await page.evaluate(() => {
+    if (window.__originalShuffle) RandomEngine.randomShuffle = window.__originalShuffle;
+  });
+}
+
+async function drawRemainingRound(page, size) {
+  return page.evaluate((roundSize) => {
+    const drawn = [document.getElementById('result-content').textContent.trim()];
+    for (let i = 1; i < roundSize; i += 1) {
+      document.getElementById('generate-btn').click();
+      drawn.push(document.getElementById('result-content').textContent.trim());
+    }
+    return drawn;
+  }, size);
+}
+
 async function drawRounds(page, mode, group, size) {
   return page.evaluate(({ mode, group, size }) => {
     document.getElementById('truth-mode').value = mode;
@@ -393,6 +426,175 @@ async function runViewport(browser, base, data, width, height) {
   await page.click('#share-btn');
   await page.waitForFunction(() => window.__shareCalls.length === 1);
   assert.equal((await page.evaluate(() => window.__shareCalls[0].url)), CANONICAL);
+
+  await page.goto(base + PAGE, { waitUntil: 'domcontentloaded' });
+  await installSpies(page);
+  await generate(page);
+  await page.evaluate(() => {
+    window.__gtagEvents = [];
+    window.gtag = function () { window.__gtagEvents.push(Array.from(arguments)); };
+  });
+  await page.click('#copy-btn');
+  await page.waitForFunction(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked').length === 1);
+  await page.click('#share-btn');
+  await page.waitForFunction(() => window.__shareCalls.length === 1);
+  const ga4Order = await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[0] === 'event').map((entry) => entry[1]));
+  assert.deepEqual(ga4Order, ['copy_result_clicked'], 'Share must not add copy_result_clicked after a successful Copy');
+
+  await generate(page);
+  await page.evaluate(() => {
+    window.__clipboardWrites = [];
+    window.__shareCalls = [];
+    window.__rejectCopy = null;
+    window.__gtagEvents = [];
+    window.gtag = function () { window.__gtagEvents.push(Array.from(arguments)); };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (text) => new Promise((resolve, reject) => {
+          window.__clipboardWrites.push(text);
+          window.__rejectCopy = () => reject(new Error('denied'));
+          window.__resolveCopy = () => resolve();
+        })
+      }
+    });
+    document.execCommand = () => false;
+    navigator.share = async (payload) => { window.__shareCalls.push(payload); };
+  });
+  const staleCopyPrompt = await currentPrompt(page);
+  await page.click('#copy-btn');
+  await page.waitForFunction(() => typeof window.__rejectCopy === 'function');
+  await generate(page);
+  await page.click('#share-btn');
+  await page.waitForFunction(() => window.__shareCalls.length === 1);
+  const uiAfterShare = await page.evaluate(() => ({
+    hidden: document.getElementById('tod-manual-copy-wrap').hidden,
+    value: document.getElementById('tod-manual-copy').value,
+    label: document.getElementById('tod-manual-copy-label').textContent
+  }));
+  await page.evaluate(() => window.__rejectCopy());
+  await page.waitForTimeout(50);
+  assert.equal(await page.locator('#tod-manual-copy-wrap').isVisible(), uiAfterShare.hidden === false);
+  assert.equal(await page.inputValue('#tod-manual-copy'), uiAfterShare.value);
+  assert.equal(await page.locator('#tod-manual-copy-label').innerText(), uiAfterShare.label);
+  assert.equal((await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'))).length, 0);
+  void staleCopyPrompt;
+
+  await generate(page);
+  await page.evaluate(() => {
+    window.__clipboard = [];
+    window.__rejectShareFallback = null;
+    window.__shareCalls = [];
+    window.__gtagEvents = [];
+    window.gtag = function () { window.__gtagEvents.push(Array.from(arguments)); };
+    delete navigator.share;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (text) => {
+          if (!window.__rejectShareFallback && String(text).includes('\n\n')) {
+            return new Promise((_, reject) => {
+              window.__rejectShareFallback = () => reject(new Error('denied'));
+            });
+          }
+          window.__clipboard.push(text);
+          return Promise.resolve();
+        }
+      }
+    });
+    document.execCommand = () => false;
+  });
+  await page.click('#share-btn');
+  await page.waitForFunction(() => typeof window.__rejectShareFallback === 'function');
+  await generate(page);
+  const newerCopyPrompt = await currentPrompt(page);
+  await page.click('#copy-btn');
+  await page.waitForFunction((prompt) => window.__clipboard.includes(prompt), newerCopyPrompt);
+  const uiAfterCopy = await page.evaluate(() => ({
+    hidden: document.getElementById('tod-manual-copy-wrap').hidden,
+    value: document.getElementById('tod-manual-copy').value
+  }));
+  await page.evaluate(() => window.__rejectShareFallback());
+  await page.waitForTimeout(50);
+  assert.equal(await page.locator('#tod-manual-copy-wrap').isVisible(), uiAfterCopy.hidden === false);
+  assert.equal(await page.inputValue('#tod-manual-copy'), uiAfterCopy.value);
+  assert.equal((await page.evaluate((prompt) => window.__clipboard.includes(prompt), newerCopyPrompt)), true);
+  assert.equal((await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'))).length, 1);
+
+  async function assertStaleNativeShareDoesNotFallback(withRegenerate) {
+    await page.goto(base + PAGE, { waitUntil: 'domcontentloaded' });
+    await installSpies(page);
+    await generate(page);
+    await page.evaluate(() => {
+      window.__clipboard = [];
+      window.__shareCalls = [];
+      window.__rejectShare = null;
+      window.__gtagEvents = [];
+      window.gtag = function () { window.__gtagEvents.push(Array.from(arguments)); };
+      navigator.share = (payload) => {
+        window.__shareCalls.push(payload);
+        return new Promise((_, reject) => { window.__rejectShare = reject; });
+      };
+    });
+    const shareClick = page.click('#share-btn');
+    await page.waitForFunction(() => typeof window.__rejectShare === 'function');
+    if (withRegenerate) await generate(page);
+    const copyPromptNow = await currentPrompt(page);
+    await page.click('#copy-btn');
+    await page.waitForFunction((prompt) => window.__clipboard.includes(prompt), copyPromptNow);
+    const clipboardAfterCopy = await page.evaluate(() => window.__clipboard.slice());
+    const uiAfterNewerCopy = await page.evaluate(() => ({
+      hidden: document.getElementById('tod-manual-copy-wrap').hidden,
+      value: document.getElementById('tod-manual-copy').value
+    }));
+    await page.evaluate(() => window.__rejectShare(new Error('share failed')));
+    await shareClick;
+    await page.waitForTimeout(50);
+    assert.deepEqual(await page.evaluate(() => window.__clipboard.slice()), clipboardAfterCopy, 'stale native Share must not start fallback copy');
+    assert.equal(await page.locator('#tod-manual-copy-wrap').isVisible(), uiAfterNewerCopy.hidden === false);
+    assert.equal(await page.inputValue('#tod-manual-copy'), uiAfterNewerCopy.value);
+    assert.equal((await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'))).length, 1);
+  }
+  await assertStaleNativeShareDoesNotFallback(false);
+  await assertStaleNativeShareDoesNotFallback(true);
+
+  await page.goto(base + PAGE, { waitUntil: 'domcontentloaded' });
+  await installSpies(page);
+  await page.selectOption('#truth-mode', 'dare');
+  await page.selectOption('#prompt-category', 'family');
+  await generate(page);
+  const displayedBeforeFilter = await currentPrompt(page);
+  await forceDisplayedFirstShuffle(page, displayedBeforeFilter);
+  await page.selectOption('#truth-mode', 'mixed');
+  await page.selectOption('#prompt-category', 'all');
+  await generate(page);
+  const firstAfterFilter = await currentPrompt(page);
+  assert.notEqual(firstAfterFilter, displayedBeforeFilter, 'filter switch must avoid the prompt still on screen');
+  const mixedAllPool = poolFor(data, 'mixed', 'all');
+  const filterRound = await drawRemainingRound(page, mixedAllPool.length);
+  assert.equal(filterRound[0], firstAfterFilter);
+  assert.equal(new Set(filterRound).size, mixedAllPool.length);
+  assert.deepEqual(filterRound.slice().sort(), mixedAllPool.slice().sort());
+  await restoreShuffle(page);
+
+  await page.goto(base + PAGE, { waitUntil: 'domcontentloaded' });
+  await installSpies(page);
+  await page.selectOption('#truth-mode', 'dare');
+  await page.selectOption('#prompt-category', 'family');
+  await generate(page);
+  const displayedBeforeToggle = await currentPrompt(page);
+  await page.locator('#tod-no-repeat').uncheck();
+  await page.locator('#tod-no-repeat').check();
+  await forceDisplayedFirstShuffle(page, displayedBeforeToggle);
+  await generate(page);
+  const firstAfterToggle = await currentPrompt(page);
+  assert.notEqual(firstAfterToggle, displayedBeforeToggle, 're-enabling No-Repeat must avoid the prompt still on screen');
+  const familyDarePool = poolFor(data, 'dare', 'family');
+  const toggleRound = await drawRemainingRound(page, familyDarePool.length);
+  assert.equal(toggleRound[0], firstAfterToggle);
+  assert.equal(new Set(toggleRound).size, familyDarePool.length);
+  assert.deepEqual(toggleRound.slice().sort(), familyDarePool.slice().sort());
+  await restoreShuffle(page);
 
   await page.evaluate(() => {
     window.LetsRandomizeTruthOrDare.draw = function () { throw new Error('draw failed'); };
