@@ -126,7 +126,7 @@ async function runViewport(browser, base, width, height) {
   await page.click('#copy-btn');
   await page.waitForTimeout(100);
   const failedCopyEvents = await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'));
-  assert.equal(failedCopyEvents.length, 0, 'copy_result_clicked must not fire after a failed copy');
+  assert.equal(failedCopyEvents.length, 0, 'normal failed copy must not fire copy_result_clicked');
   assert.equal(await page.locator('#manual-copy-wrap').isVisible(), true, 'failed copy must show a manual copy box');
   assert.equal(await page.inputValue('#manual-copy'), expectedCopy, 'failed copy must show the click-time numbered snapshot');
   await page.click('#generate-btn');
@@ -212,6 +212,35 @@ async function runViewport(browser, base, width, height) {
 
   await page.evaluate(() => {
     window.__clipboard = [];
+    window.__gtagEvents = [];
+    window.__resolveCopy = null;
+    window.gtag = function() { window.__gtagEvents.push(Array.from(arguments)); };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (text) => new Promise((resolve) => {
+          window.__resolveCopy = () => {
+            window.__clipboard.push(text);
+            resolve();
+          };
+        })
+      }
+    });
+  });
+  await page.click('#copy-btn');
+  await page.waitForFunction(() => typeof window.__resolveCopy === 'function');
+  await page.click('#generate-btn');
+  await page.evaluate(() => window.__resolveCopy());
+  await page.waitForFunction(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked').length === 1);
+  const delayedSuccessEvents = await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'));
+  assert.equal(delayedSuccessEvents.length, 1, 'delayed successful copy after regenerate must fire copy_result_clicked exactly once');
+  assert.equal(delayedSuccessEvents[0][2].tool_name, 'random_sentence_generator');
+  assert.equal(delayedSuccessEvents[0][2].copy_target, 'result-content');
+
+  await page.evaluate(() => {
+    window.__clipboard = [];
+    window.__gtagEvents = [];
+    window.gtag = function() { window.__gtagEvents.push(Array.from(arguments)); };
     window.__rejectCopy = null;
     Object.defineProperty(navigator, 'clipboard', {
       configurable: true,
@@ -233,6 +262,8 @@ async function runViewport(browser, base, width, height) {
   assert.equal(await page.locator('#manual-copy-wrap').isVisible(), true, 'late copy failure after regenerate must still show the manual copy box');
   assert.equal(await page.inputValue('#manual-copy'), pendingCopyText, 'late copy failure must keep the original click-time snapshot');
   assert.equal(await page.locator('#manual-copy-label').textContent(), 'Copy failed for the previous batch. Copy it manually below:');
+  const lateFailedCopyEvents = await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'));
+  assert.equal(lateFailedCopyEvents.length, 0, 'delayed failed copy after regenerate must not fire copy_result_clicked');
   const lateCopyBox = await page.inputValue('#manual-copy');
   for (const sentence of afterPendingCopy) {
     if (!pendingCopyBatch.includes(sentence)) {

@@ -267,12 +267,12 @@
         );
         return;
       }
-      if (stale) return;
-      hideManualCopy();
       App.trackEvent('copy_result_clicked', {
         tool_name: 'random_sentence_generator',
         copy_target: 'result-content'
       });
+      if (stale) return;
+      hideManualCopy();
     });
   });
 
