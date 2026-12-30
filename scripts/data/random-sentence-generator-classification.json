@@ -2,10 +2,12 @@
   "note": "Page-level classification for Random Sentence Generator. Runtime source of truth is public/assets/js/random-sentence-generator.js. This table is the review copy.",
   "independentReview": {
     "status": "completed",
-    "reviewer": "independent second model (grok-4.6) plus Wiktionary valency spot-checks",
+    "firstClassification": "Implementing agent grok-4.7 (bc-5b8c30b1-bae7-514e-aa2f-fbed52b24c1d). This is the source classification, not the second check.",
+    "reviewer": "Separate worker agent bc-fdc2e654-e2b6-5779-a242-c4cb165de640. Requested model grok-4.6; the run used cursor-grok-4.6-high-fast. This was a separate model call, not the implementing agent.",
+    "dictionarySources": "The grok-4.6 worker used Wiktionary for high-risk verbs. Cambridge Dictionary returned 403 and was not retried. The implementing agent also did Wiktionary/Cambridge lookups during the first classification.",
     "verdict": "agree",
     "note": "This is a second check, not the source of truth. Full notes: scripts/data/random-sentence-generator-independent-review.md. Runtime source of truth remains public/assets/js/random-sentence-generator.js.",
-    "followUp": "Plural + same/next now limited to The after the second check noted Some same/next people."
+    "followUp": "Plural + same/next now limited to The after the second check noted Some same/next people. Later independent acceptance of PR #70 required removing go, come, remain, stay, sell, happen, appear, and report from Simple. That acceptance follow-up was applied by the same implementing agent (grok-4.7), not by a new second-check model call. sell and report stay in Standard/Extended."
   },
   "nouns": {
     "time": {
@@ -856,7 +858,7 @@
       "sense": "copula",
       "structure": "linking; needs a complement",
       "reason": "Not used in SV/SVO templates. Inflection is/are is still defined. Keep out of Simple.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "is",
       "plural": "are"
     },
@@ -869,7 +871,7 @@
       "sense": "possess or hold",
       "structure": "transitive object",
       "reason": "Needs an object in this generator; not a Simple SV verb.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "has",
       "plural": "have"
     },
@@ -882,7 +884,7 @@
       "sense": "perform",
       "structure": "transitive object",
       "reason": "Simple \"does\" is incomplete; takes an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "does",
       "plural": "do"
     },
@@ -895,19 +897,17 @@
       "sense": "utter words",
       "structure": "transitive object",
       "reason": "Typically needs said content as object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "says",
       "plural": "say"
     },
     "go": {
       "base": "go",
-      "styles": [
-        "simple"
-      ],
+      "styles": [],
       "sense": "move or travel",
-      "structure": "intransitive SV",
-      "reason": "Completes a Simple sentence; not a direct-object verb here.",
-      "review": "classified",
+      "structure": "intransitive, often needs a destination or particle",
+      "reason": "Removed from Simple: go often needs a destination or particle, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
+      "review": "changed: removed from Simple after acceptance review. go often needs a destination or particle, so it is not treated as a complete Simple sentence. Not added to Standard.",
       "thirdSingular": "goes",
       "plural": "go"
     },
@@ -920,7 +920,7 @@
       "sense": "obtain",
       "structure": "transitive object",
       "reason": "Needs an object in the common obtain sense.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "gets",
       "plural": "get"
     },
@@ -933,7 +933,7 @@
       "sense": "create or cause",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "makes",
       "plural": "make"
     },
@@ -946,7 +946,7 @@
       "sense": "have knowledge of",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "knows",
       "plural": "know"
     },
@@ -958,7 +958,7 @@
       "sense": "use the mind",
       "structure": "intransitive SV",
       "reason": "Simple \"thinks\" can stand; \"thinks a noun\" is not the common pattern.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "thinks",
       "plural": "think"
     },
@@ -971,7 +971,7 @@
       "sense": "grab or accept",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "takes",
       "plural": "take"
     },
@@ -984,19 +984,17 @@
       "sense": "perceive with the eyes",
       "structure": "transitive object",
       "reason": "Common sense takes an object; Simple \"sees\" is too incomplete.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "sees",
       "plural": "see"
     },
     "come": {
       "base": "come",
-      "styles": [
-        "simple"
-      ],
+      "styles": [],
       "sense": "move toward",
-      "structure": "intransitive SV",
-      "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "structure": "intransitive, often needs a destination",
+      "reason": "Removed from Simple: come often needs a destination, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
+      "review": "changed: removed from Simple after acceptance review. come often needs a destination, so it is not treated as a complete Simple sentence. Not added to Standard.",
       "thirdSingular": "comes",
       "plural": "come"
     },
@@ -1009,7 +1007,7 @@
       "sense": "desire",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "wants",
       "plural": "want"
     },
@@ -1019,7 +1017,7 @@
       "sense": "direct the eyes",
       "structure": "needs a complement or particle",
       "reason": "Simple \"looks\" is incomplete; \"looks a noun\" is not English. Excluded.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "looks",
       "plural": "look"
     },
@@ -1032,7 +1030,7 @@
       "sense": "employ",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "uses",
       "plural": "use"
     },
@@ -1045,7 +1043,7 @@
       "sense": "discover",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "finds",
       "plural": "find"
     },
@@ -1055,7 +1053,7 @@
       "sense": "transfer to a recipient",
       "structure": "ditransitive / two-object",
       "reason": "Cambridge: typically two objects or to-recipient. One object is incomplete here.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "gives",
       "plural": "give"
     },
@@ -1068,7 +1066,7 @@
       "sense": "narrate or inform of",
       "structure": "transitive object",
       "reason": "Can take a single object such as a story or fact.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "tells",
       "plural": "tell"
     },
@@ -1080,7 +1078,7 @@
       "sense": "perform labor",
       "structure": "intransitive SV",
       "reason": "Simple \"works\" stands; transitive \"work the land\" is a different sense.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "works",
       "plural": "work"
     },
@@ -1093,7 +1091,7 @@
       "sense": "name or phone",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "calls",
       "plural": "call"
     },
@@ -1107,7 +1105,7 @@
       "sense": "attempt; sample",
       "structure": "SV or transitive object",
       "reason": "Simple attempt sense and Standard sample/attempt-object sense reviewed separately.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "tries",
       "plural": "try"
     },
@@ -1121,7 +1119,7 @@
       "sense": "pose a question",
       "structure": "SV or transitive object",
       "reason": "Simple \"asks\" can stand; Standard takes a question/person object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "asks",
       "plural": "ask"
     },
@@ -1134,7 +1132,7 @@
       "sense": "require",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "needs",
       "plural": "need"
     },
@@ -1147,7 +1145,7 @@
       "sense": "experience by touch or emotion",
       "structure": "transitive object",
       "reason": "Simple \"feels\" needs a complement; object sense is used in Standard.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "feels",
       "plural": "feel"
     },
@@ -1157,7 +1155,7 @@
       "sense": "come to be",
       "structure": "linking; needs complement",
       "reason": "Requires a complement, not a bare object or Simple SV.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "becomes",
       "plural": "become"
     },
@@ -1171,7 +1169,7 @@
       "sense": "depart; go away from",
       "structure": "SV or transitive object",
       "reason": "Simple depart and Standard leave-a-place senses reviewed separately.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "leaves",
       "plural": "leave"
     },
@@ -1181,7 +1179,7 @@
       "sense": "place somewhere",
       "structure": "object + location",
       "reason": "Needs a locative complement; \"puts a book\" is incomplete.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "puts",
       "plural": "put"
     },
@@ -1191,7 +1189,7 @@
       "sense": "signify",
       "structure": "typically clausal or specific complement",
       "reason": "Random noun objects are usually unnatural; excluded rather than force SVO.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "means",
       "plural": "mean"
     },
@@ -1204,7 +1202,7 @@
       "sense": "retain",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "keeps",
       "plural": "keep"
     },
@@ -1214,7 +1212,7 @@
       "sense": "allow",
       "structure": "object + verb",
       "reason": "Needs a following verb/object pattern this generator does not build.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "lets",
       "plural": "let"
     },
@@ -1228,7 +1226,7 @@
       "sense": "start",
       "structure": "SV or transitive object",
       "reason": "Events can begin alone; Standard can begin an activity noun.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "begins",
       "plural": "begin"
     },
@@ -1238,7 +1236,7 @@
       "sense": "appear to be",
       "structure": "linking; needs complement",
       "reason": "Requires a complement.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "seems",
       "plural": "seem"
     },
@@ -1252,7 +1250,7 @@
       "sense": "assist",
       "structure": "SV or transitive object",
       "reason": "Can stand alone or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "helps",
       "plural": "help"
     },
@@ -1265,7 +1263,7 @@
       "sense": "display",
       "structure": "transitive object",
       "reason": "Needs an object in this generator.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "shows",
       "plural": "show"
     },
@@ -1279,7 +1277,7 @@
       "sense": "perceive sound",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a sound/object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "hears",
       "plural": "hear"
     },
@@ -1293,7 +1291,7 @@
       "sense": "engage in play; perform",
       "structure": "SV or transitive object",
       "reason": "Simple play and Standard play-a-game reviewed separately.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "plays",
       "plural": "play"
     },
@@ -1307,7 +1305,7 @@
       "sense": "move fast; operate",
       "structure": "SV or transitive object",
       "reason": "Simple run and Standard run-a-company/system reviewed separately.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "runs",
       "plural": "run"
     },
@@ -1321,7 +1319,7 @@
       "sense": "change position",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "moves",
       "plural": "move"
     },
@@ -1333,7 +1331,7 @@
       "sense": "be alive or reside",
       "structure": "intransitive SV",
       "reason": "Simple \"lives\" stands; \"live a life\" is a cognate object, not used.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "lives",
       "plural": "live"
     },
@@ -1347,7 +1345,7 @@
       "sense": "accept as true",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "believes",
       "plural": "believe"
     },
@@ -1360,7 +1358,7 @@
       "sense": "grasp",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "holds",
       "plural": "hold"
     },
@@ -1373,19 +1371,17 @@
       "sense": "carry to a place",
       "structure": "transitive object",
       "reason": "Takes a direct object; location can be omitted more readily than with put.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "brings",
       "plural": "bring"
     },
     "happen": {
       "base": "happen",
-      "styles": [
-        "simple"
-      ],
+      "styles": [],
       "sense": "occur",
-      "structure": "intransitive SV",
-      "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "structure": "intransitive, often needs a time or circumstance",
+      "reason": "Removed from Simple: happen often needs a time or circumstance, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
+      "review": "changed: removed from Simple after acceptance review. happen often needs a time or circumstance, so it is not treated as a complete Simple sentence. Not added to Standard.",
       "thirdSingular": "happens",
       "plural": "happen"
     },
@@ -1399,7 +1395,7 @@
       "sense": "form words",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a text object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "writes",
       "plural": "write"
     },
@@ -1412,7 +1408,7 @@
       "sense": "supply",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "provides",
       "plural": "provide"
     },
@@ -1424,7 +1420,7 @@
       "sense": "be seated",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "sits",
       "plural": "sit"
     },
@@ -1436,7 +1432,7 @@
       "sense": "be upright",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "stands",
       "plural": "stand"
     },
@@ -1450,7 +1446,7 @@
       "sense": "fail to win; misplace",
       "structure": "SV or transitive object",
       "reason": "Team can lose alone; Standard can lose an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "loses",
       "plural": "lose"
     },
@@ -1464,7 +1460,7 @@
       "sense": "give money",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a payment/object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "pays",
       "plural": "pay"
     },
@@ -1477,7 +1473,7 @@
       "sense": "encounter",
       "structure": "transitive object",
       "reason": "Typically needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "meets",
       "plural": "meet"
     },
@@ -1490,7 +1486,7 @@
       "sense": "contain as a part",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "includes",
       "plural": "include"
     },
@@ -1504,7 +1500,7 @@
       "sense": "keep going",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an activity object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "continues",
       "plural": "continue"
     },
@@ -1517,7 +1513,7 @@
       "sense": "put in place or assign",
       "structure": "transitive object",
       "reason": "Needs an object in the common sense.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "sets",
       "plural": "set"
     },
@@ -1531,7 +1527,7 @@
       "sense": "gain knowledge",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a subject/skill object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "learns",
       "plural": "learn"
     },
@@ -1545,7 +1541,7 @@
       "sense": "become different; alter",
       "structure": "SV or transitive object",
       "reason": "Simple change-of-state and Standard alter-object reviewed separately.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "changes",
       "plural": "change"
     },
@@ -1558,7 +1554,7 @@
       "sense": "guide",
       "structure": "transitive object",
       "reason": "Typically needs an object or path; object sense used here.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "leads",
       "plural": "lead"
     },
@@ -1572,7 +1568,7 @@
       "sense": "grasp meaning",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "understands",
       "plural": "understand"
     },
@@ -1586,7 +1582,7 @@
       "sense": "observe",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "watches",
       "plural": "watch"
     },
@@ -1599,7 +1595,7 @@
       "sense": "go after",
       "structure": "transitive object",
       "reason": "Typically needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "follows",
       "plural": "follow"
     },
@@ -1613,7 +1609,7 @@
       "sense": "cease; halt",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "stops",
       "plural": "stop"
     },
@@ -1626,7 +1622,7 @@
       "sense": "bring into being",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "creates",
       "plural": "create"
     },
@@ -1640,7 +1636,7 @@
       "sense": "talk; use a language",
       "structure": "SV or transitive object",
       "reason": "Simple speak and Standard speak-a-language/word reviewed separately.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "speaks",
       "plural": "speak"
     },
@@ -1654,7 +1650,7 @@
       "sense": "interpret writing",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a text object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "reads",
       "plural": "read"
     },
@@ -1667,7 +1663,7 @@
       "sense": "permit",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "allows",
       "plural": "allow"
     },
@@ -1680,7 +1676,7 @@
       "sense": "combine or include",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "adds",
       "plural": "add"
     },
@@ -1693,7 +1689,7 @@
       "sense": "use up time or money",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "spends",
       "plural": "spend"
     },
@@ -1707,7 +1703,7 @@
       "sense": "increase; cultivate",
       "structure": "SV or transitive object",
       "reason": "Simple grow and Standard grow-food reviewed separately.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "grows",
       "plural": "grow"
     },
@@ -1721,7 +1717,7 @@
       "sense": "become or make unshut",
       "structure": "SV or transitive object",
       "reason": "Door can open; person can open an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "opens",
       "plural": "open"
     },
@@ -1733,7 +1729,7 @@
       "sense": "go on foot",
       "structure": "intransitive SV",
       "reason": "Simple \"walks\" stands; \"walk the dog\" is a narrower sense not used.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "walks",
       "plural": "walk"
     },
@@ -1747,7 +1743,7 @@
       "sense": "be victorious",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a prize/game object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "wins",
       "plural": "win"
     },
@@ -1760,7 +1756,7 @@
       "sense": "present for acceptance",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "offers",
       "plural": "offer"
     },
@@ -1774,7 +1770,7 @@
       "sense": "keep in mind",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "remembers",
       "plural": "remember"
     },
@@ -1787,7 +1783,7 @@
       "sense": "feel deep affection",
       "structure": "transitive object",
       "reason": "Typically needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "loves",
       "plural": "love"
     },
@@ -1800,19 +1796,17 @@
       "sense": "think about",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "considers",
       "plural": "consider"
     },
     "appear": {
       "base": "appear",
-      "styles": [
-        "simple"
-      ],
+      "styles": [],
       "sense": "become visible",
-      "structure": "intransitive SV",
-      "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "structure": "intransitive, often needs a complement or place",
+      "reason": "Removed from Simple: appear often needs a complement or place, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
+      "review": "changed: removed from Simple after acceptance review. appear often needs a complement or place, so it is not treated as a complete Simple sentence. Not added to Standard.",
       "thirdSingular": "appears",
       "plural": "appear"
     },
@@ -1825,7 +1819,7 @@
       "sense": "purchase",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "buys",
       "plural": "buy"
     },
@@ -1837,7 +1831,7 @@
       "sense": "stay until something happens",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence; \"wait for\" is not this template.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "waits",
       "plural": "wait"
     },
@@ -1851,7 +1845,7 @@
       "sense": "perform duty; provide",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "serves",
       "plural": "serve"
     },
@@ -1863,7 +1857,7 @@
       "sense": "stop living",
       "structure": "intransitive SV",
       "reason": "Wiktionary: primarily intransitive. Cognate \"die a death\" is not used. Never Standard object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "dies",
       "plural": "die"
     },
@@ -1876,7 +1870,7 @@
       "sense": "cause to go",
       "structure": "transitive object",
       "reason": "Takes a direct object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "sends",
       "plural": "send"
     },
@@ -1889,7 +1883,7 @@
       "sense": "anticipate",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "expects",
       "plural": "expect"
     },
@@ -1902,19 +1896,17 @@
       "sense": "construct",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "builds",
       "plural": "build"
     },
     "stay": {
       "base": "stay",
-      "styles": [
-        "simple"
-      ],
+      "styles": [],
       "sense": "remain in place",
-      "structure": "intransitive SV",
-      "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "structure": "intransitive, often needs a place or state",
+      "reason": "Removed from Simple: stay often needs a place or state, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
+      "review": "changed: removed from Simple after acceptance review. stay often needs a place or state, so it is not treated as a complete Simple sentence. Not added to Standard.",
       "thirdSingular": "stays",
       "plural": "stay"
     },
@@ -1926,7 +1918,7 @@
       "sense": "drop downward",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "falls",
       "plural": "fall"
     },
@@ -1939,7 +1931,7 @@
       "sense": "divide with a blade",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "cuts",
       "plural": "cut"
     },
@@ -1952,7 +1944,7 @@
       "sense": "arrive at or stretch to",
       "structure": "transitive object",
       "reason": "Needs an object in the common sense.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "reaches",
       "plural": "reach"
     },
@@ -1965,19 +1957,17 @@
       "sense": "cause death",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "kills",
       "plural": "kill"
     },
     "remain": {
       "base": "remain",
-      "styles": [
-        "simple"
-      ],
+      "styles": [],
       "sense": "stay behind or continue",
-      "structure": "intransitive SV",
-      "reason": "Can complete a Simple sentence in the stay sense.",
-      "review": "classified",
+      "structure": "intransitive or linking, often needs a complement",
+      "reason": "Removed from Simple: remain often needs a complement, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
+      "review": "changed: removed from Simple after acceptance review. remain often needs a complement, so it is not treated as a complete Simple sentence. Not added to Standard.",
       "thirdSingular": "remains",
       "plural": "remain"
     },
@@ -1990,7 +1980,7 @@
       "sense": "propose",
       "structure": "transitive object",
       "reason": "Takes an idea/plan object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "suggests",
       "plural": "suggest"
     },
@@ -2003,7 +1993,7 @@
       "sense": "lift or increase",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "raises",
       "plural": "raise"
     },
@@ -2017,21 +2007,20 @@
       "sense": "go by; hand over",
       "structure": "SV or transitive object",
       "reason": "Time can pass; Standard can pass an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "passes",
       "plural": "pass"
     },
     "sell": {
       "base": "sell",
       "styles": [
-        "simple",
         "standard",
         "extended"
       ],
       "sense": "exchange for money",
-      "structure": "SV or transitive object",
-      "reason": "Goods can sell; Standard can sell an object.",
-      "review": "classified",
+      "structure": "transitive object",
+      "reason": "Removed from Simple: sell is kept for the Standard/Extended object sense. The intransitive \"goods sell\" reading is not used as a complete Simple sentence.",
+      "review": "changed: removed from Simple after acceptance review. Kept in Standard/Extended for the object sense.",
       "thirdSingular": "sells",
       "plural": "sell"
     },
@@ -2044,21 +2033,20 @@
       "sense": "need",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "requires",
       "plural": "require"
     },
     "report": {
       "base": "report",
       "styles": [
-        "simple",
         "standard",
         "extended"
       ],
       "sense": "give an account",
-      "structure": "SV or transitive object",
-      "reason": "Can stand or take a fact object.",
-      "review": "classified",
+      "structure": "transitive object",
+      "reason": "Removed from Simple: report is kept for the Standard/Extended object sense. Simple \"reports\" is not treated as a complete subject-verb sentence on its own.",
+      "review": "changed: removed from Simple after acceptance review. Kept in Standard/Extended for the object sense.",
       "thirdSingular": "reports",
       "plural": "report"
     },
@@ -2072,7 +2060,7 @@
       "sense": "make a choice",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an issue object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "decides",
       "plural": "decide"
     },
@@ -2085,7 +2073,7 @@
       "sense": "draw toward oneself",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "pulls",
       "plural": "pull"
     },
@@ -2099,7 +2087,7 @@
       "sense": "grow or create",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "develops",
       "plural": "develop"
     },
@@ -2113,7 +2101,7 @@
       "sense": "consume food",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a food object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "eats",
       "plural": "eat"
     },
@@ -2127,7 +2115,7 @@
       "sense": "make a picture; pull",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "draws",
       "plural": "draw"
     },
@@ -2141,7 +2129,7 @@
       "sense": "struggle",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an opponent/object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "fights",
       "plural": "fight"
     },
@@ -2154,7 +2142,7 @@
       "sense": "transport in the hands",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "carries",
       "plural": "carry"
     },
@@ -2166,7 +2154,7 @@
       "sense": "rest in sleep",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "sleeps",
       "plural": "sleep"
     },
@@ -2176,7 +2164,7 @@
       "sense": "want something to happen",
       "structure": "typically clausal or for-phrase",
       "reason": "Simple \"wishes\" is incomplete; random noun objects are the wrong pattern.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "wishes",
       "plural": "wish"
     },
@@ -2188,7 +2176,7 @@
       "sense": "move rhythmically",
       "structure": "intransitive SV",
       "reason": "Simple \"dances\" stands; cognate \"dance a dance\" is not used.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "dances",
       "plural": "dance"
     },
@@ -2202,7 +2190,7 @@
       "sense": "produce song",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a song object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "sings",
       "plural": "sing"
     },
@@ -2216,7 +2204,7 @@
       "sense": "prepare food",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a food object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "cooks",
       "plural": "cook"
     },
@@ -2229,7 +2217,7 @@
       "sense": "capture",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "catches",
       "plural": "catch"
     },
@@ -2241,7 +2229,7 @@
       "sense": "move through air",
       "structure": "intransitive SV",
       "reason": "Simple \"flies\" stands; \"fly a plane\" is a narrower sense not used.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "flies",
       "plural": "fly"
     },
@@ -2255,7 +2243,7 @@
       "sense": "operate a vehicle",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a vehicle object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "drives",
       "plural": "drive"
     },
@@ -2267,7 +2255,7 @@
       "sense": "spring upward",
       "structure": "intransitive SV",
       "reason": "Simple \"jumps\" stands.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "jumps",
       "plural": "jump"
     },
@@ -2281,7 +2269,7 @@
       "sense": "instruct",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a person/subject object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "teaches",
       "plural": "teach"
     },
@@ -2295,7 +2283,7 @@
       "sense": "go upward",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a mountain/object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "climbs",
       "plural": "climb"
     },
@@ -2309,7 +2297,7 @@
       "sense": "conceal oneself or something",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "hides",
       "plural": "hide"
     },
@@ -2322,7 +2310,7 @@
       "sense": "select",
       "structure": "transitive object",
       "reason": "Typically needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "chooses",
       "plural": "choose"
     },
@@ -2335,7 +2323,7 @@
       "sense": "propel through the air",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "throws",
       "plural": "throw"
     },
@@ -2349,7 +2337,7 @@
       "sense": "apply paint",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "paints",
       "plural": "paint"
     },
@@ -2361,7 +2349,7 @@
       "sense": "express amusement",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "laughs",
       "plural": "laugh"
     },
@@ -2375,7 +2363,7 @@
       "sense": "estimate without certainty",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "guesses",
       "plural": "guess"
     },
@@ -2387,7 +2375,7 @@
       "sense": "form a smile",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "smiles",
       "plural": "smile"
     },
@@ -2399,7 +2387,7 @@
       "sense": "go from place to place",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "travels",
       "plural": "travel"
     },
@@ -2413,7 +2401,7 @@
       "sense": "be on fire; destroy by fire",
       "structure": "SV or transitive object",
       "reason": "Fire can burn; Standard can burn an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "burns",
       "plural": "burn"
     },
@@ -2426,7 +2414,7 @@
       "sense": "repair",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "fixes",
       "plural": "fix"
     },
@@ -2439,7 +2427,7 @@
       "sense": "cause to flow",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "pours",
       "plural": "pour"
     },
@@ -2453,7 +2441,7 @@
       "sense": "enumerate",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "counts",
       "plural": "count"
     },
@@ -2467,7 +2455,7 @@
       "sense": "fall; let fall",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "drops",
       "plural": "drop"
     },
@@ -2480,7 +2468,7 @@
       "sense": "press forward",
       "structure": "transitive object",
       "reason": "Needs an object in the common sense.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "pushes",
       "plural": "push"
     },
@@ -2494,7 +2482,7 @@
       "sense": "consume liquid",
       "structure": "SV or transitive object",
       "reason": "Can stand or take a drink object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "drinks",
       "plural": "drink"
     },
@@ -2507,7 +2495,7 @@
       "sense": "fail to hit or feel absence",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "misses",
       "plural": "miss"
     },
@@ -2520,7 +2508,7 @@
       "sense": "make full",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "fills",
       "plural": "fill"
     },
@@ -2533,7 +2521,7 @@
       "sense": "put in the ground",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "plants",
       "plural": "plant"
     },
@@ -2545,7 +2533,7 @@
       "sense": "move through water",
       "structure": "intransitive SV",
       "reason": "Completes a Simple sentence.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "swims",
       "plural": "swim"
     },
@@ -2558,7 +2546,7 @@
       "sense": "raise",
       "structure": "transitive object",
       "reason": "Needs an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "lifts",
       "plural": "lift"
     },
@@ -2572,7 +2560,7 @@
       "sense": "extend over an area",
       "structure": "SV or transitive object",
       "reason": "Can stand or take an object.",
-      "review": "classified",
+      "review": "agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.",
       "thirdSingular": "spreads",
       "plural": "spread"
     }
@@ -3166,6 +3154,5 @@
       "review": "classified",
       "determinerMode": "definite"
     }
-  },
-  "unclassifiedHandling": "Words in RandomEngine.WORDS without a classification record are excluded from generation pools and reported in classifyLexicon().unclassified. Tests fail if any current lexicon word is unclassified."
+  }
 }

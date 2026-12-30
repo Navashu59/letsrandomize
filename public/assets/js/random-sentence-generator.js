@@ -188,14 +188,14 @@
     have: verb(['standard', 'extended'], 'possess or hold', 'transitive object', 'Needs an object in this generator; not a Simple SV verb.', { thirdSingular: 'has' }),
     do: verb(['standard', 'extended'], 'perform', 'transitive object', 'Simple "does" is incomplete; takes an object.', { thirdSingular: 'does' }),
     say: verb(['standard', 'extended'], 'utter words', 'transitive object', 'Typically needs said content as object.'),
-    go: verb(['simple'], 'move or travel', 'intransitive SV', 'Completes a Simple sentence; not a direct-object verb here.', { thirdSingular: 'goes' }),
+    go: verb([], 'move or travel', 'intransitive, often needs a destination or particle', 'Removed from Simple: go often needs a destination or particle, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.', { thirdSingular: 'goes' }),
     get: verb(['standard', 'extended'], 'obtain', 'transitive object', 'Needs an object in the common obtain sense.'),
     make: verb(['standard', 'extended'], 'create or cause', 'transitive object', 'Needs an object.'),
     know: verb(['standard', 'extended'], 'have knowledge of', 'transitive object', 'Needs an object.'),
     think: verb(['simple'], 'use the mind', 'intransitive SV', 'Simple "thinks" can stand; "thinks a noun" is not the common pattern.'),
     take: verb(['standard', 'extended'], 'grab or accept', 'transitive object', 'Needs an object.'),
     see: verb(['standard', 'extended'], 'perceive with the eyes', 'transitive object', 'Common sense takes an object; Simple "sees" is too incomplete.'),
-    come: verb(['simple'], 'move toward', 'intransitive SV', 'Completes a Simple sentence.'),
+    come: verb([], 'move toward', 'intransitive, often needs a destination', 'Removed from Simple: come often needs a destination, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
     want: verb(['standard', 'extended'], 'desire', 'transitive object', 'Needs an object.'),
     look: verb([], 'direct the eyes', 'needs a complement or particle', 'Simple "looks" is incomplete; "looks a noun" is not English. Excluded.'),
     use: verb(['standard', 'extended'], 'employ', 'transitive object', 'Needs an object.'),
@@ -226,7 +226,7 @@
     believe: verb(['simple', 'standard', 'extended'], 'accept as true', 'SV or transitive object', 'Can stand or take an object.'),
     hold: verb(['standard', 'extended'], 'grasp', 'transitive object', 'Needs an object.'),
     bring: verb(['standard', 'extended'], 'carry to a place', 'transitive object', 'Takes a direct object; location can be omitted more readily than with put.'),
-    happen: verb(['simple'], 'occur', 'intransitive SV', 'Completes a Simple sentence.'),
+    happen: verb([], 'occur', 'intransitive, often needs a time or circumstance', 'Removed from Simple: happen often needs a time or circumstance, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
     write: verb(['simple', 'standard', 'extended'], 'form words', 'SV or transitive object', 'Can stand or take a text object.'),
     provide: verb(['standard', 'extended'], 'supply', 'transitive object', 'Needs an object.'),
     sit: verb(['simple'], 'be seated', 'intransitive SV', 'Completes a Simple sentence.'),
@@ -258,7 +258,7 @@
     remember: verb(['simple', 'standard', 'extended'], 'keep in mind', 'SV or transitive object', 'Can stand or take an object.'),
     love: verb(['standard', 'extended'], 'feel deep affection', 'transitive object', 'Typically needs an object.'),
     consider: verb(['standard', 'extended'], 'think about', 'transitive object', 'Needs an object.'),
-    appear: verb(['simple'], 'become visible', 'intransitive SV', 'Completes a Simple sentence.'),
+    appear: verb([], 'become visible', 'intransitive, often needs a complement or place', 'Removed from Simple: appear often needs a complement or place, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
     buy: verb(['standard', 'extended'], 'purchase', 'transitive object', 'Needs an object.'),
     wait: verb(['simple'], 'stay until something happens', 'intransitive SV', 'Completes a Simple sentence; "wait for" is not this template.'),
     serve: verb(['simple', 'standard', 'extended'], 'perform duty; provide', 'SV or transitive object', 'Can stand or take an object.'),
@@ -266,18 +266,18 @@
     send: verb(['standard', 'extended'], 'cause to go', 'transitive object', 'Takes a direct object.'),
     expect: verb(['standard', 'extended'], 'anticipate', 'transitive object', 'Needs an object.'),
     build: verb(['standard', 'extended'], 'construct', 'transitive object', 'Needs an object.'),
-    stay: verb(['simple'], 'remain in place', 'intransitive SV', 'Completes a Simple sentence.'),
+    stay: verb([], 'remain in place', 'intransitive, often needs a place or state', 'Removed from Simple: stay often needs a place or state, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
     fall: verb(['simple'], 'drop downward', 'intransitive SV', 'Completes a Simple sentence.'),
     cut: verb(['standard', 'extended'], 'divide with a blade', 'transitive object', 'Needs an object.'),
     reach: verb(['standard', 'extended'], 'arrive at or stretch to', 'transitive object', 'Needs an object in the common sense.'),
     kill: verb(['standard', 'extended'], 'cause death', 'transitive object', 'Needs an object.'),
-    remain: verb(['simple'], 'stay behind or continue', 'intransitive SV', 'Can complete a Simple sentence in the stay sense.'),
+    remain: verb([], 'stay behind or continue', 'intransitive or linking, often needs a complement', 'Removed from Simple: remain often needs a complement, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
     suggest: verb(['standard', 'extended'], 'propose', 'transitive object', 'Takes an idea/plan object.'),
     raise: verb(['standard', 'extended'], 'lift or increase', 'transitive object', 'Needs an object.'),
     pass: verb(['simple', 'standard', 'extended'], 'go by; hand over', 'SV or transitive object', 'Time can pass; Standard can pass an object.'),
-    sell: verb(['simple', 'standard', 'extended'], 'exchange for money', 'SV or transitive object', 'Goods can sell; Standard can sell an object.'),
+    sell: verb(['standard', 'extended'], 'exchange for money', 'transitive object', 'Removed from Simple: sell is kept for the Standard/Extended object sense. The intransitive "goods sell" reading is not used as a complete Simple sentence.'),
     require: verb(['standard', 'extended'], 'need', 'transitive object', 'Needs an object.'),
-    report: verb(['simple', 'standard', 'extended'], 'give an account', 'SV or transitive object', 'Can stand or take a fact object.'),
+    report: verb(['standard', 'extended'], 'give an account', 'transitive object', 'Removed from Simple: report is kept for the Standard/Extended object sense. Simple "reports" is not treated as a complete subject-verb sentence on its own.'),
     decide: verb(['simple', 'standard', 'extended'], 'make a choice', 'SV or transitive object', 'Can stand or take an issue object.'),
     pull: verb(['standard', 'extended'], 'draw toward oneself', 'transitive object', 'Needs an object.'),
     develop: verb(['simple', 'standard', 'extended'], 'grow or create', 'SV or transitive object', 'Can stand or take an object.'),
@@ -319,10 +319,22 @@
     spread: verb(['simple', 'standard', 'extended'], 'extend over an area', 'SV or transitive object', 'Can stand or take an object.')
   };
 
+  var CHANGED_SIMPLE_VERBS = {
+    go: 'changed: removed from Simple after acceptance review. go often needs a destination or particle, so it is not treated as a complete Simple sentence. Not added to Standard.',
+    come: 'changed: removed from Simple after acceptance review. come often needs a destination, so it is not treated as a complete Simple sentence. Not added to Standard.',
+    remain: 'changed: removed from Simple after acceptance review. remain often needs a complement, so it is not treated as a complete Simple sentence. Not added to Standard.',
+    stay: 'changed: removed from Simple after acceptance review. stay often needs a place or state, so it is not treated as a complete Simple sentence. Not added to Standard.',
+    sell: 'changed: removed from Simple after acceptance review. Kept in Standard/Extended for the object sense.',
+    happen: 'changed: removed from Simple after acceptance review. happen often needs a time or circumstance, so it is not treated as a complete Simple sentence. Not added to Standard.',
+    appear: 'changed: removed from Simple after acceptance review. appear often needs a complement or place, so it is not treated as a complete Simple sentence. Not added to Standard.',
+    report: 'changed: removed from Simple after acceptance review. Kept in Standard/Extended for the object sense.'
+  };
+
   Object.keys(VERBS).forEach(function (base) {
     VERBS[base].base = base;
     if (!VERBS[base].thirdSingular) VERBS[base].thirdSingular = thirdPersonSingular(base);
     if (!VERBS[base].plural) VERBS[base].plural = base === 'be' ? 'are' : base;
+    VERBS[base].review = CHANGED_SIMPLE_VERBS[base] || 'agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.';
   });
 
   var ADJECTIVES = {};

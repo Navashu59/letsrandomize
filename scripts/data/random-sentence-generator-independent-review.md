@@ -2,7 +2,29 @@
 
 **This is a second check, not the source of truth.**
 
-Follow-up after this review: plural `people` + `same`/`next` now uses only `The`, so the generator no longer produces `Some same people` or `Some next people`. Classification tables were not changed.
+## How this second check was performed
+
+- First classification: implementing agent **grok-4.7** (`bc-5b8c30b1-bae7-514e-aa2f-fbed52b24c1d`). That agent wrote the runtime tables. It is not the second check.
+- Second check: a **separate worker agent**, not the implementing agent. `CreateAgent` requested model `grok-4.6`. The worker that ran was `bc-fdc2e654-e2b6-5779-a242-c4cb165de640` on `cursor-grok-4.6-high-fast`.
+- A Claude worker launch was attempted first and failed on a usage limit. The grok-4.6 worker is the second check that actually ran.
+- The grok-4.6 worker read the classification JSON, `random-engine.js`, and `random-sentence-generator.js`, used Wiktionary for high-risk verbs, and wrote the original review body below. Cambridge Dictionary returned 403 and was not retried.
+- The implementing agent also did Wiktionary/Cambridge lookups during the first classification. Those lookups are not the second check.
+- After the worker review, the implementing agent limited plural `people` + `same`/`next` to `The`. That runtime follow-up was not a new second-check model call.
+
+## Acceptance follow-up after PR #70
+
+Independent acceptance of PR #70 required Simple to use only verbs that form a complete subject–verb sentence on their own. The **same implementing agent (grok-4.7)** applied that follow-up. It was not a new second-check model call.
+
+Removed from Simple, with the reason recorded on each verb:
+
+- `go`, `come`, `remain`, `stay`, `happen`, `appear`: not treated as a complete Simple sentence on their own; not added to Standard.
+- `sell`, `report`: removed from Simple; kept in Standard/Extended for the object sense.
+
+Kept in Simple as requested: `live`, `believe`, `understand`, `remember`, `decide`, `guess`.
+
+The original grok-4.6 second check had agreed with the earlier Simple membership of those eight verbs. The per-verb `review` field now records that later change.
+
+Follow-up after the original second check: plural `people` + `same`/`next` now uses only `The`, so the generator no longer produces `Some same people` or `Some next people`.
 
 Reviewed:
 
@@ -12,6 +34,8 @@ Reviewed:
 - Wiktionary (Cambridge Dictionary returned 403 and was not retried)
 
 The JSON review copy matches the runtime tables in `random-sentence-generator.js` (140 nouns, 133 verbs, 98 adjectives; 0 field-level drift). `WORDS.nouns` lists `door` twice; both the JSON and runtime unique it.
+
+After the acceptance follow-up, Simple has 62 verbs. Standard and Extended still have 101 verbs. Empty-style verbs now include `go`, `come`, `remain`, `stay`, `happen`, and `appear`. `sell` and `report` are Standard+Extended only.
 
 ---
 
@@ -59,7 +83,7 @@ No countable label was found that would force ungrammatical A/An on a mass-only 
 
 **None.**
 
-Coverage: every `WORDS.verbs` lemma has a record (133/133). Style split: 23 Simple-only, 54 Standard+Extended only, 47 Simple+Standard+Extended, 9 empty styles.
+Coverage: every `WORDS.verbs` lemma has a record (133/133). At the time of the grok-4.6 check, the style split was 23 Simple-only, 54 Standard+Extended only, 47 Simple+Standard+Extended, 9 empty styles. After the acceptance follow-up, Simple-only is 17, Standard+Extended only is 56, dual-style is 45, and empty styles are 15.
 
 Every verb that is in both Simple and Standard has a reason stating both senses were reviewed. Standard is always paired with Extended (Extended is the same object-taking pool plus an adverb). Irregular and regular 3sg/plural forms in the JSON match the runtime inflector (`is/are`, `has`, `does`, `goes`, `-ies`, `-es`).
 
@@ -81,9 +105,13 @@ Every verb that is in both Simple and Standard has a reason stating both senses 
 
 `try`, `ask`, `leave`, `begin`, `help`, `hear`, `play`, `run`, `move`, `believe`, `write`, `lose`, `pay`, `continue`, `learn`, `change`, `understand`, `watch`, `stop`, `speak`, `read`, `grow`, `open`, `win`, `remember`, `serve`, `pass`, `sell`, `report`, `decide`, `develop`, `eat`, `draw`, `fight`, `sing`, `cook`, `drive`, `teach`, `climb`, `hide`, `paint`, `guess`, `burn`, `count`, `drop`, `drink`, `spread` each have a real intransitive SV reading *and* a real single-object reading. Dual membership is justified.
 
+Acceptance follow-up later removed `sell` and `report` from Simple. They remain dual in the original second-check record above; current tables keep them in Standard/Extended only.
+
 ### Simple-only (agree; not inflated)
 
 `go`, `think`, `come`, `work`, `live`, `happen`, `sit`, `stand`, `walk`, `appear`, `wait`, `stay`, `fall`, `remain`, `sleep`, `dance`, `fly`, `jump`, `laugh`, `smile`, `travel`, `swim` complete an SV sentence in the named sense. Narrower transitives (`walk the dog`, `fly a plane`, `live a life`, `dance a dance`) were correctly left unused.
+
+Acceptance follow-up later removed `go`, `come`, `happen`, `appear`, `stay`, and `remain` from Simple because they are not treated as a complete subject–verb sentence on their own. `live` stays in Simple.
 
 ### Standard+Extended only (agree; not inflated)
 
@@ -99,6 +127,7 @@ Spot-checks that could have been disagreements, but are not:
 - **show** / **send** / **offer** vs **give**: Single-object readings are more available than for `give`. Correctly kept.
 - **feel**: Simple “feels” needs a complement; Standard object/touch sense is real. Correct split.
 - **appear** / **remain**: Simple stay/become-visible; not Standard linking (“appears a noun” is not English). Correct.
+- Acceptance follow-up later removed both from Simple. They remain unused in Standard.
 
 ---
 
@@ -126,6 +155,8 @@ Related runtime note, **not** a table disagreement: `subjectDeterminers` ignores
 **None at word level.**
 
 Noun records all have `class`, `sense`, `reason`, `review` (`classified`). Classes are only `singular_countable` | `uncountable` | `plural` | `excluded`.
+
+Verb `review` fields now record the second-check result: `agree: ...` when the grok-4.6 worker accepted the classification and later acceptance left the pools unchanged, or `changed: ...` for the eight verbs removed from Simple after PR #70 acceptance.
 
 Verb records all have `base` (matches the key), `styles`, `sense`, `structure`, `reason`, `review`, `thirdSingular`, `plural`.
 
@@ -161,4 +192,4 @@ With the current `WORDS` lists, unclassified counts are zero after uniquing `doo
 
 **This is a second check, not the source of truth.**
 
-Runtime source of truth remains `public/assets/js/random-sentence-generator.js`. This review does not edit the repository.
+Runtime source of truth remains `public/assets/js/random-sentence-generator.js`. The grok-4.6 worker did not edit the repository. Later acceptance follow-up was applied by the implementing grok-4.7 agent.

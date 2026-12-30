@@ -203,7 +203,10 @@ async function main() {
   assert.equal(html.includes('"@type":"Article"'), false);
   assert.match(html, /"datePublished":"2026-02-14"/);
   const sitemap = fs.readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8');
+  // If deployment is later than 2026-12-30 ET, set this lastmod, dateModified, and the visible Updated date to the real deploy date.
   assert.match(sitemap, /random-sentence-generator\/<\/loc>\s*<lastmod>2026-12-30<\/lastmod>/);
+  assert.equal((html.match(/Updated /g) || []).length, 1);
+  assert.equal(html.includes('Updated December 2026'), false);
   assert.equal(sha256('public/sitemap-not-indexed.xml'), 'e857cc792ffb5d17aa870ed35a6f957ffd8f2e9065fedcdaad4d4da366ddb1cf');
   assert.equal(sha256('public/pro-preview-sandbox/app/index.html'), 'a0d40bbd76007d4525f98dcce1814cbb3cbfd8b94d4c469d4c78b87fbb9be4bc');
   assert.equal(sha256('public/assets/js/app.js'), '208433a412e08e999e2fd4efb953b51c092b8fc3babce0a7f78a53e678049167');
@@ -223,6 +226,8 @@ async function main() {
       const all = RandomEngine.WORDS.nouns.concat(RandomEngine.WORDS.verbs, RandomEngine.WORDS.adjectives);
       return new Set(all).size;
     });
+    // Random Word Generator contract guard only: the shared lexicon must stay at 365 unique words.
+    // This page's own generation tests must not depend on that count.
     assert.equal(uniqueCount, 365);
     await context.close();
     console.log(JSON.stringify({ result: 'pass', viewports: ['1440x900', '390x844'] }, null, 2));

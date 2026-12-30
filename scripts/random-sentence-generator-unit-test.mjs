@@ -150,10 +150,19 @@ assert.deepEqual(detsFor('people', 'same'), ['The']);
 assert.deepEqual(detsFor('people', 'next'), ['The']);
 assert.equal(detsFor('people', 'same').includes('Some'), false);
 
-const SIMPLE_INTRANSITIVE_BLOCKLIST = ['have', 'put', 'give', 'become', 'seem', 'be', 'die'];
+const SIMPLE_INTRANSITIVE_BLOCKLIST = ['have', 'put', 'give', 'become', 'seem', 'be', 'die', 'go', 'come', 'remain', 'stay', 'sell', 'happen', 'appear', 'report'];
 for (const verb of SIMPLE_INTRANSITIVE_BLOCKLIST) {
   if (verb === 'die') continue;
   assert.equal(table.verbs[verb].styles.includes('simple'), false, verb + ' must stay out of Simple');
+}
+for (const verb of ['live', 'believe', 'understand', 'remember', 'decide', 'guess']) {
+  assert.equal(table.verbs[verb].styles.includes('simple'), true, verb + ' stays in Simple');
+}
+assert.equal(table.verbs.sell.styles.includes('standard'), true);
+assert.equal(table.verbs.report.styles.includes('standard'), true);
+for (const word of unique(WORDS.verbs)) {
+  assert.notEqual(table.verbs[word].review, 'classified', word + ' review must record the second-check result');
+  assert.match(table.verbs[word].review, /^(agree|changed):/);
 }
 
 function parseSentence(sentence, style) {
@@ -220,6 +229,9 @@ const reviewTable = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/ran
 assert.deepEqual(Object.keys(reviewTable.nouns).sort(), Object.keys(table.nouns).sort());
 assert.deepEqual(Object.keys(reviewTable.verbs).sort(), Object.keys(table.verbs).sort());
 assert.deepEqual(Object.keys(reviewTable.adjectives).sort(), Object.keys(table.adjectives).sort());
+for (const word of Object.keys(table.verbs)) {
+  assert.deepEqual(reviewTable.verbs[word], table.verbs[word], word + ' review-copy verb record must match runtime');
+}
 
 const html = fs.readFileSync(path.join(PUBLIC, 'tools/random-sentence-generator/index.html'), 'utf8');
 assert.equal(html.includes('<title>Random Sentence Generator — Generate Random Sentences</title>'), true);
@@ -229,6 +241,8 @@ assert.equal(html.includes('Generate random English sentences for writing prompt
 assert.equal(html.includes('Simple uses a subject–verb pattern. Standard adds an object, while Extended places an adverb before the verb and object.'), true);
 assert.equal(html.includes('Results can repeat or need editing'), true);
 assert.equal(html.includes('Some combinations can sound unnatural'), true);
+assert.equal((html.match(/Updated /g) || []).length, 1);
+assert.equal(html.includes('Updated December 2026'), false);
 assert.equal(html.includes('"@type":"Article"'), false);
 assert.match(html, /"datePublished":"2026-02-14"/);
 assert.match(html, /href="\/tools\/random-word-generator\/"/);
