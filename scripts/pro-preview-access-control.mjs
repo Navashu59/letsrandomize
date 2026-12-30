@@ -326,6 +326,23 @@ for (const file of seoFiles) {
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/never-have-i-ever-generator/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const titleOk = current.title === 'Never Have I Ever Generator — Clean Questions';
+    const descriptionOk = html.includes('Generate 100 clean Never Have I Ever prompts for parties and icebreakers. Choose General, Funny, Travel, or Skills. Free, with no ads or sign-up.');
+    const canonicalOk = html.includes('https://letsrandomize.org/tools/never-have-i-ever-generator/');
+    const h1Ok = JSON.stringify(current.h1) === JSON.stringify(['Never Have I Ever Generator']);
+    const jsonLdOk = html.includes('"@type": "SoftwareApplication"')
+      && html.includes('"@type": "BreadcrumbList"')
+      && html.includes('"@type": "FAQPage"')
+      && html.includes('"@type": "Article"')
+      && html.includes('"name": "Sam Parker"')
+      && html.includes('"datePublished": "2026-02-28"')
+      && html.includes('No. All four categories contain general-audience prompts. There is no adult or spicy category.');
+    if (!titleOk || !descriptionOk || !canonicalOk || !h1Ok || !jsonLdOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/truth-or-dare-generator/index.html') {
     const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const current = extractSeo(html);

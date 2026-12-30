@@ -6,12 +6,12 @@
 <meta charset="utf-8"/>
 
 <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-<title>Never Have I Ever Generator - General Questions</title>
-<meta content="Generate a light, general-audience Never Have I Ever statement for conversations and voluntary group games." name="description"/>
+<title>Never Have I Ever Generator — Clean Questions</title>
+<meta content="Generate 100 clean Never Have I Ever prompts for parties and icebreakers. Choose General, Funny, Travel, or Skills. Free, with no ads or sign-up." name="description"/>
 <meta content="index, follow, max-image-preview:large" name="robots"/>
 <link href="https://letsrandomize.org/tools/never-have-i-ever-generator/" rel="canonical"/>
-<meta content="Never Have I Ever Generator - General Questions" property="og:title"/>
-<meta content="Generate a light, general-audience Never Have I Ever statement for conversations and voluntary group games." property="og:description"/>
+<meta content="Never Have I Ever Generator — Clean Questions" property="og:title"/>
+<meta content="Generate 100 clean Never Have I Ever prompts for parties and icebreakers. Choose General, Funny, Travel, or Skills. Free, with no ads or sign-up." property="og:description"/>
 <meta content="website" property="og:type"/>
 <meta content="https://letsrandomize.org/og-image.png" property="og:image"/>
 <meta content="1200" property="og:image:width"/>
@@ -19,15 +19,26 @@
 <meta content="Never Have I Ever Generator" property="og:image:alt"/>
 <meta content="https://letsrandomize.org/tools/never-have-i-ever-generator/" property="og:url"/>
 <meta content="summary_large_image" name="twitter:card"/>
-<meta content="Never Have I Ever Generator - General Questions" name="twitter:title"/>
-<meta content="Generate a light, general-audience Never Have I Ever statement for conversations and voluntary group games." name="twitter:description"/>
+<meta content="Never Have I Ever Generator — Clean Questions" name="twitter:title"/>
+<meta content="Generate 100 clean Never Have I Ever prompts for parties and icebreakers. Choose General, Funny, Travel, or Skills. Free, with no ads or sign-up." name="twitter:description"/>
 <meta content="https://letsrandomize.org/og-image.png" name="twitter:image"/>
 <link href="/assets/css/style.css?v=20261229a" rel="stylesheet"/>
+<style>
+.nhie-help,.nhie-filter-notice{margin:.65rem 0 0;color:#4b5563;font-size:.875rem}
+#nhie-manual-copy-wrap{margin-top:.85rem}
+#nhie-manual-copy-wrap[hidden],#nhie-filter-notice[hidden],#nhie-deck-notice[hidden]{display:none}
+#nhie-manual-copy-wrap label{display:block;margin-bottom:.35rem;font-size:.9rem;color:#374151}
+#nhie-manual-copy{width:100%;min-height:8rem;padding:.7rem;border:1px solid #d1d5db;border-radius:8px;font:inherit;resize:vertical;white-space:pre-wrap}
+#nhie-no-repeat:focus-visible,#prompt-category:focus-visible,#nhie-manual-copy:focus-visible,#generate-btn:focus-visible,#copy-btn:focus-visible,#share-btn:focus-visible,.checkbox-label:focus-within{outline:2px solid #047857;outline-offset:2px}
+@media (max-width:768px){
+  .copy-btn{min-height:44px}
+}
+</style>
 <script type="application/ld+json">[
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    "name": "Never Have I Ever Generator - General Questions",
+    "name": "Never Have I Ever Generator — Clean Questions",
     "url": "https://letsrandomize.org/tools/never-have-i-ever-generator/",
     "applicationCategory": "UtilityApplication",
     "operatingSystem": "Any",
@@ -36,7 +47,7 @@
       "price": "0",
       "priceCurrency": "USD"
     },
-    "description": "Generate a light, general-audience Never Have I Ever statement for conversations and voluntary group games."
+    "description": "Generate 100 clean Never Have I Ever prompts for parties and icebreakers. Choose General, Funny, Travel, or Skills. Free, with no ads or sign-up."
   },
   {
     "@context": "https://schema.org",
@@ -57,7 +68,7 @@
       {
         "@type": "ListItem",
         "position": 3,
-        "name": "Never Have I Ever Generator - General Questions"
+        "name": "Never Have I Ever Generator — Clean Questions"
       }
     ]
   },
@@ -70,7 +81,7 @@
         "name": "Can I choose an adult category?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "No. This page uses one general-audience list."
+          "text": "No. All four categories contain general-audience prompts. There is no adult or spicy category."
         }
       },
       {
@@ -78,7 +89,7 @@
         "name": "Can the same statement appear twice?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes. Every click is an independent selection."
+          "text": "By default, no. Each statement in the selected category appears once before the deck reshuffles. Changing the category starts a new round. Turn off \"No repeats in this round\" to use random draws that can repeat."
         }
       },
       {
@@ -95,7 +106,7 @@
 <script type="application/ld+json">{
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "Never Have I Ever Generator - General Questions",
+  "headline": "Never Have I Ever Generator — Clean Questions",
   "author": {
     "@type": "Person",
     "name": "Sam Parker",
@@ -107,7 +118,7 @@
     "url": "https://letsrandomize.org/"
   },
   "datePublished": "2026-02-28",
-  "dateModified": "2026-08-02"
+  "dateModified": "2026-12-30"
 }</script>
 </head>
 <body>
@@ -128,7 +139,7 @@
 <div class="container">
 <nav aria-label="Breadcrumb" class="breadcrumb"><a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/</span>Never Have I Ever Generator</nav>
 <h1>Never Have I Ever Generator</h1>
-<p>Pick one light Never Have I Ever statement from a built-in list.</p>
+<p>Pick a Never Have I Ever statement for your next game. Choose a category, generate a prompt, and play with friends or family.</p>
 </div>
 </section>
 <main class="page-section">
@@ -138,22 +149,26 @@
 <div class="result-display" id="result-display" style="display:none;">
 <div class="result-text large" id="result-content"></div>
 <div class="result-actions">
-<button class="copy-btn" data-copy-target="result-content">Copy</button>
+<button class="copy-btn" id="copy-btn" data-copy-target="result-content">Copy</button>
 <button class="copy-btn" id="share-btn">Share</button>
 </div>
+</div>
+<div id="nhie-manual-copy-wrap" hidden>
+<label for="nhie-manual-copy" id="nhie-manual-copy-label">Copy this text manually</label>
+<textarea id="nhie-manual-copy" readonly></textarea>
 </div>
 </div>
 <div class="history-panel" id="history-panel">
 <h3>Recent Results <button class="clear-btn">Clear</button></h3>
 <div class="history-list"></div>
 </div>
-<section class="content-section"><h2>How do I use the Never Have I Ever generator?</h2><p>Click Generate to select one statement from the built-in general-audience list. Read it before sharing it with the group and generate again when it does not fit the setting. You can copy or share the current result, and recent results remain available in the browser history panel until they are cleared.</p><p>Choose General, Funny, Travel, or Skills to narrow the 100 built-in statements, or use All categories. The page does not include adult or spicy prompts and does not accept custom statements, so the person leading the activity still needs to decide whether each result is suitable.</p></section><section class="content-section"><h2>How do you play Never Have I Ever?</h2><p>Choose a response method before the first prompt. In the hand version, everyone begins with a fixed number of fingers raised and lowers one after a statement applies to them. In a no-score version, participants simply raise a hand, move to one side of the room, or say whether the statement applies.</p><p>Agree on the end condition and pass rule in advance. A short round might use ten prompts, while a conversation round may stop whenever one statement leads to a good voluntary story. Nobody should have to explain an answer.</p></section><section class="content-section"><h2>What makes a good Never Have I Ever question?</h2><p>A useful statement is easy to understand, gives people room to answer without revealing sensitive information, and matches the relationship between participants. Everyday experiences, hobbies, travel, food, harmless mistakes, and imaginative situations usually create more comfortable conversation than prompts about health, finances, relationships, illegal behavior, or trauma.</p><p>Read the room as well as the words. A question that works among close friends may be unsuitable at work, in a classroom, or with people who have just met. Re-rolling is part of using a mixed prompt list responsibly.</p></section><section class="content-section"><h2>Can I use it for kids, classrooms, or work?</h2><p>The prompts are intended for a broad audience, but the list is not certified for every age or organization. An adult should preview each statement before using it with children or students. In a classroom, use the activity for optional warm-ups or language practice, not for grading participation or asking students to disclose personal experiences.</p><p>For work groups, keep responses low-pressure and avoid statements involving protected characteristics, health, family status, compensation, religion, politics, or conduct that could create embarrassment. A neutral <a href="/tools/random-question-generator/">Random Question Generator</a> may be a better choice when the group does not know one another well.</p></section><section class="content-section"><h2>How do we keep the game comfortable?</h2><p>Make three rules explicit: anyone may pass, nobody has to explain, and the group may skip a prompt without debate. Do not use a response to tease, pressure, expose, or judge another participant. Stop the activity if someone appears uncomfortable.</p><p>Avoid using drinks, dares, penalties, or public scoring as pressure to answer. The game works when participation is voluntary and every person can leave a question unanswered without becoming the focus of attention.</p></section><section class="content-section"><h2>Will statements repeat?</h2><p>They can. Each click makes an independent random selection from the same built-in list. The history panel helps you notice recent repeats, but it does not remove previously shown prompts from future draws. Generate again when a duplicate appears.</p></section>
-<section class="faq-section"><h2>Frequently Asked Questions</h2><div class="faq-item"><button class="faq-question">Can I choose an adult category? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">No. This page uses one general-audience list.</div></div></div><div class="faq-item"><button class="faq-question">Can the same statement appear twice? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">Yes. Every click is an independent selection.</div></div></div><div class="faq-item"><button class="faq-question">Can I submit my own statements? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">No. Custom prompts are not supported.</div></div></div></section>
+<section class="content-section"><h2>How do I use the Never Have I Ever generator?</h2><p>Click Generate to select one statement from the built-in general-audience list. Read it before sharing it with the group and generate again when it does not fit the setting. You can copy or share the current result, and recent results remain available in the browser history panel until they are cleared.</p><p>Choose General, Funny, Travel, or Skills to narrow the 100 built-in statements, or use All categories. No repeats in this round is on by default, so each statement in the selected category appears once before the deck reshuffles. Turn the option off to allow repeats. Changing the category starts a new round. The page does not include adult or spicy prompts and does not accept custom statements, so the person leading the activity still needs to decide whether each result is suitable.</p></section><section class="content-section"><h2>How do you play Never Have I Ever?</h2><p>Choose a response method before the first prompt. In the hand version, everyone begins with a fixed number of fingers raised and lowers one after a statement applies to them. In a no-score version, participants simply raise a hand, move to one side of the room, or say whether the statement applies.</p><p>Agree on the end condition and pass rule in advance. A short round might use ten prompts, while a conversation round may stop whenever one statement leads to a good voluntary story. Nobody should have to explain an answer.</p><p>To play over a video call or in a group chat, have one person generate a statement and share it with the group. Players can respond with a hand raise, an emoji, or a short message. Anyone can pass without explaining.</p></section><section class="content-section"><h2>What makes a good Never Have I Ever question?</h2><p>A useful statement is easy to understand, gives people room to answer without revealing sensitive information, and matches the relationship between participants. Everyday experiences, hobbies, travel, food, harmless mistakes, and imaginative situations usually create more comfortable conversation than prompts about health, finances, relationships, illegal behavior, or trauma.</p><p>Read the room as well as the words. A question that works among close friends may be unsuitable at work, in a classroom, or with people who have just met. Re-rolling is part of using a mixed prompt list responsibly.</p></section><section class="content-section"><h2>Can I use it for kids, classrooms, or work?</h2><p>The prompts are intended for a broad audience, but the list is not certified for every age or organization. An adult should preview each statement before using it with children or students. In a classroom, use the activity for optional warm-ups or language practice, not for grading participation or asking students to disclose personal experiences.</p><p>For work groups, keep responses low-pressure and avoid statements involving protected characteristics, health, family status, compensation, religion, politics, or conduct that could create embarrassment. A neutral <a href="/tools/random-question-generator/">Random Question Generator</a> may be a better choice when the group does not know one another well.</p></section><section class="content-section"><h2>How do we keep the game comfortable?</h2><p>Make three rules explicit: anyone may pass, nobody has to explain, and the group may skip a prompt without debate. Do not use a response to tease, pressure, expose, or judge another participant. Stop the activity if someone appears uncomfortable.</p><p>Avoid using drinks, dares, penalties, or public scoring as pressure to answer. The game works when participation is voluntary and every person can leave a question unanswered without becoming the focus of attention.</p></section><section class="content-section"><h2>Will statements repeat?</h2><p>By default, no. No repeats in this round is on when the page loads, so each statement in the selected category appears once before the deck reshuffles. A new round can repeat statements from an earlier round. Changing the category starts a new round and does not keep the previous deck. Turn the option off to allow independent random draws that can repeat. The history panel still lists recent results, including repeats if the option is off.</p></section>
+<section class="faq-section"><h2>Frequently Asked Questions</h2><div class="faq-item"><button class="faq-question">Can I choose an adult category? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">No. All four categories contain general-audience prompts. There is no adult or spicy category.</div></div></div><div class="faq-item"><button class="faq-question">Can the same statement appear twice? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">By default, no. Each statement in the selected category appears once before the deck reshuffles. Changing the category starts a new round. Turn off "No repeats in this round" to use random draws that can repeat.</div></div></div><div class="faq-item"><button class="faq-question">Can I submit my own statements? <span class="faq-icon">▼</span></button><div class="faq-answer"><div class="faq-answer-inner">No. Custom prompts are not supported.</div></div></div></section>
 <section class="related-section">
 <h2 class="section-title">Related Generators</h2>
 <div class="related-grid"><a class="card tool-card" href="/tools/random-question-generator/"><h3>Random Question Generator</h3><p>Choose a general conversation or writing prompt.</p></a><a class="card tool-card" href="/tools/would-you-rather-generator/"><h3>Would You Rather Generator</h3><p>Pick a light either-or question.</p></a><a class="card tool-card" href="/tools/truth-or-dare-generator/"><h3>Truth or Dare Generator</h3><p>Generate a truth question or low-risk dare.</p></a><a class="card tool-card" href="/tools/spin-the-wheel/"><h3>Spin the Wheel</h3><p>Randomize your own reviewed activity list.</p></a></div>
 </section>
-<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-08-02">Updated Aug 2, 2026</time></div>
+<div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-30">Updated Dec 30, 2026</time></div>
 </div>
 </main>
 <footer class="site-footer">
@@ -167,8 +182,470 @@
 <div class="footer-bottom">© 2026 LetsRandomize.org. All rights reserved.</div>
 </div>
 </footer>
-<script src="/assets/js/generator-data.js?v=20261227q"></script>
+<script src="/assets/js/generator-data.js?v=20261230b"></script>
 <script src="/assets/js/random-engine.js?v=20260802"></script>
-<script src="/assets/js/app.js?v=20261226"></script><script src="/assets/js/prompt-generators.js?v=20261227s"></script>
+<script src="/assets/js/app.js?v=20261226"></script><script src="/assets/js/prompt-generators.js?v=20261230b"></script>
+<script>
+(function () {
+  'use strict';
+
+  var CANONICAL_FALLBACK = 'https://letsrandomize.org/tools/never-have-i-ever-generator/';
+  var CATEGORY_LABELS = { all: 'All categories', general: 'General', funny: 'Funny', travel: 'Travel', skills: 'Skills' };
+  var generateBtn = document.getElementById('generate-btn');
+  var copyBtn = document.getElementById('copy-btn');
+  var shareBtn = document.getElementById('share-btn');
+  var resultDisplay = document.getElementById('result-display');
+  var resultContent = document.getElementById('result-content');
+  var manualWrap = document.getElementById('nhie-manual-copy-wrap');
+  var manualCopy = document.getElementById('nhie-manual-copy');
+  var manualCopyLabel = document.getElementById('nhie-manual-copy-label');
+  var categorySelect = null;
+  var noRepeatBox = null;
+  var noRepeatWrap = null;
+  var helpEl = null;
+  var deckNotice = null;
+  var filterNotice = null;
+  var deck = [];
+  var deckKey = null;
+  var displayedPrompt = '';
+  var displayedCategory = null;
+  var snapshotGeneration = 0;
+  var uiActionSeq = 0;
+  var copyLock = false;
+  var shareLock = false;
+  var noRepeatEnabled = true;
+  var committed = false;
+  var listeners = [];
+  var sharedHooks = window.LetsRandomizeNeverHaveIEverShared === true;
+
+  function canonicalUrl() {
+    var link = document.querySelector('link[rel="canonical"]');
+    var href = link && link.href ? String(link.href) : '';
+    href = href.split('#')[0].split('?')[0];
+    return href || CANONICAL_FALLBACK;
+  }
+
+  function currentPrompt() {
+    return resultContent ? String(resultContent.textContent || '').trim() : '';
+  }
+
+  function currentCategory() {
+    return categorySelect ? categorySelect.value : 'all';
+  }
+
+  function addListener(target, type, handler, capture) {
+    if (!target) return;
+    target.addEventListener(type, handler, !!capture);
+    listeners.push({ target: target, type: type, handler: handler, capture: !!capture });
+  }
+
+  function removeAddedListeners() {
+    listeners.forEach(function (item) {
+      item.target.removeEventListener(item.type, item.handler, item.capture);
+    });
+    listeners = [];
+  }
+
+  function hideManualCopy() {
+    if (!manualWrap || !manualCopy) return;
+    manualWrap.hidden = true;
+    manualCopy.value = '';
+    if (manualCopyLabel) manualCopyLabel.textContent = 'Copy this text manually';
+  }
+
+  function showManualCopy(text, label) {
+    if (!manualWrap || !manualCopy) return;
+    if (manualCopyLabel) manualCopyLabel.textContent = label || 'Copy this text manually';
+    manualCopy.value = text;
+    manualWrap.hidden = false;
+    try {
+      manualCopy.focus();
+      manualCopy.select();
+    } catch (e) {}
+  }
+
+  function hideDeckNotice() {
+    if (!deckNotice) return;
+    deckNotice.hidden = true;
+    deckNotice.textContent = '';
+  }
+
+  function showDeckNotice(poolSize) {
+    if (!deckNotice) return;
+    deckNotice.hidden = false;
+    deckNotice.textContent = 'All ' + poolSize + ' statements shown — deck reshuffled';
+  }
+
+  function hideFilterNotice() {
+    if (!filterNotice) return;
+    filterNotice.hidden = true;
+    filterNotice.textContent = '';
+  }
+
+  function updateFilterNotice() {
+    if (!filterNotice) return;
+    if (!displayedPrompt || displayedCategory == null) {
+      hideFilterNotice();
+      return;
+    }
+    if (currentCategory() === displayedCategory) {
+      hideFilterNotice();
+      return;
+    }
+    filterNotice.hidden = false;
+    filterNotice.textContent = 'Category changed. The statement above was from ' +
+      (CATEGORY_LABELS[displayedCategory] || displayedCategory) +
+      '. Generate a new one for the current category.';
+  }
+
+  function resetDeck() {
+    deck = [];
+    deckKey = null;
+  }
+
+  function promptPool() {
+    var source = (window.GeneratorData && window.GeneratorData.neverHaveIEver) || {};
+    var category = currentCategory();
+    if (category === 'all') {
+      return Object.keys(source).reduce(function (acc, key) {
+        return acc.concat(source[key] || []);
+      }, []);
+    }
+    return (source[category] || []).slice();
+  }
+
+  function shuffleAvoiding(pool, avoid) {
+    var shuffled = RandomEngine.randomShuffle(pool.slice());
+    if (pool.length > 1 && avoid && shuffled[0] === avoid) {
+      var swapIndex = 1;
+      for (var i = 1; i < shuffled.length; i++) {
+        if (shuffled[i] !== avoid) {
+          swapIndex = i;
+          break;
+        }
+      }
+      var tmp = shuffled[0];
+      shuffled[0] = shuffled[swapIndex];
+      shuffled[swapIndex] = tmp;
+    }
+    return shuffled;
+  }
+
+  function noRepeatOn() {
+    return noRepeatEnabled && noRepeatBox && noRepeatBox.checked;
+  }
+
+  function draw() {
+    var pool = promptPool();
+    if (!pool.length) return [];
+    if (!noRepeatOn()) {
+      hideDeckNotice();
+      var picked = RandomEngine.randomPick(pool);
+      return picked ? [picked] : [];
+    }
+    var key = currentCategory();
+    var reshuffled = false;
+    if (deckKey !== key) {
+      deck = shuffleAvoiding(pool, displayedPrompt);
+      deckKey = key;
+    } else if (!deck.length) {
+      deck = shuffleAvoiding(pool, displayedPrompt);
+      deckKey = key;
+      reshuffled = true;
+    }
+    if (!deck.length) return [];
+    var value = deck.shift();
+    draw.pendingNotice = reshuffled ? pool.length : 0;
+    return value ? [value] : [];
+  }
+
+  function afterGenerate() {
+    snapshotGeneration += 1;
+    displayedPrompt = currentPrompt();
+    displayedCategory = currentCategory();
+    hideManualCopy();
+    updateFilterNotice();
+    if (draw.pendingNotice) showDeckNotice(draw.pendingNotice);
+    else hideDeckNotice();
+    draw.pendingNotice = 0;
+  }
+
+  function onFilterChange() {
+    resetDeck();
+    hideDeckNotice();
+    updateFilterNotice();
+  }
+
+  function onNoRepeatChange() {
+    hideDeckNotice();
+    if (noRepeatBox && noRepeatBox.checked) {
+      noRepeatEnabled = true;
+      resetDeck();
+    } else {
+      noRepeatEnabled = false;
+      resetDeck();
+    }
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var copied = false;
+    try { copied = document.execCommand('copy') === true; } catch (e) { copied = false; }
+    document.body.removeChild(ta);
+    return copied;
+  }
+
+  function writeClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        return Promise.resolve(navigator.clipboard.writeText(text)).then(function () {
+          return true;
+        }).catch(function () {
+          return fallbackCopy(text);
+        });
+      } catch (e) {
+        return Promise.resolve(fallbackCopy(text));
+      }
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function markCopied(btn) {
+    if (!btn) return;
+    var orig = btn.textContent;
+    btn.textContent = 'Copied!';
+    btn.classList.add('copied');
+    setTimeout(function () {
+      btn.textContent = orig;
+      btn.classList.remove('copied');
+    }, 1500);
+  }
+
+  function previousLabel(kind) {
+    return kind + ' failed for the previous statement. Copy it manually below:';
+  }
+
+  function onCopy(event) {
+    if (event) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+    }
+    var prompt = currentPrompt();
+    if (!prompt || copyLock) return;
+    var generation = snapshotGeneration;
+    var actionId = ++uiActionSeq;
+    var snapshot = prompt;
+    copyLock = true;
+    writeClipboard(snapshot).then(function (ok) {
+      copyLock = false;
+      if (!ok) {
+        if (actionId !== uiActionSeq) return;
+        var stale = generation !== snapshotGeneration;
+        showManualCopy(snapshot, stale ? previousLabel('Copy') : 'Copy this text manually');
+        App.showToast(
+          stale
+            ? 'Copy failed for the previous statement. Select the text below and copy it manually.'
+            : 'Could not copy the statement. Select the text below and copy it manually.',
+          'error'
+        );
+        return;
+      }
+      App.trackEvent('copy_result_clicked', {
+        tool_name: 'never_have_i_ever_generator',
+        copy_target: 'result-content'
+      });
+      if (generation !== snapshotGeneration || actionId !== uiActionSeq) return;
+      hideManualCopy();
+      App.showToast('Copied to clipboard!');
+      markCopied(copyBtn);
+    }).catch(function () {
+      copyLock = false;
+      if (actionId !== uiActionSeq) return;
+      var stale = generation !== snapshotGeneration;
+      showManualCopy(snapshot, stale ? previousLabel('Copy') : 'Copy this text manually');
+      App.showToast(
+        stale
+          ? 'Copy failed for the previous statement. Select the text below and copy it manually.'
+          : 'Could not copy the statement. Select the text below and copy it manually.',
+        'error'
+      );
+    });
+  }
+
+  function shareFallback(snapshot, generation, actionId) {
+    var fallbackText = snapshot + '\n\n' + canonicalUrl();
+    return writeClipboard(fallbackText).then(function (ok) {
+      var stale = generation !== snapshotGeneration;
+      if (ok) {
+        if (!stale && actionId === uiActionSeq) {
+          hideManualCopy();
+          App.showToast('Copied prompt and page link');
+        }
+        return;
+      }
+      if (actionId !== uiActionSeq) return;
+      showManualCopy(
+        fallbackText,
+        stale ? previousLabel('Share') : 'Copy this text manually'
+      );
+      App.showToast(
+        stale
+          ? 'Share failed for the previous statement. Select the text below and copy it manually.'
+          : 'Could not share or copy. Select the text below and copy it manually.',
+        'error'
+      );
+    }).catch(function () {
+      var stale = generation !== snapshotGeneration;
+      if (actionId !== uiActionSeq) return;
+      showManualCopy(
+        fallbackText,
+        stale ? previousLabel('Share') : 'Copy this text manually'
+      );
+      App.showToast(
+        stale
+          ? 'Share failed for the previous statement. Select the text below and copy it manually.'
+          : 'Could not share or copy. Select the text below and copy it manually.',
+        'error'
+      );
+    });
+  }
+
+  function share() {
+    var prompt = currentPrompt();
+    if (!prompt || shareLock) return;
+    var generation = snapshotGeneration;
+    var actionId = ++uiActionSeq;
+    var snapshot = prompt;
+    function copyFallback() {
+      return shareFallback(snapshot, generation, actionId);
+    }
+    if (typeof navigator.share !== 'function') {
+      shareLock = true;
+      copyFallback().then(function () { shareLock = false; }, function () { shareLock = false; });
+      return;
+    }
+    shareLock = true;
+    var sharePromise;
+    try {
+      sharePromise = Promise.resolve(navigator.share({
+        title: document.title,
+        text: snapshot,
+        url: canonicalUrl()
+      }));
+    } catch (err) {
+      sharePromise = Promise.reject(err);
+    }
+    sharePromise.then(function () {
+      if (generation === snapshotGeneration && actionId === uiActionSeq) {
+        App.showToast('Prompt shared');
+      }
+    }, function (err) {
+      if (err && err.name === 'AbortError') return;
+      if (actionId !== uiActionSeq) return;
+      return copyFallback();
+    }).then(function () { shareLock = false; }, function () { shareLock = false; });
+  }
+
+  function onShareClick(event) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    share();
+  }
+
+  function disableNoRepeat() {
+    noRepeatEnabled = false;
+    resetDeck();
+    draw.pendingNotice = 0;
+    hideDeckNotice();
+    if (noRepeatWrap && noRepeatWrap.parentNode) noRepeatWrap.parentNode.removeChild(noRepeatWrap);
+    if (helpEl && helpEl.parentNode) helpEl.parentNode.removeChild(helpEl);
+    noRepeatBox = null;
+    noRepeatWrap = null;
+    helpEl = null;
+  }
+
+  function rollback() {
+    committed = false;
+    removeAddedListeners();
+    if (copyBtn) {
+      copyBtn.setAttribute('data-copy-target', 'result-content');
+    }
+    if (window.LetsRandomizeNeverHaveIEver) {
+      try { delete window.LetsRandomizeNeverHaveIEver; } catch (e) { window.LetsRandomizeNeverHaveIEver = null; }
+    }
+    disableNoRepeat();
+    if (deckNotice && deckNotice.parentNode) deckNotice.parentNode.removeChild(deckNotice);
+    if (filterNotice && filterNotice.parentNode) filterNotice.parentNode.removeChild(filterNotice);
+    deckNotice = null;
+    filterNotice = null;
+    hideManualCopy();
+  }
+
+  function insertNoRepeatUi() {
+    noRepeatWrap = document.createElement('div');
+    noRepeatWrap.className = 'option-group';
+    noRepeatWrap.id = 'nhie-no-repeat-wrap';
+    noRepeatWrap.innerHTML = '<label class="checkbox-label"><input id="nhie-no-repeat" type="checkbox" checked> No repeats in this round</label>';
+    helpEl = document.createElement('p');
+    helpEl.className = 'nhie-help';
+    helpEl.id = 'nhie-no-repeat-help';
+    helpEl.textContent = 'Each statement appears once before the deck reshuffles.';
+    deckNotice = document.createElement('p');
+    deckNotice.id = 'nhie-deck-notice';
+    deckNotice.className = 'generator-status';
+    deckNotice.hidden = true;
+    deckNotice.setAttribute('aria-live', 'polite');
+    filterNotice = document.createElement('p');
+    filterNotice.id = 'nhie-filter-notice';
+    filterNotice.className = 'nhie-filter-notice';
+    filterNotice.hidden = true;
+    filterNotice.setAttribute('aria-live', 'polite');
+    var card = generateBtn.parentNode;
+    card.insertBefore(noRepeatWrap, generateBtn);
+    card.insertBefore(helpEl, generateBtn);
+    card.insertBefore(deckNotice, generateBtn.nextSibling);
+    if (manualWrap && manualWrap.parentNode) {
+      manualWrap.parentNode.insertBefore(filterNotice, manualWrap);
+    } else {
+      card.appendChild(filterNotice);
+    }
+    noRepeatBox = document.getElementById('nhie-no-repeat');
+  }
+
+  try {
+    if (!generateBtn || !copyBtn || !shareBtn || !resultDisplay || !resultContent || !manualWrap || !manualCopy) return;
+    if (!window.RandomEngine || !window.App || !window.GeneratorData) return;
+    categorySelect = document.getElementById('prompt-category');
+    if (!categorySelect) return;
+
+    var adapter = {
+      draw: draw,
+      afterGenerate: afterGenerate,
+      share: share,
+      disableNoRepeat: disableNoRepeat
+    };
+
+    if (sharedHooks) {
+      insertNoRepeatUi();
+      if (!noRepeatBox) throw new Error('No-repeat control missing');
+      addListener(categorySelect, 'change', onFilterChange);
+      addListener(noRepeatBox, 'change', onNoRepeatChange);
+    }
+    addListener(copyBtn, 'click', onCopy);
+    if (!sharedHooks) addListener(shareBtn, 'click', onShareClick, true);
+    copyBtn.removeAttribute('data-copy-target');
+    window.LetsRandomizeNeverHaveIEver = adapter;
+    committed = true;
+  } catch (err) {
+    rollback();
+  }
+})();
+</script>
 </body>
 </html>

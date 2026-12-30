@@ -1,23 +1,39 @@
 {
   "slug": "tools/never-have-i-ever-generator",
-  "title": "Never Have I Ever Generator - General Questions",
-  "meta_description": "Generate a light, general-audience Never Have I Ever statement for conversations and voluntary group games.",
+  "title": "Never Have I Ever Generator — Clean Questions",
+  "meta_description": "Generate 100 clean Never Have I Ever prompts for parties and icebreakers. Choose General, Funny, Travel, or Skills. Free, with no ads or sign-up.",
   "h1": "Never Have I Ever Generator",
-  "intro": "Choose from 100 general-audience statements across general, funny, travel, and skills categories.",
+  "intro": "Pick a Never Have I Ever statement for your next game. Choose a category, generate a prompt, and play with friends or family.",
+  "software_application_description": "Generate 100 clean Never Have I Ever prompts for parties and icebreakers. Choose General, Funny, Travel, or Skills. Free, with no ads or sign-up.",
   "sections": [
     {
-      "h2": "How do I play Never Have I Ever?",
-      "content": "Choose a response method before starting, such as raising a hand or keeping a point. Click Generate and let participants respond only if they want to.",
+      "h2": "How do I use the Never Have I Ever generator?",
+      "content": "Click Generate to select one statement from the built-in general-audience list. Read it before sharing it with the group and generate again when it does not fit the setting. You can copy or share the current result, and recent results remain available in the browser history panel until they are cleared. Choose General, Funny, Travel, or Skills to narrow the 100 built-in statements, or use All categories. No repeats in this round is on by default, so each statement in the selected category appears once before the deck reshuffles. Turn the option off to allow repeats. Changing the category starts a new round. The page does not include adult or spicy prompts and does not accept custom statements, so the person leading the activity still needs to decide whether each result is suitable.",
       "key_points": []
     },
     {
-      "h2": "Are these statements suitable for every group?",
-      "content": "They are written for a general audience, but no list fits every age, culture, workplace, or classroom. Read the statement first and re-roll when needed.",
+      "h2": "How do you play Never Have I Ever?",
+      "content": "Choose a response method before the first prompt. In the hand version, everyone begins with a fixed number of fingers raised and lowers one after a statement applies to them. In a no-score version, participants simply raise a hand, move to one side of the room, or say whether the statement applies. Agree on the end condition and pass rule in advance. A short round might use ten prompts, while a conversation round may stop whenever one statement leads to a good voluntary story. Nobody should have to explain an answer. To play over a video call or in a group chat, have one person generate a statement and share it with the group. Players can respond with a hand raise, an emoji, or a short message. Anyone can pass without explaining.",
       "key_points": []
     },
     {
-      "h2": "How do we avoid putting people on the spot?",
-      "content": "Allow passes, avoid demanding explanations, and do not use responses to pressure someone into sharing personal details.",
+      "h2": "What makes a good Never Have I Ever question?",
+      "content": "A useful statement is easy to understand, gives people room to answer without revealing sensitive information, and matches the relationship between participants. Everyday experiences, hobbies, travel, food, harmless mistakes, and imaginative situations usually create more comfortable conversation than prompts about health, finances, relationships, illegal behavior, or trauma. Read the room as well as the words. A question that works among close friends may be unsuitable at work, in a classroom, or with people who have just met. Re-rolling is part of using a mixed prompt list responsibly.",
+      "key_points": []
+    },
+    {
+      "h2": "Can I use it for kids, classrooms, or work?",
+      "content": "The prompts are intended for a broad audience, but the list is not certified for every age or organization. An adult should preview each statement before using it with children or students. In a classroom, use the activity for optional warm-ups or language practice, not for grading participation or asking students to disclose personal experiences. For work groups, keep responses low-pressure and avoid statements involving protected characteristics, health, family status, compensation, religion, politics, or conduct that could create embarrassment. A neutral Random Question Generator may be a better choice when the group does not know one another well.",
+      "key_points": []
+    },
+    {
+      "h2": "How do we keep the game comfortable?",
+      "content": "Make three rules explicit: anyone may pass, nobody has to explain, and the group may skip a prompt without debate. Do not use a response to tease, pressure, expose, or judge another participant. Stop the activity if someone appears uncomfortable. Avoid using drinks, dares, penalties, or public scoring as pressure to answer. The game works when participation is voluntary and every person can leave a question unanswered without becoming the focus of attention.",
+      "key_points": []
+    },
+    {
+      "h2": "Will statements repeat?",
+      "content": "By default, no. No repeats in this round is on when the page loads, so each statement in the selected category appears once before the deck reshuffles. A new round can repeat statements from an earlier round. Changing the category starts a new round and does not keep the previous deck. Turn the option off to allow independent random draws that can repeat. The history panel still lists recent results, including repeats if the option is off.",
       "key_points": []
     }
   ],
@@ -25,11 +41,11 @@
   "faq": [
     {
       "question": "Can I choose an adult category?",
-      "answer": "No. This page uses one general-audience list."
+      "answer": "No. All four categories contain general-audience prompts. There is no adult or spicy category."
     },
     {
       "question": "Can the same statement appear twice?",
-      "answer": "Yes. Every click is an independent selection."
+      "answer": "By default, no. Each statement in the selected category appears once before the deck reshuffles. Changing the category starts a new round. Turn off \"No repeats in this round\" to use random draws that can repeat."
     },
     {
       "question": "Can I submit my own statements?",
@@ -38,11 +54,7 @@
   ],
   "internal_links": {
     "tool_cta": "tools/random-question-generator",
-    "related_guides": [
-      "guides/icebreaker-games-for-parties",
-      "guides/virtual-game-night-ideas",
-      "guides/family-game-night-activities"
-    ]
+    "related_guides": []
   },
   "word_count_target": "Approximately 400 words",
   "intent": "interactive:generate",
