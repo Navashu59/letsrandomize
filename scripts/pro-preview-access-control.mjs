@@ -326,6 +326,24 @@ for (const file of seoFiles) {
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/truth-or-dare-generator/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const titleOk = current.title === 'Truth or Dare Generator — Clean Random Questions &amp; Dares'
+      || current.title === 'Truth or Dare Generator — Clean Random Questions & Dares';
+    const descriptionOk = html.includes('Generate 119 clean Truth or Dare prompts for friends, family, and parties. Choose Truth, Dare, or mixed, with no repeats by default. Free, no ads or sign-up.');
+    const canonicalOk = html.includes('https://letsrandomize.org/tools/truth-or-dare-generator/');
+    const h1Ok = JSON.stringify(current.h1) === JSON.stringify(['Truth or Dare Generator']);
+    const jsonLdOk = current.jsonLd.length === 1
+      && current.jsonLd[0].includes('"@type": "SoftwareApplication"')
+      && current.jsonLd[0].includes('"@type": "BreadcrumbList"')
+      && current.jsonLd[0].includes('"@type": "FAQPage"')
+      && !html.includes('"@type": "Article"')
+      && !html.includes('datePublished')
+      && !html.includes('dateModified');
+    if (!titleOk || !descriptionOk || !canonicalOk || !h1Ok || !jsonLdOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/random-name-generator/index.html') {
     const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
     const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));

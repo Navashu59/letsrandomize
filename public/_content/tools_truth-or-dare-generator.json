@@ -1,23 +1,44 @@
 {
   "slug": "tools/truth-or-dare-generator",
-  "title": "Truth or Dare Generator - Random Questions and Dares",
-  "meta_description": "Generate a light truth question or simple dare for a voluntary, general-audience group game.",
+  "title": "Truth or Dare Generator — Clean Random Questions & Dares",
+  "meta_description": "Generate 119 clean Truth or Dare prompts for friends, family, and parties. Choose Truth, Dare, or mixed, with no repeats by default. Free, no ads or sign-up.",
   "h1": "Truth or Dare Generator",
-  "intro": "Choose truth, dare, or mixed prompts for general, friends, or family groups.",
+  "intro": "Draw a clean Truth or Dare prompt for friends, family, or parties. Choose a prompt type and group; free, with no ads or sign-up.",
+  "software_application_description": "Generate 119 clean Truth or Dare prompts for friends, family, and parties. Choose Truth, Dare, or mixed, with no repeats by default. Free, no ads or sign-up.",
   "sections": [
     {
       "h2": "How does the Truth or Dare generator work?",
-      "content": "Click Generate to receive either a truth or a dare. The prompt label tells you which type was selected.",
+      "content": "Click Generate to select one prompt from the built-in list. Each result starts with Truth: or Dare: so the group can see which type was selected. You can copy or share the current prompt, generate another, or review recent results in the browser history panel. Choose Truth only, Dare only, or a mix, then narrow the 119 prompts to General, Friends, or Family when useful. No repeats in this round is on by default, so each prompt in the selected type and group appears once before the deck reshuffles. Turn the option off to allow repeats. Changing either filter starts a new round. The page does not include an adult category or accept custom prompts. Read each result before presenting it to the group and generate again when it does not fit the setting.",
+      "key_points": []
+    },
+    {
+      "h2": "How do you play Truth or Dare?",
+      "content": "Agree on the order of play and the pass rule before starting. On each turn, use the generator and let the active player answer the truth, attempt the dare, or pass without having to justify the choice. Decide whether a passed prompt is simply skipped or replaced with another result. Keep rounds short enough that nobody is pressured to continue. The game does not need winners, penalties, or escalating challenges. Conversation and shared amusement are enough. To play over Zoom, Discord, or a group chat, have one person generate each prompt and review it before sending it with Copy or Share. Players take turns answering, doing the dare, or passing. Some dares need paper or nearby objects; skip those or adapt them by pretending.",
+      "key_points": []
+    },
+    {
+      "h2": "What makes a truth question appropriate?",
+      "content": "A good truth question lets someone share as much or as little as they choose. Preferences, harmless memories, imaginative situations, skills, and everyday habits are usually safer than prompts about relationships, bodies, health, money, trauma, illegal activity, or secrets involving other people. Do not demand proof or a detailed explanation. If a question would be inappropriate to ask directly in that group, random selection does not make it acceptable.",
+      "key_points": []
+    },
+    {
+      "h2": "What makes a dare low-risk?",
+      "content": "A low-risk dare should be brief, reversible, legal, and possible without touching another person, damaging property, consuming something, sharing private information, or creating public embarrassment. Singing one line, making a harmless sound, or acting out an ordinary object can work when the participant is comfortable. Skip dares involving driving, heights, fire, water, food allergies, medication, alcohol, online posting, contacting another person, removing clothing, physical restraint, or strenuous activity. The host cannot know every participant's health, disability, history, or boundaries, so passing must remain available.",
+      "key_points": []
+    },
+    {
+      "h2": "Can I use this with kids, students, or coworkers?",
+      "content": "The built-in list is general-audience rather than adult-focused, but it is not certified for every age, classroom, workplace, or culture. An adult should preview prompts for children. In school, avoid using the game for grading, discipline, compulsory participation, or disclosure of personal experiences. At work, a neutral Random Question Generator is often a better fit. If Truth or Dare is used, keep it voluntary, avoid personal topics and physical tasks, and make sure declining has no social or professional consequence.",
       "key_points": []
     },
     {
       "h2": "How do we keep the game comfortable?",
-      "content": "Agree that anyone may pass, re-roll, or stop. Do not use a dare that risks injury, humiliation, property damage, or disclosure of private information.",
+      "content": "State four rules clearly: anyone may pass, anyone may request a new prompt, nobody has to explain, and the game stops when a participant wants it to stop. Do not let the group vote on whether someone's boundary is reasonable. Review the result before reading it aloud. Hosts should skip anything unsafe, humiliating, discriminatory, sexually suggestive, or likely to expose private information. A generated prompt is only a suggestion; the group remains responsible for how it is used.",
       "key_points": []
     },
     {
-      "h2": "Is this an adult Truth or Dare generator?",
-      "content": "No. The list is designed for a general audience and does not offer an adult category. Hosts should still review prompts for their particular group.",
+      "h2": "When should I choose Truth or Dare?",
+      "content": "Use this game when players want a mix of questions and optional actions. For a discussion with two hypothetical choices and no dares, use the Would You Rather generator. For open conversation questions without turns or challenges, use the Random Question Generator. Let participants pass and preview prompts for the group. For statements about past experiences, try the Never Have I Ever Generator. To use your own reviewed prompts, put them on Spin the Wheel.",
       "key_points": []
     }
   ],
@@ -32,17 +53,21 @@
       "answer": "Yes. Passing should always be allowed."
     },
     {
+      "question": "Are the prompts clean and suitable for every group?",
+      "answer": "The prompts are written for a general audience, but they may not suit every age, culture, or group. There is no adult category. Preview them for children and skip anything that does not suit your group."
+    },
+    {
+      "question": "Will prompts repeat in the same round?",
+      "answer": "By default, no. Each prompt in your selected type and group appears once before the deck reshuffles. Changing either filter starts a new round. Turn off \"No repeats in this round\" to use random draws that can repeat."
+    },
+    {
       "question": "Are the dares checked for every situation?",
       "answer": "No. Use your judgment and skip any prompt that is unsafe or inappropriate in your setting."
     }
   ],
   "internal_links": {
     "tool_cta": "tools/spin-the-wheel",
-    "related_guides": [
-      "guides/how-to-play-truth-or-dare",
-      "guides/icebreaker-games-for-parties",
-      "guides/virtual-party-game-ideas"
-    ]
+    "related_guides": []
   },
   "word_count_target": "Approximately 400 words",
   "intent": "interactive:generate",

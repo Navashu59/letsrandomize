@@ -641,10 +641,10 @@ window.GeneratorData = {
         "Dare: Do a silly dance with your arms only.",
         "Dare: Pretend you are a superhero and describe your powers.",
         "Dare: Do a robot dance for 10 seconds.",
-        "Dare: Speak in a whisper for the next two rounds.",
+        "Dare: Introduce yourself as a famous explorer for 10 seconds.",
         "Dare: Make a paper hat and wear it for the rest of the game.",
         "Dare: Do an impression of a news anchor reporting on your day.",
-        "Dare: Act out a scene from a movie without using words."
+        "Dare: Tell a three-sentence story about a lost sock."
       ]
     },
     "family": {
@@ -680,7 +680,7 @@ window.GeneratorData = {
         "Dare: Do a dramatic interpretation of a family photo (describe it as if it's art).",
         "Dare: Make up a short song about your family.",
         "Dare: Pretend to be a family pet for 10 seconds.",
-        "Dare: Do a robot version of a family hug.",
+        "Dare: Pretend to be a robot setting an imaginary dinner table for 10 seconds.",
         "Dare: Do a slow-motion version of a family activity like baking.",
         "Dare: Make a surprised face and hold it for five seconds.",
         "Dare: Do a dramatic reading of a grocery list.",
@@ -688,8 +688,8 @@ window.GeneratorData = {
         "Dare: Tap a simple rhythm and ask the group to repeat it.",
         "Dare: Pretend you are a family chef and describe your secret dish.",
         "Dare: Do a mime of a family celebration like a birthday party.",
-        "Dare: Speak in a monotone voice for the next two sentences.",
-        "Dare: Do a dramatic yawn and say 'I'm ready for bed'."
+        "Dare: Count from 1 to 10, alternating between a whisper and a normal speaking voice.",
+        "Dare: Mime opening a present and pretending it contains something surprising."
       ]
     }
   },

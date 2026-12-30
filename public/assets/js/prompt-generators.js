@@ -597,7 +597,7 @@
     if (slug === 'random-question-generator') return drawQuestionBatch(requestedQuestionCount());
     if (slug === 'would-you-rather-generator') return [RandomEngine.randomPick(promptPool('wouldYouRather'))];
     if (slug === 'never-have-i-ever-generator') return [RandomEngine.randomPick(promptPool('neverHaveIEver'))];
-    if (slug === 'truth-or-dare-generator') return [RandomEngine.randomPick(promptPool('truthOrDare'))];
+    if (slug === 'truth-or-dare-generator') return drawTruthOrDare();
     if (slug === 'random-noun-generator' || slug === 'random-adjective-generator') {
       var count = Number(document.getElementById('result-count').value);
       var unique = document.getElementById('unique-results').checked;
@@ -738,6 +738,89 @@
     return resultContent.textContent.trim();
   }
 
+  function lookupTruthOrDareAdapter() {
+    if (slug !== 'truth-or-dare-generator') return null;
+    var adapter = window.LetsRandomizeTruthOrDare;
+    if (!adapter || typeof adapter !== 'object') return null;
+    return adapter;
+  }
+
+  function truthOrDareCanonicalUrl() {
+    var link = document.querySelector('link[rel="canonical"]');
+    var href = link && link.href ? String(link.href) : '';
+    href = href.split('#')[0].split('?')[0];
+    return href || 'https://letsrandomize.org/tools/truth-or-dare-generator/';
+  }
+
+  function showTruthOrDareManualCopyFallback() {
+    var prompt = currentResultText();
+    if (!prompt) return;
+    var wrap = document.getElementById('tod-manual-copy-wrap');
+    var box = document.getElementById('tod-manual-copy');
+    var label = document.getElementById('tod-manual-copy-label');
+    if (!box) return;
+    if (label) label.textContent = 'Copy this text manually';
+    box.value = prompt + '\n\n' + truthOrDareCanonicalUrl();
+    if (wrap) wrap.hidden = false;
+    try {
+      box.focus();
+      box.select();
+    } catch (e) {}
+  }
+
+  function drawTruthOrDare() {
+    var adapter = lookupTruthOrDareAdapter();
+    if (adapter && typeof adapter.draw === 'function') {
+      try {
+        return adapter.draw();
+      } catch (err) {
+        try {
+          if (typeof adapter.disableNoRepeat === 'function') adapter.disableNoRepeat();
+        } catch (disableErr) {}
+      }
+    }
+    var pool = promptPool('truthOrDare');
+    if (!pool || !pool.length) return [];
+    var picked = RandomEngine.randomPick(pool);
+    return picked ? [picked] : [];
+  }
+
+  function hideOrMarkTruthOrDareManualCopy() {
+    var wrap = document.getElementById('tod-manual-copy-wrap');
+    var label = document.getElementById('tod-manual-copy-label');
+    if (!wrap || wrap.hidden) return;
+    wrap.hidden = true;
+    if (label) label.textContent = 'Copy this text manually';
+  }
+
+  function notifyTruthOrDareGenerated(values) {
+    if (slug !== 'truth-or-dare-generator') return;
+    var adapter = lookupTruthOrDareAdapter();
+    if (!adapter || typeof adapter.afterGenerate !== 'function') {
+      hideOrMarkTruthOrDareManualCopy();
+      return;
+    }
+    try {
+      adapter.afterGenerate(values);
+    } catch (err) {
+      hideOrMarkTruthOrDareManualCopy();
+    }
+  }
+
+  function shareTruthOrDare() {
+    if (!currentResultText()) return;
+    var adapter = lookupTruthOrDareAdapter();
+    if (adapter && typeof adapter.share === 'function') {
+      try {
+        adapter.share();
+      } catch (err) {
+        showTruthOrDareManualCopyFallback();
+      }
+      return;
+    }
+    showTruthOrDareManualCopyFallback();
+  }
+
   function generate() {
     var values = valuesForSlug();
     if (!values || !values.length) return;
@@ -753,6 +836,7 @@
       App.addToHistory(values.join(', '));
     }
     App.trackToolUse();
+    notifyTruthOrDareGenerated(values);
     if (slug === 'random-decision-maker') afterDecisionPick(values[0]);
   }
 
@@ -762,6 +846,7 @@
     shareButton.addEventListener('click', function () {
       if (slug === 'random-decision-maker') shareDecisionResult();
       else if (slug === 'random-question-generator') shareQuestionResult();
+      else if (slug === 'truth-or-dare-generator') shareTruthOrDare();
       else App.shareResult(currentResultText());
     });
   }
