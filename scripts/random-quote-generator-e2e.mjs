@@ -117,14 +117,28 @@ async function forceQuote(page, quoteId) {
     const quotes = JSON.parse(document.getElementById('random-quote-display-data').textContent);
     const quote = quotes.find((item) => item.quote_id === id);
     window.__forcedQuote = quote;
-    const original = RandomEngine.randomPick;
-    RandomEngine.randomPick = function(pool) {
-      if (window.__forcedQuote && pool.some((item) => item.quote_id === window.__forcedQuote.quote_id)) {
-        return pool.find((item) => item.quote_id === window.__forcedQuote.quote_id);
-      }
-      return original.call(this, pool);
-    };
+    if (!window.__randomPickPatched) {
+      const original = RandomEngine.randomPick;
+      RandomEngine.randomPick = function(pool) {
+        if (window.__forcedQuote && pool.some((item) => item.quote_id === window.__forcedQuote.quote_id)) {
+          return pool.find((item) => item.quote_id === window.__forcedQuote.quote_id);
+        }
+        return original.call(this, pool);
+      };
+      window.__randomPickPatched = true;
+    }
   }, quoteId);
+}
+
+async function generateForced(page, quoteId) {
+  await forceQuote(page, quoteId);
+  const shown = await currentQuoteFromPage(page);
+  if (shown && shown.quote_id === quoteId) {
+    await page.evaluate(() => { window.__forcedQuote = null; });
+    await page.locator('#generate-btn').click();
+    await forceQuote(page, quoteId);
+  }
+  await page.locator('#generate-btn').click();
 }
 
 async function runViewport(browser, base, width, height) {
@@ -157,6 +171,15 @@ async function runViewport(browser, base, width, height) {
     assert.equal((await page.locator('#quote-author').textContent()).includes('— ' + first.speaker + ','), false);
   }
 
+  await page.locator('#copy-btn').hover();
+  await page.waitForTimeout(50);
+  const copyHoverBeforeCopy = await contrastRatio(page, '#copy-btn');
+  assert.ok(copyHoverBeforeCopy >= 4.5, width + ' copy hover contrast ' + copyHoverBeforeCopy);
+  await page.locator('#share-btn').hover();
+  await page.waitForTimeout(50);
+  const shareHoverBeforeCopy = await contrastRatio(page, '#share-btn');
+  assert.ok(shareHoverBeforeCopy >= 4.5, width + ' share hover contrast ' + shareHoverBeforeCopy);
+
   await page.evaluate(() => {
     window.__clipboardWrites = [];
     const orig = navigator.clipboard.writeText.bind(navigator.clipboard);
@@ -177,9 +200,13 @@ async function runViewport(browser, base, width, height) {
   assert.equal(copyEvents[0].params.copy_target, 'quote-result');
 
   await page.locator('#copy-btn').hover();
+  await page.waitForTimeout(250);
   const copyHover = await contrastRatio(page, '#copy-btn');
   assert.ok(copyHover >= 4.5, width + ' copy hover contrast ' + copyHover);
+  const copiedContrast = await contrastRatio(page, '#copy-btn');
+  assert.ok(copiedContrast >= 4.5, width + ' copied/hover contrast ' + copiedContrast);
   await page.locator('#share-btn').hover();
+  await page.waitForTimeout(250);
   const shareHover = await contrastRatio(page, '#share-btn');
   assert.ok(shareHover >= 4.5, width + ' share hover contrast ' + shareHover);
 
@@ -284,9 +311,8 @@ async function runViewport(browser, base, width, height) {
   const allSecond = await currentQuoteFromPage(page);
   assert.notEqual(allSecond.quote_id, allFirst.quote_id, width + ' All category immediate repeat');
 
-  await forceQuote(page, 'mot-08');
   await page.selectOption('#quote-category', 'motivational');
-  await page.locator('#generate-btn').click();
+  await generateForced(page, 'mot-08');
   assert.equal((await page.locator('#quote-text').textContent()).includes(LINCOLN.text), true);
   const lincolnBox = await page.locator('#quote-text').evaluate((el) => ({
     overflowX: el.scrollWidth - el.clientWidth,
@@ -298,15 +324,13 @@ async function runViewport(browser, base, width, height) {
   const historyOverflow = await page.locator('.history-item span').first().evaluate((el) => el.scrollWidth - el.clientWidth);
   assert.ok(historyOverflow <= 1, width + ' history overflow ' + historyOverflow);
 
-  await forceQuote(page, 'mot-01');
-  await page.locator('#generate-btn').click();
+  await generateForced(page, 'mot-01');
   assert.equal((await page.locator('#quote-text').textContent()).includes(THOREAU.text), true);
   const thoreauOverflow = await page.locator('#quote-text').evaluate((el) => el.scrollWidth - el.clientWidth);
   assert.ok(thoreauOverflow <= 1, width + ' thoreau overflow ' + thoreauOverflow);
 
-  await forceQuote(page, 'fun-01');
   await page.selectOption('#quote-category', 'funny');
-  await page.locator('#generate-btn').click();
+  await generateForced(page, 'fun-01');
   const wildeAttr = (await page.locator('#quote-author').textContent()).trim();
   assert.equal(wildeAttr, formatAttribution(WILDE));
   assert.match(wildeAttr, /Oscar Wilde/);
