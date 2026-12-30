@@ -30,6 +30,10 @@
 
   if (!button || !resultDisplay || !resultContent || !window.RandomEngine || !window.App) return;
 
+  if (slug === 'never-have-i-ever-generator') {
+    window.LetsRandomizeNeverHaveIEverShared = true;
+  }
+
   function field(id, label, control) {
     var wrapper = document.createElement('div');
     wrapper.className = 'option-group';
@@ -596,7 +600,7 @@
   function valuesForSlug() {
     if (slug === 'random-question-generator') return drawQuestionBatch(requestedQuestionCount());
     if (slug === 'would-you-rather-generator') return [RandomEngine.randomPick(promptPool('wouldYouRather'))];
-    if (slug === 'never-have-i-ever-generator') return [RandomEngine.randomPick(promptPool('neverHaveIEver'))];
+    if (slug === 'never-have-i-ever-generator') return drawNeverHaveIEver();
     if (slug === 'truth-or-dare-generator') return drawTruthOrDare();
     if (slug === 'random-noun-generator' || slug === 'random-adjective-generator') {
       var count = Number(document.getElementById('result-count').value);
@@ -738,6 +742,93 @@
     return resultContent.textContent.trim();
   }
 
+  function lookupNeverHaveIEverAdapter() {
+    if (slug !== 'never-have-i-ever-generator') return null;
+    var adapter = window.LetsRandomizeNeverHaveIEver;
+    if (!adapter || typeof adapter !== 'object') return null;
+    return adapter;
+  }
+
+  function neverHaveIEverCanonicalUrl() {
+    var link = document.querySelector('link[rel="canonical"]');
+    var href = link && link.href ? String(link.href) : '';
+    href = href.split('#')[0].split('?')[0];
+    return href || 'https://letsrandomize.org/tools/never-have-i-ever-generator/';
+  }
+
+  function execNeverHaveIEverCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var copied = false;
+    try { copied = document.execCommand('copy') === true; } catch (e) { copied = false; }
+    document.body.removeChild(ta);
+    return copied;
+  }
+
+  function ensureNeverHaveIEverManualCopy() {
+    var wrap = document.getElementById('nhie-manual-copy-wrap');
+    var box = document.getElementById('nhie-manual-copy');
+    var label = document.getElementById('nhie-manual-copy-label');
+    if (box) return { wrap: wrap, box: box, label: label };
+    wrap = document.createElement('div');
+    wrap.id = 'nhie-manual-copy-wrap';
+    label = document.createElement('label');
+    label.id = 'nhie-manual-copy-label';
+    label.setAttribute('for', 'nhie-manual-copy');
+    label.textContent = 'Copy this text manually';
+    box = document.createElement('textarea');
+    box.id = 'nhie-manual-copy';
+    box.setAttribute('readonly', '');
+    wrap.appendChild(label);
+    wrap.appendChild(box);
+    var display = document.getElementById('result-display');
+    if (display && display.parentNode) display.parentNode.insertBefore(wrap, display.nextSibling);
+    else document.body.appendChild(wrap);
+    return { wrap: wrap, box: box, label: label };
+  }
+
+  function showNeverHaveIEverManualCopyFallback() {
+    var prompt = currentResultText();
+    if (!prompt) return;
+    var els = ensureNeverHaveIEverManualCopy();
+    if (els.label) els.label.textContent = 'Copy this text manually';
+    els.box.value = prompt + '\n\n' + neverHaveIEverCanonicalUrl();
+    if (els.wrap) els.wrap.hidden = false;
+    try {
+      els.box.focus();
+      els.box.select();
+    } catch (e) {}
+  }
+
+  function fallbackNeverHaveIEverShare() {
+    var prompt = currentResultText();
+    if (!prompt) return;
+    var text = prompt + '\n\n' + neverHaveIEverCanonicalUrl();
+    function afterCopy(ok) {
+      if (ok) {
+        App.showToast('Copied prompt and page link');
+        return;
+      }
+      showNeverHaveIEverManualCopyFallback();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      try {
+        Promise.resolve(navigator.clipboard.writeText(text)).then(function () {
+          afterCopy(true);
+        }).catch(function () {
+          afterCopy(execNeverHaveIEverCopy(text));
+        });
+        return;
+      } catch (e) {}
+    }
+    afterCopy(execNeverHaveIEverCopy(text));
+  }
+
   function lookupTruthOrDareAdapter() {
     if (slug !== 'truth-or-dare-generator') return null;
     var adapter = window.LetsRandomizeTruthOrDare;
@@ -766,6 +857,59 @@
       box.focus();
       box.select();
     } catch (e) {}
+  }
+
+  function drawNeverHaveIEver() {
+    var adapter = lookupNeverHaveIEverAdapter();
+    if (adapter && typeof adapter.draw === 'function') {
+      try {
+        return adapter.draw();
+      } catch (err) {
+        try {
+          if (typeof adapter.disableNoRepeat === 'function') adapter.disableNoRepeat();
+        } catch (disableErr) {}
+      }
+    }
+    var pool = promptPool('neverHaveIEver');
+    if (!pool || !pool.length) return [];
+    var picked = RandomEngine.randomPick(pool);
+    return picked ? [picked] : [];
+  }
+
+  function hideOrMarkNeverHaveIEverManualCopy() {
+    var wrap = document.getElementById('nhie-manual-copy-wrap');
+    var label = document.getElementById('nhie-manual-copy-label');
+    if (!wrap || wrap.hidden) return;
+    wrap.hidden = true;
+    if (label) label.textContent = 'Copy this text manually';
+  }
+
+  function notifyNeverHaveIEverGenerated(values) {
+    if (slug !== 'never-have-i-ever-generator') return;
+    var adapter = lookupNeverHaveIEverAdapter();
+    if (!adapter || typeof adapter.afterGenerate !== 'function') {
+      hideOrMarkNeverHaveIEverManualCopy();
+      return;
+    }
+    try {
+      adapter.afterGenerate(values);
+    } catch (err) {
+      hideOrMarkNeverHaveIEverManualCopy();
+    }
+  }
+
+  function shareNeverHaveIEver() {
+    if (!currentResultText()) return;
+    var adapter = lookupNeverHaveIEverAdapter();
+    if (adapter && typeof adapter.share === 'function') {
+      try {
+        adapter.share();
+      } catch (err) {
+        showNeverHaveIEverManualCopyFallback();
+      }
+      return;
+    }
+    fallbackNeverHaveIEverShare();
   }
 
   function drawTruthOrDare() {
@@ -837,6 +981,7 @@
     }
     App.trackToolUse();
     notifyTruthOrDareGenerated(values);
+    notifyNeverHaveIEverGenerated(values);
     if (slug === 'random-decision-maker') afterDecisionPick(values[0]);
   }
 
@@ -847,6 +992,7 @@
       if (slug === 'random-decision-maker') shareDecisionResult();
       else if (slug === 'random-question-generator') shareQuestionResult();
       else if (slug === 'truth-or-dare-generator') shareTruthOrDare();
+      else if (slug === 'never-have-i-ever-generator') shareNeverHaveIEver();
       else App.shareResult(currentResultText());
     });
   }

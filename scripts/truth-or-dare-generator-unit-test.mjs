@@ -198,7 +198,7 @@ assert.match(promptJs, /drawTruthOrDare/);
 assert.match(promptJs, /notifyTruthOrDareGenerated/);
 assert.match(promptJs, /shareTruthOrDare/);
 assert.equal(promptJs.includes("else App.shareResult(currentResultText());"), true);
-assert.match(promptJs, /if \(slug === 'never-have-i-ever-generator'\) return \[RandomEngine.randomPick\(promptPool\('neverHaveIEver'\)\)\];/);
+assert.match(promptJs, /if \(slug === 'never-have-i-ever-generator'\) return drawNeverHaveIEver\(\);/);
 assert.match(promptJs, /if \(slug === 'would-you-rather-generator'\) return \[RandomEngine.randomPick\(promptPool\('wouldYouRather'\)\)\];/);
 
 for (const slug of OTHER_PAGES) {
