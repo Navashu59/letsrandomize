@@ -213,6 +213,8 @@
   var uiActionSeq = 0;
   var copyLock = false;
   var shareLock = false;
+  var copyLockGeneration = 0;
+  var shareLockGeneration = 0;
   var noRepeatEnabled = true;
   var committed = false;
   var listeners = [];
@@ -401,18 +403,28 @@
     return copied;
   }
 
-  function writeClipboard(text) {
+  function isCurrentAction(generation, actionId) {
+    return generation === snapshotGeneration && actionId === uiActionSeq;
+  }
+
+  function writeClipboard(text, isCurrent) {
+    function stillCurrent() {
+      return typeof isCurrent !== 'function' || isCurrent();
+    }
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
         return Promise.resolve(navigator.clipboard.writeText(text)).then(function () {
           return true;
         }).catch(function () {
+          if (!stillCurrent()) return false;
           return fallbackCopy(text);
         });
       } catch (e) {
+        if (!stillCurrent()) return Promise.resolve(false);
         return Promise.resolve(fallbackCopy(text));
       }
     }
+    if (!stillCurrent()) return Promise.resolve(false);
     return Promise.resolve(fallbackCopy(text));
   }
 
@@ -427,110 +439,87 @@
     }, 1500);
   }
 
-  function previousLabel(kind) {
-    return kind + ' failed for the previous statement. Copy it manually below:';
-  }
-
   function onCopy(event) {
     if (event) {
       event.preventDefault();
       event.stopImmediatePropagation();
     }
     var prompt = currentPrompt();
-    if (!prompt || copyLock) return;
+    if (!prompt) return;
+    if (copyLock && copyLockGeneration === snapshotGeneration) return;
     var generation = snapshotGeneration;
     var actionId = ++uiActionSeq;
     var snapshot = prompt;
     copyLock = true;
-    writeClipboard(snapshot).then(function (ok) {
-      copyLock = false;
+    copyLockGeneration = generation;
+    writeClipboard(snapshot, function () {
+      return isCurrentAction(generation, actionId);
+    }).then(function (ok) {
+      if (copyLockGeneration === generation) copyLock = false;
       if (!ok) {
-        if (actionId !== uiActionSeq) return;
-        var stale = generation !== snapshotGeneration;
-        showManualCopy(snapshot, stale ? previousLabel('Copy') : 'Copy this text manually');
-        App.showToast(
-          stale
-            ? 'Copy failed for the previous statement. Select the text below and copy it manually.'
-            : 'Could not copy the statement. Select the text below and copy it manually.',
-          'error'
-        );
+        if (!isCurrentAction(generation, actionId)) return;
+        showManualCopy(snapshot, 'Copy this text manually');
+        App.showToast('Could not copy the statement. Select the text below and copy it manually.', 'error');
         return;
       }
       App.trackEvent('copy_result_clicked', {
         tool_name: 'never_have_i_ever_generator',
         copy_target: 'result-content'
       });
-      if (generation !== snapshotGeneration || actionId !== uiActionSeq) return;
+      if (!isCurrentAction(generation, actionId)) return;
       hideManualCopy();
       App.showToast('Copied to clipboard!');
       markCopied(copyBtn);
     }).catch(function () {
-      copyLock = false;
-      if (actionId !== uiActionSeq) return;
-      var stale = generation !== snapshotGeneration;
-      showManualCopy(snapshot, stale ? previousLabel('Copy') : 'Copy this text manually');
-      App.showToast(
-        stale
-          ? 'Copy failed for the previous statement. Select the text below and copy it manually.'
-          : 'Could not copy the statement. Select the text below and copy it manually.',
-        'error'
-      );
+      if (copyLockGeneration === generation) copyLock = false;
+      if (!isCurrentAction(generation, actionId)) return;
+      showManualCopy(snapshot, 'Copy this text manually');
+      App.showToast('Could not copy the statement. Select the text below and copy it manually.', 'error');
     });
   }
 
   function shareFallback(snapshot, generation, actionId) {
     var fallbackText = snapshot + '\n\n' + canonicalUrl();
-    return writeClipboard(fallbackText).then(function (ok) {
-      var stale = generation !== snapshotGeneration;
+    if (!isCurrentAction(generation, actionId)) return Promise.resolve();
+    return writeClipboard(fallbackText, function () {
+      return isCurrentAction(generation, actionId);
+    }).then(function (ok) {
+      if (!isCurrentAction(generation, actionId)) return;
       if (ok) {
-        if (!stale && actionId === uiActionSeq) {
-          hideManualCopy();
-          App.showToast('Copied prompt and page link');
-        }
+        hideManualCopy();
+        App.showToast('Copied prompt and page link');
         return;
       }
-      if (actionId !== uiActionSeq) return;
-      showManualCopy(
-        fallbackText,
-        stale ? previousLabel('Share') : 'Copy this text manually'
-      );
-      App.showToast(
-        stale
-          ? 'Share failed for the previous statement. Select the text below and copy it manually.'
-          : 'Could not share or copy. Select the text below and copy it manually.',
-        'error'
-      );
+      showManualCopy(fallbackText, 'Copy this text manually');
+      App.showToast('Could not share or copy. Select the text below and copy it manually.', 'error');
     }).catch(function () {
-      var stale = generation !== snapshotGeneration;
-      if (actionId !== uiActionSeq) return;
-      showManualCopy(
-        fallbackText,
-        stale ? previousLabel('Share') : 'Copy this text manually'
-      );
-      App.showToast(
-        stale
-          ? 'Share failed for the previous statement. Select the text below and copy it manually.'
-          : 'Could not share or copy. Select the text below and copy it manually.',
-        'error'
-      );
+      if (!isCurrentAction(generation, actionId)) return;
+      showManualCopy(fallbackText, 'Copy this text manually');
+      App.showToast('Could not share or copy. Select the text below and copy it manually.', 'error');
     });
   }
 
   function share() {
     var prompt = currentPrompt();
-    if (!prompt || shareLock) return;
+    if (!prompt) return;
+    if (shareLock && shareLockGeneration === snapshotGeneration) return;
     var generation = snapshotGeneration;
     var actionId = ++uiActionSeq;
     var snapshot = prompt;
     function copyFallback() {
       return shareFallback(snapshot, generation, actionId);
     }
+    function releaseShareLock() {
+      if (shareLockGeneration === generation) shareLock = false;
+    }
     if (typeof navigator.share !== 'function') {
       shareLock = true;
-      copyFallback().then(function () { shareLock = false; }, function () { shareLock = false; });
+      shareLockGeneration = generation;
+      copyFallback().then(releaseShareLock, releaseShareLock);
       return;
     }
     shareLock = true;
+    shareLockGeneration = generation;
     var sharePromise;
     try {
       sharePromise = Promise.resolve(navigator.share({
@@ -542,14 +531,14 @@
       sharePromise = Promise.reject(err);
     }
     sharePromise.then(function () {
-      if (generation === snapshotGeneration && actionId === uiActionSeq) {
+      if (isCurrentAction(generation, actionId)) {
         App.showToast('Prompt shared');
       }
     }, function (err) {
       if (err && err.name === 'AbortError') return;
-      if (actionId !== uiActionSeq) return;
+      if (!isCurrentAction(generation, actionId)) return;
       return copyFallback();
-    }).then(function () { shareLock = false; }, function () { shareLock = false; });
+    }).then(releaseShareLock, releaseShareLock);
   }
 
   function onShareClick(event) {

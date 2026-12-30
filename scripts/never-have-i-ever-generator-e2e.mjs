@@ -430,11 +430,21 @@ async function runViewport(browser, base, data, width, height) {
   await page.click('#copy-btn');
   await page.waitForFunction(() => typeof window.__rejectCopy === 'function');
   await generate(page);
+  const promptAfterLateCopyGenerate = await currentPrompt(page);
+  await page.evaluate(() => {
+    window.__execCommandCalls = 0;
+    document.execCommand = () => {
+      window.__execCommandCalls += 1;
+      return false;
+    };
+  });
   await page.evaluate(() => window.__rejectCopy(new Error('denied')));
-  await page.waitForFunction(() => document.getElementById('nhie-manual-copy-wrap').hidden === false);
-  assert.equal(await page.inputValue('#nhie-manual-copy'), lateCopyPrompt);
-  assert.match(await page.locator('#nhie-manual-copy-label').innerText(), /previous statement/);
+  await page.waitForTimeout(50);
+  assert.equal(await page.locator('#nhie-manual-copy-wrap').isVisible(), false, 'stale copy failure after regenerate must not show the manual box');
+  assert.equal(await currentPrompt(page), promptAfterLateCopyGenerate);
+  assert.equal(await page.evaluate(() => window.__execCommandCalls), 0, 'stale copy failure after regenerate must not start execCommand');
   assert.equal((await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'))).length, 0);
+  void lateCopyPrompt;
 
   await generate(page);
   await installSpies(page);
@@ -455,11 +465,24 @@ async function runViewport(browser, base, data, width, height) {
   const shareClick = page.click('#share-btn');
   await page.waitForFunction(() => typeof window.__rejectShare === 'function');
   await generate(page);
+  const promptAfterLateShareGenerate = await currentPrompt(page);
+  await page.evaluate(() => {
+    window.__clipboard = [];
+    window.__execCommandCalls = 0;
+    document.execCommand = () => {
+      window.__execCommandCalls += 1;
+      return false;
+    };
+  });
   await page.evaluate(() => window.__rejectShare(new Error('share failed')));
   await shareClick;
-  await page.waitForFunction(() => document.getElementById('nhie-manual-copy-wrap').hidden === false);
-  assert.equal(await page.inputValue('#nhie-manual-copy'), lateSharePrompt + '\n\n' + CANONICAL);
-  assert.match(await page.locator('#nhie-manual-copy-label').innerText(), /previous statement/);
+  await page.waitForTimeout(50);
+  assert.equal((await page.evaluate(() => window.__clipboard.length)), 0, 'stale native Share failure after regenerate must not start fallback copy');
+  assert.equal(await page.evaluate(() => window.__execCommandCalls), 0, 'stale native Share failure after regenerate must not start execCommand');
+  assert.equal(await page.locator('#nhie-manual-copy-wrap').isVisible(), false, 'stale native Share failure after regenerate must not show the manual box');
+  assert.equal(await currentPrompt(page), promptAfterLateShareGenerate);
+  assert.equal((await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'))).length, 0);
+  void lateSharePrompt;
 
   await page.goto(base + PAGE + '?utm_source=test&x=1#round', { waitUntil: 'domcontentloaded' });
   await installSpies(page);
@@ -596,6 +619,91 @@ async function runViewport(browser, base, data, width, height) {
   }
   await assertStaleNativeShareDoesNotFallback(false);
   await assertStaleNativeShareDoesNotFallback(true);
+
+  await page.goto(base + PAGE, { waitUntil: 'domcontentloaded' });
+  await installSpies(page);
+  await generate(page);
+  await page.evaluate(() => {
+    window.__clipboard = [];
+    window.__shareCalls = [];
+    window.__rejectShare = null;
+    window.__gtagEvents = [];
+    window.gtag = function () { window.__gtagEvents.push(Array.from(arguments)); };
+    navigator.share = (payload) => {
+      window.__shareCalls.push(payload);
+      return new Promise((_, reject) => { window.__rejectShare = reject; });
+    };
+  });
+  const firstSharePrompt = await currentPrompt(page);
+  const firstShareClick = page.click('#share-btn');
+  await page.waitForFunction(() => typeof window.__rejectShare === 'function');
+  await generate(page);
+  const secondSharePrompt = await currentPrompt(page);
+  await page.evaluate(() => {
+    window.__rejectShareFirst = window.__rejectShare;
+    window.__rejectShare = null;
+    navigator.share = (payload) => {
+      window.__shareCalls.push(payload);
+      return new Promise((_, reject) => { window.__rejectShare = reject; });
+    };
+  });
+  const secondShareClick = page.click('#share-btn');
+  await page.waitForFunction(() => window.__shareCalls.length === 2);
+  assert.equal((await page.evaluate(() => window.__shareCalls[0].text)), firstSharePrompt);
+  assert.equal((await page.evaluate(() => window.__shareCalls[1].text)), secondSharePrompt);
+  await page.evaluate(() => window.__rejectShareFirst(new Error('share failed')));
+  await firstShareClick;
+  await page.waitForTimeout(50);
+  assert.equal((await page.evaluate(() => window.__clipboard.length)), 0, 'stale Share must not copy after a newer Share starts');
+  assert.equal(await page.locator('#nhie-manual-copy-wrap').isVisible(), false);
+  await page.evaluate(() => window.__rejectShare(new Error('share failed')));
+  await secondShareClick;
+  await page.waitForFunction(() => window.__clipboard.length === 1);
+  assert.equal(await page.evaluate(() => window.__clipboard[0]), secondSharePrompt + '\n\n' + CANONICAL);
+  assert.equal((await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'))).length, 0);
+
+  await page.goto(base + PAGE, { waitUntil: 'domcontentloaded' });
+  await installSpies(page);
+  await generate(page);
+  await page.evaluate(() => {
+    window.__clipboard = [];
+    window.__gtagEvents = [];
+    window.gtag = function () { window.__gtagEvents.push(Array.from(arguments)); };
+    window.__rejectCopy = null;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: (text) => new Promise((resolve, reject) => {
+          window.__pendingCopyText = text;
+          window.__rejectCopy = () => reject(new Error('denied'));
+          window.__resolveCopy = () => {
+            window.__clipboard.push(text);
+            resolve();
+          };
+        })
+      }
+    });
+    document.execCommand = () => false;
+  });
+  const firstCopyPrompt = await currentPrompt(page);
+  await page.click('#copy-btn');
+  await page.waitForFunction(() => typeof window.__rejectCopy === 'function');
+  await generate(page);
+  const secondCopyPrompt = await currentPrompt(page);
+  await page.evaluate(() => {
+    window.__rejectCopyFirst = window.__rejectCopy;
+    window.__rejectCopy = null;
+  });
+  await page.click('#copy-btn');
+  await page.waitForFunction((prompt) => window.__pendingCopyText === prompt, secondCopyPrompt);
+  await page.evaluate(() => window.__rejectCopyFirst());
+  await page.waitForTimeout(50);
+  assert.equal(await page.locator('#nhie-manual-copy-wrap').isVisible(), false, 'stale Copy failure must not show the manual box after a newer Copy');
+  await page.evaluate(() => window.__resolveCopy());
+  await page.waitForFunction(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked').length === 1);
+  assert.equal(await page.evaluate(() => window.__clipboard[window.__clipboard.length - 1]), secondCopyPrompt);
+  assert.equal((await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'))).length, 1);
+  void firstCopyPrompt;
 
   await page.goto(base + PAGE, { waitUntil: 'domcontentloaded' });
   await installSpies(page);
