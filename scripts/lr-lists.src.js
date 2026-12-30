@@ -863,6 +863,15 @@
     return 'lr_absent_' + listId;
   }
 
+  function attendanceSignature(items) {
+    return (items || []).join('\n');
+  }
+
+  function getAttendanceKey(state) {
+    if (state.source && state.source.id) return String(state.source.id);
+    return 'paste:' + String(state.toolName || 'tool');
+  }
+
   function readSession(toolName) {
     try {
       return JSON.parse(sessionStorage.getItem(sessionKey(toolName)) || 'null');
@@ -880,7 +889,10 @@
 
   function readAbsent(listId) {
     try {
-      return JSON.parse(sessionStorage.getItem(absentKey(listId)) || '[]');
+      var raw = JSON.parse(sessionStorage.getItem(absentKey(listId)) || '[]');
+      if (Array.isArray(raw)) return raw.slice();
+      if (raw && Array.isArray(raw.absent)) return raw.absent.slice();
+      return [];
     } catch (e) {
       return [];
     }
@@ -890,6 +902,64 @@
     try {
       sessionStorage.setItem(absentKey(listId), JSON.stringify(indexes || []));
     } catch (e) {}
+  }
+
+  function readAttendanceRecord(listId) {
+    try {
+      var raw = JSON.parse(sessionStorage.getItem(absentKey(listId)) || 'null');
+      if (Array.isArray(raw)) return { signature: null, absent: raw.slice(), legacy: true };
+      if (raw && typeof raw === 'object') {
+        return {
+          signature: typeof raw.signature === 'string' ? raw.signature : null,
+          absent: Array.isArray(raw.absent) ? raw.absent.slice() : [],
+          legacy: false
+        };
+      }
+      return { signature: null, absent: [], legacy: false };
+    } catch (e) {
+      return { signature: null, absent: [], legacy: false };
+    }
+  }
+
+  function writeAttendanceRecord(listId, signature, indexes) {
+    try {
+      sessionStorage.setItem(absentKey(listId), JSON.stringify({
+        signature: signature || '',
+        absent: indexes || []
+      }));
+    } catch (e) {}
+  }
+
+  function getAbsentIndexesForItems(state, items) {
+    var key = getAttendanceKey(state);
+    var signature = attendanceSignature(items);
+    var record = readAttendanceRecord(key);
+    if (record.signature != null && record.signature !== signature) {
+      writeAttendanceRecord(key, signature, []);
+      return [];
+    }
+    var absent = (record.absent || []).filter(function(idx) {
+      return typeof idx === 'number' && idx >= 0 && idx < items.length;
+    });
+    writeAttendanceRecord(key, signature, absent);
+    return absent;
+  }
+
+  function setAbsentIndexesForItems(state, items, indexes) {
+    var key = getAttendanceKey(state);
+    var signature = attendanceSignature(items);
+    var absent = (indexes || []).filter(function(idx) {
+      return typeof idx === 'number' && idx >= 0 && idx < items.length;
+    });
+    writeAttendanceRecord(key, signature, absent);
+    return absent;
+  }
+
+  function isAttendanceExpanded(state, itemCount) {
+    if (state.attendanceExpanded == null) {
+      return !(itemCount > 12);
+    }
+    return !!state.attendanceExpanded;
   }
 
   /* ---------- UI ---------- */
@@ -999,6 +1069,7 @@
       actionsHost: actionsHost,
       sourceBar: sourceBar,
       attendanceHost: attendanceHost,
+      attendanceExpanded: null,
       hint: hint,
       source: readSession(toolName),
       undoTimer: null,
@@ -1120,21 +1191,22 @@
   }
 
   function onTextareaEdited(state) {
-    if (!state.source) return;
-    var current = parseTextarea(state.textarea.value).join('\n');
-    var original = (state.source.itemsText || '').trim();
-    var edited = current !== original;
-    state.source.edited = edited;
-    if (edited) state.source.wheelTrimmed = false;
-    writeSession(state.toolName, state.source);
-    renderSourceBar(state);
+    if (state.source) {
+      var current = parseTextarea(state.textarea.value).join('\n');
+      var original = (state.source.itemsText || '').trim();
+      var edited = current !== original;
+      state.source.edited = edited;
+      if (edited) state.source.wheelTrimmed = false;
+      writeSession(state.toolName, state.source);
+      renderSourceBar(state);
+    }
     renderAttendance(state);
   }
 
   function getPresentItems(state) {
     var items = parseTextarea(state.textarea.value);
-    if (!state.source || !state.attendanceHost || state.attendanceHost.hidden) return items;
-    var absent = readAbsent(state.source.id);
+    if (!state.attendanceHost) return items;
+    var absent = getAbsentIndexesForItems(state, items);
     return items.filter(function(_item, idx) {
       return absent.indexOf(idx) === -1;
     });
@@ -1190,33 +1262,41 @@
 
   function renderAttendance(state) {
     if (!state.attendanceHost) return;
-    if (!state.source || state.source.edited) {
+    var items = parseTextarea(state.textarea.value);
+    if (!items.length) {
       state.attendanceHost.hidden = true;
       state.attendanceHost.innerHTML = '';
       return;
     }
-    var items = parseTextarea(state.textarea.value);
-    if (!items.length) {
-      state.attendanceHost.hidden = true;
-      return;
-    }
-    var absent = readAbsent(state.source.id).filter(function(idx) {
-      return idx >= 0 && idx < items.length;
-    });
-    writeAbsent(state.source.id, absent);
+    var absent = getAbsentIndexesForItems(state, items);
     var presentCount = items.length - absent.length;
+    var expanded = isAttendanceExpanded(state, items.length);
+    var title;
+    if (state.source && state.source.name) {
+      title = state.source.edited
+        ? ('Editing "' + escapeHtml(state.source.name) + '"')
+        : ('Loaded "' + escapeHtml(state.source.name) + '"');
+    } else {
+      title = 'Attendance for this paste';
+    }
+    var help = state.source && !state.source.edited
+      ? 'Tap a name to mark absent for this session. The saved list is not changed.'
+      : 'Tap a name to mark absent for this session. Absent names are not removed from the text box and are not saved to My Lists.';
     state.attendanceHost.hidden = false;
     state.attendanceHost.innerHTML =
       '<div class="lr-lists-attendance-header">' +
-        '<div><strong>Loaded "' + escapeHtml(state.source.name) + '"</strong></div>' +
+        '<div><strong>' + title + '</strong></div>' +
         '<div class="lr-lists-attendance-pills">' +
           '<span class="lr-lists-pill lr-lists-pill-present">' + presentCount + ' present</span>' +
           '<span class="lr-lists-pill lr-lists-pill-absent">' + absent.length + ' absent</span>' +
           '<button type="button" class="lr-lists-btn" data-att="all-present" style="margin-left:0.25rem;">Mark all present</button>' +
+          '<button type="button" class="lr-lists-btn" data-att="toggle-roster" style="margin-left:0.25rem;">' +
+            (expanded ? 'Hide names' : 'Show names') +
+          '</button>' +
         '</div>' +
       '</div>' +
-      '<p class="lr-lists-attendance-help">Tap a name to mark absent for this session. The saved list is not changed.</p>' +
-      '<div class="lr-lists-attendance-grid">' +
+      '<p class="lr-lists-attendance-help">' + help + '</p>' +
+      '<div class="lr-lists-attendance-grid"' + (expanded ? '' : ' hidden') + '>' +
         items.map(function(item, idx) {
           var isAbsent = absent.indexOf(idx) !== -1;
           return '<button type="button" class="lr-lists-chip' + (isAbsent ? ' is-absent' : '') + '" data-idx="' + idx + '">' +
@@ -1225,17 +1305,23 @@
       '</div>';
 
     state.attendanceHost.querySelector('[data-att="all-present"]').addEventListener('click', function() {
-      writeAbsent(state.source.id, []);
+      setAbsentIndexesForItems(state, items, []);
+      renderAttendance(state);
+    });
+    state.attendanceHost.querySelector('[data-att="toggle-roster"]').addEventListener('click', function() {
+      var currentItems = parseTextarea(state.textarea.value);
+      state.attendanceExpanded = !isAttendanceExpanded(state, currentItems.length);
       renderAttendance(state);
     });
     state.attendanceHost.querySelectorAll('.lr-lists-chip').forEach(function(chip) {
       chip.addEventListener('click', function() {
         var idx = parseInt(chip.getAttribute('data-idx'), 10);
-        var next = readAbsent(state.source.id).slice();
+        var currentItems = parseTextarea(state.textarea.value);
+        var next = getAbsentIndexesForItems(state, currentItems).slice();
         var pos = next.indexOf(idx);
         if (pos === -1) next.push(idx);
         else next.splice(pos, 1);
-        writeAbsent(state.source.id, next);
+        setAbsentIndexesForItems(state, currentItems, next);
         renderAttendance(state);
       });
     });

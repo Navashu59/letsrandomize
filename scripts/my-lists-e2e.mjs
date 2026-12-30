@@ -95,6 +95,15 @@ function assertNoForbidden(events) {
   }
 }
 
+
+async function ensureAttendanceChipsVisible(page) {
+  const toggleRoster = page.locator('[data-att="toggle-roster"]');
+  if (await toggleRoster.count()) {
+    const tlabel = await toggleRoster.innerText();
+    if (/Show names/i.test(tlabel)) await toggleRoster.click();
+  }
+}
+
 async function runScenario(browserType, device, base) {
   const browser = await browserType.launch({ headless: true });
   const contextOptions = device ? { ...device } : { viewport: { width: 1280, height: 900 } };
