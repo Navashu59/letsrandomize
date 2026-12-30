@@ -4,12 +4,14 @@
 
 ## How this second check was performed
 
-Status: **confirmed from the stored worker transcript**, not unconfirmed. The record is the cloud-agent transcript of `bc-fdc2e654-e2b6-5779-a242-c4cb165de640`. That transcript shows the worker reading the classification files and writing the review body. This note does not invent extra call records. The review was not rerun for this round.
+Status: **unconfirmed**. The owner rule is that another model’s participation must be marked unconfirmed when the owner or reviewer cannot verify it from available records. This repository has no worker transcript or raw output for that second check. `/cursor/stores/bc-fdc2e654-e2b6-5779-a242-c4cb165de640` is empty, and the independent reviewer could not read a stored transcript. The review was not rerun for this round.
+
+The implementing agent believes the following happened. These are unverified claims, not a confirmed second check:
 
 - First classification: implementing agent **grok-4.7** (`bc-5b8c30b1-bae7-514e-aa2f-fbed52b24c1d`). That agent wrote the runtime tables. It is not the second check.
-- Second check: a **separate worker agent**, not the implementing agent. `CreateAgent` requested model `grok-4.6`. The worker that ran was `bc-fdc2e654-e2b6-5779-a242-c4cb165de640` on `cursor-grok-4.6-high-fast`.
-- A Claude worker launch was attempted first and failed on a usage limit. The grok-4.6 worker is the second check that actually ran.
-- The grok-4.6 worker read the classification JSON, `random-engine.js`, and `random-sentence-generator.js`, used Wiktionary for high-risk verbs, and wrote the original review body below. Cambridge Dictionary returned 403 and was not retried.
+- Second check: the implementing agent requested a separate worker. `CreateAgent` requested model `grok-4.6`. The implementing agent believes the worker that ran was `bc-fdc2e654-e2b6-5779-a242-c4cb165de640` on `cursor-grok-4.6-high-fast`.
+- A Claude worker launch was attempted first and failed on a usage limit. The implementing agent believes the grok-4.6 worker is the second check that actually ran.
+- The implementing agent believes that grok-4.6 worker read the classification JSON, `random-engine.js`, and `random-sentence-generator.js`, used Wiktionary for high-risk verbs, and wrote the original review body below. Cambridge Dictionary returned 403 and was not retried.
 - The implementing agent also did dictionary lookups during the first classification. Those lookups are not the second check.
 
 ### What the second check actually covered
@@ -166,7 +168,7 @@ Coverage: every `WORDS.adjectives` lemma has a record (98/98). 96 usable, 2 excl
 | next | use true, mode `definite` | same | A next + noun is ungrammatical. The/This/That next is the intended pattern. |
 | able, sure, hungry, tired, busy, lazy, public, little, first, last | use true, default | use true, default | Attributive uses exist. Random pairings may sound odd; that is already in the page warning. |
 
-Related runtime note, **not** a table disagreement: `subjectDeterminers` ignores `determinerMode` for `plural`. The only plural noun is `people`, so `same`/`next` can still yield “Some same people” / “Some next people”. The adjective records themselves are correct; the plural branch does not apply `definite`.
+Related runtime note, **historical / superseded**, **not** a table disagreement: at the time of this second-check write-up, `subjectDeterminers` ignored `determinerMode` for `plural`. The only plural noun is `people`, so `same`/`next` could still yield “Some same people” / “Some next people”. The adjective records themselves were correct; the plural branch did not apply `definite`. Later owner follow-up limited plural `same`/`next` to `The`. This note is historical and no longer describes the current runtime.
 
 ---
 
@@ -184,7 +186,7 @@ Adjective records all have `use`, `reason`, `review`, `determinerMode` (`default
 
 JSON top-level has `note`, `independentReview`, `nouns`, `verbs`, `adjectives`. There is **no** field that states unclassified-word handling or the determiner/verb-valency rules. Those live in the JS comment / `classifyLexicon` and in the first classifier’s claimed rules, not in this JSON. That is a documentation gap in the review copy, not a missing per-word field.
 
-`independentReview.status` is `pending`, which is expected for this check.
+**Historical / superseded:** at the time of this second-check write-up, `independentReview.status` was `pending`, which was expected for that check. The current status is `unconfirmed`.
 
 ---
 

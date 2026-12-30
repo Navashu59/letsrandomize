@@ -36,6 +36,22 @@ function unique(list) {
   return [...new Set(list)];
 }
 
+function expectedIndefiniteArticle(word) {
+  const w = String(word || '').toLowerCase();
+  const anExceptions = new Set(['hour', 'honest', 'honor', 'honour', 'heir', 'heiress', 'homage']);
+  const aExceptions = new Set([
+    'useful', 'user', 'unique', 'university', 'unit', 'united',
+    'usual', 'unicorn', 'uniform', 'union', 'universal', 'use',
+    'european', 'one', 'once', 'utensil', 'utility'
+  ]);
+  if (!w) return 'A';
+  if (anExceptions.has(w)) return 'An';
+  if (aExceptions.has(w)) return 'A';
+  if (/^(hour|honest|honor|honour|heir)/.test(w)) return 'An';
+  if (/^(uni([^n]|$)|use|usu|eu)/.test(w)) return 'A';
+  return /^[aeiou]/.test(w) ? 'An' : 'A';
+}
+
 const ctx = loadRuntime();
 const WORDS = ctx.raw.RandomEngine.WORDS;
 const G = ctx.RandomSentenceGenerator;
@@ -185,7 +201,7 @@ for (const noun of classified.nouns) {
     for (const det of dets) {
       if (det === 'A') {
         const next = adjective === 'other' ? noun : adjective;
-        assert.equal(G.indefiniteArticle(next, true) === 'A' || G.indefiniteArticle(next, true) === 'An', true);
+        assert.equal(G.indefiniteArticle(next, true), expectedIndefiniteArticle(next), next + ' indefinite article');
       }
     }
   }

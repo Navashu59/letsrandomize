@@ -210,6 +210,101 @@ async function runViewport(browser, base, width, height) {
   await page.click('#generate-btn');
   assert.equal(await page.locator('#manual-copy-wrap').isVisible(), false);
 
+  await page.evaluate(() => {
+    window.__clipboard = [];
+    window.__rejectCopy = null;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: {
+        writeText: () => new Promise((_, reject) => { window.__rejectCopy = reject; })
+      }
+    });
+    document.execCommand = () => false;
+  });
+  const pendingCopyBatch = await sentencesOnPage(page);
+  const pendingCopyText = pendingCopyBatch.map((sentence, idx) => (idx + 1) + '. ' + sentence).join('\n');
+  await page.click('#copy-btn');
+  await page.waitForFunction(() => typeof window.__rejectCopy === 'function');
+  await page.click('#generate-btn');
+  const afterPendingCopy = await sentencesOnPage(page);
+  assert.notDeepEqual(afterPendingCopy, pendingCopyBatch);
+  await page.evaluate(() => window.__rejectCopy(new Error('denied')));
+  await page.waitForFunction(() => document.getElementById('manual-copy-wrap').hidden === false);
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), true, 'late copy failure after regenerate must still show the manual copy box');
+  assert.equal(await page.inputValue('#manual-copy'), pendingCopyText, 'late copy failure must keep the original click-time snapshot');
+  assert.equal(await page.locator('#manual-copy-label').textContent(), 'Copy failed for the previous batch. Copy it manually below:');
+  const lateCopyBox = await page.inputValue('#manual-copy');
+  for (const sentence of afterPendingCopy) {
+    if (!pendingCopyBatch.includes(sentence)) {
+      assert.equal(lateCopyBox.includes(sentence), false, 'late copy failure must not mix in the new batch');
+    }
+  }
+
+  await page.click('#generate-btn');
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), false);
+
+  await page.evaluate(() => {
+    window.__shareCalls = [];
+    window.__rejectShare = null;
+    navigator.share = (payload) => {
+      window.__shareCalls.push(payload);
+      return new Promise((_, reject) => { window.__rejectShare = reject; });
+    };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new Error('denied'); } }
+    });
+    document.execCommand = () => false;
+  });
+  const pendingShareBatch = await sentencesOnPage(page);
+  const pendingShareText = pendingShareBatch.map((sentence, idx) => (idx + 1) + '. ' + sentence).join('\n') + '\n\n' + CANONICAL;
+  const pendingShareClick = page.click('#share-btn');
+  await page.waitForFunction(() => typeof window.__rejectShare === 'function');
+  await page.click('#generate-btn');
+  const afterPendingShare = await sentencesOnPage(page);
+  assert.notDeepEqual(afterPendingShare, pendingShareBatch);
+  await page.evaluate(() => window.__rejectShare(new Error('share failed')));
+  await pendingShareClick;
+  await page.waitForFunction(() => document.getElementById('manual-copy-wrap').hidden === false);
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), true, 'late share failure after regenerate must still show the manual copy box');
+  assert.equal(await page.inputValue('#manual-copy'), pendingShareText, 'late share failure must keep the original snapshot plus the canonical URL');
+  assert.equal(await page.locator('#manual-copy-label').textContent(), 'Share failed for the previous batch. Copy it manually below:');
+  const lateShareBox = await page.inputValue('#manual-copy');
+  for (const sentence of afterPendingShare) {
+    if (!pendingShareBatch.includes(sentence)) {
+      assert.equal(lateShareBox.includes(sentence), false, 'late share failure must not mix in the new batch');
+    }
+  }
+
+  await page.click('#generate-btn');
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), false);
+
+  await page.evaluate(() => {
+    window.__shareCalls = [];
+    navigator.share = function() {
+      window.__shareCalls.push('sync-throw');
+      throw new Error('share threw');
+    };
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new Error('denied'); } }
+    });
+    document.execCommand = () => false;
+  });
+  const syncThrowBatch = await sentencesOnPage(page);
+  const syncThrowText = syncThrowBatch.map((sentence, idx) => (idx + 1) + '. ' + sentence).join('\n') + '\n\n' + CANONICAL;
+  await page.click('#share-btn');
+  await page.waitForFunction(() => document.getElementById('manual-copy-wrap').hidden === false);
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), true, 'synchronous navigator.share throw must fall back to the manual copy box');
+  assert.equal(await page.inputValue('#manual-copy'), syncThrowText, 'synchronous share throw must show the click-time snapshot plus the canonical URL');
+  await page.evaluate(() => {
+    window.__shareCalls = [];
+    navigator.share = async (payload) => { window.__shareCalls.push(payload); };
+  });
+  await page.click('#share-btn');
+  await page.waitForFunction(() => window.__shareCalls.length === 1);
+  assert.equal((await page.evaluate(() => window.__shareCalls[0])).url, CANONICAL, 'Share must work again after a synchronous navigator.share throw');
+
   fs.mkdirSync(ARTIFACTS, { recursive: true });
   const shot = path.join(ARTIFACTS, width === 1440 ? 'sentence-desktop-1440x900.png' : 'sentence-mobile-390x844.png');
   await page.screenshot({ path: shot, fullPage: true });

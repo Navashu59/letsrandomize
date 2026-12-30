@@ -1,14 +1,14 @@
 {
   "note": "Page-level classification for Random Sentence Generator. Runtime source of truth is public/assets/js/random-sentence-generator.js. This table is the review copy.",
   "independentReview": {
-    "status": "completed-with-limits",
+    "status": "unconfirmed",
     "firstClassification": "Implementing agent grok-4.7 (bc-5b8c30b1-bae7-514e-aa2f-fbed52b24c1d). This is the source classification, not the second check.",
-    "reviewer": "Separate worker agent bc-fdc2e654-e2b6-5779-a242-c4cb165de640. Requested model grok-4.6; the run used cursor-grok-4.6-high-fast. Evidence: the stored worker transcript shows that agent reading the classification tables and writing the second-check notes.",
-    "scopeCovered": "The second check covered verb style and argument classification, noun classes, adjective use and determiner modes, and runtime determiner rules. Inflection was checked as part of that review, not as the only scope.",
-    "scopeNotCovered": "The second check did not apply the later structural-versus-semantic rejudgment of go, come, remain, stay, sell, happen, appear, and report. That rejudgment was done by the implementing agent from dictionary entries.",
-    "dictionarySources": "The grok-4.6 worker used Wiktionary for high-risk verbs. Cambridge Dictionary returned 403. The implementing agent also did dictionary lookups; those lookups are not the second check.",
+    "reviewer": "Unconfirmed. The implementing agent believes a separate worker bc-fdc2e654-e2b6-5779-a242-c4cb165de640 ran after CreateAgent requested grok-4.6, and that the run used cursor-grok-4.6-high-fast. That participation cannot be verified from records available to the owner or reviewer: this repository has no worker transcript or raw output, and the worker store is empty.",
+    "scopeCovered": "Unverified claim: the second check covered verb style and argument classification, noun classes, adjective use and determiner modes, and runtime determiner rules. Inflection was checked as part of that review, not as the only scope.",
+    "scopeNotCovered": "The later structural-versus-semantic rejudgment of go, come, remain, stay, sell, happen, appear, and report was done by the implementing agent from dictionary entries. It was not a new independent model review.",
+    "dictionarySources": "Unverified claim: the grok-4.6 worker used Wiktionary for high-risk verbs. Cambridge Dictionary returned 403. The implementing agent also did dictionary lookups; those lookups are not the second check.",
     "verdict": "agree",
-    "note": "This is a second check, not the source of truth. Full notes: scripts/data/random-sentence-generator-independent-review.md. Runtime source of truth remains public/assets/js/random-sentence-generator.js. Sample sentence batches are sample validation only and do not show that every possible output is grammatical.",
+    "note": "Independent review status is unconfirmed. This is a second check, not the source of truth. Full notes: scripts/data/random-sentence-generator-independent-review.md. Runtime source of truth remains public/assets/js/random-sentence-generator.js. Sample sentence batches are sample validation only and do not show that every possible output is grammatical.",
     "followUp": "Plural + same/next now limited to The. The later blanket removal of eight Simple verbs was not approved. Those eight were rejudged individually from dictionary senses and restored to Simple because each has a complete intransitive clause in a common sense."
   },
   "nouns": {

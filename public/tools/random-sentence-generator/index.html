@@ -108,7 +108,7 @@
           <button class="copy-btn" id="share-btn" type="button">Share</button>
         </div>
         <div id="manual-copy-wrap" hidden>
-          <label for="manual-copy">Copy this text manually</label>
+          <label for="manual-copy" id="manual-copy-label">Copy this text manually</label>
           <textarea id="manual-copy" readonly></textarea>
         </div>
       </div>
@@ -198,6 +198,7 @@
   var snapshotGeneration = 0;
   var manualWrap = document.getElementById('manual-copy-wrap');
   var manualCopy = document.getElementById('manual-copy');
+  var manualCopyLabel = document.getElementById('manual-copy-label');
 
   function snapshotSentences(list) {
     return (list || []).slice();
@@ -208,7 +209,8 @@
     manualCopy.value = '';
   }
 
-  function showManualCopy(text) {
+  function showManualCopy(text, label) {
+    manualCopyLabel.textContent = label || 'Copy this text manually';
     manualCopy.value = text;
     manualWrap.hidden = false;
     manualCopy.focus();
@@ -251,12 +253,21 @@
     var snapshot = snapshotSentences(currentSentences);
     var snapshotText = formatCopyText(snapshot);
     App.copyToClipboard(snapshotText, copyBtn, function(ok) {
-      if (generation !== snapshotGeneration) return;
+      var stale = generation !== snapshotGeneration;
       if (!ok) {
-        showManualCopy(snapshotText);
-        App.showToast('Could not copy the sentences. Select the text below and copy it manually.', 'error');
+        showManualCopy(
+          snapshotText,
+          stale ? 'Copy failed for the previous batch. Copy it manually below:' : 'Copy this text manually'
+        );
+        App.showToast(
+          stale
+            ? 'Copy failed for the previous batch. Select the text below and copy it manually.'
+            : 'Could not copy the sentences. Select the text below and copy it manually.',
+          'error'
+        );
         return;
       }
+      if (stale) return;
       hideManualCopy();
       App.trackEvent('copy_result_clicked', {
         tool_name: 'random_sentence_generator',
@@ -296,18 +307,36 @@
     var fallbackText = snapshotText + '\n\n' + CANONICAL_URL;
     function copyFallback() {
       return writeClipboard(fallbackText).then(function(ok) {
-        if (generation !== snapshotGeneration) return;
+        var stale = generation !== snapshotGeneration;
         if (ok) {
-          hideManualCopy();
-          App.showToast('Copied sentences and page link');
-        } else {
-          showManualCopy(fallbackText);
-          App.showToast('Could not share or copy. Select the text below and copy it manually.', 'error');
+          if (!stale) {
+            hideManualCopy();
+            App.showToast('Copied sentences and page link');
+          }
+          return;
         }
+        showManualCopy(
+          fallbackText,
+          stale ? 'Share failed for the previous batch. Copy it manually below:' : 'Copy this text manually'
+        );
+        App.showToast(
+          stale
+            ? 'Share failed for the previous batch. Select the text below and copy it manually.'
+            : 'Could not share or copy. Select the text below and copy it manually.',
+          'error'
+        );
       }).catch(function() {
-        if (generation !== snapshotGeneration) return;
-        showManualCopy(fallbackText);
-        App.showToast('Could not share or copy. Select the text below and copy it manually.', 'error');
+        var stale = generation !== snapshotGeneration;
+        showManualCopy(
+          fallbackText,
+          stale ? 'Share failed for the previous batch. Copy it manually below:' : 'Copy this text manually'
+        );
+        App.showToast(
+          stale
+            ? 'Share failed for the previous batch. Select the text below and copy it manually.'
+            : 'Could not share or copy. Select the text below and copy it manually.',
+          'error'
+        );
       });
     }
     if (typeof navigator.share !== 'function') {
@@ -316,11 +345,17 @@
       return;
     }
     shareLock = true;
-    Promise.resolve(navigator.share({
-      title: 'Random Sentence Generator',
-      text: snapshotText,
-      url: CANONICAL_URL
-    })).then(function() {
+    var sharePromise;
+    try {
+      sharePromise = Promise.resolve(navigator.share({
+        title: 'Random Sentence Generator',
+        text: snapshotText,
+        url: CANONICAL_URL
+      }));
+    } catch (err) {
+      sharePromise = Promise.reject(err);
+    }
+    sharePromise.then(function() {
       App.showToast('Sentences shared');
     }, function(err) {
       if (err && (err.name === 'AbortError' || /abort|cancel/i.test(String(err.message || err)))) return;
