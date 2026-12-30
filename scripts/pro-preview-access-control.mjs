@@ -129,6 +129,8 @@ const countryGeneratorFile = 'public/tools/random-country-generator/index.html';
 const countryGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-country-generator-seo.json'), 'utf8'));
 const poemGeneratorFile = 'public/tools/random-poem-generator/index.html';
 const poemGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-poem-generator-seo.json'), 'utf8'));
+const quoteGeneratorFile = 'public/tools/random-quote-generator/index.html';
+const quoteGeneratorBaseline = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/baselines/random-quote-generator-seo.json'), 'utf8'));
 for (const file of seoFiles) {
   if (file === aimTrainerFile) {
     const current = extractAimTrainerBaselineSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
@@ -294,6 +296,18 @@ for (const file of seoFiles) {
       canonical: poemGeneratorBaseline.canonical,
       h1: poemGeneratorBaseline.h1,
       jsonLd: poemGeneratorBaseline.jsonLd
+    };
+    if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
+    continue;
+  }
+  if (file === quoteGeneratorFile) {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const expected = {
+      title: quoteGeneratorBaseline.title,
+      description: quoteGeneratorBaseline.description,
+      canonical: quoteGeneratorBaseline.canonical,
+      h1: quoteGeneratorBaseline.h1,
+      jsonLd: quoteGeneratorBaseline.jsonLd
     };
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;

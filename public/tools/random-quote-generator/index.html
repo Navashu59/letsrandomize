@@ -9,11 +9,11 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Random Quote Generator — Inspirational &amp; Funny Quotes</title>
-<meta name="description" content="Generate random inspirational, motivational, funny, and philosophical quotes instantly. Filter by category and share your favorites. 50+ curated quotes.">
+<meta name="description" content="Generate random motivational, funny, philosophical, and life quotes from 32 verified public-domain sources. Filter by category, then copy or share.">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="canonical" href="https://letsrandomize.org/tools/random-quote-generator/">
 <meta property="og:title" content="Random Quote Generator — Inspirational & Funny Quotes">
-<meta property="og:description" content="Generate random inspirational, motivational, funny, and philosophical quotes instantly. 50+ curated quotes.">
+<meta property="og:description" content="Generate random motivational, funny, philosophical, and life quotes from 32 verified public-domain sources. Filter by category, then copy or share.">
 <meta property="og:type" content="website">
     <meta property="og:image" content="https://letsrandomize.org/og-image.png">
     <meta property="og:image:width" content="1200">
@@ -22,30 +22,60 @@
 <meta property="og:url" content="https://letsrandomize.org/tools/random-quote-generator/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Random Quote Generator — Inspirational & Funny Quotes">
-<meta name="twitter:description" content="Generate random inspirational, motivational, funny, and philosophical quotes instantly. 50+ curated quotes.">
+<meta name="twitter:description" content="Generate random motivational, funny, philosophical, and life quotes from 32 verified public-domain sources. Filter by category, then copy or share.">
 <meta name="twitter:image" content="https://letsrandomize.org/og-image.png">
 <link rel="stylesheet" href="/assets/css/style.css?v=20261229a">
 <script type="application/ld+json">
-[{"@context":"https://schema.org", "@type":"SoftwareApplication", "name":"Random Quote Generator", "url":"https://letsrandomize.org/tools/random-quote-generator/", "description":"Generate random inspirational,  motivational,  funny,  and philosophical quotes with category filtering.", "applicationCategory":"UtilityApplication", "operatingSystem":"Any", "offers":{"@type":"Offer", "price":"0", "priceCurrency":"USD"}, "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "datePublished":"2026-02-14", "dateModified":"2026-03-04"}, {"@context":"https://schema.org", "@type":"BreadcrumbList", "itemListElement":[{"@type":"ListItem", "position":1, "name":"Home", "item":"https://letsrandomize.org/"}, {"@type":"ListItem", "position":2, "name":"Tools", "item":"https://letsrandomize.org/tools/"}, {"@type":"ListItem", "position":3, "name":"Random Quote Generator", "item":"https://letsrandomize.org/tools/random-quote-generator/"}]}, {"@context":"https://schema.org", "@type":"FAQPage", "mainEntity":[{"@type":"Question", "name":"How many quotes are in the database?", "acceptedAnswer":{"@type":"Answer", "text":"Our database includes over 50 carefully curated quotes across four categories: motivational,  funny,  philosophical,  and life wisdom."}}, {"@type":"Question", "name":"Can I filter quotes by category?", "acceptedAnswer":{"@type":"Answer", "text":"Yes. Use the category dropdown to filter quotes by motivational,  funny,  philosophical,  or life categories. Select 'All' to get quotes from any category."}}, {"@type":"Question", "name":"Can I share quotes directly?", "acceptedAnswer":{"@type":"Answer", "text":"Yes. Use the Share button to share via your device's native share menu (on supported devices) or copy the quote and link to your clipboard."}}]}, {"@context":"https://schema.org", "@type":"Article", "headline":"Random Quote Generator", "author": {"@type": "Person", "name": "Sam Parker", "url": "https://letsrandomize.org/about/"}, "publisher":{"@type":"Organization", "name":"LetsRandomize"}, "datePublished":"2025-01-01", "dateModified":"2026-03-04"}]
+[{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Random Quote Generator","url":"https://letsrandomize.org/tools/random-quote-generator/","description":"Generate random motivational, funny, philosophical, and life quotes from 32 verified public-domain sources. Filter by category, then copy or share.","applicationCategory":"UtilityApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"author":{"@type":"Person","name":"Sam Parker","url":"https://letsrandomize.org/about/"},"datePublished":"2026-02-15","dateModified":"2026-12-30"},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://letsrandomize.org/"},{"@type":"ListItem","position":2,"name":"Tools","item":"https://letsrandomize.org/tools/"},{"@type":"ListItem","position":3,"name":"Random Quote Generator","item":"https://letsrandomize.org/tools/random-quote-generator/"}]},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How many quotes are in the database?","acceptedAnswer":{"@type":"Answer","text":"This generator includes 32 verified public-domain quotes, with 8 quotes in each of four categories: motivational, funny, philosophical, and life. Each result shows the author and the work, and a dramatic speaker when the line is spoken by a character."}},{"@type":"Question","name":"Can I filter quotes by category?","acceptedAnswer":{"@type":"Answer","text":"Yes. Use the category dropdown to filter quotes by motivational, funny, philosophical, or life. Select All Categories to draw from the full set of 32 quotes."}},{"@type":"Question","name":"Can I share quotes directly?","acceptedAnswer":{"@type":"Answer","text":"Yes. Share uses your device's native share menu when one is available. If native sharing is unavailable or fails, Share copies the quote, attribution, and this page's canonical URL. If the clipboard is blocked, a manual copy box appears."}}]}]
 </script>
 <style>
-.quote-display {
-  font-size:1.2rem; font-style:italic; color:#065f46; line-height:1.7;
-  text-align:center; padding:1rem 0;
+.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#e2e8f0;margin:8px 0 0;flex-wrap:wrap}
+.eeat-byline .author{font-weight:500;color:#f8fafc}
+.eeat-byline .sep{color:#cbd5e1}
+.tool-hero .eeat-byline{color:#e2e8f0}
+.tool-hero .eeat-byline .author{color:#f8fafc}
+.tool-hero .eeat-byline .sep{color:#cbd5e1}
+.tool-hero .eeat-byline time{color:#e2e8f0}
+#generate-btn.btn-primary{background:#065f46;color:#fff;box-shadow:0 2px 4px rgba(6,95,70,0.3)}
+#generate-btn.btn-primary:hover{background:#064e3b}
+#generate-btn.btn-primary:active{background:#064e3b}
+.quote-display{font-size:1.2rem;font-style:italic;color:#065f46;line-height:1.7;text-align:center;padding:1rem 0;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.quote-author{font-size:0.95rem;font-weight:600;color:#1f2937;text-align:center;margin-top:0.5rem;font-style:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+#quote-status{margin:0.75rem 0 0;font-size:0.9rem;line-height:1.45;color:#065f46;min-height:1.3em}
+#quote-status.is-error{color:#b91c1c}
+#manual-copy-wrap{margin-top:0.85rem}
+#manual-copy-wrap[hidden]{display:none}
+#manual-copy{width:100%;min-height:8rem;padding:0.7rem;border:1px solid #d1d5db;border-radius:8px;font:inherit;resize:vertical}
+.copy-btn.copied{background:#065f46;color:#fff;border-color:#065f46}
+#copy-btn:hover,#share-btn:hover{color:#065f46;border-color:#065f46;background:#fff}
+#copy-btn.copied:hover,#share-btn.copied:hover{background:#065f46;color:#fff;border-color:#065f46}
+.history-panel .history-heading{font-size:1.15rem;font-weight:700;margin:0 0 0.75rem;color:#111827}
+.history-toolbar{display:flex;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.75rem}
+.history-panel .clear-btn{font-size:0.85rem;color:#1f2937;cursor:pointer;background:#fff;border:1px solid #d1d5db;border-radius:0.375rem;font-weight:600;padding:0.4rem 0.75rem;min-height:40px}
+.history-panel .clear-btn:hover{color:#065f46;border-color:#065f46}
+.history-item{align-items:flex-start}
+.history-item span{overflow-wrap:anywhere;word-break:break-word;max-width:100%;white-space:normal}
+.history-item time{flex:0 0 auto;margin-left:0.75rem}
+.content-section a,.faq-answer-inner a{color:#065f46}
+#generate-btn:focus-visible,#copy-btn:focus-visible,#share-btn:focus-visible,#clear-history-btn:focus-visible,#quote-category:focus-visible,#manual-copy:focus-visible,.faq-question:focus-visible,.mobile-menu-btn:focus-visible{outline:3px solid #1e3a8a;outline-offset:2px}
+.faq-item h3{margin:0;font-size:inherit;font-weight:inherit}
+.faq-section .faq-item{overflow:visible}
+.content-section p + p{margin-top:0.85rem}
+@media (max-width:768px){
+  .copy-btn,.history-panel .clear-btn{min-height:44px}
 }
-.quote-author {
-  font-size:0.95rem; font-weight:600; color:#374151; text-align:center;
-  margin-top:0.5rem; font-style:normal;
+@media (max-width:420px){
+  .quote-display{font-size:1.05rem;padding:0.75rem 0}
+  .result-display{padding:1rem}
 }
 </style>
-<style>.eeat-byline{display:flex;align-items:center;gap:8px;font-size:0.85rem;color:#666;margin:8px 0 0;flex-wrap:wrap}.eeat-byline .author{font-weight:500;color:#444}.eeat-byline .sep{color:#ccc}</style>
 </head>
 <body>
 
 <header class="site-header">
   <div class="container">
     <a href="/" class="site-logo"><span>&#9858;</span> LetsRandomize</a>
-    <button class="mobile-menu-btn" aria-label="Toggle menu">&#9776;</button>
+    <button class="mobile-menu-btn" type="button" aria-label="Toggle menu">&#9776;</button>
     <nav class="site-nav">
       <a href="/tools/">All Tools</a>
       <a href="/tools/random-name-generator/">Names</a>
@@ -62,8 +92,8 @@
       <a href="/">Home</a><span>/</span><a href="/tools/">Tools</a><span>/</span>Random Quote Generator
     </nav>
     <h1>Random Quote Generator</h1>
-    <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-03-04">Updated Mar 4, 2026</time></div>
-    <p>Discover random inspirational, motivational, funny, and philosophical quotes. Filter by category and share your favorites.</p>
+    <div class="eeat-byline"><span class="author">Reviewed by Sam Parker</span><span class="sep">|</span><time datetime="2026-12-30">Updated Dec 30, 2026</time></div>
+    <p>Discover random motivational, funny, philosophical, and life quotes from verified public-domain sources. Filter by category, then copy or share.</p>
   </div>
 </section>
 
@@ -84,7 +114,8 @@
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block" id="generate-btn">Generate Quote</button>
+      <button class="btn btn-primary btn-block" id="generate-btn" type="button">Generate Quote</button>
+      <p id="quote-status" role="status" aria-live="polite"></p>
 
       <div class="result-display" id="result-display" style="display:none;">
         <div id="result-content">
@@ -92,67 +123,86 @@
           <div class="quote-author" id="quote-author"></div>
         </div>
         <div class="result-actions">
-          <button class="copy-btn" data-copy-target="result-content">Copy</button>
-          <button class="copy-btn" id="share-btn">Share</button>
+          <button class="copy-btn" id="copy-btn" type="button">Copy</button>
+          <button class="copy-btn" id="share-btn" type="button">Share</button>
+        </div>
+        <div id="manual-copy-wrap" hidden>
+          <label for="manual-copy">Copy this text manually</label>
+          <textarea id="manual-copy" readonly></textarea>
         </div>
       </div>
     </div>
 
-    <!-- History -->
     <div class="history-panel" id="history-panel">
-      <h3>Recent Quotes <button class="clear-btn">Clear</button></h3>
+      <div class="history-toolbar">
+        <h2 class="history-heading">Recent Quotes</h2>
+        <button class="clear-btn" id="clear-history-btn" type="button">Clear history</button>
+      </div>
       <div class="history-list"></div>
     </div>
 
-    <!-- How to Use -->
-    <div class="how-to">
+    <section class="content-section">
       <h2>How to Use the Random Quote Generator</h2>
       <div class="steps">
         <div class="step">
           <div class="step-num">1</div>
           <div class="step-content">
             <h3>Choose a Category</h3>
-            <p>Select from motivational, funny, philosophical, life, or all categories.</p>
+            <p>Select motivational, funny, philosophical, life, or all categories. Each category currently holds 8 verified public-domain quotes.</p>
           </div>
         </div>
         <div class="step">
           <div class="step-num">2</div>
           <div class="step-content">
             <h3>Generate</h3>
-            <p>Click "Generate Quote" to get a random quote with its author attribution.</p>
+            <p>Click Generate Quote to draw one quote. The card shows the original wording, the author, the work, and the dramatic speaker when a character is speaking.</p>
           </div>
         </div>
         <div class="step">
           <div class="step-num">3</div>
           <div class="step-content">
             <h3>Copy or Share</h3>
-            <p>Use the Copy button to copy the quote, or Share to send it to friends via your device's share menu.</p>
+            <p>Copy places the quote and attribution on the clipboard. Share uses the device share sheet when available, or copies the quote and this page link together.</p>
           </div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- FAQ -->
-    <section class="faq-section">
+    <section class="content-section">
+      <h2>Verified Public-Domain Quotes</h2>
+      <p>This page draws from 32 quotes whose wording, author, and work were checked against public editions. Dramatic lines keep the playwright or novelist as the author and name the speaker separately, so a character is never presented as the real-world writer. Longer passages wrap inside the quote card and in Recent Quotes on desktop and mobile screens.</p>
+      <p>Consecutive draws skip the quote that was just shown whenever the current category still has another unused line. Clear history empties the recent list and leaves that skip rule in place for the next Generate.</p>
+    </section>
+
+    <section class="faq-section" data-faq-managed="page">
       <h2>Frequently Asked Questions</h2>
       <div class="faq-item">
-        <button class="faq-question">How many quotes are in the database? <span class="faq-icon">&#9660;</span></button>
-        <div class="faq-answer"><div class="faq-answer-inner">Our database includes over 50 carefully curated quotes across four categories: motivational, funny, philosophical, and life wisdom. We regularly add new quotes to keep the collection fresh.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-1" aria-expanded="false" aria-controls="faq-panel-1">How many quotes are in the database? <span class="faq-icon" aria-hidden="true">&#9660;</span></button></h3>
+        <div class="faq-answer" id="faq-panel-1" role="region" aria-labelledby="faq-q-1"><div class="faq-answer-inner">This generator includes 32 verified public-domain quotes, with 8 quotes in each of four categories: motivational, funny, philosophical, and life. Each result shows the author and the work, and a dramatic speaker when the line is spoken by a character.</div></div>
       </div>
       <div class="faq-item">
-        <button class="faq-question">Can I filter quotes by category? <span class="faq-icon">&#9660;</span></button>
-        <div class="faq-answer"><div class="faq-answer-inner">Yes. Use the category dropdown to filter quotes by motivational, funny, philosophical, or life categories. Select "All Categories" to get quotes from any category at random.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-2" aria-expanded="false" aria-controls="faq-panel-2">Can I filter quotes by category? <span class="faq-icon" aria-hidden="true">&#9660;</span></button></h3>
+        <div class="faq-answer" id="faq-panel-2" role="region" aria-labelledby="faq-q-2"><div class="faq-answer-inner">Yes. Use the category dropdown to filter quotes by motivational, funny, philosophical, or life. Select All Categories to draw from the full set of 32 quotes.</div></div>
       </div>
       <div class="faq-item">
-        <button class="faq-question">Can I share quotes directly? <span class="faq-icon">&#9660;</span></button>
-        <div class="faq-answer"><div class="faq-answer-inner">Yes. Use the Share button to share via your device's native share menu on supported devices. On desktop, it will copy the quote and link to your clipboard for easy pasting.</div></div>
+        <h3><button class="faq-question" type="button" id="faq-q-3" aria-expanded="false" aria-controls="faq-panel-3">Can I share quotes directly? <span class="faq-icon" aria-hidden="true">&#9660;</span></button></h3>
+        <div class="faq-answer" id="faq-panel-3" role="region" aria-labelledby="faq-q-3"><div class="faq-answer-inner">Yes. Share uses your device's native share menu when one is available. If native sharing is unavailable or fails, Share copies the quote, attribution, and this page's canonical URL. If the clipboard is blocked, a manual copy box appears.</div></div>
       </div>
     </section>
 
-    <!-- Related -->
     <section class="related-section">
       <h2 class="section-title">Related Generators</h2>
       <div class="related-grid">
+        <a href="/tools/random-poem-generator/" class="card tool-card">
+          <div class="tool-card-icon">&#128220;</div>
+          <h3>Random Poem Generator</h3>
+          <p>Generate original haiku-style verses, couplets, free verse, or quatrains.</p>
+        </a>
+        <a href="/tools/random-sentence-generator/" class="card tool-card">
+          <div class="tool-card-icon">&#128221;</div>
+          <h3>Random Sentence Generator</h3>
+          <p>Generate a random sentence for writing practice or a quick prompt.</p>
+        </a>
         <a href="/tools/random-word-generator/" class="card tool-card">
           <div class="tool-card-icon">&#128218;</div>
           <h3>Random Word Generator</h3>
@@ -163,20 +213,9 @@
           <h3>Random Name Generator</h3>
           <p>Generate random names with options.</p>
         </a>
-        <a href="/tools/random-username-generator/" class="card tool-card">
-          <div class="tool-card-icon">&#128073;</div>
-          <h3>Username Generator</h3>
-          <p>Create unique usernames instantly.</p>
-        </a>
-        <a href="/tools/yes-or-no-generator/" class="card tool-card">
-          <div class="tool-card-icon">&#129300;</div>
-          <h3>Yes or No Generator</h3>
-          <p>Quick random decision maker.</p>
-        </a>
       </div>
     </section>
 
-    
 <section class="related-guides" style="margin-top:2rem;padding:1.5rem;background:#f0fdf4;border-radius:12px;border:1px solid #dcfce7;">
   <h3 style="margin:0 0 1rem;color:#16a34a;font-size:1.1rem;">Further Reading</h3>
   <div style="display:flex;flex-direction:column;gap:0.5rem;">
@@ -192,7 +231,7 @@
 </section>
     <div class="author-byline">
       <div class="author-avatar">SP</div>
-      <div>Reviewed by Sam Parker &middot; Updated February 2026</div>
+      <div>Reviewed by Sam Parker</div>
     </div>
   </div>
 </main>
@@ -229,89 +268,481 @@
   </div>
 </footer>
 
+<!-- BEGIN RANDOM QUOTE DISPLAY DATA -->
+<script type="application/json" id="random-quote-display-data">
+[
+  {
+    "quote_id": "mot-01",
+    "category": "motivational",
+    "text": "I learned this, at least, by my experiment; that if one advances confidently in the direction of his dreams, and endeavors to live the life which he has imagined, he will meet with a success unexpected in common hours.",
+    "author": "Henry David Thoreau",
+    "speaker": null,
+    "work": "Walden; or, Life in the Woods"
+  },
+  {
+    "quote_id": "mot-02",
+    "category": "motivational",
+    "text": "Trust thyself: every heart vibrates to that iron string.",
+    "author": "Ralph Waldo Emerson",
+    "speaker": null,
+    "work": "Essays: First Series"
+  },
+  {
+    "quote_id": "mot-03",
+    "category": "motivational",
+    "text": "If there is no struggle there is no progress.",
+    "author": "Frederick Douglass",
+    "speaker": null,
+    "work": "West India Emancipation (Two Speeches, by Frederick Douglass)"
+  },
+  {
+    "quote_id": "mot-04",
+    "category": "motivational",
+    "text": "Be not afraid of life. Believe that life is worth living, and your belief will help create the fact.",
+    "author": "William James",
+    "speaker": null,
+    "work": "The Will to Believe and Other Essays in Popular Philosophy"
+  },
+  {
+    "quote_id": "mot-05",
+    "category": "motivational",
+    "text": "It is not the critic who counts; not the man who points out how the strong man stumbles, or where the doer of deeds could have done them better.",
+    "author": "Theodore Roosevelt",
+    "speaker": null,
+    "work": "Citizenship in a Republic"
+  },
+  {
+    "quote_id": "mot-06",
+    "category": "motivational",
+    "text": "I have learned that success is to be measured not so much by the position that one has reached in life as by the obstacles which he has overcome while trying to succeed.",
+    "author": "Booker T. Washington",
+    "speaker": null,
+    "work": "Up from Slavery: An Autobiography"
+  },
+  {
+    "quote_id": "mot-07",
+    "category": "motivational",
+    "text": "There are more things, Lucilius, likely to frighten us than there are to crush us; we suffer more often in imagination than in reality.",
+    "author": "Seneca",
+    "speaker": null,
+    "work": "Moral Letters to Lucilius"
+  },
+  {
+    "quote_id": "mot-08",
+    "category": "motivational",
+    "text": "With malice toward none, with charity for all, with firmness in the right as God gives us to see the right, let us strive on to finish the work we are in, to bind up the nation's wounds, to care for him who shall have borne the battle and for his widow and his orphan, to do all which may achieve and cherish a just and lasting peace among ourselves and with all nations.",
+    "author": "Abraham Lincoln",
+    "speaker": null,
+    "work": "Second Inaugural Address"
+  },
+  {
+    "quote_id": "fun-01",
+    "category": "funny",
+    "text": "I can resist everything except temptation.",
+    "author": "Oscar Wilde",
+    "speaker": "Lord Darlington",
+    "work": "Lady Windermere's Fan"
+  },
+  {
+    "quote_id": "fun-02",
+    "category": "funny",
+    "text": "Take care of the sense, and the sounds will take care of themselves.",
+    "author": "Lewis Carroll",
+    "speaker": "The Duchess",
+    "work": "Alice's Adventures in Wonderland"
+  },
+  {
+    "quote_id": "fun-03",
+    "category": "funny",
+    "text": "Training is everything. The peach was once a bitter almond; cauliflower is nothing but cabbage with a college education.",
+    "author": "Mark Twain",
+    "speaker": null,
+    "work": "Pudd'nhead Wilson"
+  },
+  {
+    "quote_id": "fun-04",
+    "category": "funny",
+    "text": "Bore, n. A person who talks when you wish him to listen.",
+    "author": "Ambrose Bierce",
+    "speaker": null,
+    "work": "The Devil's Dictionary"
+  },
+  {
+    "quote_id": "fun-05",
+    "category": "funny",
+    "text": "It is a truth universally acknowledged, that a single man in possession of a good fortune must be in want of a wife.",
+    "author": "Jane Austen",
+    "speaker": null,
+    "work": "Pride and Prejudice"
+  },
+  {
+    "quote_id": "fun-06",
+    "category": "funny",
+    "text": "I like work: it fascinates me. I can sit and look at it for hours.",
+    "author": "Jerome K. Jerome",
+    "speaker": "J. (Narrator)",
+    "work": "Three Men in a Boat (To Say Nothing of the Dog)"
+  },
+  {
+    "quote_id": "fun-07",
+    "category": "funny",
+    "text": "If a thing is worth doing, it is worth doing badly.",
+    "author": "G. K. Chesterton",
+    "speaker": null,
+    "work": "What's Wrong with the World"
+  },
+  {
+    "quote_id": "fun-08",
+    "category": "funny",
+    "text": "The fool doth think he is wise, but the wise man knows himself to be a fool.",
+    "author": "William Shakespeare",
+    "speaker": "Touchstone",
+    "work": "As You Like It"
+  },
+  {
+    "quote_id": "phi-01",
+    "category": "philosophical",
+    "text": "The unexamined life is not worth living.",
+    "author": "Plato",
+    "speaker": "Socrates",
+    "work": "Apology"
+  },
+  {
+    "quote_id": "phi-02",
+    "category": "philosophical",
+    "text": "I think, therefore I am.",
+    "author": "René Descartes",
+    "speaker": null,
+    "work": "Discourse on the Method"
+  },
+  {
+    "quote_id": "phi-03",
+    "category": "philosophical",
+    "text": "Such as are thy habitual thoughts, such also will be the character of thy mind; for the soul is dyed by the thoughts.",
+    "author": "Marcus Aurelius",
+    "speaker": null,
+    "work": "Meditations (The Thoughts of the Emperor Marcus Aurelius Antoninus)"
+  },
+  {
+    "quote_id": "phi-04",
+    "category": "philosophical",
+    "text": "Men are disturbed not by things, but by the views which they take of things.",
+    "author": "Epictetus",
+    "speaker": null,
+    "work": "The Enchiridion"
+  },
+  {
+    "quote_id": "phi-05",
+    "category": "philosophical",
+    "text": "Reading maketh a full man; conference a ready man; and writing an exact man.",
+    "author": "Francis Bacon",
+    "speaker": null,
+    "work": "Essays"
+  },
+  {
+    "quote_id": "phi-06",
+    "category": "philosophical",
+    "text": "He who knows only his own side of the case, knows little of that.",
+    "author": "John Stuart Mill",
+    "speaker": null,
+    "work": "On Liberty"
+  },
+  {
+    "quote_id": "phi-07",
+    "category": "philosophical",
+    "text": "Learning without thought is labour lost; thought without learning is perilous.",
+    "author": "Confucius",
+    "speaker": null,
+    "work": "The Analects of Confucius"
+  },
+  {
+    "quote_id": "phi-08",
+    "category": "philosophical",
+    "text": "As it is not one swallow or one fine day that makes a spring, so it is not one day or a short time that makes a man blessed and happy.",
+    "author": "Aristotle",
+    "speaker": null,
+    "work": "The Nicomachean Ethics"
+  },
+  {
+    "quote_id": "lif-01",
+    "category": "life",
+    "text": "All the world's a stage, And all the men and women merely players; They have their exits and their entrances, And one man in his time plays many parts, His acts being seven ages.",
+    "author": "William Shakespeare",
+    "speaker": "Jaques",
+    "work": "As You Like It"
+  },
+  {
+    "quote_id": "lif-02",
+    "category": "life",
+    "text": "This above all: to thine own self be true; And it must follow, as the night the day, Thou canst not then be false to any man.",
+    "author": "William Shakespeare",
+    "speaker": "Polonius",
+    "work": "Hamlet"
+  },
+  {
+    "quote_id": "lif-03",
+    "category": "life",
+    "text": "I am no bird; and no net ensnares me; I am a free human being with an independent will, which I now exert to leave you.",
+    "author": "Charlotte Brontë",
+    "speaker": "Jane Eyre",
+    "work": "Jane Eyre"
+  },
+  {
+    "quote_id": "lif-04",
+    "category": "life",
+    "text": "Whether I shall turn out to be the hero of my own life, or whether that station will be held by anybody else, these pages must show.",
+    "author": "Charles Dickens",
+    "speaker": "David Copperfield",
+    "work": "David Copperfield"
+  },
+  {
+    "quote_id": "lif-05",
+    "category": "life",
+    "text": "Happy families are all alike; every unhappy family is unhappy in its own way.",
+    "author": "Leo Tolstoy",
+    "speaker": null,
+    "work": "Anna Karenina"
+  },
+  {
+    "quote_id": "lif-06",
+    "category": "life",
+    "text": "Nowadays people know the price of everything and the value of nothing.",
+    "author": "Oscar Wilde",
+    "speaker": "Lord Henry Wotton",
+    "work": "The Picture of Dorian Gray"
+  },
+  {
+    "quote_id": "lif-07",
+    "category": "life",
+    "text": "It is not that we have a short space of time, but that we waste much of it.",
+    "author": "Seneca",
+    "speaker": null,
+    "work": "On the Shortness of Life (De Brevitate Vitae)"
+  },
+  {
+    "quote_id": "lif-08",
+    "category": "life",
+    "text": "Do I contradict myself? Very well then I contradict myself, (I am large, I contain multitudes.)",
+    "author": "Walt Whitman",
+    "speaker": null,
+    "work": "Leaves of Grass"
+  }
+]
+</script>
+<!-- END RANDOM QUOTE DISPLAY DATA -->
 <script src="/assets/js/random-engine.js?v=20260724"></script>
 <script src="/assets/js/app.js?v=20261226"></script>
 <script>
 (function() {
-  var QUOTES = [
-    {t:"The only way to do great work is to love what you do.",a:"Steve Jobs",c:"motivational"},
-    {t:"Believe you can and you're halfway there.",a:"Theodore Roosevelt",c:"motivational"},
-    {t:"It does not matter how slowly you go as long as you do not stop.",a:"Confucius",c:"motivational"},
-    {t:"Success is not final, failure is not fatal: it is the courage to continue that counts.",a:"Winston Churchill",c:"motivational"},
-    {t:"The future belongs to those who believe in the beauty of their dreams.",a:"Eleanor Roosevelt",c:"motivational"},
-    {t:"In the middle of every difficulty lies opportunity.",a:"Albert Einstein",c:"motivational"},
-    {t:"What you get by achieving your goals is not as important as what you become by achieving your goals.",a:"Zig Ziglar",c:"motivational"},
-    {t:"Don't watch the clock; do what it does. Keep going.",a:"Sam Levenson",c:"motivational"},
-    {t:"Everything you've ever wanted is on the other side of fear.",a:"George Addair",c:"motivational"},
-    {t:"You miss 100% of the shots you don't take.",a:"Wayne Gretzky",c:"motivational"},
-    {t:"The best time to plant a tree was 20 years ago. The second best time is now.",a:"Chinese Proverb",c:"motivational"},
-    {t:"Act as if what you do makes a difference. It does.",a:"William James",c:"motivational"},
-    {t:"Hardships often prepare ordinary people for an extraordinary destiny.",a:"C.S. Lewis",c:"motivational"},
-    {t:"I have not failed. I've just found 10,000 ways that won't work.",a:"Thomas Edison",c:"funny"},
-    {t:"I'm not superstitious, but I am a little stitious.",a:"Michael Scott",c:"funny"},
-    {t:"Behind every great man is a woman rolling her eyes.",a:"Jim Carrey",c:"funny"},
-    {t:"I used to think I was indecisive, but now I'm not so sure.",a:"Unknown",c:"funny"},
-    {t:"A day without laughter is a day wasted.",a:"Charlie Chaplin",c:"funny"},
-    {t:"I'm on a seafood diet. I see food and I eat it.",a:"Unknown",c:"funny"},
-    {t:"Light travels faster than sound. That's why some people appear bright until you hear them speak.",a:"Alan Dundes",c:"funny"},
-    {t:"The road to success is always under construction.",a:"Lily Tomlin",c:"funny"},
-    {t:"People say nothing is impossible, but I do nothing every day.",a:"A.A. Milne",c:"funny"},
-    {t:"My fake plants died because I did not pretend to water them.",a:"Mitch Hedberg",c:"funny"},
-    {t:"I can resist everything except temptation.",a:"Oscar Wilde",c:"funny"},
-    {t:"Common sense is like deodorant. The people who need it most never use it.",a:"Unknown",c:"funny"},
-    {t:"The only true wisdom is in knowing you know nothing.",a:"Socrates",c:"philosophical"},
-    {t:"The unexamined life is not worth living.",a:"Socrates",c:"philosophical"},
-    {t:"I think, therefore I am.",a:"Rene Descartes",c:"philosophical"},
-    {t:"We are what we repeatedly do. Excellence, then, is not an act, but a habit.",a:"Aristotle",c:"philosophical"},
-    {t:"The mind is everything. What you think you become.",a:"Buddha",c:"philosophical"},
-    {t:"He who has a why to live can bear almost any how.",a:"Friedrich Nietzsche",c:"philosophical"},
-    {t:"Happiness is not something ready made. It comes from your own actions.",a:"Dalai Lama",c:"philosophical"},
-    {t:"No man ever steps in the same river twice, for it's not the same river and he's not the same man.",a:"Heraclitus",c:"philosophical"},
-    {t:"Knowing yourself is the beginning of all wisdom.",a:"Aristotle",c:"philosophical"},
-    {t:"The only thing I know is that I know nothing.",a:"Socrates",c:"philosophical"},
-    {t:"Man is condemned to be free.",a:"Jean-Paul Sartre",c:"philosophical"},
-    {t:"Science is organized knowledge. Wisdom is organized life.",a:"Immanuel Kant",c:"philosophical"},
-    {t:"In three words I can sum up everything I've learned about life: it goes on.",a:"Robert Frost",c:"life"},
-    {t:"Life is what happens when you're busy making other plans.",a:"John Lennon",c:"life"},
-    {t:"The purpose of our lives is to be happy.",a:"Dalai Lama",c:"life"},
-    {t:"Get busy living or get busy dying.",a:"Stephen King",c:"life"},
-    {t:"You only live once, but if you do it right, once is enough.",a:"Mae West",c:"life"},
-    {t:"Life is really simple, but we insist on making it complicated.",a:"Confucius",c:"life"},
-    {t:"The biggest adventure you can take is to live the life of your dreams.",a:"Oprah Winfrey",c:"life"},
-    {t:"Life is 10% what happens to us and 90% how we react to it.",a:"Charles R. Swindoll",c:"life"},
-    {t:"Keep smiling, because life is a beautiful thing and there's so much to smile about.",a:"Marilyn Monroe",c:"life"},
-    {t:"Life is short, and it is here to be lived.",a:"Kate Winslet",c:"life"},
-    {t:"Turn your wounds into wisdom.",a:"Oprah Winfrey",c:"life"},
-    {t:"Be yourself; everyone else is already taken.",a:"Oscar Wilde",c:"life"},
-    {t:"Not all those who wander are lost.",a:"J.R.R. Tolkien",c:"life"},
-    {t:"The only impossible journey is the one you never begin.",a:"Tony Robbins",c:"life"},
-    {t:"Go confidently in the direction of your dreams.",a:"Henry David Thoreau",c:"life"}
-  ];
-
+  var CANONICAL_URL = (document.querySelector('link[rel="canonical"]') && document.querySelector('link[rel="canonical"]').href) || 'https://letsrandomize.org/tools/random-quote-generator/';
+  var QUOTES = JSON.parse(document.getElementById('random-quote-display-data').textContent);
   var generateBtn = document.getElementById('generate-btn');
+  var copyBtn = document.getElementById('copy-btn');
+  var shareBtn = document.getElementById('share-btn');
   var resultDisplay = document.getElementById('result-display');
   var quoteText = document.getElementById('quote-text');
   var quoteAuthor = document.getElementById('quote-author');
-  var shareBtn = document.getElementById('share-btn');
+  var statusEl = document.getElementById('quote-status');
+  var manualWrap = document.getElementById('manual-copy-wrap');
+  var manualCopy = document.getElementById('manual-copy');
+  var currentQuote = null;
+  var lastQuote = null;
+  var shareLock = false;
+
+  function setStatus(message, isError) {
+    statusEl.textContent = message || '';
+    statusEl.classList.toggle('is-error', !!isError);
+  }
+
+  function hideManualCopy() {
+    manualWrap.hidden = true;
+    manualCopy.value = '';
+  }
+
+  function showManualCopy(text) {
+    manualCopy.value = text;
+    manualWrap.hidden = false;
+    manualCopy.focus();
+    manualCopy.select();
+  }
+
+  function snapshotQuote(quote) {
+    return {
+      quote_id: quote.quote_id,
+      category: quote.category,
+      text: quote.text,
+      author: quote.author,
+      speaker: quote.speaker,
+      work: quote.work
+    };
+  }
+
+  function displayAuthor(quote) {
+    if (quote.speaker) return quote.author + ' (spoken by ' + quote.speaker + ')';
+    return quote.author;
+  }
+
+  function formatAttribution(quote) {
+    if (quote.speaker && quote.work) {
+      return '\u2014 ' + quote.author + ', spoken by ' + quote.speaker + ' in ' + quote.work;
+    }
+    if (quote.work) return '\u2014 ' + quote.author + ', ' + quote.work;
+    if (quote.speaker) return '\u2014 ' + quote.author + ' (spoken by ' + quote.speaker + ')';
+    return '\u2014 ' + quote.author;
+  }
+
+  function formatCopyText(quote) {
+    var line = '"' + quote.text + '" \u2014 ' + displayAuthor(quote);
+    if (quote.work) line += ' (' + quote.work + ')';
+    return line;
+  }
+
+  function poolForCategory(category) {
+    if (category === 'all') return QUOTES.slice();
+    return QUOTES.filter(function(quote) { return quote.category === category; });
+  }
+
+  function pickQuote(pool) {
+    var candidates = pool.filter(function(quote) {
+      if (!lastQuote) return true;
+      return quote.quote_id !== lastQuote.quote_id && quote.text !== lastQuote.text;
+    });
+    if (!candidates.length) candidates = pool.slice();
+    return RandomEngine.randomPick(candidates);
+  }
+
+  function renderQuote(quote) {
+    quoteText.textContent = '"' + quote.text + '"';
+    quoteAuthor.textContent = formatAttribution(quote);
+    resultDisplay.style.display = 'block';
+    hideManualCopy();
+  }
 
   generateBtn.addEventListener('click', function() {
     App.animateGenerate(this);
     var category = document.getElementById('quote-category').value;
-    var pool = category === 'all' ? QUOTES : QUOTES.filter(function(q) { return q.c === category; });
-    var quote = RandomEngine.randomPick(pool);
-
-    quoteText.textContent = '"' + quote.t + '"';
-    quoteAuthor.textContent = '-- ' + quote.a;
-
-    resultDisplay.style.display = 'block';
+    var pool = poolForCategory(category);
+    var quote = pickQuote(pool);
+    currentQuote = snapshotQuote(quote);
+    lastQuote = snapshotQuote(quote);
+    renderQuote(currentQuote);
     App.flashResult(resultDisplay);
-    App.addToHistory('"' + quote.t + '" -- ' + quote.a);
+    App.addToHistory(formatCopyText(currentQuote), 2000);
+    setStatus('Generated a quote from ' + currentQuote.author + '.', false);
     App.trackToolUse('random_quote_generator');
   });
 
+  copyBtn.addEventListener('click', function() {
+    if (!currentQuote) {
+      setStatus('Generate a quote first.', true);
+      return;
+    }
+    var snapshot = snapshotQuote(currentQuote);
+    var snapshotText = formatCopyText(snapshot);
+    App.copyToClipboard(snapshotText, copyBtn, function(ok) {
+      if (!ok) {
+        showManualCopy(snapshotText);
+        setStatus('Could not copy the quote. Select the text below and copy it manually.', true);
+        return;
+      }
+      hideManualCopy();
+      setStatus('Quote copied to clipboard.', false);
+      App.trackEvent('copy_result_clicked', { tool_name: 'random_quote_generator', copy_target: 'quote-result' });
+    });
+  });
+
+  function writeClipboard(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function() { return true; }).catch(function() {
+        return fallbackCopy(text);
+      });
+    }
+    return Promise.resolve(fallbackCopy(text));
+  }
+
+  function fallbackCopy(text) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    var copied = false;
+    try { copied = document.execCommand('copy') === true; } catch (e) { copied = false; }
+    document.body.removeChild(ta);
+    return copied;
+  }
+
   shareBtn.addEventListener('click', function() {
-    var text = quoteText.textContent + ' ' + quoteAuthor.textContent;
-    App.shareResult(text, 'Random Quote from LetsRandomize');
+    if (!currentQuote) {
+      setStatus('Generate a quote first.', true);
+      return;
+    }
+    if (shareLock) return;
+    var snapshot = snapshotQuote(currentQuote);
+    var snapshotText = formatCopyText(snapshot);
+    var fallbackText = snapshotText + '\n\n' + CANONICAL_URL;
+    function copyFallback() {
+      return writeClipboard(fallbackText).then(function(ok) {
+        if (ok) {
+          hideManualCopy();
+          setStatus('Copied quote and page link.', false);
+        } else {
+          showManualCopy(fallbackText);
+          setStatus('Could not share or copy. Select the text below and copy it manually.', true);
+        }
+      }).catch(function() {
+        showManualCopy(fallbackText);
+        setStatus('Could not share or copy. Select the text below and copy it manually.', true);
+      });
+    }
+    if (typeof navigator.share !== 'function') {
+      shareLock = true;
+      copyFallback().then(function() { shareLock = false; }, function() { shareLock = false; });
+      return;
+    }
+    shareLock = true;
+    Promise.resolve(navigator.share({
+      title: 'Random Quote Generator',
+      text: snapshotText,
+      url: CANONICAL_URL
+    })).then(function() {
+      setStatus('Quote shared.', false);
+    }, function(err) {
+      if (err && err.name === 'AbortError') return;
+      return copyFallback();
+    }).then(function() { shareLock = false; }, function() { shareLock = false; });
+  });
+
+  function setFaqState(btn, expanded) {
+    btn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+    btn.classList.toggle('active', expanded);
+    var panel = document.getElementById(btn.getAttribute('aria-controls'));
+    if (panel) panel.style.maxHeight = expanded ? panel.scrollHeight + 'px' : null;
+  }
+
+  var clearHistoryBtn = document.getElementById('clear-history-btn');
+  if (clearHistoryBtn) {
+    clearHistoryBtn.addEventListener('click', function() {
+      setStatus('History cleared.', false);
+    });
+  }
+
+  document.querySelectorAll('[data-faq-managed="page"] .faq-question').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      document.querySelectorAll('[data-faq-managed="page"] .faq-question').forEach(function(other) {
+        setFaqState(other, false);
+      });
+      if (!expanded) setFaqState(btn, true);
+    });
+    btn.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        setFaqState(btn, false);
+        btn.focus();
+      }
+    });
   });
 })();
 </script>
