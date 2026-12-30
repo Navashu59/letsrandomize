@@ -29,6 +29,8 @@
       thirdSingular: extra && extra.thirdSingular ? extra.thirdSingular : null,
       plural: extra && extra.plural ? extra.plural : null
     };
+    if (extra && extra.source) rec.source = extra.source;
+    if (extra && extra.structural) rec.structural = extra.structural;
     return rec;
   }
   function adj(use, reason, extra) {
@@ -188,14 +190,14 @@
     have: verb(['standard', 'extended'], 'possess or hold', 'transitive object', 'Needs an object in this generator; not a Simple SV verb.', { thirdSingular: 'has' }),
     do: verb(['standard', 'extended'], 'perform', 'transitive object', 'Simple "does" is incomplete; takes an object.', { thirdSingular: 'does' }),
     say: verb(['standard', 'extended'], 'utter words', 'transitive object', 'Typically needs said content as object.'),
-    go: verb([], 'move or travel', 'intransitive, often needs a destination or particle', 'Removed from Simple: go often needs a destination or particle, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.', { thirdSingular: 'goes' }),
+    go: verb(['simple'], 'move, travel, or leave', 'intransitive SV', 'Restored to Simple. A destination is optional, not a required argument of the common intransitive sense. Odd random subjects are semantic, not a missing object.', { thirdSingular: 'goes', source: 'Wiktionary go, verb sense 1: intransitive “To move through space”; Merriam-Webster go, intransitive sense 2a: “to move out of or away from a place expressed or implied : leave, depart”, example “It\'s late. We need to go.”', structural: 'complete intransitive clause; no required object, complement, or locative' }),
     get: verb(['standard', 'extended'], 'obtain', 'transitive object', 'Needs an object in the common obtain sense.'),
     make: verb(['standard', 'extended'], 'create or cause', 'transitive object', 'Needs an object.'),
     know: verb(['standard', 'extended'], 'have knowledge of', 'transitive object', 'Needs an object.'),
     think: verb(['simple'], 'use the mind', 'intransitive SV', 'Simple "thinks" can stand; "thinks a noun" is not the common pattern.'),
     take: verb(['standard', 'extended'], 'grab or accept', 'transitive object', 'Needs an object.'),
     see: verb(['standard', 'extended'], 'perceive with the eyes', 'transitive object', 'Common sense takes an object; Simple "sees" is too incomplete.'),
-    come: verb([], 'move toward', 'intransitive, often needs a destination', 'Removed from Simple: come often needs a destination, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
+    come: verb(['simple'], 'move nearer or arrive', 'intransitive SV', 'Restored to Simple. Come can stand without a destination in the common arrive/move-nearer sense. A missing place phrase is optional, not a structural gap.', { source: 'Wiktionary come, verb: intransitive “To move nearer to the point of perspective” and intransitive “To arrive.”', structural: 'complete intransitive clause; destination is not required' }),
     want: verb(['standard', 'extended'], 'desire', 'transitive object', 'Needs an object.'),
     look: verb([], 'direct the eyes', 'needs a complement or particle', 'Simple "looks" is incomplete; "looks a noun" is not English. Excluded.'),
     use: verb(['standard', 'extended'], 'employ', 'transitive object', 'Needs an object.'),
@@ -226,7 +228,7 @@
     believe: verb(['simple', 'standard', 'extended'], 'accept as true', 'SV or transitive object', 'Can stand or take an object.'),
     hold: verb(['standard', 'extended'], 'grasp', 'transitive object', 'Needs an object.'),
     bring: verb(['standard', 'extended'], 'carry to a place', 'transitive object', 'Takes a direct object; location can be omitted more readily than with put.'),
-    happen: verb([], 'occur', 'intransitive, often needs a time or circumstance', 'Removed from Simple: happen often needs a time or circumstance, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
+    happen: verb(['simple'], 'occur or take place', 'intransitive SV', 'Restored to Simple. The common sense is intransitive “occur”. A time or circumstance is optional. Random subjects can sound odd; that is not a missing argument.', { source: 'Wiktionary happen, verb sense 1: intransitive “To occur or take place.” Example: “I hear there\'re fireworks happening tonight.”', structural: 'complete intransitive clause; no required object or complement' }),
     write: verb(['simple', 'standard', 'extended'], 'form words', 'SV or transitive object', 'Can stand or take a text object.'),
     provide: verb(['standard', 'extended'], 'supply', 'transitive object', 'Needs an object.'),
     sit: verb(['simple'], 'be seated', 'intransitive SV', 'Completes a Simple sentence.'),
@@ -258,7 +260,7 @@
     remember: verb(['simple', 'standard', 'extended'], 'keep in mind', 'SV or transitive object', 'Can stand or take an object.'),
     love: verb(['standard', 'extended'], 'feel deep affection', 'transitive object', 'Typically needs an object.'),
     consider: verb(['standard', 'extended'], 'think about', 'transitive object', 'Needs an object.'),
-    appear: verb([], 'become visible', 'intransitive, often needs a complement or place', 'Removed from Simple: appear often needs a complement or place, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
+    appear: verb(['simple'], 'become visible', 'intransitive SV', 'Restored to Simple. The common become-visible sense is intransitive and does not need a complement. The separate copulative “appear happy” sense is unused here.', { source: 'Wiktionary appear, verb sense 1: intransitive “To come or be in sight; to be in view; to become visible.” Copulative sense 5, “To seem”, is a different sense.', structural: 'complete intransitive clause in the become-visible sense; complement belongs to the unused seem sense' }),
     buy: verb(['standard', 'extended'], 'purchase', 'transitive object', 'Needs an object.'),
     wait: verb(['simple'], 'stay until something happens', 'intransitive SV', 'Completes a Simple sentence; "wait for" is not this template.'),
     serve: verb(['simple', 'standard', 'extended'], 'perform duty; provide', 'SV or transitive object', 'Can stand or take an object.'),
@@ -266,18 +268,18 @@
     send: verb(['standard', 'extended'], 'cause to go', 'transitive object', 'Takes a direct object.'),
     expect: verb(['standard', 'extended'], 'anticipate', 'transitive object', 'Needs an object.'),
     build: verb(['standard', 'extended'], 'construct', 'transitive object', 'Needs an object.'),
-    stay: verb([], 'remain in place', 'intransitive, often needs a place or state', 'Removed from Simple: stay often needs a place or state, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
+    stay: verb(['simple'], 'remain in a place', 'intransitive SV', 'Restored to Simple. The first intransitive sense is “remain in a particular place”. A place phrase is common but not required to complete the clause. The copulative “stay calm” sense is unused here.', { source: 'Wiktionary stay, verb sense 1: intransitive “To remain in a particular place, especially for a definite or short period of time”. Example: “Stay, I command you”.', structural: 'complete intransitive clause; locative is optional, not required' }),
     fall: verb(['simple'], 'drop downward', 'intransitive SV', 'Completes a Simple sentence.'),
     cut: verb(['standard', 'extended'], 'divide with a blade', 'transitive object', 'Needs an object.'),
     reach: verb(['standard', 'extended'], 'arrive at or stretch to', 'transitive object', 'Needs an object in the common sense.'),
     kill: verb(['standard', 'extended'], 'cause death', 'transitive object', 'Needs an object.'),
-    remain: verb([], 'stay behind or continue', 'intransitive or linking, often needs a complement', 'Removed from Simple: remain often needs a complement, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.'),
+    remain: verb(['simple'], 'stay behind or continue to exist', 'intransitive SV', 'Restored to Simple. The intransitive “continue to exist / be left” sense forms a complete clause. The copulative “remain hungry” sense is a separate sense and is unused here.', { source: 'Wiktionary remain, verb sense 1: “To stay after others or other parts have been removed”, example “only 5 candidates remained.” Oxford Advanced Learner\'s: intransitive “Only about half of the original workforce remains.” Cambridge: B2 [I] “Only a few hundred of these animals remain today.”', structural: 'complete intransitive clause in the continue-to-exist sense; complement belongs to the unused copulative sense' }),
     suggest: verb(['standard', 'extended'], 'propose', 'transitive object', 'Takes an idea/plan object.'),
     raise: verb(['standard', 'extended'], 'lift or increase', 'transitive object', 'Needs an object.'),
     pass: verb(['simple', 'standard', 'extended'], 'go by; hand over', 'SV or transitive object', 'Time can pass; Standard can pass an object.'),
-    sell: verb(['standard', 'extended'], 'exchange for money', 'transitive object', 'Removed from Simple: sell is kept for the Standard/Extended object sense. The intransitive "goods sell" reading is not used as a complete Simple sentence.'),
+    sell: verb(['simple', 'standard', 'extended'], 'exchange for money; be sold', 'SV or transitive object', 'Restored to Simple. Wiktionary marks the common exchange sense as transitive, ditransitive, and intransitive, and lists a separate ergative “be sold” sense. Standard/Extended keep the object sense.', { source: 'Wiktionary sell, verb sense 1: “(transitive, ditransitive, intransitive) To transfer goods or provide services in exchange for money”, example “Sorry, I\'m not prepared to sell.” Sense 2 ergative: “This old stock will never sell.”', structural: 'complete intransitive clause in the absolute and ergative senses; object is optional, not required' }),
     require: verb(['standard', 'extended'], 'need', 'transitive object', 'Needs an object.'),
-    report: verb(['standard', 'extended'], 'give an account', 'transitive object', 'Removed from Simple: report is kept for the Standard/Extended object sense. Simple "reports" is not treated as a complete subject-verb sentence on its own.'),
+    report: verb(['simple', 'standard', 'extended'], 'give an account; write news', 'SV or transitive object', 'Restored to Simple. The first sense is marked transitive and intransitive, and the journalism sense is ambitransitive. Standard/Extended keep the object sense. “Report to” needs a complement and is unused here.', { source: 'Wiktionary report, verb sense 1: “(transitive, intransitive) To relate details of (an event or incident)”. Sense 7: “(ambitransitive) To write news reports”, example “Andrew Marr reports now on more in-fighting at Westminster.”', structural: 'complete intransitive clause in the relate/news senses; object is optional in those senses' }),
     decide: verb(['simple', 'standard', 'extended'], 'make a choice', 'SV or transitive object', 'Can stand or take an issue object.'),
     pull: verb(['standard', 'extended'], 'draw toward oneself', 'transitive object', 'Needs an object.'),
     develop: verb(['simple', 'standard', 'extended'], 'grow or create', 'SV or transitive object', 'Can stand or take an object.'),
@@ -319,22 +321,19 @@
     spread: verb(['simple', 'standard', 'extended'], 'extend over an area', 'SV or transitive object', 'Can stand or take an object.')
   };
 
-  var CHANGED_SIMPLE_VERBS = {
-    go: 'changed: removed from Simple after acceptance review. go often needs a destination or particle, so it is not treated as a complete Simple sentence. Not added to Standard.',
-    come: 'changed: removed from Simple after acceptance review. come often needs a destination, so it is not treated as a complete Simple sentence. Not added to Standard.',
-    remain: 'changed: removed from Simple after acceptance review. remain often needs a complement, so it is not treated as a complete Simple sentence. Not added to Standard.',
-    stay: 'changed: removed from Simple after acceptance review. stay often needs a place or state, so it is not treated as a complete Simple sentence. Not added to Standard.',
-    sell: 'changed: removed from Simple after acceptance review. Kept in Standard/Extended for the object sense.',
-    happen: 'changed: removed from Simple after acceptance review. happen often needs a time or circumstance, so it is not treated as a complete Simple sentence. Not added to Standard.',
-    appear: 'changed: removed from Simple after acceptance review. appear often needs a complement or place, so it is not treated as a complete Simple sentence. Not added to Standard.',
-    report: 'changed: removed from Simple after acceptance review. Kept in Standard/Extended for the object sense.'
+  var RESTORED_SIMPLE_VERBS = {
+    go: true, come: true, remain: true, stay: true, sell: true, happen: true, appear: true, report: true
   };
 
   Object.keys(VERBS).forEach(function (base) {
     VERBS[base].base = base;
     if (!VERBS[base].thirdSingular) VERBS[base].thirdSingular = thirdPersonSingular(base);
     if (!VERBS[base].plural) VERBS[base].plural = base === 'be' ? 'are' : base;
-    VERBS[base].review = CHANGED_SIMPLE_VERBS[base] || 'agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.';
+    if (RESTORED_SIMPLE_VERBS[base]) {
+      VERBS[base].review = 'agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.';
+    } else {
+      VERBS[base].review = 'agree: grok-4.6 second-check worker accepted this verb classification; later acceptance review left the Simple/Standard pools unchanged.';
+    }
   });
 
   var ADJECTIVES = {};

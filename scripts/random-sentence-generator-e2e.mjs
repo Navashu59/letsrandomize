@@ -6,7 +6,6 @@
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
@@ -47,10 +46,6 @@ function startServer() {
   });
 }
 
-function sha256(rel) {
-  return crypto.createHash('sha256').update(fs.readFileSync(path.join(ROOT, rel))).digest('hex');
-}
-
 async function sentencesOnPage(page) {
   return page.locator('#result-content .result-list-item').evaluateAll((nodes) =>
     nodes.map((node) => node.childNodes[node.childNodes.length - 1].textContent.trim())
@@ -87,6 +82,8 @@ async function runViewport(browser, base, width, height) {
   await page.goto(base + PAGE, { waitUntil: 'networkidle' });
   await installClipboard(page);
 
+  // Sample validation only: 20-sentence batches check pattern constraints.
+  // They do not show that every possible output is grammatical or natural.
   await page.selectOption('#sentence-count', '20');
   for (const style of ['simple', 'standard', 'extended']) {
     await page.selectOption('#sentence-style', style);
@@ -130,6 +127,12 @@ async function runViewport(browser, base, width, height) {
   await page.waitForTimeout(100);
   const failedCopyEvents = await page.evaluate(() => window.__gtagEvents.filter((entry) => entry[1] === 'copy_result_clicked'));
   assert.equal(failedCopyEvents.length, 0, 'copy_result_clicked must not fire after a failed copy');
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), true, 'failed copy must show a manual copy box');
+  assert.equal(await page.inputValue('#manual-copy'), expectedCopy, 'failed copy must show the click-time numbered snapshot');
+  await page.click('#generate-btn');
+  const afterFailedCopy = await sentencesOnPage(page);
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), false, 'a new generation must hide the previous manual copy box');
+  assert.notDeepEqual(afterFailedCopy, firstBatch);
 
   await installClipboard(page);
   await page.evaluate(() => {
@@ -174,6 +177,7 @@ async function runViewport(browser, base, width, height) {
   }));
   assert.equal(cancelState.clipboard.length, 0, 'cancelled native share must not copy');
   assert.equal(cancelState.toasts.some((toast) => toast.type === 'error'), false, 'cancelled share must not show failure');
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), false, 'cancelled share must not show the manual copy box');
 
   await page.evaluate(() => {
     window.__clipboard = [];
@@ -187,6 +191,24 @@ async function runViewport(browser, base, width, height) {
     fallbackCopy,
     fallbackBatch.map((sentence, idx) => (idx + 1) + '. ' + sentence).join('\n') + '\n\n' + CANONICAL
   );
+
+  await page.evaluate(() => {
+    window.__clipboard = [];
+    delete navigator.share;
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: async () => { throw new Error('denied'); } }
+    });
+    document.execCommand = () => false;
+  });
+  const failedShareBatch = await sentencesOnPage(page);
+  const failedShareText = failedShareBatch.map((sentence, idx) => (idx + 1) + '. ' + sentence).join('\n') + '\n\n' + CANONICAL;
+  await page.click('#share-btn');
+  await page.waitForTimeout(150);
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), true, 'failed share fallback must show a manual copy box');
+  assert.equal(await page.inputValue('#manual-copy'), failedShareText, 'failed share must show the click-time snapshot plus the canonical URL');
+  await page.click('#generate-btn');
+  assert.equal(await page.locator('#manual-copy-wrap').isVisible(), false);
 
   fs.mkdirSync(ARTIFACTS, { recursive: true });
   const shot = path.join(ARTIFACTS, width === 1440 ? 'sentence-desktop-1440x900.png' : 'sentence-mobile-390x844.png');
@@ -207,11 +229,10 @@ async function main() {
   assert.match(sitemap, /random-sentence-generator\/<\/loc>\s*<lastmod>2026-12-30<\/lastmod>/);
   assert.equal((html.match(/Updated /g) || []).length, 1);
   assert.equal(html.includes('Updated December 2026'), false);
-  assert.equal(sha256('public/sitemap-not-indexed.xml'), 'e857cc792ffb5d17aa870ed35a6f957ffd8f2e9065fedcdaad4d4da366ddb1cf');
-  assert.equal(sha256('public/pro-preview-sandbox/app/index.html'), 'a0d40bbd76007d4525f98dcce1814cbb3cbfd8b94d4c469d4c78b87fbb9be4bc');
-  assert.equal(sha256('public/assets/js/app.js'), '208433a412e08e999e2fd4efb953b51c092b8fc3babce0a7f78a53e678049167');
-  assert.equal(sha256('public/assets/css/style.css'), 'ccf03ac30ca496675b6d6f159b5f18ad67e25c1add0d21bca9920f82f4488468');
-  assert.equal(sha256('public/assets/js/random-engine.js'), 'e9db7afee81ed0521197e2143a386ba79a740a34cf70f83783252f828b48185e');
+  // Shared-file hashes are not pinned in this page's tests.
+  // app.js and style.css: scripts/check-asset-versions.mjs + scripts/baselines/asset-versions.json
+  // pro-preview-sandbox/app/index.html: scripts/pro-preview-access-control.mjs
+  // sitemap-not-indexed.xml: scripts/random-card-picker-a1.mjs
 
   const { server, base } = await startServer();
   const browser = await chromium.launch({ headless: true });

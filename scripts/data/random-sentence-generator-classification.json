@@ -1,13 +1,15 @@
 {
   "note": "Page-level classification for Random Sentence Generator. Runtime source of truth is public/assets/js/random-sentence-generator.js. This table is the review copy.",
   "independentReview": {
-    "status": "completed",
+    "status": "completed-with-limits",
     "firstClassification": "Implementing agent grok-4.7 (bc-5b8c30b1-bae7-514e-aa2f-fbed52b24c1d). This is the source classification, not the second check.",
-    "reviewer": "Separate worker agent bc-fdc2e654-e2b6-5779-a242-c4cb165de640. Requested model grok-4.6; the run used cursor-grok-4.6-high-fast. This was a separate model call, not the implementing agent.",
-    "dictionarySources": "The grok-4.6 worker used Wiktionary for high-risk verbs. Cambridge Dictionary returned 403 and was not retried. The implementing agent also did Wiktionary/Cambridge lookups during the first classification.",
+    "reviewer": "Separate worker agent bc-fdc2e654-e2b6-5779-a242-c4cb165de640. Requested model grok-4.6; the run used cursor-grok-4.6-high-fast. Evidence: the stored worker transcript shows that agent reading the classification tables and writing the second-check notes.",
+    "scopeCovered": "The second check covered verb style and argument classification, noun classes, adjective use and determiner modes, and runtime determiner rules. Inflection was checked as part of that review, not as the only scope.",
+    "scopeNotCovered": "The second check did not apply the later structural-versus-semantic rejudgment of go, come, remain, stay, sell, happen, appear, and report. That rejudgment was done by the implementing agent from dictionary entries.",
+    "dictionarySources": "The grok-4.6 worker used Wiktionary for high-risk verbs. Cambridge Dictionary returned 403. The implementing agent also did dictionary lookups; those lookups are not the second check.",
     "verdict": "agree",
-    "note": "This is a second check, not the source of truth. Full notes: scripts/data/random-sentence-generator-independent-review.md. Runtime source of truth remains public/assets/js/random-sentence-generator.js.",
-    "followUp": "Plural + same/next now limited to The after the second check noted Some same/next people. Later independent acceptance of PR #70 required removing go, come, remain, stay, sell, happen, appear, and report from Simple. That acceptance follow-up was applied by the same implementing agent (grok-4.7), not by a new second-check model call. sell and report stay in Standard/Extended."
+    "note": "This is a second check, not the source of truth. Full notes: scripts/data/random-sentence-generator-independent-review.md. Runtime source of truth remains public/assets/js/random-sentence-generator.js. Sample sentence batches are sample validation only and do not show that every possible output is grammatical.",
+    "followUp": "Plural + same/next now limited to The. The later blanket removal of eight Simple verbs was not approved. Those eight were rejudged individually from dictionary senses and restored to Simple because each has a complete intransitive clause in a common sense."
   },
   "nouns": {
     "time": {
@@ -903,13 +905,17 @@
     },
     "go": {
       "base": "go",
-      "styles": [],
-      "sense": "move or travel",
-      "structure": "intransitive, often needs a destination or particle",
-      "reason": "Removed from Simple: go often needs a destination or particle, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
-      "review": "changed: removed from Simple after acceptance review. go often needs a destination or particle, so it is not treated as a complete Simple sentence. Not added to Standard.",
+      "styles": [
+        "simple"
+      ],
+      "sense": "move, travel, or leave",
+      "structure": "intransitive SV",
+      "reason": "Restored to Simple. A destination is optional, not a required argument of the common intransitive sense. Odd random subjects are semantic, not a missing object.",
+      "review": "agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.",
       "thirdSingular": "goes",
-      "plural": "go"
+      "plural": "go",
+      "source": "Wiktionary go, verb sense 1: intransitive “To move through space”; Merriam-Webster go, intransitive sense 2a: “to move out of or away from a place expressed or implied : leave, depart”, example “It's late. We need to go.”",
+      "structural": "complete intransitive clause; no required object, complement, or locative"
     },
     "get": {
       "base": "get",
@@ -990,13 +996,17 @@
     },
     "come": {
       "base": "come",
-      "styles": [],
-      "sense": "move toward",
-      "structure": "intransitive, often needs a destination",
-      "reason": "Removed from Simple: come often needs a destination, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
-      "review": "changed: removed from Simple after acceptance review. come often needs a destination, so it is not treated as a complete Simple sentence. Not added to Standard.",
+      "styles": [
+        "simple"
+      ],
+      "sense": "move nearer or arrive",
+      "structure": "intransitive SV",
+      "reason": "Restored to Simple. Come can stand without a destination in the common arrive/move-nearer sense. A missing place phrase is optional, not a structural gap.",
+      "review": "agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.",
       "thirdSingular": "comes",
-      "plural": "come"
+      "plural": "come",
+      "source": "Wiktionary come, verb: intransitive “To move nearer to the point of perspective” and intransitive “To arrive.”",
+      "structural": "complete intransitive clause; destination is not required"
     },
     "want": {
       "base": "want",
@@ -1377,13 +1387,17 @@
     },
     "happen": {
       "base": "happen",
-      "styles": [],
-      "sense": "occur",
-      "structure": "intransitive, often needs a time or circumstance",
-      "reason": "Removed from Simple: happen often needs a time or circumstance, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
-      "review": "changed: removed from Simple after acceptance review. happen often needs a time or circumstance, so it is not treated as a complete Simple sentence. Not added to Standard.",
+      "styles": [
+        "simple"
+      ],
+      "sense": "occur or take place",
+      "structure": "intransitive SV",
+      "reason": "Restored to Simple. The common sense is intransitive “occur”. A time or circumstance is optional. Random subjects can sound odd; that is not a missing argument.",
+      "review": "agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.",
       "thirdSingular": "happens",
-      "plural": "happen"
+      "plural": "happen",
+      "source": "Wiktionary happen, verb sense 1: intransitive “To occur or take place.” Example: “I hear there're fireworks happening tonight.”",
+      "structural": "complete intransitive clause; no required object or complement"
     },
     "write": {
       "base": "write",
@@ -1802,13 +1816,17 @@
     },
     "appear": {
       "base": "appear",
-      "styles": [],
+      "styles": [
+        "simple"
+      ],
       "sense": "become visible",
-      "structure": "intransitive, often needs a complement or place",
-      "reason": "Removed from Simple: appear often needs a complement or place, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
-      "review": "changed: removed from Simple after acceptance review. appear often needs a complement or place, so it is not treated as a complete Simple sentence. Not added to Standard.",
+      "structure": "intransitive SV",
+      "reason": "Restored to Simple. The common become-visible sense is intransitive and does not need a complement. The separate copulative “appear happy” sense is unused here.",
+      "review": "agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.",
       "thirdSingular": "appears",
-      "plural": "appear"
+      "plural": "appear",
+      "source": "Wiktionary appear, verb sense 1: intransitive “To come or be in sight; to be in view; to become visible.” Copulative sense 5, “To seem”, is a different sense.",
+      "structural": "complete intransitive clause in the become-visible sense; complement belongs to the unused seem sense"
     },
     "buy": {
       "base": "buy",
@@ -1902,13 +1920,17 @@
     },
     "stay": {
       "base": "stay",
-      "styles": [],
-      "sense": "remain in place",
-      "structure": "intransitive, often needs a place or state",
-      "reason": "Removed from Simple: stay often needs a place or state, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
-      "review": "changed: removed from Simple after acceptance review. stay often needs a place or state, so it is not treated as a complete Simple sentence. Not added to Standard.",
+      "styles": [
+        "simple"
+      ],
+      "sense": "remain in a place",
+      "structure": "intransitive SV",
+      "reason": "Restored to Simple. The first intransitive sense is “remain in a particular place”. A place phrase is common but not required to complete the clause. The copulative “stay calm” sense is unused here.",
+      "review": "agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.",
       "thirdSingular": "stays",
-      "plural": "stay"
+      "plural": "stay",
+      "source": "Wiktionary stay, verb sense 1: intransitive “To remain in a particular place, especially for a definite or short period of time”. Example: “Stay, I command you”.",
+      "structural": "complete intransitive clause; locative is optional, not required"
     },
     "fall": {
       "base": "fall",
@@ -1963,13 +1985,17 @@
     },
     "remain": {
       "base": "remain",
-      "styles": [],
-      "sense": "stay behind or continue",
-      "structure": "intransitive or linking, often needs a complement",
-      "reason": "Removed from Simple: remain often needs a complement, so it is not treated as a complete subject-verb sentence on its own. Not a Standard object verb here.",
-      "review": "changed: removed from Simple after acceptance review. remain often needs a complement, so it is not treated as a complete Simple sentence. Not added to Standard.",
+      "styles": [
+        "simple"
+      ],
+      "sense": "stay behind or continue to exist",
+      "structure": "intransitive SV",
+      "reason": "Restored to Simple. The intransitive “continue to exist / be left” sense forms a complete clause. The copulative “remain hungry” sense is a separate sense and is unused here.",
+      "review": "agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.",
       "thirdSingular": "remains",
-      "plural": "remain"
+      "plural": "remain",
+      "source": "Wiktionary remain, verb sense 1: “To stay after others or other parts have been removed”, example “only 5 candidates remained.” Oxford Advanced Learner's: intransitive “Only about half of the original workforce remains.” Cambridge: B2 [I] “Only a few hundred of these animals remain today.”",
+      "structural": "complete intransitive clause in the continue-to-exist sense; complement belongs to the unused copulative sense"
     },
     "suggest": {
       "base": "suggest",
@@ -2014,15 +2040,18 @@
     "sell": {
       "base": "sell",
       "styles": [
+        "simple",
         "standard",
         "extended"
       ],
-      "sense": "exchange for money",
-      "structure": "transitive object",
-      "reason": "Removed from Simple: sell is kept for the Standard/Extended object sense. The intransitive \"goods sell\" reading is not used as a complete Simple sentence.",
-      "review": "changed: removed from Simple after acceptance review. Kept in Standard/Extended for the object sense.",
+      "sense": "exchange for money; be sold",
+      "structure": "SV or transitive object",
+      "reason": "Restored to Simple. Wiktionary marks the common exchange sense as transitive, ditransitive, and intransitive, and lists a separate ergative “be sold” sense. Standard/Extended keep the object sense.",
+      "review": "agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.",
       "thirdSingular": "sells",
-      "plural": "sell"
+      "plural": "sell",
+      "source": "Wiktionary sell, verb sense 1: “(transitive, ditransitive, intransitive) To transfer goods or provide services in exchange for money”, example “Sorry, I'm not prepared to sell.” Sense 2 ergative: “This old stock will never sell.”",
+      "structural": "complete intransitive clause in the absolute and ergative senses; object is optional, not required"
     },
     "require": {
       "base": "require",
@@ -2040,15 +2069,18 @@
     "report": {
       "base": "report",
       "styles": [
+        "simple",
         "standard",
         "extended"
       ],
-      "sense": "give an account",
-      "structure": "transitive object",
-      "reason": "Removed from Simple: report is kept for the Standard/Extended object sense. Simple \"reports\" is not treated as a complete subject-verb sentence on its own.",
-      "review": "changed: removed from Simple after acceptance review. Kept in Standard/Extended for the object sense.",
+      "sense": "give an account; write news",
+      "structure": "SV or transitive object",
+      "reason": "Restored to Simple. The first sense is marked transitive and intransitive, and the journalism sense is ambitransitive. Standard/Extended keep the object sense. “Report to” needs a complement and is unused here.",
+      "review": "agree: grok-4.6 second-check worker accepted Simple membership. A later blanket removal was not approved. Restored after a dictionary rejudgment by the implementing agent grok-4.7, not by a new independent model review.",
       "thirdSingular": "reports",
-      "plural": "report"
+      "plural": "report",
+      "source": "Wiktionary report, verb sense 1: “(transitive, intransitive) To relate details of (an event or incident)”. Sense 7: “(ambitransitive) To write news reports”, example “Andrew Marr reports now on more in-fighting at Westminster.”",
+      "structural": "complete intransitive clause in the relate/news senses; object is optional in those senses"
     },
     "decide": {
       "base": "decide",
