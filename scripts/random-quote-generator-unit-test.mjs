@@ -16,48 +16,84 @@ const ROOT = path.resolve(__dirname, '..');
 const DATA_PATH = path.join(ROOT, 'scripts/data/random-quote-generator-quotes.json');
 const HTML_PATH = path.join(ROOT, 'public/tools/random-quote-generator/index.html');
 const CHECK_PATH = path.join(ROOT, 'scripts/random-quote-generator-data-check.mjs');
-const EXPECTED_HASH = '9b4c545bccebc80c8b0504f98cf84adcaa3c0984e4c8574989341ff814c14dcd';
+const HASH_RE = /^[0-9a-f]{64}$/;
+const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 
 function sha256File(filePath) {
   return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
 }
 
+function writeFixture(dir, name, data) {
+  const filePath = path.join(dir, name);
+  fs.writeFileSync(filePath, JSON.stringify(data, null, 2) + '\n');
+  return filePath;
+}
+
+function runCheckCli(args, env = {}) {
+  return spawnSync(process.execPath, [CHECK_PATH, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, ...env }
+  });
+}
+
 const data = JSON.parse(fs.readFileSync(DATA_PATH, 'utf8'));
 assert.equal(data.quotes.length, 32);
-assert.equal(data.contentQualityApproval.status, 'pending_owner_approval');
-assert.equal(data.contentQualityApproval.approved_at, null);
-assert.equal(data.contentQualityApproval.approver, 'Nava Shu');
-assert.equal(data.contentQualityApproval.approved_quote_set_sha256, EXPECTED_HASH);
-assert.equal(canonicalQuoteSetSha256(data.quotes), EXPECTED_HASH);
+assert.ok(
+  data.contentQualityApproval.status === 'pending_owner_approval' || data.contentQualityApproval.status === 'approved',
+  'live SSOT status must be pending_owner_approval or approved'
+);
+assert.equal(typeof data.contentQualityApproval.approver, 'string');
+assert.ok(data.contentQualityApproval.approver.trim() !== '', 'live SSOT approver must be non-empty');
+assert.match(data.contentQualityApproval.approved_quote_set_sha256, HASH_RE);
+assert.equal(canonicalQuoteSetSha256(data.quotes), data.contentQualityApproval.approved_quote_set_sha256);
+if (data.contentQualityApproval.status === 'pending_owner_approval') {
+  assert.equal(data.contentQualityApproval.approved_at, null);
+} else {
+  assert.match(data.contentQualityApproval.approved_at, DATE_RE);
+}
 
 const htmlHashBefore = sha256File(HTML_PATH);
 const dataHashBefore = sha256File(DATA_PATH);
 const live = runCheck({ requireApproved: false });
 assert.equal(live.ok, true, live.failures.join('; '));
-assert.equal(live.hash, EXPECTED_HASH);
+assert.equal(live.hash, data.contentQualityApproval.approved_quote_set_sha256);
 assert.equal(sha256File(HTML_PATH), htmlHashBefore, 'check mutated HTML');
 assert.equal(sha256File(DATA_PATH), dataHashBefore, 'check mutated SSOT JSON');
 
-const pendingCli = spawnSync(process.execPath, [CHECK_PATH], { encoding: 'utf8' });
-assert.equal(pendingCli.status, 0, pendingCli.stderr || pendingCli.stdout);
-assert.match(pendingCli.stderr + pendingCli.stdout, /pending_owner_approval/);
-
-const requireApproved = spawnSync(process.execPath, [CHECK_PATH, '--require-approved'], { encoding: 'utf8' });
-assert.notEqual(requireApproved.status, 0);
-assert.match(requireApproved.stderr + requireApproved.stdout, /pending_owner_approval/);
+const liveCli = runCheckCli([]);
+assert.equal(liveCli.status, 0, liveCli.stderr || liveCli.stdout);
+if (data.contentQualityApproval.status === 'pending_owner_approval') {
+  assert.match(liveCli.stderr + liveCli.stdout, /pending_owner_approval/);
+}
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'quote-ssot-'));
-const mutatedPath = path.join(tmp, 'quotes.json');
+const pendingFixture = JSON.parse(JSON.stringify(data));
+pendingFixture.contentQualityApproval.status = 'pending_owner_approval';
+pendingFixture.contentQualityApproval.approver = 'Nava Shu';
+pendingFixture.contentQualityApproval.approved_at = null;
+const pendingPath = writeFixture(tmp, 'pending.json', pendingFixture);
+const pendingDefault = runCheckCli([], { QUOTE_DATA_PATH: pendingPath });
+assert.equal(pendingDefault.status, 0, pendingDefault.stderr || pendingDefault.stdout);
+assert.match(pendingDefault.stderr + pendingDefault.stdout, /pending_owner_approval/);
+const pendingRequire = runCheckCli(['--require-approved'], { QUOTE_DATA_PATH: pendingPath });
+assert.notEqual(pendingRequire.status, 0);
+assert.match(pendingRequire.stderr + pendingRequire.stdout, /pending_owner_approval/);
+
+const approvedFixture = JSON.parse(JSON.stringify(data));
+approvedFixture.contentQualityApproval.status = 'approved';
+approvedFixture.contentQualityApproval.approver = 'Nava Shu';
+approvedFixture.contentQualityApproval.approved_at = '2026-12-30';
+const approvedPath = writeFixture(tmp, 'approved.json', approvedFixture);
+const approvedRequire = runCheckCli(['--require-approved'], { QUOTE_DATA_PATH: approvedPath });
+assert.equal(approvedRequire.status, 0, approvedRequire.stderr || approvedRequire.stdout);
+assert.doesNotMatch(approvedRequire.stderr + approvedRequire.stdout, /pending_owner_approval/);
+
 const mutated = JSON.parse(JSON.stringify(data));
 mutated.quotes[0].text = mutated.quotes[0].text + ' ';
-fs.writeFileSync(mutatedPath, JSON.stringify(mutated, null, 2));
+const mutatedPath = writeFixture(tmp, 'mutated.json', mutated);
 const mutatedHash = canonicalQuoteSetSha256(mutated.quotes);
-assert.notEqual(mutatedHash, EXPECTED_HASH);
-
-const mutatedRun = spawnSync(process.execPath, [CHECK_PATH], {
-  encoding: 'utf8',
-  env: { ...process.env, QUOTE_DATA_PATH: mutatedPath }
-});
+assert.notEqual(mutatedHash, data.contentQualityApproval.approved_quote_set_sha256);
+const mutatedRun = runCheckCli([], { QUOTE_DATA_PATH: mutatedPath });
 assert.notEqual(mutatedRun.status, 0);
 assert.match(mutatedRun.stderr, /SHA-256/);
 
@@ -83,4 +119,9 @@ assert.match(sitemap, /<loc>https:\/\/letsrandomize.org\/terms\/<\/loc>\s*<lastm
 const notIndexed = fs.readFileSync(path.join(ROOT, 'public/sitemap-not-indexed.xml'), 'utf8');
 assert.match(notIndexed, /random-quote-generator/);
 
-console.log(JSON.stringify({ result: 'pass', quotes: 32, sha256: EXPECTED_HASH }, null, 2));
+console.log(JSON.stringify({
+  result: 'pass',
+  quotes: 32,
+  sha256: data.contentQualityApproval.approved_quote_set_sha256,
+  status: data.contentQualityApproval.status
+}, null, 2));

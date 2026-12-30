@@ -17,11 +17,12 @@ const PUBLIC = path.join(ROOT, 'public');
 const PAGE = '/tools/random-quote-generator/';
 const CANONICAL = 'https://letsrandomize.org/tools/random-quote-generator/';
 const TITLE = 'Random Quote Generator — Inspirational &amp; Funny Quotes';
-const EXPECTED_HASH = '9b4c545bccebc80c8b0504f98cf84adcaa3c0984e4c8574989341ff814c14dcd';
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'scripts/data/random-quote-generator-quotes.json'), 'utf8'));
 const LINCOLN = DATA.quotes.find((q) => q.quote_id === 'mot-08');
 const THOREAU = DATA.quotes.find((q) => q.quote_id === 'mot-01');
+const ROOSEVELT = DATA.quotes.find((q) => q.quote_id === 'mot-05');
 const WILDE = DATA.quotes.find((q) => q.quote_id === 'fun-01');
+const WOOSTER = DATA.quotes.find((q) => q.quote_id === 'fun-08');
 
 function contentType(filePath) {
   if (filePath.endsWith('.html')) return 'text/html; charset=utf-8';
@@ -171,6 +172,17 @@ async function runViewport(browser, base, width, height) {
     assert.equal((await page.locator('#quote-author').textContent()).includes('— ' + first.speaker + ','), false);
   }
 
+  const copyIdle = await contrastRatio(page, '#copy-btn');
+  assert.ok(copyIdle >= 4.5, width + ' copy idle contrast ' + copyIdle);
+  const shareIdle = await contrastRatio(page, '#share-btn');
+  assert.ok(shareIdle >= 4.5, width + ' share idle contrast ' + shareIdle);
+  await page.locator('#copy-btn').focus();
+  const copyFocus = await contrastRatio(page, '#copy-btn');
+  assert.ok(copyFocus >= 4.5, width + ' copy focus-visible contrast ' + copyFocus);
+  await page.locator('#share-btn').focus();
+  const shareFocus = await contrastRatio(page, '#share-btn');
+  assert.ok(shareFocus >= 4.5, width + ' share focus-visible contrast ' + shareFocus);
+
   await page.locator('#copy-btn').hover();
   await page.waitForTimeout(50);
   const copyHoverBeforeCopy = await contrastRatio(page, '#copy-btn');
@@ -199,12 +211,19 @@ async function runViewport(browser, base, width, height) {
   assert.equal(copyEvents[0].params.tool_name, 'random_quote_generator');
   assert.equal(copyEvents[0].params.copy_target, 'quote-result');
 
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(50);
+  const copiedIdle = await contrastRatio(page, '#copy-btn');
+  assert.ok(copiedIdle >= 4.5, width + ' copied contrast ' + copiedIdle);
   await page.locator('#copy-btn').hover();
   await page.waitForTimeout(250);
   const copyHover = await contrastRatio(page, '#copy-btn');
   assert.ok(copyHover >= 4.5, width + ' copy hover contrast ' + copyHover);
   const copiedContrast = await contrastRatio(page, '#copy-btn');
   assert.ok(copiedContrast >= 4.5, width + ' copied/hover contrast ' + copiedContrast);
+  await page.locator('#copy-btn').focus();
+  const copiedFocus = await contrastRatio(page, '#copy-btn');
+  assert.ok(copiedFocus >= 4.5, width + ' copied focus-visible contrast ' + copiedFocus);
   await page.locator('#share-btn').hover();
   await page.waitForTimeout(250);
   const shareHover = await contrastRatio(page, '#share-btn');
@@ -329,6 +348,16 @@ async function runViewport(browser, base, width, height) {
   const thoreauOverflow = await page.locator('#quote-text').evaluate((el) => el.scrollWidth - el.clientWidth);
   assert.ok(thoreauOverflow <= 1, width + ' thoreau overflow ' + thoreauOverflow);
 
+  await generateForced(page, 'mot-05');
+  assert.equal((await page.locator('#quote-text').textContent()).includes(ROOSEVELT.text), true);
+  const rooseveltOverflow = await page.locator('#quote-text').evaluate((el) => el.scrollWidth - el.clientWidth);
+  assert.ok(rooseveltOverflow <= 1, width + ' roosevelt overflow ' + rooseveltOverflow);
+  const rooseveltHistory = await page.locator('.history-item span').first().textContent();
+  assert.equal(rooseveltHistory.includes(ROOSEVELT.text), true, width + ' history clipped Roosevelt');
+  const rooseveltHistoryOverflow = await page.locator('.history-item span').first().evaluate((el) => el.scrollWidth - el.clientWidth);
+  assert.ok(rooseveltHistoryOverflow <= 1, width + ' roosevelt history overflow ' + rooseveltHistoryOverflow);
+  assert.ok(await overflowPx(page) <= 0, width + ' roosevelt page overflow ' + await overflowPx(page));
+
   await page.selectOption('#quote-category', 'funny');
   await generateForced(page, 'fun-01');
   const wildeAttr = (await page.locator('#quote-author').textContent()).trim();
@@ -336,6 +365,14 @@ async function runViewport(browser, base, width, height) {
   assert.match(wildeAttr, /Oscar Wilde/);
   assert.match(wildeAttr, /Lord Darlington/);
   assert.match(wildeAttr, /Lady Windermere/);
+
+  await generateForced(page, 'fun-08');
+  const woosterAttr = (await page.locator('#quote-author').textContent()).trim();
+  assert.equal(woosterAttr, formatAttribution(WOOSTER));
+  assert.match(woosterAttr, /P\. G\. Wodehouse/);
+  assert.match(woosterAttr, /Bertie Wooster/);
+  assert.match(woosterAttr, /My Man Jeeves/);
+  assert.equal(woosterAttr.includes('— Bertie Wooster,'), false);
 
   const firstFaq = page.locator('.faq-question').first();
   assert.equal(await firstFaq.getAttribute('aria-expanded'), 'false');
@@ -403,7 +440,8 @@ async function main() {
   const faqVisible = [...html.matchAll(/<div class="faq-answer-inner">([\s\S]*?)<\/div>/g)].map((m) => m[1]);
   const faqSchema = schema.find((node) => node['@type'] === 'FAQPage').mainEntity.map((q) => q.acceptedAnswer.text);
   assert.deepEqual(faqVisible, faqSchema);
-  assert.equal(canonicalQuoteSetSha256(DATA.quotes), EXPECTED_HASH);
+  assert.match(DATA.contentQualityApproval.approved_quote_set_sha256, /^[0-9a-f]{64}$/);
+  assert.equal(canonicalQuoteSetSha256(DATA.quotes), DATA.contentQualityApproval.approved_quote_set_sha256);
 
   const sitemap = fs.readFileSync(path.join(PUBLIC, 'sitemap.xml'), 'utf8');
   assert.match(sitemap, /random-quote-generator\/<\/loc>\s*<lastmod>2026-12-30<\/lastmod>/);

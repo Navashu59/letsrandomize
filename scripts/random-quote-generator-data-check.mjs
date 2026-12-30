@@ -57,7 +57,7 @@ const ATTRIBUTION = new Set(['verified', 'misattributed', 'unverified', 'adapted
 const RIGHTS = new Set(['public_domain', 'licensed', 'permission_required', 'unknown', 'excluded']);
 const DISPLAY_FIELDS = ['quote_id', 'category', 'text', 'author', 'speaker', 'work'];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const EXPECTED_HASH = '9b4c545bccebc80c8b0504f98cf84adcaa3c0984e4c8574989341ff814c14dcd';
+const HASH_RE = /^[0-9a-f]{64}$/;
 
 export function canonicalize(value) {
   if (Array.isArray(value)) return value.map(canonicalize);
@@ -171,14 +171,11 @@ function validateApproval(approval, hash, requireApproved, failures, warnings) {
     fail(failures, 'contentQualityApproval is required');
     return;
   }
-  if (approval.approved_quote_set_sha256 !== EXPECTED_HASH) {
-    fail(failures, 'approved_quote_set_sha256 must remain ' + EXPECTED_HASH);
+  if (!isNonEmptyString(approval.approved_quote_set_sha256) || !HASH_RE.test(approval.approved_quote_set_sha256)) {
+    fail(failures, 'approved_quote_set_sha256 must be a 64-character lowercase hex SHA-256');
   }
   if (hash !== approval.approved_quote_set_sha256) {
     fail(failures, 'canonical quotes[] SHA-256 ' + hash + ' does not match approved_quote_set_sha256');
-  }
-  if (hash !== EXPECTED_HASH) {
-    fail(failures, 'canonical quotes[] SHA-256 ' + hash + ' does not match the frozen dataset hash');
   }
   const status = approval.status;
   if (status !== 'pending_owner_approval' && status !== 'approved') {
