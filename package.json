@@ -33,7 +33,7 @@
     "test:random-country": "node scripts/random-country-generator-e2e.mjs",
     "test:random-poem": "node scripts/random-poem-generator-e2e.mjs",
     "sync:random-quote": "node scripts/sync-random-quote-data.mjs",
-    "check:random-quote": "node scripts/random-quote-generator-data-check.mjs",
+    "check:random-quote": "node scripts/random-quote-generator-data-check.mjs --require-approved",
     "test:random-quote-unit": "node scripts/random-quote-generator-unit-test.mjs",
     "test:random-quote": "node scripts/random-quote-generator-e2e.mjs",
     "test:aim-trainer-unit": "node scripts/aim-trainer-unit-test.mjs",

@@ -2,9 +2,9 @@
   "tool": "random-quote-generator",
   "page": "/tools/random-quote-generator/",
   "contentQualityApproval": {
-    "status": "pending_owner_approval",
+    "status": "approved",
     "approver": "Nava Shu",
-    "approved_at": null,
+    "approved_at": "2026-12-30",
     "approved_quote_set_sha256": "0d9e62d2dccb63e803471b6c2177493a20f32ef46de0f0f8bf28f172940a6add"
   },
   "rightsPolicyNote": "Content quality approval does not equate to legal copyright clearance; commercial use is governed by /terms/.",
