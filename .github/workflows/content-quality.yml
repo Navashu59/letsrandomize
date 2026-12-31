@@ -53,6 +53,7 @@ jobs:
       - run: npm run test:random-sentence
       - run: npm run test:truth-or-dare
       - run: npm run test:never-have-i-ever
+      - run: npm run test:random-username
       - run: npm run test:pro-38c
       - run: npm run test:pro-e2e
       - run: npm run test:shared-ux
