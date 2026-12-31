@@ -204,8 +204,12 @@
   var currentJoke = null;
   var generateBusy = false;
   var SHARE_BTN_LABEL = 'Share';
+  var COPY_BTN_LABEL = 'Copy Joke';
   var TOOL_URL = 'https://letsrandomize.org/tools/random-joke-generator/';
   var shareRestoreTimer = null;
+  var copyRestoreTimer = null;
+  var jokeGenerationId = 0;
+  var clipboardActionId = 0;
   var decks = { any: [], dad: [], pun: [], oneliner: [], knockknock: [] };
   var lastDrawn = { any: null, dad: null, pun: null, oneliner: null, knockknock: null };
 
@@ -216,6 +220,11 @@
   var revealBtn = document.getElementById('reveal-btn');
   var catLabel = document.getElementById('joke-category-label');
   var shareBtn = document.getElementById('share-btn');
+  var copyBtn = document.getElementById('copy-joke-btn');
+
+  function isCurrentAction(generation, actionId) {
+    return generation === jokeGenerationId && actionId === clipboardActionId;
+  }
 
   function sameJoke(a, b) {
     return !!(a && b && a.setup === b.setup && a.punchline === b.punchline && a.cat === b.cat);
@@ -297,7 +306,13 @@
     shareBtn.classList.remove('copied');
   }
 
-  function fallbackCopy(text) {
+  function restoreCopyButton() {
+    copyBtn.textContent = COPY_BTN_LABEL;
+    copyBtn.classList.remove('copied');
+  }
+
+  function fallbackCopy(text, generation, actionId) {
+    if (!isCurrentAction(generation, actionId)) return false;
     var ta = document.createElement('textarea');
     ta.value = text;
     ta.setAttribute('readonly', '');
@@ -311,30 +326,39 @@
     return copied;
   }
 
-  function writeClipboard(text) {
+  function writeClipboard(text, generation, actionId) {
+    function stillCurrent() {
+      return isCurrentAction(generation, actionId);
+    }
+    if (!stillCurrent()) return Promise.resolve({ ok: false, current: false });
     if (navigator.clipboard && navigator.clipboard.writeText) {
       try {
         return Promise.resolve(navigator.clipboard.writeText(text)).then(function() {
-          return true;
+          return { ok: true, current: stillCurrent() };
         }).catch(function() {
-          return fallbackCopy(text);
+          if (!stillCurrent()) return { ok: false, current: false };
+          return { ok: fallbackCopy(text, generation, actionId), current: stillCurrent() };
         });
       } catch (e) {
-        return Promise.resolve(fallbackCopy(text));
+        if (!stillCurrent()) return Promise.resolve({ ok: false, current: false });
+        return Promise.resolve({ ok: fallbackCopy(text, generation, actionId), current: stillCurrent() });
       }
     }
-    return Promise.resolve(fallbackCopy(text));
+    return Promise.resolve({ ok: fallbackCopy(text, generation, actionId), current: stillCurrent() });
   }
 
-  function copyShareFallback(jokeText) {
+  function copyShareFallback(jokeText, generation, actionId) {
+    if (!isCurrentAction(generation, actionId)) return Promise.resolve();
     var payload = jokeText + '\n' + TOOL_URL;
-    return writeClipboard(payload).then(function(ok) {
-      if (ok) {
+    return writeClipboard(payload, generation, actionId).then(function(result) {
+      if (!result.current || !isCurrentAction(generation, actionId)) return;
+      if (result.ok) {
         App.showToast('Joke and link copied to clipboard!');
         shareBtn.textContent = 'Copied!';
         shareBtn.classList.add('copied');
         if (shareRestoreTimer) clearTimeout(shareRestoreTimer);
         shareRestoreTimer = setTimeout(function() {
+          if (!isCurrentAction(generation, actionId)) return;
           restoreShareButton();
         }, 1500);
         return;
@@ -343,6 +367,7 @@
       restoreShareButton();
       App.showToast('Could not copy automatically. Please copy the joke manually.', 'error');
     }).catch(function() {
+      if (!isCurrentAction(generation, actionId)) return;
       if (shareRestoreTimer) clearTimeout(shareRestoreTimer);
       restoreShareButton();
       App.showToast('Could not copy automatically. Please copy the joke manually.', 'error');
@@ -359,6 +384,7 @@
       if (pool.length === 0) { App.showToast('No jokes in this category.'); return; }
 
       currentJoke = drawJoke(category);
+      jokeGenerationId += 1;
       jokeSetup.textContent = currentJoke.setup;
       jokePunchline.textContent = currentJoke.punchline || currentJoke.setup;
       jokePunchline.style.display = 'none';
@@ -384,19 +410,45 @@
     this.style.display = 'none';
   });
 
-  document.getElementById('copy-joke-btn').addEventListener('click', function() {
+  copyBtn.addEventListener('click', function() {
     if (!currentJoke) return;
+    var generation = jokeGenerationId;
+    var actionId = ++clipboardActionId;
     var text = currentJoke.setup + (currentJoke.punchline ? '\n' + currentJoke.punchline : '');
-    App.copyToClipboard(text, this);
+    writeClipboard(text, generation, actionId).then(function(result) {
+      if (!result.current || !isCurrentAction(generation, actionId)) return;
+      if (result.ok) {
+        App.showToast('Copied to clipboard!');
+        copyBtn.textContent = 'Copied!';
+        copyBtn.classList.add('copied');
+        if (copyRestoreTimer) clearTimeout(copyRestoreTimer);
+        copyRestoreTimer = setTimeout(function() {
+          if (!isCurrentAction(generation, actionId)) return;
+          restoreCopyButton();
+        }, 1500);
+        return;
+      }
+      if (copyRestoreTimer) clearTimeout(copyRestoreTimer);
+      restoreCopyButton();
+      App.showToast('Failed to copy', 'error');
+    }).catch(function() {
+      if (!isCurrentAction(generation, actionId)) return;
+      if (copyRestoreTimer) clearTimeout(copyRestoreTimer);
+      restoreCopyButton();
+      App.showToast('Failed to copy', 'error');
+    });
   });
 
   shareBtn.addEventListener('click', function() {
     if (!currentJoke) return;
+    var generation = jokeGenerationId;
+    var actionId = ++clipboardActionId;
     var snapshot = { setup: currentJoke.setup, punchline: currentJoke.punchline, cat: currentJoke.cat };
     var jokeText = formatJokeText(snapshot);
 
     function fallback() {
-      return copyShareFallback(jokeText);
+      if (!isCurrentAction(generation, actionId)) return Promise.resolve();
+      return copyShareFallback(jokeText, generation, actionId);
     }
 
     if (typeof navigator.share !== 'function') {
@@ -409,13 +461,14 @@
       sharePromise = Promise.resolve(navigator.share({
         title: 'Random Joke',
         text: jokeText,
-        url: window.location.href
+        url: TOOL_URL
       }));
     } catch (err) {
       sharePromise = Promise.reject(err);
     }
     sharePromise.then(function() {}, function(err) {
       if (err && err.name === 'AbortError') return;
+      if (!isCurrentAction(generation, actionId)) return;
       return fallback();
     });
   });

@@ -241,8 +241,12 @@ function createDom() {
     dispatchClick(event) {
       (documentListeners.click || []).forEach((fn) => fn(event));
     },
-    execCommand() { return document._execCommandResult; },
-    _execCommandResult: true
+    execCommand() {
+      document._execCommandCalls += 1;
+      return document._execCommandResult;
+    },
+    _execCommandResult: true,
+    _execCommandCalls: 0
   };
   document.body = new FakeElement('body', document);
   document.head = new FakeElement('head', document);
@@ -268,7 +272,8 @@ function createDom() {
   punchline.style.display = 'none';
   add('button', 'reveal-btn', 'btn btn-secondary btn-block');
   add('div', 'joke-category-label');
-  add('button', 'copy-joke-btn', 'copy-btn');
+  const copyBtn = add('button', 'copy-joke-btn', 'copy-btn');
+  copyBtn.textContent = 'Copy Joke';
   const shareBtn = add('button', 'share-btn', 'copy-btn');
   shareBtn.textContent = 'Share';
   const historyPanel = add('div', 'history-panel', 'history-panel');
@@ -337,7 +342,7 @@ function loadPage(options = {}) {
     localStorage: createStorage(),
     sessionStorage: createStorage(),
     location: {
-      href: CANONICAL,
+      href: options.locationHref || CANONICAL,
       pathname: '/tools/random-joke-generator/'
     }
   };
@@ -364,6 +369,7 @@ function loadPage(options = {}) {
     shareCalls,
     setClipboardImpl(fn) { clipboardImpl = fn; },
     setExecCommand(ok) { document._execCommandResult = ok; },
+    execCommandCalls() { return document._execCommandCalls; },
     generate() { document.getElementById('generate-btn').click(); },
     setCategory(value) { document.getElementById('joke-category').value = value; },
     currentSetup() { return document.getElementById('joke-setup').textContent; },
@@ -401,7 +407,13 @@ assert.equal((html.match(/"dateModified":"2026-12-31"/g) || []).length, 2);
 assert.match(sitemap, /random-joke-generator\/<\/loc>\s*<lastmod>2026-12-31<\/lastmod>/);
 assert.match(sitemapNotIndexed, /random-joke-generator\/<\/loc>\s*<lastmod>2026-03-04<\/lastmod>/);
 assert.equal(html.includes('App.shareResult'), false);
-assert.equal(html.includes('App.copyToClipboard(text, this)'), true);
+assert.equal(html.includes('App.copyToClipboard(text, this)'), false);
+assert.equal(html.includes('var jokeGenerationId = 0;'), true);
+assert.equal(html.includes('var clipboardActionId = 0;'), true);
+assert.equal(html.includes('function isCurrentAction(generation, actionId)'), true);
+assert.equal(html.includes('return generation === jokeGenerationId && actionId === clipboardActionId;'), true);
+assert.equal(html.includes('url: TOOL_URL'), true);
+assert.equal(html.includes('url: window.location.href'), false);
 assert.equal(html.includes('currentJoke.setup.substring(0, 60)'), true);
 assert.equal(html.includes('<div class="history-heading">Recent Results <button class="clear-btn">Clear</button></div>'), true);
 assert.equal(html.includes('<h3>Recent Results'), false);
@@ -571,6 +583,35 @@ for (const category of ['dad', 'pun', 'oneliner', 'knockknock']) {
 }
 
 {
+  // Cross-category shuffle boundary: if a category deck has 1 remaining joke and
+  // that exact joke was just shown via `any`, switching back to the category
+  // reshuffles early so the next draw is not a consecutive repeat.
+  const page = loadPage({ nativeShare: 'absent' });
+  page.setCategory('dad');
+  const dadDrawn = [];
+  for (let i = 0; i < 10; i++) {
+    page.generate();
+    dadDrawn.push(page.currentSetup());
+  }
+  const remainingDad = JOKES.filter((joke) => joke.cat === 'dad' && !dadDrawn.includes(joke.setup));
+  assert.equal(remainingDad.length, 1);
+  const remainingSetup = remainingDad[0].setup;
+
+  page.setCategory('any');
+  let guard = 0;
+  while (page.currentSetup() !== remainingSetup && guard < 44) {
+    page.generate();
+    guard++;
+  }
+  assert.equal(page.currentSetup(), remainingSetup, 'any deck should be able to show the remaining dad joke');
+
+  page.setCategory('dad');
+  page.generate();
+  assert.notEqual(page.currentSetup(), remainingSetup, 'switching back to dad must not repeat the joke just shown via any');
+  assert.equal(JOKES.some((joke) => joke.cat === 'dad' && joke.setup === page.currentSetup()), true);
+}
+
+{
   const page = loadPage({ nativeShare: 'absent' });
   page.setCategory('knockknock');
   const drawn = [];
@@ -671,6 +712,7 @@ for (const category of ['dad', 'pun', 'oneliner', 'knockknock']) {
   await flush();
   assert.equal(page.shareCalls.length, 1);
   assert.equal(page.shareCalls[0].title, 'Random Joke');
+  assert.equal(page.shareCalls[0].url, CANONICAL);
   assert.equal(page.clipboardWrites.length, 0);
   assert.equal(page.toasts.some((toast) => /copied/i.test(toast.message)), false);
 }
@@ -717,6 +759,152 @@ for (const category of ['dad', 'pun', 'oneliner', 'knockknock']) {
   await flush();
   await new Promise((resolve) => setTimeout(resolve, 1600));
   assert.equal(page.shareBtn.textContent, 'Share');
+}
+
+function deferred() {
+  let resolve;
+  let reject;
+  const promise = new Promise((res, rej) => {
+    resolve = res;
+    reject = rej;
+  });
+  return { promise, resolve, reject };
+}
+
+{
+  const pendingShare = deferred();
+  const page = loadPage({
+    nativeShare: () => pendingShare.promise
+  });
+  page.setCategory('dad');
+  page.generate();
+  const firstJoke = page.currentJoke();
+  page.shareBtn.click();
+  assert.equal(page.shareCalls.length, 1);
+  page.generate();
+  const secondJoke = page.currentJoke();
+  assert.notEqual(secondJoke.setup, firstJoke.setup);
+  page.toasts.length = 0;
+  pendingShare.reject(new Error('share failed'));
+  await flush();
+  await flush();
+  assert.equal(page.clipboardWrites.length, 0, 'stale share reject after generate must not write clipboard');
+  assert.equal(page.toasts.length, 0, 'stale share reject after generate must not update toasts');
+  assert.equal(page.shareBtn.textContent, 'Share');
+}
+
+{
+  const pendingShare = deferred();
+  const page = loadPage({
+    nativeShare: () => pendingShare.promise
+  });
+  page.setCategory('dad');
+  page.generate();
+  const joke = page.currentJoke();
+  page.shareBtn.click();
+  page.document.getElementById('copy-joke-btn').click();
+  await flush();
+  assert.equal(page.clipboardWrites.at(-1), joke.setup + '\n' + joke.punchline);
+  const writesAfterCopy = page.clipboardWrites.length;
+  page.toasts.length = 0;
+  pendingShare.reject(new Error('share failed'));
+  await flush();
+  await flush();
+  assert.equal(page.clipboardWrites.length, writesAfterCopy, 'stale share reject after Copy Joke must not overwrite clipboard');
+  assert.equal(page.clipboardWrites.at(-1), joke.setup + '\n' + joke.punchline);
+  assert.equal(page.toasts.some((toast) => toast.message === 'Joke and link copied to clipboard!'), false);
+  assert.equal(page.shareBtn.textContent, 'Share');
+}
+
+{
+  const firstShare = deferred();
+  const secondShare = deferred();
+  let shareCount = 0;
+  const page = loadPage({
+    nativeShare: () => {
+      shareCount += 1;
+      return shareCount === 1 ? firstShare.promise : secondShare.promise;
+    }
+  });
+  page.setCategory('pun');
+  page.generate();
+  page.shareBtn.click();
+  page.shareBtn.click();
+  assert.equal(page.shareCalls.length, 2);
+  page.toasts.length = 0;
+  firstShare.reject(new Error('share failed'));
+  await flush();
+  await flush();
+  assert.equal(page.clipboardWrites.length, 0, 'stale share reject after newer Share must not fall back to clipboard');
+  assert.equal(page.toasts.length, 0);
+  secondShare.resolve();
+  await flush();
+}
+
+{
+  const pendingWrite = deferred();
+  const page = loadPage({
+    nativeShare: 'absent',
+    clipboardImpl: () => pendingWrite.promise
+  });
+  page.setCategory('dad');
+  page.generate();
+  page.shareBtn.click();
+  assert.equal(page.clipboardWrites.length, 1);
+  page.generate();
+  page.toasts.length = 0;
+  const execBefore = page.execCommandCalls();
+  pendingWrite.reject(new Error('denied'));
+  await flush();
+  await flush();
+  assert.equal(page.execCommandCalls(), execBefore, 'stale writeText reject after generate must not fall back to execCommand');
+  assert.equal(page.toasts.length, 0, 'stale writeText reject after generate must not update toasts');
+  assert.equal(page.shareBtn.textContent, 'Share');
+}
+
+{
+  const pendingCopy = deferred();
+  let writeCount = 0;
+  const page = loadPage({
+    nativeShare: 'absent',
+    clipboardImpl: () => {
+      writeCount += 1;
+      if (writeCount === 1) return pendingCopy.promise;
+      return Promise.resolve();
+    }
+  });
+  page.setCategory('dad');
+  page.generate();
+  const joke = page.currentJoke();
+  page.document.getElementById('copy-joke-btn').click();
+  assert.equal(page.clipboardWrites.length, 1);
+  page.shareBtn.click();
+  await flush();
+  assert.equal(page.clipboardWrites.at(-1), jokeText(joke) + '\n' + CANONICAL);
+  const writesAfterShare = page.clipboardWrites.length;
+  page.toasts.length = 0;
+  const execBefore = page.execCommandCalls();
+  pendingCopy.reject(new Error('denied'));
+  await flush();
+  await flush();
+  assert.equal(page.execCommandCalls(), execBefore, 'stale Copy writeText reject after newer Share must not fall back to execCommand');
+  assert.equal(page.clipboardWrites.length, writesAfterShare);
+  assert.equal(page.toasts.some((toast) => toast.message === 'Failed to copy'), false);
+  assert.equal(page.document.getElementById('copy-joke-btn').textContent, 'Copy Joke');
+}
+
+{
+  const page = loadPage({
+    nativeShare: async () => {},
+    locationHref: CANONICAL + '?foo=bar#baz'
+  });
+  page.setCategory('dad');
+  page.generate();
+  page.shareBtn.click();
+  await flush();
+  assert.equal(page.shareCalls.length, 1);
+  assert.equal(page.shareCalls[0].url, CANONICAL);
+  assert.equal(page.context.location.href, CANONICAL + '?foo=bar#baz');
 }
 
 console.log(JSON.stringify({
