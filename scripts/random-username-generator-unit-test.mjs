@@ -173,7 +173,7 @@ assert.deepEqual(doubled, []);
 assert.equal(engine.includes('randomInt'), true);
 assert.equal(engine.includes('randomPick'), true);
 assert.equal(appJs.includes('function shareResult(text, title)'), true);
-assert.equal(toolsHub.includes('Create unique usernames in gamer, professional, cute, or funny styles.'), true);
+assert.equal(toolsHub.includes('Create random usernames in Gaming, Professional, or Cute styles.'), true);
 
 console.log(JSON.stringify({
   result: 'pass',
