@@ -326,6 +326,25 @@ for (const file of seoFiles) {
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/random-username-generator/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const titleOk = current.title === 'Random Username Generator';
+    const descriptionOk = html.includes('Generate up to 20 random usernames at once. Choose Gaming, Professional, or Cute styles, with optional numbers and separators. Free, with no ads.');
+    const canonicalOk = html.includes('https://letsrandomize.org/tools/random-username-generator/');
+    const h1Ok = JSON.stringify(current.h1) === JSON.stringify(['Random Username Generator']);
+    const jsonLdOk = html.includes('"@type":"SoftwareApplication"')
+      && html.includes('"@type":"BreadcrumbList"')
+      && html.includes('"@type":"FAQPage"')
+      && html.includes('"@type":"Article"')
+      && html.includes('"name": "Sam Parker"')
+      && html.includes('"datePublished":"2026-02-14"')
+      && html.includes('"datePublished":"2025-02-01"')
+      && html.includes('"headline":"Random Username Generator"')
+      && html.includes('This generator does not check live platform availability.');
+    if (!titleOk || !descriptionOk || !canonicalOk || !h1Ok || !jsonLdOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/never-have-i-ever-generator/index.html') {
     const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const current = extractSeo(html);
