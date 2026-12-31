@@ -420,6 +420,29 @@ for (const file of seoFiles) {
     if (!canonicalOk || !h1Ok || !publishedKept) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/chimp-test/index.html') {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+    const titleUnchanged = current.title === base.title;
+    const descriptionUnchanged = current.description === base.description;
+    const canonicalUnchanged = current.canonical === base.canonical;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    function stripFaq(blocks) {
+      return blocks.map((block) => {
+        const nodes = JSON.parse(block);
+        return JSON.stringify(nodes.map((node) => (node && node['@type'] === 'FAQPage' ? { '@type': 'FAQPage' } : node)));
+      });
+    }
+    let faqOk = false;
+    try {
+      const nodes = JSON.parse(current.jsonLd[0]);
+      const faq = nodes.find((node) => node['@type'] === 'FAQPage');
+      faqOk = Boolean(faq && Array.isArray(faq.mainEntity) && faq.mainEntity.length === 6);
+    } catch {}
+    const jsonLdFrozenAsideFaq = JSON.stringify(stripFaq(current.jsonLd)) === JSON.stringify(stripFaq(base.jsonLd));
+    if (!titleUnchanged || !descriptionUnchanged || !canonicalUnchanged || !h1Unchanged || !jsonLdFrozenAsideFaq || !faqOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/random-card-picker/index.html') {
     const currentHtml = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const current = extractSeo(currentHtml);
