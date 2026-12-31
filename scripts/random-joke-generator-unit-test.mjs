@@ -907,6 +907,48 @@ function deferred() {
   assert.equal(page.context.location.href, CANONICAL + '?foo=bar#baz');
 }
 
+{
+  const page = loadPage({ nativeShare: 'absent' });
+  page.setCategory('dad');
+  page.generate();
+  page.document.getElementById('copy-joke-btn').click();
+  await flush();
+  assert.equal(page.document.getElementById('copy-joke-btn').textContent, 'Copied!');
+  page.generate();
+  assert.equal(page.document.getElementById('copy-joke-btn').textContent, 'Copy Joke');
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  assert.equal(page.document.getElementById('copy-joke-btn').textContent, 'Copy Joke');
+}
+
+{
+  const page = loadPage({ nativeShare: 'absent' });
+  page.setCategory('dad');
+  page.generate();
+  page.shareBtn.click();
+  await flush();
+  assert.equal(page.shareBtn.textContent, 'Copied!');
+  page.generate();
+  assert.equal(page.shareBtn.textContent, 'Share');
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  assert.equal(page.shareBtn.textContent, 'Share');
+}
+
+{
+  const page = loadPage({
+    nativeShare: async () => {}
+  });
+  page.setCategory('dad');
+  page.generate();
+  page.document.getElementById('copy-joke-btn').click();
+  await flush();
+  assert.equal(page.document.getElementById('copy-joke-btn').textContent, 'Copied!');
+  page.shareBtn.click();
+  await flush();
+  assert.equal(page.shareCalls.length, 1);
+  await new Promise((resolve) => setTimeout(resolve, 1600));
+  assert.equal(page.document.getElementById('copy-joke-btn').textContent, 'Copy Joke');
+}
+
 console.log(JSON.stringify({
   result: 'pass',
   jokes: JOKES.length,

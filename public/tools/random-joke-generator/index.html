@@ -206,8 +206,8 @@
   var SHARE_BTN_LABEL = 'Share';
   var COPY_BTN_LABEL = 'Copy Joke';
   var TOOL_URL = 'https://letsrandomize.org/tools/random-joke-generator/';
-  var shareRestoreTimer = null;
-  var copyRestoreTimer = null;
+  var shareLabelResetTimer = null;
+  var copyLabelResetTimer = null;
   var jokeGenerationId = 0;
   var clipboardActionId = 0;
   var decks = { any: [], dad: [], pun: [], oneliner: [], knockknock: [] };
@@ -311,6 +311,27 @@
     copyBtn.classList.remove('copied');
   }
 
+  function clearCopyLabelResetTimer() {
+    if (copyLabelResetTimer) {
+      clearTimeout(copyLabelResetTimer);
+      copyLabelResetTimer = null;
+    }
+  }
+
+  function clearShareLabelResetTimer() {
+    if (shareLabelResetTimer) {
+      clearTimeout(shareLabelResetTimer);
+      shareLabelResetTimer = null;
+    }
+  }
+
+  function resetTransientButtonLabels() {
+    clearCopyLabelResetTimer();
+    clearShareLabelResetTimer();
+    restoreCopyButton();
+    restoreShareButton();
+  }
+
   function fallbackCopy(text, generation, actionId) {
     if (!isCurrentAction(generation, actionId)) return false;
     var ta = document.createElement('textarea');
@@ -356,19 +377,19 @@
         App.showToast('Joke and link copied to clipboard!');
         shareBtn.textContent = 'Copied!';
         shareBtn.classList.add('copied');
-        if (shareRestoreTimer) clearTimeout(shareRestoreTimer);
-        shareRestoreTimer = setTimeout(function() {
-          if (!isCurrentAction(generation, actionId)) return;
+        clearShareLabelResetTimer();
+        shareLabelResetTimer = setTimeout(function() {
+          shareLabelResetTimer = null;
           restoreShareButton();
         }, 1500);
         return;
       }
-      if (shareRestoreTimer) clearTimeout(shareRestoreTimer);
+      clearShareLabelResetTimer();
       restoreShareButton();
       App.showToast('Could not copy automatically. Please copy the joke manually.', 'error');
     }).catch(function() {
       if (!isCurrentAction(generation, actionId)) return;
-      if (shareRestoreTimer) clearTimeout(shareRestoreTimer);
+      clearShareLabelResetTimer();
       restoreShareButton();
       App.showToast('Could not copy automatically. Please copy the joke manually.', 'error');
     });
@@ -385,6 +406,7 @@
 
       currentJoke = drawJoke(category);
       jokeGenerationId += 1;
+      resetTransientButtonLabels();
       jokeSetup.textContent = currentJoke.setup;
       jokePunchline.textContent = currentJoke.punchline || currentJoke.setup;
       jokePunchline.style.display = 'none';
@@ -421,19 +443,19 @@
         App.showToast('Copied to clipboard!');
         copyBtn.textContent = 'Copied!';
         copyBtn.classList.add('copied');
-        if (copyRestoreTimer) clearTimeout(copyRestoreTimer);
-        copyRestoreTimer = setTimeout(function() {
-          if (!isCurrentAction(generation, actionId)) return;
+        clearCopyLabelResetTimer();
+        copyLabelResetTimer = setTimeout(function() {
+          copyLabelResetTimer = null;
           restoreCopyButton();
         }, 1500);
         return;
       }
-      if (copyRestoreTimer) clearTimeout(copyRestoreTimer);
+      clearCopyLabelResetTimer();
       restoreCopyButton();
       App.showToast('Failed to copy', 'error');
     }).catch(function() {
       if (!isCurrentAction(generation, actionId)) return;
-      if (copyRestoreTimer) clearTimeout(copyRestoreTimer);
+      clearCopyLabelResetTimer();
       restoreCopyButton();
       App.showToast('Failed to copy', 'error');
     });
