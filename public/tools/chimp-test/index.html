@@ -504,6 +504,14 @@
     }
   }
 
+  function renderBlankBoard(){
+    let html = '';
+    for (let i = 0; i < GRID_TOTAL; i++) {
+      html += '<div class="chimp-cell empty" data-pos="'+i+'"></div>';
+    }
+    grid.innerHTML = html;
+  }
+
   function startRound(){
     const game = gameToken;
     roundToken++;
@@ -516,11 +524,13 @@
     }
     levelDisplay.textContent = level;
     strikesDisplay.textContent = strikes + ' / ' + MAX_STRIKES;
-    phase = PHASE_SHOWING;
+    phase = PHASE_LOCKED;
     placeNumbers(level);
-    renderGrid(true);
+    renderBlankBoard();
     afterBoardSettled(game, round, function(){
       if (!isLive(game, round)) return;
+      phase = PHASE_SHOWING;
+      renderGrid(true);
       later(function(){
         if (!isLive(game, round)) return;
         phase = PHASE_ANSWERING;

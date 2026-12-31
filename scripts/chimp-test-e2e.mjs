@@ -54,6 +54,17 @@ async function waitHidden(page, timeout = 10000) {
   await page.waitForFunction(() => document.querySelectorAll('.chimp-cell.hidden').length > 0, null, { timeout });
 }
 
+async function waitAnswering(page, timeout = 10000) {
+  await page.waitForFunction(() => {
+    const result = document.getElementById('result-screen');
+    if (result && result.style.display === 'block') return true;
+    const hidden = document.querySelectorAll('.chimp-cell.hidden').length;
+    const wrong = document.querySelectorAll('.chimp-cell.wrong').length;
+    const showing = document.querySelectorAll('.chimp-cell.showing').length;
+    return hidden > 0 && wrong === 0 && showing === 0;
+  }, null, { timeout });
+}
+
 async function waitShowing(page, timeout = 10000) {
   await page.waitForFunction(() => document.querySelectorAll('.chimp-cell.showing').length > 0, null, { timeout });
 }
@@ -73,12 +84,13 @@ async function resultVisible(page) {
 }
 
 async function clickWrong(page) {
-  await waitHidden(page);
+  await waitAnswering(page);
+  if (await resultVisible(page)) return;
   const beforeStrikes = await page.locator('#strikes-display').textContent();
   await page.evaluate(() => {
     const cells = [...document.querySelectorAll('.chimp-cell.hidden')];
     const wrong = cells.find((c) => String(c.dataset.num) !== '1') || cells[cells.length - 1];
-    if (!wrong) throw new Error('no wrong cell');
+    if (!wrong) throw new Error('no wrong cell, hidden=' + cells.length);
     wrong.click();
   });
   await page.waitForFunction((prev) => {
@@ -90,14 +102,11 @@ async function clickWrong(page) {
   const strikesNow = (await page.locator('#strikes-display').textContent()).trim();
   if (strikesNow.startsWith('3')) {
     await waitResult(page);
-    return;
   }
-  await waitShowing(page);
-  await waitHidden(page);
 }
 
 async function clickInOrder(page) {
-  await waitHidden(page);
+  await waitAnswering(page);
   await page.evaluate(() => {
     const cells = [...document.querySelectorAll('.chimp-cell.hidden')]
       .sort((a, b) => Number(a.dataset.num) - Number(b.dataset.num));
@@ -127,14 +136,96 @@ async function boardSnapshot(page) {
   });
 }
 
-function attachFastTimers(context) {
-  return context.addInitScript(() => {
-    const orig = window.setTimeout;
+function attachHooks(context, { fast = false, record = false } = {}) {
+  return context.addInitScript(({ fast, record }) => {
+    window.__fast = fast;
+    window.__chimpTimeouts = [];
+    const origSet = window.setTimeout;
+    const origClear = window.clearTimeout;
     window.setTimeout = function (fn, delay) {
-      const ms = typeof delay === 'number' ? delay : 0;
-      return orig(fn, Math.min(ms, 8));
+      if (typeof fn !== 'function') return origSet.apply(this, arguments);
+      const requested = typeof delay === 'number' ? delay : 0;
+      const ms = window.__fast ? Math.min(requested, 8) : requested;
+      if (!record) return origSet(fn, ms);
+      const rec = { fn: fn, delay: requested, cleared: false, fired: false };
+      window.__chimpTimeouts.push(rec);
+      rec.id = origSet(function () {
+        rec.fired = true;
+        fn();
+      }, ms);
+      return rec.id;
+    };
+    window.clearTimeout = function (id) {
+      if (record) {
+        window.__chimpTimeouts.forEach((rec) => {
+          if (rec.id === id) rec.cleared = true;
+        });
+      }
+      return origClear(id);
+    };
+  }, { fast, record });
+}
+
+function attachFastTimers(context) {
+  return attachHooks(context, { fast: true });
+}
+
+async function gameSnapshot(page) {
+  return page.evaluate(() => {
+    const hidden = [...document.querySelectorAll('.chimp-cell.hidden')].map((c) => c.dataset.num);
+    const showing = [...document.querySelectorAll('.chimp-cell.showing')].map((c) => c.textContent);
+    const history = [...document.querySelectorAll('#history-list .h-entry')].map((e) => e.textContent);
+    return {
+      level: document.getElementById('level-display').textContent,
+      strikes: document.getElementById('strikes-display').textContent,
+      hidden: hidden.join(','),
+      showing: showing.join(','),
+      found: document.querySelectorAll('.chimp-cell.found').length,
+      cellCount: document.querySelectorAll('.chimp-cell').length,
+      result: document.getElementById('result-screen').style.display,
+      game: document.getElementById('game-screen').style.display,
+      history: history.join('|'),
+      stored: localStorage.getItem('chimp_history'),
+      answering: hidden.length > 0 && showing.length === 0 && document.getElementById('result-screen').style.display !== 'block'
     };
   });
+}
+
+async function assertNumbersWaitForVisibility(page) {
+  const result = await page.evaluate(async () => {
+    const allVisible = () => {
+      const cells = [...document.querySelectorAll('#chimp-grid .chimp-cell')];
+      if (cells.length !== 64) return false;
+      const header = document.querySelector('.site-header');
+      const topMin = header ? header.getBoundingClientRect().bottom : 0;
+      return cells.every((cell) => {
+        const r = cell.getBoundingClientRect();
+        return r.width >= 8 && r.height >= 8 && r.top >= topMin - 1 && r.bottom <= window.innerHeight + 1 && r.left >= -1 && r.right <= window.innerWidth + 1;
+      });
+    };
+    let showedBeforeVisible = false;
+    let sawBlank = false;
+    const t0 = Date.now();
+    while (Date.now() - t0 < 8000) {
+      const showing = document.querySelectorAll('.chimp-cell.showing').length;
+      const cells = document.querySelectorAll('#chimp-grid .chimp-cell').length;
+      const visible = allVisible();
+      if (cells === 64 && showing === 0) sawBlank = true;
+      if (showing > 0 && !visible) showedBeforeVisible = true;
+      if (showing > 0 && visible) return { showedBeforeVisible, sawBlank, showing };
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+    }
+    return {
+      showedBeforeVisible,
+      sawBlank,
+      showing: document.querySelectorAll('.chimp-cell.showing').length,
+      timeout: true
+    };
+  });
+  assert.equal(result.timeout, undefined, 'timed out waiting for visible numbers');
+  assert.equal(result.showedBeforeVisible, false, 'numbers were visible before the board was fully in view');
+  assert.equal(result.sawBlank, true, 'expected a blank 64-cell board before numbers');
+  assert.ok(result.showing > 0);
 }
 
 const { server, base } = await startServer();
@@ -194,6 +285,53 @@ await test('desktop: three misses then Try Again is not rewritten by old timers'
   assert.equal(state.level.trim(), '4');
   assert.equal(state.strikes.trim(), '0 / 3');
   assert.equal(state.cellCount, 64);
+  await context.close();
+});
+
+await test('desktop: stale miss/restart callbacks cannot rewrite a new game', async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await attachHooks(context, { fast: true, record: true });
+  const page = await context.newPage();
+  await page.goto(url);
+  await page.locator('#start-btn').click();
+  await waitHidden(page);
+  await page.evaluate(() => {
+    const cells = [...document.querySelectorAll('.chimp-cell.hidden')];
+    const wrong = cells.filter((c) => String(c.dataset.num) !== '1');
+    wrong[0].click();
+    wrong[1].click();
+    if (wrong[2]) wrong[2].click();
+  });
+  assert.equal((await page.locator('#strikes-display').textContent()).trim(), '1 / 3');
+  await page.evaluate(() => {
+    window.__staleFns = window.__chimpTimeouts.map((rec) => rec.fn);
+  });
+  await page.waitForFunction(() => {
+    const strikes = document.getElementById('strikes-display').textContent.trim();
+    const hidden = document.querySelectorAll('.chimp-cell.hidden').length;
+    const wrong = document.querySelectorAll('.chimp-cell.wrong').length;
+    return strikes === '1 / 3' && hidden > 0 && wrong === 0;
+  }, null, { timeout: 10000 });
+  for (let i = 0; i < 2; i++) await clickWrong(page);
+  await waitResult(page);
+  await page.locator('#retry-btn').click();
+  await waitHidden(page);
+  const before = await gameSnapshot(page);
+  assert.equal(before.level.trim(), '4');
+  assert.equal(before.strikes.trim(), '0 / 3');
+  assert.equal(before.answering, true);
+  const invoked = await page.evaluate(() => {
+    const fns = window.__staleFns || [];
+    let ran = 0;
+    fns.forEach((fn) => {
+      try { fn(); ran++; } catch (e) {}
+    });
+    return { ran, stored: fns.length };
+  });
+  assert.ok(invoked.stored > 0, 'expected captured callbacks from the old miss/restart');
+  assert.equal(invoked.ran, invoked.stored);
+  const after = await gameSnapshot(page);
+  assert.deepEqual(after, before);
   await context.close();
 });
 
@@ -294,30 +432,65 @@ await test('desktop: completing level 64 ends as a completion with score 64', as
   await context.close();
 });
 
-await test('desktop: display timer starts after the board is visible', async () => {
+await test('desktop: numbers wait for a visible board, then 1500 ms display', async () => {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const page = await context.newPage();
   await page.goto(url);
+  const visibility = assertNumbersWaitForVisibility(page);
   await page.locator('#start-btn').click();
-  await waitShowing(page);
-  await page.waitForFunction(() => {
-    const cells = [...document.querySelectorAll('.chimp-cell.showing')];
-    if (!cells.length) return false;
-    const header = document.querySelector('.site-header');
-    const topMin = header ? header.getBoundingClientRect().bottom : 0;
-    return cells.every((c) => {
-      const r = c.getBoundingClientRect();
-      return r.top >= topMin - 1 && r.bottom <= window.innerHeight + 1;
-    });
-  });
+  await visibility;
   const t0 = Date.now();
   await waitHidden(page);
   const elapsed = Date.now() - t0;
-  assert.ok(elapsed >= 1350, 'viewing time stolen: ' + elapsed);
-  assert.ok(elapsed <= 1900, 'hide too slow: ' + elapsed);
+  assert.ok(elapsed >= 1350, 'level 4 viewing time stolen: ' + elapsed);
+  assert.ok(elapsed <= 1900, 'level 4 hide too slow: ' + elapsed);
   const snap = await boardSnapshot(page);
   assert.equal(snap.colCount, 8);
   assert.equal(snap.cellCount, 64);
+  await context.close();
+});
+
+await test('desktop: display time reaches the 400 ms minimum', async () => {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+  await attachHooks(context, { fast: true });
+  const page = await context.newPage();
+  await page.goto(url);
+  await page.locator('#start-btn').click();
+  for (let level = 4; level <= 14; level++) {
+    await clickInOrder(page);
+  }
+  await page.evaluate(() => { window.__fast = false; });
+  await waitShowing(page);
+  const t0 = Date.now();
+  await waitHidden(page);
+  const elapsed = Date.now() - t0;
+  assert.ok(elapsed >= 320, '400 ms minimum stolen: ' + elapsed);
+  assert.ok(elapsed <= 700, '400 ms minimum too slow: ' + elapsed);
+  const level = (await page.locator('#level-display').textContent()).trim();
+  assert.equal(level, '15');
+  await context.close();
+});
+
+await test('tiny viewport: numbers stay hidden and answering is locked', async () => {
+  const context = await browser.newContext({ viewport: { width: 200, height: 160 } });
+  const page = await context.newPage();
+  await page.goto(url);
+  await page.locator('#start-btn').click();
+  await page.waitForFunction(() => document.querySelectorAll('#chimp-grid .chimp-cell').length === 64, null, { timeout: 5000 });
+  await page.waitForTimeout(500);
+  const state = await page.evaluate(() => {
+    document.querySelectorAll('.chimp-cell').forEach((cell) => cell.click());
+    return {
+      showing: document.querySelectorAll('.chimp-cell.showing').length,
+      hidden: document.querySelectorAll('.chimp-cell.hidden').length,
+      cells: document.querySelectorAll('.chimp-cell').length,
+      strikes: document.getElementById('strikes-display').textContent
+    };
+  });
+  assert.equal(state.cells, 64);
+  assert.equal(state.showing, 0);
+  assert.equal(state.hidden, 0);
+  assert.equal(state.strikes.trim(), '0 / 3');
   await context.close();
 });
 
@@ -330,18 +503,9 @@ for (const phone of PHONES) {
     });
     const page = await context.newPage();
     await page.goto(url);
+    const visibility = assertNumbersWaitForVisibility(page);
     await page.locator('#start-btn').click();
-    await waitShowing(page);
-    await page.waitForFunction(() => {
-      const grid = document.getElementById('chimp-grid');
-      const header = document.querySelector('.site-header');
-      if (!grid || grid.querySelectorAll('.chimp-cell.showing').length === 0) return false;
-      const topMin = header ? header.getBoundingClientRect().bottom : 0;
-      return [...grid.querySelectorAll('.chimp-cell')].every((cell) => {
-        const r = cell.getBoundingClientRect();
-        return r.width >= 8 && r.height >= 8 && r.top >= topMin - 1 && r.bottom <= window.innerHeight + 1 && r.left >= -1 && r.right <= window.innerWidth + 1;
-      });
-    }, null, { timeout: 8000 });
+    await visibility;
     const snap = await boardSnapshot(page);
     assert.equal(snap.colCount, 8, phone.name + ' columns');
     assert.equal(snap.cellCount, 64, phone.name + ' cells');
@@ -349,17 +513,29 @@ for (const phone of PHONES) {
     assert.equal(hidden.length, 0, phone.name + ' offscreen cells: ' + hidden.length);
     const tooSmall = snap.cells.filter((c) => c.w < 28 || c.h < 28);
     assert.equal(tooSmall.length, 0, phone.name + ' cells too small for touch');
-    await waitHidden(page);
-    const tap = await page.evaluate(() => {
-      const cell = document.querySelector('.chimp-cell.hidden');
-      if (!cell) return { ok: false };
-      const r = cell.getBoundingClientRect();
-      cell.click();
-      return { ok: true, w: r.width, h: r.height, strikes: document.getElementById('strikes-display').textContent };
-    });
-    assert.equal(tap.ok, true);
-    assert.ok(tap.w >= 28 && tap.h >= 28);
-    assert.match(tap.strikes, /1 \/ 3|0 \/ 3/);
+    if (phone.name === '320x568') {
+      const t0 = Date.now();
+      await waitHidden(page);
+      const elapsed = Date.now() - t0;
+      assert.ok(elapsed >= 1350, phone.name + ' viewing time stolen: ' + elapsed);
+      assert.ok(elapsed <= 1900, phone.name + ' hide too slow: ' + elapsed);
+    } else {
+      await waitHidden(page);
+    }
+    if (phone.name === '390x844') {
+      await page.locator('.chimp-cell.hidden[data-num="1"]').tap();
+      const found = await page.evaluate(() => document.querySelectorAll('.chimp-cell.found').length);
+      assert.equal(found, 1, 'mobile tap on 1 should count as a normal answer');
+      const box = await page.locator('.chimp-cell.hidden[data-num="2"]').boundingBox();
+      assert.ok(box, 'number 2 should still be tappable');
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      const found2 = await page.evaluate(() => document.querySelectorAll('.chimp-cell.found').length);
+      assert.equal(found2, 2, 'coordinate touch on 2 should count as a normal answer');
+    } else {
+      await page.locator('.chimp-cell.hidden[data-num="1"]').tap();
+      const found = await page.evaluate(() => document.querySelectorAll('.chimp-cell.found').length);
+      assert.equal(found, 1, phone.name + ' tap on 1 should count as a normal answer');
+    }
     await context.close();
   });
 }

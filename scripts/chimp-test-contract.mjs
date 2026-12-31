@@ -191,7 +191,21 @@ assert.match(script, /if \(level > GRID_TOTAL\)/);
 assert.match(script, /if\(level >= GRID_TOTAL\)/);
 assert.match(script, /function afterBoardSettled/);
 assert.match(script, /function boardFullyVisible/);
+assert.match(script, /function renderBlankBoard/);
+assert.match(script, /renderBlankBoard\(\);/);
+assert.match(script, /phase = PHASE_LOCKED;/);
 assert.doesNotMatch(script, /isShowing/);
+{
+  const startRound = script.match(/function startRound\(\)\{[\s\S]*?\n  \}/)[0];
+  assert.match(startRound, /renderBlankBoard\(\);/);
+  assert.match(startRound, /afterBoardSettled/);
+  const settled = startRound.match(/afterBoardSettled\([\s\S]*$/ )[0];
+  assert.match(settled, /phase = PHASE_SHOWING;/);
+  assert.match(settled, /renderGrid\(true\)/);
+  const beforeSettled = startRound.slice(0, startRound.indexOf('afterBoardSettled'));
+  assert.doesNotMatch(beforeSettled, /renderGrid\(true\)/);
+  assert.doesNotMatch(beforeSettled, /PHASE_SHOWING/);
+}
 
 assert.match(html, /grid-template-columns:repeat\(8,minmax\(0,1fr\)\)/);
 
