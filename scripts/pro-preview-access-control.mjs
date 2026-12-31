@@ -326,6 +326,26 @@ for (const file of seoFiles) {
     if (JSON.stringify(current) !== JSON.stringify(expected)) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/random-joke-generator/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const titleOk = current.title === 'Random Joke Generator — Clean Jokes for All Ages';
+    const descriptionOk = html.includes('Generate random clean jokes instantly. 40+ jokes across dad jokes, puns, one-liners, and knock-knock categories. Reveal punchlines and share with friends.');
+    const canonicalOk = html.includes('https://letsrandomize.org/tools/random-joke-generator/');
+    const h1Ok = JSON.stringify(current.h1) === JSON.stringify(['Random Joke Generator']);
+    const jsonLdOk = html.includes('"@type":"SoftwareApplication"')
+      && html.includes('"@type":"BreadcrumbList"')
+      && html.includes('"@type":"FAQPage"')
+      && html.includes('"@type":"Article"')
+      && html.includes('"name": "Sam Parker"')
+      && html.includes('"datePublished":"2026-02-14"')
+      && html.includes('"datePublished":"2025-01-15"')
+      && html.includes('"dateModified":"2026-12-31"')
+      && html.includes('Single-line one-liners display the complete joke right away.')
+      && html.includes('On desktop, Share copies the joke text and the tool link to your clipboard');
+    if (!titleOk || !descriptionOk || !canonicalOk || !h1Ok || !jsonLdOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/random-username-generator/index.html') {
     const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const current = extractSeo(html);
