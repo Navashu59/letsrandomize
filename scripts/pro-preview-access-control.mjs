@@ -420,6 +420,34 @@ for (const file of seoFiles) {
     if (!canonicalOk || !h1Ok || !publishedKept) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/chimp-test/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+    const titleUnchanged = current.title === base.title;
+    const descriptionUnchanged = current.description === base.description;
+    const canonicalUnchanged = current.canonical === base.canonical;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    const publishedKept = html.includes('"datePublished":"2026-02-22"');
+    const modifiedUpdated = html.includes('"dateModified":"2026-12-31"')
+      && !html.includes('"dateModified":"2026-02-22"');
+    function stripFaq(blocks) {
+      return blocks.map((block) => {
+        const nodes = JSON.parse(block);
+        return JSON.stringify(nodes.map((node) => (node && node['@type'] === 'FAQPage' ? { '@type': 'FAQPage' } : node)));
+      });
+    }
+    let faqOk = false;
+    try {
+      const nodes = JSON.parse(current.jsonLd[0]);
+      const faq = nodes.find((node) => node['@type'] === 'FAQPage');
+      faqOk = Boolean(faq && Array.isArray(faq.mainEntity) && faq.mainEntity.length === 6);
+    } catch {}
+    const jsonLdFrozenAsideFaqAndDateModified = JSON.stringify(stripFaq(current.jsonLd.map((block) =>
+      block.replaceAll('"dateModified":"2026-12-31"', '"dateModified":"2026-02-22"')))) === JSON.stringify(stripFaq(base.jsonLd));
+    if (!titleUnchanged || !descriptionUnchanged || !canonicalUnchanged || !h1Unchanged || !publishedKept || !modifiedUpdated || !jsonLdFrozenAsideFaqAndDateModified || !faqOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/random-card-picker/index.html') {
     const currentHtml = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const current = extractSeo(currentHtml);
