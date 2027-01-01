@@ -38,9 +38,10 @@ assert.match(html, /<meta name="description" content="Try a free sequence memory
 assert.match(html, /<link rel="canonical" href="https:\/\/letsrandomize\.org\/tools\/memory-test\/">/);
 assert.match(html, /<h1>Sequence Memory Test &mdash; Remember the Tile Order<\/h1>/);
 assert.match(html, /"datePublished":"2026-02-22"/);
-assert.match(html, /"dateModified":"2026-12-10"/);
-assert.match(html, /<time datetime="2026-12-10"[^>]*>Updated Dec 10, 2026<\/time>/);
-assert.match(sitemap, /<loc>https:\/\/letsrandomize\.org\/tools\/memory-test\/<\/loc>\s*<lastmod>2026-12-10<\/lastmod>/);
+assert.equal((html.match(/"dateModified":"2027-01-01"/g) || []).length, 2);
+assert.equal(html.includes('"dateModified":"2026-12-10"'), false);
+assert.match(html, /<time datetime="2027-01-01"[^>]*>Updated Jan 1, 2027<\/time>/);
+assert.match(sitemap, /<loc>https:\/\/letsrandomize\.org\/tools\/memory-test\/<\/loc>\s*<lastmod>2027-01-01<\/lastmod>/);
 
 const bodyH2 = [...html.matchAll(/<div class="how-to">[\s\S]*?<h2>([^<]+)<\/h2>|<section class="mem-copy">[\s\S]*?<\/section>|<section class="faq-section">[\s\S]*?<h2>([^<]+)<\/h2>|<section class="related-section">[\s\S]*?<h2 class="section-title">([^<]+)<\/h2>|<section class="related-guides"[\s\S]*?<h2[^>]*>([^<]+)<\/h2>/g)];
 const h2s = [
