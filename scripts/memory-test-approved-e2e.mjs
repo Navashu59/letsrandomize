@@ -518,6 +518,78 @@ try {
           writeText: (t) => {
             window.__copyCalls += 1;
             if (window.__copyCalls === 1) {
+              window.__copied.push(t);
+              return Promise.resolve();
+            }
+            return Promise.reject(new Error('copy failed'));
+          }
+        }
+      });
+      navigator.share = undefined;
+      document.execCommand = () => false;
+      window.LRShare.randomSeed = () => seed;
+    }, SEED_C0FFEE);
+    await clickStart(page);
+    await failThree(page, SEED_C0FFEE, 1);
+    await page.locator('#shareBtn').click();
+    await page.waitForFunction(() => document.getElementById('shareBtn').textContent === 'Copied!');
+    await page.locator('#shareBtn').click();
+    await page.waitForSelector('.toast');
+    assert.match(await page.locator('.toast').last().textContent(), /Could not copy the score/);
+    assert.match(await page.locator('#shareBtn').textContent(), /Share Score/);
+    assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+    await page.waitForTimeout(2200);
+    assert.match(await page.locator('#shareBtn').textContent(), /Share Score/);
+    assert.equal(await page.evaluate(() => window.__copied.length), 1);
+    pass('B01-second-share-failure-clears-copied');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => {
+      window.__copied = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (t) => { window.__copied.push(t); } }
+      });
+      navigator.share = undefined;
+      window.LRShare.randomSeed = () => seed;
+    }, SEED_C0FFEE);
+    await clickStart(page);
+    await failThree(page, SEED_C0FFEE, 1);
+    await page.locator('#shareBtn').click();
+    await page.waitForFunction(() => document.getElementById('shareBtn').textContent === 'Copied!');
+    await page.evaluate(() => {
+      navigator.share = () => {
+        const err = new Error('canceled');
+        err.name = 'AbortError';
+        return Promise.reject(err);
+      };
+    });
+    await page.locator('#shareBtn').click();
+    await page.waitForTimeout(200);
+    const mid = await page.evaluate(() => ({
+      copied: window.__copied.length,
+      label: document.getElementById('shareBtn').textContent
+    }));
+    assert.equal(mid.copied, 1);
+    assert.match(mid.label, /Share Score/);
+    assert.doesNotMatch(mid.label, /Copied/);
+    await page.waitForTimeout(2200);
+    assert.match(await page.locator('#shareBtn').textContent(), /Share Score/);
+    assert.equal(await page.evaluate(() => window.__copied.length), 1);
+    pass('B01-second-native-cancel-clears-copied');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => {
+      window.__copied = [];
+      window.__copyCalls = 0;
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: (t) => {
+            window.__copyCalls += 1;
+            if (window.__copyCalls === 1) {
               return new Promise((resolve, reject) => {
                 window.__resolveFirstCopy = () => { window.__copied.push(t); resolve(); };
                 window.__rejectFirstCopy = () => { reject(new Error('copy failed')); };

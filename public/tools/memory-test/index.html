@@ -1404,6 +1404,11 @@
     if (!last) return;
     var text = shareScoreText(last);
     shareScoreOp += 1;
+    if (shareScoreRestoreTimer != null) {
+      clearTimeout(shareScoreRestoreTimer);
+      shareScoreRestoreTimer = null;
+    }
+    resetShareScoreButton();
     var gen = shareScoreGeneration;
     var op = shareScoreOp;
     if (navigator.share) {
