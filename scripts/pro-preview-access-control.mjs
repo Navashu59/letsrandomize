@@ -448,6 +448,32 @@ for (const file of seoFiles) {
     if (!titleUnchanged || !descriptionUnchanged || !canonicalUnchanged || !h1Unchanged || !publishedKept || !modifiedUpdated || !jsonLdFrozenAsideFaqAndDateModified || !faqOk) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/memory-test/index.html') {
+    const current = extractSeo(fs.readFileSync(path.join(ROOT, file), 'utf8'));
+    const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+    const titleUnchanged = current.title === base.title;
+    const descriptionUnchanged = current.description === base.description;
+    const canonicalUnchanged = current.canonical === base.canonical;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    const publishedKept = current.jsonLd.some((block) => block.includes('"datePublished":"2026-02-22"'));
+    const modifiedUpdated = current.jsonLd.some((block) => block.includes('"dateModified":"2027-01-01"'))
+      && !current.jsonLd.some((block) => block.includes('"dateModified":"2026-12-10"'));
+    const approvedFaqQ = 'Is there a maximum level or world record for this sequence memory test?';
+    const approvedFaqA = 'The game has no fixed level cap. After the first 16 levels, tiles can repeat in the growing sequence. Challenge links currently support completed levels up to 60, but you can still play beyond level 60 and share your full score using Share Score. We do not maintain a verified world-record leaderboard for this game. Scores from other sequence memory tests are not directly comparable because their grid sizes, playback speeds, and retry rules may differ.';
+    const approvedFaqSnippet = ',{"@type":"Question","name":"' + approvedFaqQ + '","acceptedAnswer":{"@type":"Answer","text":"' + approvedFaqA + '"}}';
+    let faqOk = false;
+    try {
+      const faq = JSON.parse(current.jsonLd[0]).find((node) => node['@type'] === 'FAQPage');
+      const last = faq && faq.mainEntity && faq.mainEntity[faq.mainEntity.length - 1];
+      faqOk = Boolean(faq && faq.mainEntity.length === 8 && last && last.name === approvedFaqQ && last.acceptedAnswer && last.acceptedAnswer.text === approvedFaqA);
+    } catch {}
+    const jsonLdOnlyApprovedFaqAndDate = current.jsonLd.length === 1
+      && base.jsonLd.length === 1
+      && current.jsonLd[0].includes(approvedFaqSnippet)
+      && current.jsonLd[0].replace(approvedFaqSnippet, '').replaceAll('"dateModified":"2027-01-01"', '"dateModified":"2026-12-10"') === base.jsonLd[0];
+    if (!titleUnchanged || !descriptionUnchanged || !canonicalUnchanged || !h1Unchanged || !publishedKept || !modifiedUpdated || !jsonLdOnlyApprovedFaqAndDate || !faqOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/random-card-picker/index.html') {
     const currentHtml = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const current = extractSeo(currentHtml);
