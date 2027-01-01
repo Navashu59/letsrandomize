@@ -511,6 +511,8 @@
   var cells = [];
   var lastFocusedCell = 0;
   var shareScoreGeneration = 0;
+  var shareScoreOp = 0;
+  var shareScoreRestoreTimer = null;
 
   // Seeded RNG state for fair challenges
   var runSeed = 0;
@@ -656,9 +658,29 @@
     state = 'idle';
   }
 
+  function resetShareScoreButton() {
+    var btn = document.getElementById('shareBtn');
+    if (btn) btn.innerHTML = '&#128279; Share Score';
+  }
+
+  function shareScoreStillCurrent(gen, op) {
+    return gen === shareScoreGeneration && op === shareScoreOp;
+  }
+
+  function invalidateShareScore() {
+    shareScoreGeneration += 1;
+    shareScoreOp += 1;
+    if (shareScoreRestoreTimer != null) {
+      clearTimeout(shareScoreRestoreTimer);
+      shareScoreRestoreTimer = null;
+    }
+    resetShareScoreButton();
+  }
+
   function bumpGameGeneration() {
     clearGameAsyncWork();
     gameGeneration += 1;
+    invalidateShareScore();
   }
 
   function scheduleGameTimeout(fn, ms) {
@@ -719,7 +741,6 @@
   function startGame(mode, opts) {
     opts = opts || {};
     bumpGameGeneration();
-    shareScoreGeneration += 1;
     playMode = mode || 'normal';
     level = 1;
     lives = MAX_LIVES;
@@ -781,6 +802,12 @@
     grid.className = 'mem-grid';
     grid.tabIndex = -1;
     grid.setAttribute('aria-label', 'Sequence memory grid');
+    grid.addEventListener('keydown', function (e) {
+      if (state !== 'showing') return;
+      if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
+        e.preventDefault();
+      }
+    });
     grid.style.gridTemplateColumns = 'repeat(' + GRID_SIZE + ', 1fr)';
     cells = [];
     var i;
@@ -793,6 +820,12 @@
         cell.setAttribute('aria-label', 'Tile ' + (idx + 1));
         cell.addEventListener('click', function () { handleCellClick(idx); });
         cell.addEventListener('focus', function () { lastFocusedCell = idx; });
+        cell.addEventListener('keydown', function (e) {
+          if (state !== 'showing') return;
+          if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
+            e.preventDefault();
+          }
+        });
         grid.appendChild(cell);
         cells.push(cell);
       })(i);
@@ -904,18 +937,30 @@
     }
   }
 
+  function focusIsInGameArea(el) {
+    return !!(el && gameArea.contains(el));
+  }
+
+  function focusLostToDocument(el) {
+    return !el || el === document.body || el === document.documentElement;
+  }
+
   function disableCells(disabled) {
+    var before = document.activeElement;
+    var keepBoardFocus = focusIsInGameArea(before) || focusLostToDocument(before);
     cells.forEach(function (c) {
       c.disabled = !!disabled;
       if (disabled) c.classList.add('mem-cell--disabled');
       else c.classList.remove('mem-cell--disabled');
     });
     if (disabled) {
-      var grid = gameArea.querySelector('.mem-grid');
-      if (grid) {
-        try { grid.focus(); } catch (e) {}
+      if (keepBoardFocus) {
+        var grid = gameArea.querySelector('.mem-grid');
+        if (grid) {
+          try { grid.focus(); } catch (e) {}
+        }
       }
-    } else {
+    } else if (focusIsInGameArea(document.activeElement) || focusLostToDocument(document.activeElement)) {
       restoreGridFocus();
     }
   }
@@ -1321,17 +1366,21 @@
     return !!(err && (err.name === 'AbortError' || /abort|cancel/i.test(String(err.message || err))));
   }
 
-  function setShareScoreCopied(token) {
-    if (token !== shareScoreGeneration) return;
+  function setShareScoreCopied(gen, op) {
+    if (!shareScoreStillCurrent(gen, op)) return;
     var btn = document.getElementById('shareBtn');
     btn.textContent = 'Copied!';
-    setTimeout(function () {
-      if (token !== shareScoreGeneration) return;
-      btn.innerHTML = '&#128279; Share Score';
+    if (shareScoreRestoreTimer != null) {
+      clearTimeout(shareScoreRestoreTimer);
+    }
+    shareScoreRestoreTimer = setTimeout(function () {
+      shareScoreRestoreTimer = null;
+      if (!shareScoreStillCurrent(gen, op)) return;
+      resetShareScoreButton();
     }, 2000);
   }
 
-  function copyShareScore(text, token) {
+  function copyShareScore(text, gen, op) {
     var copier;
     if (shareApi() && shareApi().copyToClipboard) {
       copier = shareApi().copyToClipboard(text);
@@ -1341,9 +1390,9 @@
       copier = Promise.reject(new Error('clipboard_unavailable'));
     }
     return copier.then(function () {
-      setShareScoreCopied(token);
+      setShareScoreCopied(gen, op);
     }).catch(function () {
-      if (token !== shareScoreGeneration) return;
+      if (!shareScoreStillCurrent(gen, op)) return;
       if (shareApi() && shareApi().showToast) {
         shareApi().showToast('Could not copy the score. Copy it manually.', 'error');
       }
@@ -1354,17 +1403,19 @@
     var last = history[0];
     if (!last) return;
     var text = shareScoreText(last);
-    var token = shareScoreGeneration;
+    shareScoreOp += 1;
+    var gen = shareScoreGeneration;
+    var op = shareScoreOp;
     if (navigator.share) {
       navigator.share({ title: 'My Sequence Memory Test Score', text: text }).then(function () {
         // Native share succeeded; do not also copy.
       }).catch(function (err) {
-        if (token !== shareScoreGeneration) return;
+        if (!shareScoreStillCurrent(gen, op)) return;
         if (isShareCancel(err)) return;
-        copyShareScore(text, token);
+        copyShareScore(text, gen, op);
       });
     } else {
-      copyShareScore(text, token);
+      copyShareScore(text, gen, op);
     }
   });
 
@@ -1485,13 +1536,6 @@
       }
     });
   }
-
-  document.addEventListener('keydown', function (e) {
-    if (state !== 'showing') return;
-    if (e.key === ' ' || e.key === 'Spacebar' || e.key === 'Enter') {
-      e.preventDefault();
-    }
-  });
 
   renderHistory();
 

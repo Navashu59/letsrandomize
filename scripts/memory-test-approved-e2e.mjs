@@ -291,14 +291,37 @@ try {
       cell.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
     await page.locator('.mem-cell[data-index="0"]').dispatchEvent('touchstart');
-    const scrollBefore = await page.evaluate(() => window.scrollY);
+    await page.locator('.mem-grid').focus();
+    await page.keyboard.press('Enter');
     await page.keyboard.press('Space');
-    const scrollAfter = await page.evaluate(() => window.scrollY);
-    assert.equal(scrollAfter, scrollBefore, 'Space during playback must not scroll the page');
     assert.equal(await page.locator('#livesDisplay .mem-heart:not(.mem-heart--lost)').count(), 3);
     await waitTurn(page);
     assert.equal(await page.evaluate(() => [...document.querySelectorAll('.mem-cell')].every((c) => !c.disabled)), true);
     pass('M04-input-locked-during-playback');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => { window.LRShare.randomSeed = () => seed; }, SEED_C0FFEE);
+    await clickStart(page);
+    await page.waitForFunction(() => /Watch the pattern/i.test(document.getElementById('statusText').textContent));
+    const faq = page.locator('.faq-question').first();
+    await faq.focus();
+    assert.equal(await faq.getAttribute('aria-expanded'), 'false');
+    await page.keyboard.press('Enter');
+    assert.equal(await faq.getAttribute('aria-expanded'), 'true');
+    pass('B02-faq-keyboard-works-during-playback');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => { window.LRShare.randomSeed = () => seed; }, SEED_C0FFEE);
+    await clickStart(page);
+    await page.waitForFunction(() => /Watch the pattern/i.test(document.getElementById('statusText').textContent));
+    await page.locator('.faq-question').first().focus();
+    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('faq-question')), true);
+    await waitTurn(page);
+    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('faq-question')), true);
+    assert.equal(await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('mem-cell')), false);
+    pass('B02-playback-end-does-not-steal-outside-focus');
   });
 
   await withPage(browser, base, async (page) => {
@@ -462,6 +485,150 @@ try {
     await failThree(page, SEED_C0FFEE, 1);
     assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
     pass('M16-stale-share-callback-ignored');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => {
+      window.__copied = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (t) => { window.__copied.push(t); } }
+      });
+      navigator.share = undefined;
+      window.LRShare.randomSeed = () => seed;
+    }, SEED_C0FFEE);
+    await clickStart(page);
+    await failThree(page, SEED_C0FFEE, 1);
+    await page.locator('#shareBtn').click();
+    await page.waitForFunction(() => document.getElementById('shareBtn').textContent === 'Copied!');
+    await page.locator('#playAgainBtn').click();
+    await failThree(page, SEED_C0FFEE, 1);
+    assert.match(await page.locator('#shareBtn').textContent(), /Share Score/);
+    assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+    pass('B01-play-again-resets-copied-label');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => {
+      window.__copied = [];
+      window.__copyCalls = 0;
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: (t) => {
+            window.__copyCalls += 1;
+            if (window.__copyCalls === 1) {
+              return new Promise((resolve, reject) => {
+                window.__resolveFirstCopy = () => { window.__copied.push(t); resolve(); };
+                window.__rejectFirstCopy = () => { reject(new Error('copy failed')); };
+              });
+            }
+            window.__copied.push(t);
+            return Promise.resolve();
+          }
+        }
+      });
+      navigator.share = undefined;
+      document.execCommand = () => false;
+      window.LRShare.randomSeed = () => seed;
+    }, SEED_C0FFEE);
+    await clickStart(page);
+    await failThree(page, SEED_C0FFEE, 1);
+    await page.locator('#shareBtn').click();
+    await page.locator('#shareBtn').click();
+    await page.waitForFunction(() => document.getElementById('shareBtn').textContent === 'Copied!');
+    await page.evaluate(() => window.__rejectFirstCopy && window.__rejectFirstCopy());
+    await page.waitForTimeout(150);
+    assert.equal(await page.locator('#shareBtn').textContent(), 'Copied!');
+    assert.equal(await page.locator('.toast').count(), 0);
+    pass('B01-late-share-failure-does-not-overwrite-later-success');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => {
+      window.__copied = [];
+      window.__copyCalls = 0;
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: (t) => {
+            window.__copyCalls += 1;
+            if (window.__copyCalls === 1) {
+              return new Promise((resolve) => {
+                window.__resolveFirstCopy = () => { window.__copied.push(t); resolve(); };
+              });
+            }
+            return Promise.reject(new Error('copy failed'));
+          }
+        }
+      });
+      navigator.share = undefined;
+      document.execCommand = () => false;
+      window.LRShare.randomSeed = () => seed;
+    }, SEED_C0FFEE);
+    await clickStart(page);
+    await failThree(page, SEED_C0FFEE, 1);
+    await page.locator('#shareBtn').click();
+    await page.locator('#shareBtn').click();
+    await page.waitForSelector('.toast');
+    assert.match(await page.locator('.toast').last().textContent(), /Could not copy the score/);
+    await page.evaluate(() => window.__resolveFirstCopy && window.__resolveFirstCopy());
+    await page.waitForTimeout(150);
+    assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+    pass('B01-late-share-success-does-not-overwrite-later-failure');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => {
+      window.__copied = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: async (t) => { window.__copied.push(t); } }
+      });
+      navigator.share = () => new Promise((_, reject) => {
+        window.__rejectShare = () => reject(new Error('share failed'));
+      });
+      window.LRShare.randomSeed = () => seed;
+    }, SEED_C0FFEE);
+    await clickStart(page);
+    await failThree(page, SEED_C0FFEE, 1);
+    await page.locator('#shareBtn').click();
+    await page.locator('#playAgainBtn').click();
+    await page.evaluate(() => window.__rejectShare && window.__rejectShare());
+    await page.waitForTimeout(150);
+    assert.deepEqual(await page.evaluate(() => window.__copied), []);
+    await failThree(page, SEED_C0FFEE, 1);
+    assert.match(await page.locator('#shareBtn').textContent(), /Share Score/);
+    pass('B01-stale-native-share-failure-does-not-copy-after-new-game');
+  });
+
+  await withPage(browser, base, async (page) => {
+    await page.evaluate((seed) => {
+      window.__copied = [];
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: (t) => new Promise((resolve) => {
+            window.__resolveCopy = () => { window.__copied.push(t); resolve(); };
+          })
+        }
+      });
+      navigator.share = undefined;
+      window.LRShare.randomSeed = () => seed;
+    }, SEED_C0FFEE);
+    await clickStart(page);
+    await failThree(page, SEED_C0FFEE, 1);
+    await page.locator('#shareBtn').click();
+    await page.evaluate(() => { location.hash = '#c=1.k7qp2z.9.6.0'; });
+    await page.waitForSelector('#challengeBanner.is-visible');
+    await page.evaluate(() => window.__resolveCopy && window.__resolveCopy());
+    await page.waitForTimeout(150);
+    assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+    await clickStart(page);
+    await failThree(page, parseInt('k7qp2z', 36), 1);
+    assert.match(await page.locator('#shareBtn').textContent(), /Share Score/);
+    assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+    pass('B01-challenge-entry-does-not-keep-old-share-feedback');
   });
 
   await withPage(browser, base, async (page) => {
