@@ -93,7 +93,7 @@ assert.equal(title, TITLE, 'title frozen');
 assert.equal(metaContent('description'), META, 'meta description frozen');
 assert.match(html, new RegExp(`<link rel="canonical" href="${CANONICAL}">`));
 assert.match(html, /<h1[^>]*>Chimp Test<\/h1>/);
-assert.match(html, /<time datetime="2026-02-22">Updated Feb 22, 2026<\/time>/);
+assert.match(html, /<time datetime="2026-12-31">Updated Dec 31, 2026<\/time>/);
 assert.match(html, /"datePublished":"2026-02-22"/);
 assert.match(html, /<h2>Game Over<\/h2>/);
 assert.match(html, /<h3>Recent Scores<\/h3>/);
@@ -110,9 +110,9 @@ assert.deepEqual(nodes.map((n) => n['@type']), ['SoftwareApplication', 'Breadcru
 assert.equal(nodes[0].name, TITLE);
 assert.equal(nodes[0].url, CANONICAL);
 assert.equal(nodes[0].datePublished, '2026-02-22');
-assert.equal(nodes[0].dateModified, '2026-02-22');
+assert.equal(nodes[0].dateModified, '2026-12-31');
 assert.equal(nodes[3].datePublished, '2026-02-22');
-assert.equal(nodes[3].dateModified, '2026-02-22');
+assert.equal(nodes[3].dateModified, '2026-12-31');
 
 const faqPage = nodes.find((n) => n['@type'] === 'FAQPage');
 const schemaFaqs = faqPage.mainEntity.map((item) => [item.name, item.acceptedAnswer.text]);
