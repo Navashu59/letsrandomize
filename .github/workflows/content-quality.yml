@@ -34,6 +34,7 @@ jobs:
       - run: npm run test:chimp-test-e2e
       - run: npm run test:cps-test-e2e
       - run: npm run test:number-memory-test-e2e
+      - run: npm run test:typing-speed-test-e2e
       - run: npm run test:memory-approved-e2e
       - run: npm run test:wheel-skip
       - run: npm run test:list-randomizer
