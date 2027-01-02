@@ -510,6 +510,45 @@ for (const file of seoFiles) {
     if (!titleUnchanged || !descriptionUnchanged || !canonicalUnchanged || !h1Unchanged || !publishedKept || !modifiedUpdated || !jsonLdFrozenAsideFaqAndDateModified || !faqOk) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/number-memory-test/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+    const titleUnchanged = current.title === base.title;
+    const approvedDescription = 'Test your number memory with a free online digit span game. Remember increasingly long numbers, track your personal best, and see your recent scores.';
+    const descriptionOk = current.description === approvedDescription;
+    const canonicalUnchanged = current.canonical === base.canonical;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    const publishedKept = html.includes('"datePublished":"2026-02-22"');
+    const modifiedUpdated = html.includes('"dateModified":"2027-01-02"')
+      && !html.includes('"dateModified":"2026-02-22"');
+    function stripFaq(blocks) {
+      return blocks.map((block) => {
+        const nodes = JSON.parse(block);
+        return JSON.stringify(nodes.map((node) => (node && node['@type'] === 'FAQPage' ? { '@type': 'FAQPage' } : node)));
+      });
+    }
+    let faqOk = false;
+    try {
+      const nodes = JSON.parse(current.jsonLd[0]);
+      const faq = nodes.find((node) => node['@type'] === 'FAQPage');
+      faqOk = Boolean(
+        faq
+        && Array.isArray(faq.mainEntity)
+        && faq.mainEntity.length === 6
+        && faq.mainEntity[0].name === 'How many numbers can the average person remember?'
+        && faq.mainEntity[5].name === 'Is this test the same as the Human Benchmark number memory?'
+        && /not a verified average for this browser game/.test(faq.mainEntity[0].acceptedAnswer.text)
+        && /not a clinical digit span or IQ measure/.test(faq.mainEntity[5].acceptedAnswer.text)
+        && /does not establish why phone numbers are seven digits/.test(faq.mainEntity[0].acceptedAnswer.text)
+        && /not a standardized clinical forward digit span or an IQ test/.test(faq.mainEntity[1].acceptedAnswer.text)
+      );
+    } catch {}
+    const jsonLdFrozenAsideFaqAndDateModified = JSON.stringify(stripFaq(current.jsonLd.map((block) =>
+      block.replaceAll('"dateModified":"2027-01-02"', '"dateModified":"2026-02-22"')))) === JSON.stringify(stripFaq(base.jsonLd));
+    if (!titleUnchanged || !descriptionOk || !canonicalUnchanged || !h1Unchanged || !publishedKept || !modifiedUpdated || !jsonLdFrozenAsideFaqAndDateModified || !faqOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/random-card-picker/index.html') {
     const currentHtml = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const current = extractSeo(currentHtml);
