@@ -158,8 +158,26 @@ async function runSuite() {
   const browser = await chromium.launch({ headless: true });
 
   try {
+    async function analyticsCounts(page) {
+      return page.evaluate(() => {
+        const layer = window.dataLayer || [];
+        let started = 0;
+        let completed = 0;
+        let used = 0;
+        for (const entry of layer) {
+          const arr = Array.from(entry);
+          if (arr[0] !== 'event') continue;
+          if (arr[1] === 'test_started') started += 1;
+          if (arr[1] === 'test_completed') completed += 1;
+          if (arr[1] === 'tool_used') used += 1;
+        }
+        return { started, completed, used };
+      });
+    }
+
     // C01/C02/C05: first click starts, half-open cutoff, fixed-duration CPS rounding
     await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => { window.dataLayer = []; });
       await page.locator('.cps-timer-btn[data-dur="1"]').click();
       await mouseClickArea(page);
       let st = await getState(page);
@@ -173,23 +191,43 @@ async function runSuite() {
       st = await getState(page);
       assert.equal(st.clickCount, 3);
 
-      // Advance to exactly endTime: input at/after end must not count.
-      await page.clock.fastForward(1000);
+      // (a) Early settlement before endTime cannot occur.
+      await page.clock.fastForward(400);
+      st = await getState(page);
+      assert.equal(st.state, 'running');
+      assert.equal(st.historyLength, 0);
+      assert.equal(st.lastCompleted, null);
+      let events = await analyticsCounts(page);
+      assert.equal(events.completed, 0);
+      assert.equal(events.used, 0);
+
+      // (b) Normal cutoff settles once accurately.
+      await page.clock.fastForward(700);
       st = await getState(page);
       assert.equal(st.state, 'finished');
       assert.equal(st.clickCount, 3);
+      assert.equal(st.historyLength, 1);
       assert.equal(st.lastCompleted.clicks, 3);
       assert.equal(st.lastCompleted.cps, 3);
       assert.equal(await page.evaluate(() => window.__cpsTest.getState().roundCps(3 / 1)), 3);
+      events = await analyticsCounts(page);
+      assert.equal(events.completed, 1);
+      assert.equal(events.used, 1);
+      assert.equal(await page.evaluate(() => typeof window.__cpsTest.forceEnd), 'undefined');
 
-      // Trailing click in finished must not change result or restart.
+      // (c) Duplicate settlement after cutoff produces no extra records/events.
       const scoreBefore = await page.locator('#cps-result-score').textContent();
+      await page.clock.fastForward(2000);
       await mouseClickArea(page);
       st = await getState(page);
       assert.equal(st.state, 'finished');
       assert.equal(st.clickCount, 3);
+      assert.equal(st.historyLength, 1);
       assert.equal(await page.locator('#cps-result-score').textContent(), scoreBefore);
       assert.match(await page.locator('#cps-result-details').textContent(), /Try Again/);
+      events = await analyticsCounts(page);
+      assert.equal(events.completed, 1);
+      assert.equal(events.used, 1);
       pass('C01-C02-C05-timing-cutoff-rounding');
     }).catch((e) => fail('C01-C02-C05-timing-cutoff-rounding', e));
 
@@ -217,16 +255,23 @@ async function runSuite() {
       pass('C02-exact-endTime-cutoff-before-timer');
     }).catch((e) => fail('C02-exact-endTime-cutoff-before-timer', e));
 
-    // Background / delayed timer cutoff still ends once
+    // Background / delayed timer cutoff still ends once (no forceEnd hook).
     await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => { window.dataLayer = []; });
       await page.locator('.cps-timer-btn[data-dur="1"]').click();
       await mouseClickArea(page);
       await page.clock.fastForward(1500);
-      const st = await getState(page);
+      let st = await getState(page);
       assert.equal(st.state, 'finished');
-      await page.evaluate(() => window.__cpsTest.forceEnd());
-      assert.equal((await getState(page)).state, 'finished');
-      assert.equal((await getState(page)).historyLength, 1);
+      assert.equal(st.historyLength, 1);
+      await page.clock.fastForward(3000);
+      await mouseClickArea(page);
+      st = await getState(page);
+      assert.equal(st.state, 'finished');
+      assert.equal(st.historyLength, 1);
+      const events = await analyticsCounts(page);
+      assert.equal(events.completed, 1);
+      assert.equal(events.used, 1);
       pass('C01-delayed-timer-idempotent-end');
     }).catch((e) => fail('C01-delayed-timer-idempotent-end', e));
 
@@ -665,11 +710,92 @@ async function runSuite() {
       await page.locator('#share-btn').click();
       await page.waitForFunction(() => document.getElementById('share-btn').textContent === 'Copied!');
       await page.locator('#share-btn').click();
-      await page.waitForFunction(() => /could not copy|Share Score/i.test(document.getElementById('share-btn').textContent + document.getElementById('cps-notice').textContent));
+      await page.waitForFunction(() => /could not copy automatically|Share Score/i.test(document.getElementById('share-btn').textContent + document.getElementById('cps-notice').textContent));
       assert.doesNotMatch(await page.locator('#share-btn').textContent(), /Copied/);
-      assert.match(await page.locator('#cps-notice').textContent(), /Could not copy the score/);
+      assert.match(await page.locator('#cps-notice').textContent(), /Could not copy automatically\. Please try again\./);
       pass('C18-rapid-reclick-clears-copied-on-failure');
     }).catch((e) => fail('C18-rapid-reclick-clears-copied-on-failure', e));
+
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (t) => { window.__copied.push(t); } }
+        });
+        navigator.share = undefined;
+      });
+      await completeRunWithClicks(page, 2, 1);
+      await page.locator('#share-btn').click();
+      await page.waitForFunction(() => document.getElementById('share-btn').textContent === 'Copied!');
+      await page.evaluate(() => {
+        navigator.share = async () => {
+          const err = new Error('canceled');
+          err.name = 'AbortError';
+          throw err;
+        };
+      });
+      await page.locator('#share-btn').click();
+      await page.waitForTimeout(200);
+      assert.equal(await page.evaluate(() => window.__copied.length), 1);
+      assert.match(await page.locator('#share-btn').textContent(), /Share Score/);
+      assert.doesNotMatch(await page.locator('#share-btn').textContent(), /Copied/);
+      pass('C18-copied-then-cancel-clears-copied');
+    }).catch((e) => fail('C18-copied-then-cancel-clears-copied', e));
+
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (t) => { window.__copied.push(t); } }
+        });
+        navigator.share = async () => {
+          const err = new Error('share blocked');
+          err.name = 'NotAllowedError';
+          throw err;
+        };
+      });
+      await completeRunWithClicks(page, 3, 1);
+      await page.locator('#share-btn').click();
+      await page.waitForFunction(() => (window.__copied || []).length === 1);
+      assert.match(
+        await page.evaluate(() => window.__copied[0]),
+        /My click speed: 3 CPS \(3 clicks in 1 second, mouse\)\. Try it: https:\/\/letsrandomize\.org\/tools\/cps-test\//
+      );
+      pass('C18-native-share-non-cancel-falls-back-to-full-copy');
+    }).catch((e) => fail('C18-native-share-non-cancel-falls-back-to-full-copy', e));
+
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (t) => { window.__copied.push(t); } }
+        });
+        navigator.share = () => new Promise((_, reject) => {
+          window.__rejectShare = () => {
+            const err = new Error('share failed late');
+            err.name = 'NotAllowedError';
+            reject(err);
+          };
+        });
+      });
+      await completeRunWithClicks(page, 2, 1);
+      const firstScore = await page.locator('#cps-result-score').textContent();
+      await page.locator('#share-btn').click();
+      await page.locator('#try-again-btn').click();
+      await mouseClickArea(page);
+      assert.equal((await getState(page)).state, 'running');
+      assert.equal(await page.locator('#share-btn').isDisabled(), true);
+      await page.evaluate(() => window.__rejectShare && window.__rejectShare());
+      await page.waitForTimeout(100);
+      assert.deepEqual(await page.evaluate(() => window.__copied), []);
+      assert.equal(await page.locator('#share-btn').isDisabled(), true);
+      assert.doesNotMatch(await page.locator('#share-btn').textContent(), /Copied/);
+      assert.notEqual(firstScore, null);
+      pass('C18-stale-native-share-failure-after-new-run-no-fallback');
+    }).catch((e) => fail('C18-stale-native-share-failure-after-new-run-no-fallback', e));
 
     await withPage(browser, base, {
       viewport: DESKTOP,

@@ -518,11 +518,11 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
       <div class="cps-rank-bar" id="cps-rank-bar" style="display:none;">
         <div class="cps-rank-bar__title">Latest Score Band</div>
         <div class="cps-rank-bar__track">
-          <div class="cps-rank-bar__segment" style="background:#ef4444;">Level 1<br>0–4</div>
-          <div class="cps-rank-bar__segment" style="background:#f59e0b;">Level 2<br>4–7</div>
-          <div class="cps-rank-bar__segment" style="background:#22c55e;">Level 3<br>7–10</div>
-          <div class="cps-rank-bar__segment" style="background:#3b82f6;">Level 4<br>10–14</div>
-          <div class="cps-rank-bar__segment" style="background:#8b5cf6;">Level 5<br>14–20+</div>
+          <div class="cps-rank-bar__segment" style="background:#ef4444;">Level 1<br>0–3.9</div>
+          <div class="cps-rank-bar__segment" style="background:#f59e0b;">Level 2<br>4–6.9</div>
+          <div class="cps-rank-bar__segment" style="background:#22c55e;">Level 3<br>7–9.9</div>
+          <div class="cps-rank-bar__segment" style="background:#3b82f6;">Level 4<br>10–13.9</div>
+          <div class="cps-rank-bar__segment" style="background:#8b5cf6;">Level 5<br>14+</div>
           <div class="cps-rank-bar__marker" id="rank-marker" style="left:0%;" data-cps=""></div>
         </div>
       </div>
@@ -1086,6 +1086,7 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
 
   function endTest() {
     if (state !== 'running') return;
+    if (performance.now() < endTime) return;
     state = 'finished';
 
     if (timerInterval != null) {
@@ -1160,9 +1161,9 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
 
   function handleKeyDown(e) {
     if (e.key !== ' ' && e.key !== 'Enter') return;
-    if (e.repeat) return;
     if (document.activeElement !== area) return;
     e.preventDefault();
+    if (e.repeat) return;
     if (state === 'finished') return;
 
     var lock = e.key === ' ' ? 'keyboard:space' : 'keyboard:enter';
@@ -1204,7 +1205,7 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
     }).catch(function() {
       if (!shareStillCurrent(gen, op)) return;
       shareBtn.textContent = 'Share Score';
-      showNotice('Could not copy the score. Copy it manually.');
+      showNotice('Could not copy automatically. Please try again.');
     });
   }
 
@@ -1332,8 +1333,7 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
         getBand: getBand,
         roundCps: roundCps
       };
-    },
-    forceEnd: endTest
+    }
   };
 })();
 </script>
