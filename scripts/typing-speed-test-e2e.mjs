@@ -766,6 +766,22 @@ async function runBrowserSuite(browser, base) {
     assert.equal(Array.from(await inputValue(page)).length, 1);
     await pressBackspace(page);
     assert.equal(await inputValue(page), '');
+
+    const unpaired = await page.evaluate(() => {
+      const input = document.getElementById('typing-input');
+      input.value = 'a\uD83D';
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: 'a\uD83D' }));
+      const afterSeed = input.value;
+      input.value = 'a\uD83D\uDE00x';
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertText', data: 'a\uD83D\uDE00x' }));
+      return { afterSeed, afterAttempt: input.value };
+    });
+    assert.equal(unpaired.afterSeed, 'a\uD83D');
+    assert.equal(unpaired.afterAttempt, 'a\uD83D', 'unpaired surrogate prefix must reject emoji completion without dropping units');
+    assert.ok(!unpaired.afterAttempt.includes('\uDE00') || unpaired.afterAttempt === 'a\uD83D');
+    await page.locator('#restart-btn').click();
+    await page.waitForSelector('#text-display .char');
+
     const longChunk = target.slice(0, Math.min(600, target.length));
     if (target.length < 600) {
       await appendCorrect(page, target.length);
@@ -787,6 +803,23 @@ async function runBrowserSuite(browser, base) {
       input.dispatchEvent(new CompositionEvent('compositionupdate', { bubbles: true, data: 'ni' }));
     });
     assert.equal((await readLive(page)).wpm, '0');
+
+    const imeSelectionNotBlocked = await page.evaluate(() => {
+      const input = document.getElementById('typing-input');
+      input.value = 'temp';
+      input.setSelectionRange(0, 4);
+      const ev = new InputEvent('beforeinput', {
+        bubbles: true,
+        cancelable: true,
+        inputType: 'insertCompositionText',
+        data: '漢',
+        isComposing: true
+      });
+      input.dispatchEvent(ev);
+      return { prevented: ev.defaultPrevented };
+    });
+    assert.equal(imeSelectionNotBlocked.prevented, false, 'IME composition selection must not be blocked');
+
     await page.evaluate(() => {
       const input = document.getElementById('typing-input');
       input.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true, data: 'hi' }));
@@ -848,7 +881,7 @@ async function runBrowserSuite(browser, base) {
     assert.equal((await inputValue(page)).length, before.length);
 
     await setInputValue(page, before + target[before.length]);
-    assert.ok((await inputValue(page)).length >= before.length, 'normal char after forbidden still works');
+    assert.equal((await inputValue(page)).length, before.length + 1, 'normal char after forbidden still works');
     pass('T16-paste-drop-yank-undo-replace-rejected');
   }).catch((e) => fail('T16-paste-replace-selection-rejected', e));
 
@@ -959,13 +992,47 @@ async function runBrowserSuite(browser, base) {
     await page.waitForSelector('#text-display .char');
     const attr = page.locator('#quote-attribution');
     const minH1 = await attr.evaluate((el) => parseFloat(getComputedStyle(el).minHeight || '0'));
-    await appendCorrect(page, 15);
+    assert.ok(minH1 > 0, 'quote author row reserves height');
+
+    const author0 = ((await attr.textContent()) || '').trim();
+    assert.ok(author0.length > 0, 'quote 0 author visible');
+
+    let author1 = null;
+    let foundBoundary = false;
+    for (let guard = 0; guard < 8000; guard++) {
+      const value = await inputValue(page);
+      const target = await readTargetText(page);
+      const idx = Array.from(value).length;
+      const next = Array.from(target)[idx];
+      assert.ok(next != null, 'target must continue across quote boundary');
+      const authorBefore = ((await attr.textContent()) || '').trim();
+      if (next === ' ' && authorBefore === author0) {
+        // Current char is this space with Quote 0 attribution; type it.
+        await appendExact(page, next);
+        const authorAfterSep = ((await attr.textContent()) || '').trim();
+        if (authorAfterSep && authorAfterSep !== author0) {
+          // Crossed into Quote 1's first character as current.
+          author1 = authorAfterSep;
+          assert.equal(authorAfterSep, author1, 'Quote 1 author appears immediately on Quote 1 first character');
+          await pressBackspace(page, 1);
+          assert.equal(((await attr.textContent()) || '').trim(), author0, 'separator space restores Quote 0 author');
+          await appendExact(page, next);
+          assert.equal(((await attr.textContent()) || '').trim(), author1, 'retyping separator returns Quote 1 author on Quote 1 first character');
+          foundBoundary = true;
+          break;
+        }
+        // Intra-quote space; keep going.
+      } else {
+        await appendExact(page, next);
+      }
+    }
+    assert.ok(foundBoundary, 'must reach Quote 0 → separator → Quote 1 boundary');
+    assert.notEqual(author1, author0);
+
     const scroll1 = await page.evaluate(() => document.getElementById('text-display').scrollTop);
     await appendCorrect(page, 10);
     const scroll2 = await page.evaluate(() => document.getElementById('text-display').scrollTop);
     assert.ok(scroll2 >= scroll1 - 5);
-    assert.ok(minH1 >= 0);
-    await pressBackspace(page, 30);
     pass('T21-scroll-quote-attribution-stable');
   }).catch((e) => fail('T21-scroll-quote-attribution-stable', e));
 

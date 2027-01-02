@@ -470,7 +470,6 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
   let lastEditReconciledSession = 0;
   let forbiddenEdit = false;
   let selectionBlocked = false;
-  let userHeldScroll = false;
   let programmaticScroll = false;
   let renderedCount = 0;
 
@@ -553,10 +552,12 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
 
   function quoteIndexAt(pos){
     if (textMode !== 'quotes' || !quoteSpans.length) return -1;
+    const total = cp(target).length;
     if (pos < 0) pos = 0;
+    if (total > 0 && pos >= total) pos = total - 1;
     for (let i = 0; i < quoteSpans.length; i++) {
       const span = quoteSpans[i];
-      const nextStart = i + 1 < quoteSpans.length ? quoteSpans[i + 1].start : cp(target).length;
+      const nextStart = i + 1 < quoteSpans.length ? quoteSpans[i + 1].start : total;
       if (pos >= span.start && pos < nextStart) {
         if (pos >= span.end && i + 1 < quoteSpans.length && pos < quoteSpans[i + 1].start) return i;
         if (pos < span.end) return i;
@@ -573,7 +574,7 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
       return;
     }
     quoteAuthor.hidden = false;
-    const pos = charIndex > 0 ? charIndex - 1 : 0;
+    const pos = charIndex;
     const idx = quoteIndexAt(pos);
     quoteAuthor.textContent = idx < 0 ? '' : formatAttribution(quoteSpans[idx].quote);
   }
@@ -658,7 +659,6 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
     display.scrollTop = 0;
     display.scrollLeft = 0;
     programmaticScroll = false;
-    userHeldScroll = false;
   }
 
   function updateLive(now){
@@ -802,17 +802,26 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
       return;
     }
 
-    const addedCount = nextVal.startsWith(accepted) ? cp(nextVal).length - cp(accepted).length : 0;
-    if (addedCount > MAX_BATCH_CODEPOINTS || (accepted.startsWith(nextVal) && cp(accepted).length - cp(nextVal).length > MAX_BATCH_CODEPOINTS)) {
+    const aCp = cp(accepted);
+    const nCp = cp(nextVal);
+    function isCodePointPrefix(prefixCp, fullCp){
+      if (prefixCp.length > fullCp.length) return false;
+      for (let i = 0; i < prefixCp.length; i++) {
+        if (prefixCp[i] !== fullCp[i]) return false;
+      }
+      return true;
+    }
+
+    if (Math.abs(nCp.length - aCp.length) > MAX_BATCH_CODEPOINTS) {
       restoreInput();
       return;
     }
 
     let changed = false;
-    if (nextVal.startsWith(accepted)) {
-      const added = cp(nextVal).slice(cp(accepted).length);
+    if (nCp.length > aCp.length && isCodePointPrefix(aCp, nCp)) {
+      const added = nCp.slice(aCp.length);
       if (added.length) {
-        ensureTargetLength(cp(accepted).length + added.length + 300);
+        ensureTargetLength(aCp.length + added.length + 300);
         if (phase === 'ready') startTimer(genAtStart);
         if (phase === 'running' && now >= endTime) {
           restoreInput();
@@ -822,8 +831,8 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
         applyAppend(added);
         changed = true;
       }
-    } else if (accepted.startsWith(nextVal)) {
-      const removed = cp(accepted).length - cp(nextVal).length;
+    } else if (nCp.length < aCp.length && isCodePointPrefix(nCp, aCp)) {
+      const removed = aCp.length - nCp.length;
       if (removed) { applyDelete(removed); changed = true; }
     } else {
       restoreInput();
@@ -835,7 +844,6 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
       if (cp(target).length !== renderedCount) appendNewSpans(renderedCount);
       updateCharClasses();
       updateQuoteAuthor();
-      userHeldScroll = false;
       scrollCurrentIntoView();
       updateLive(now);
     }
@@ -927,13 +935,13 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
   }
 
   input.addEventListener('beforeinput', function(e){
-    if (composing || e.isComposing) return;
+    if (composing || e.isComposing || e.inputType === 'insertCompositionText') return;
     const cancelableTypes = ['insertFromPaste','insertFromDrop','insertFromYank','historyUndo','historyRedo'];
     if (cancelableTypes.includes(e.inputType)) {
       markForbidden();
       if (e.cancelable) e.preventDefault();
     }
-    if (input.selectionStart !== input.selectionEnd) {
+    if (input.selectionStart !== input.value.length || input.selectionEnd !== input.value.length) {
       selectionBlocked = true;
       if (e.cancelable) e.preventDefault();
       queueMicrotask(function(){ selectionBlocked = false; });
@@ -996,9 +1004,6 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
     if (nav.includes(e.key)) placeCaretAtEnd();
   });
   display.addEventListener('click', function(){ input.focus(); });
-  display.addEventListener('scroll', function(){
-    if (!programmaticScroll) userHeldScroll = true;
-  });
 
   timeButtons.forEach((btn) => {
     btn.addEventListener('click', function(){
@@ -1022,7 +1027,6 @@ button#restart-btn:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
   document.getElementById('retry-btn').addEventListener('click', function(){ handleRestart(true); });
 
   window.addEventListener('resize', function(){
-    userHeldScroll = false;
     scrollCurrentIntoView();
   });
 
