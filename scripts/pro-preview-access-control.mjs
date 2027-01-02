@@ -474,6 +474,42 @@ for (const file of seoFiles) {
     if (!titleUnchanged || !descriptionUnchanged || !canonicalUnchanged || !h1Unchanged || !publishedKept || !modifiedUpdated || !jsonLdOnlyApprovedFaqAndDate || !faqOk) seoDrift.push(file);
     continue;
   }
+  if (file === 'public/tools/cps-test/index.html') {
+    const html = fs.readFileSync(path.join(ROOT, file), 'utf8');
+    const current = extractSeo(html);
+    const base = extractSeo(execSync('git show ' + BASE + ':' + file, { cwd: ROOT, encoding: 'utf8' }));
+    const titleUnchanged = current.title === base.title;
+    const descriptionUnchanged = current.description === base.description;
+    const canonicalUnchanged = current.canonical === base.canonical;
+    const h1Unchanged = JSON.stringify(current.h1) === JSON.stringify(base.h1);
+    const publishedKept = html.includes('"datePublished":"2026-02-22"');
+    const modifiedUpdated = html.includes('"dateModified":"2027-01-02"')
+      && !html.includes('"dateModified":"2026-03-04"');
+    function stripFaq(blocks) {
+      return blocks.map((block) => {
+        const nodes = JSON.parse(block);
+        return JSON.stringify(nodes.map((node) => (node && node['@type'] === 'FAQPage' ? { '@type': 'FAQPage' } : node)));
+      });
+    }
+    let faqOk = false;
+    try {
+      const nodes = JSON.parse(current.jsonLd[0]);
+      const faq = nodes.find((node) => node['@type'] === 'FAQPage');
+      faqOk = Boolean(
+        faq
+        && Array.isArray(faq.mainEntity)
+        && faq.mainEntity.length === 7
+        && faq.mainEntity[0].name === 'What is a good CPS score?'
+        && faq.mainEntity[6].name === 'Is auto-clicking allowed?'
+        && /not verified population averages, skill rankings, or competitive player classifications/.test(faq.mainEntity[0].acceptedAnswer.text)
+        && /does not verify whether a score was achieved manually/.test(faq.mainEntity[6].acceptedAnswer.text)
+      );
+    } catch {}
+    const jsonLdFrozenAsideFaqAndDateModified = JSON.stringify(stripFaq(current.jsonLd.map((block) =>
+      block.replaceAll('"dateModified":"2027-01-02"', '"dateModified":"2026-03-04"')))) === JSON.stringify(stripFaq(base.jsonLd));
+    if (!titleUnchanged || !descriptionUnchanged || !canonicalUnchanged || !h1Unchanged || !publishedKept || !modifiedUpdated || !jsonLdFrozenAsideFaqAndDateModified || !faqOk) seoDrift.push(file);
+    continue;
+  }
   if (file === 'public/tools/random-card-picker/index.html') {
     const currentHtml = fs.readFileSync(path.join(ROOT, file), 'utf8');
     const current = extractSeo(currentHtml);
