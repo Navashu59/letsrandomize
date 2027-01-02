@@ -422,26 +422,76 @@ async function runSuite() {
       }).catch((e) => fail('N03-N06-overflow-' + viewport.name, e));
     }
 
-    // N11/D11: oversized wrong answer judged fully, display capped at 200
+    // N11/D11: oversized wrong answer judged fully, display capped at 200 (deterministic vs shown digit)
     await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
       await startTest(page);
       const n = await readShownNumber(page);
       await advanceToInput(page, 1);
-      const huge = '9'.repeat(1000);
+      const huge = n + '9'.repeat(999);
+      assert.equal(huge.length, 1000);
       await page.locator('#answerInput').fill(huge);
       await page.locator('#submitBtn').click();
       await page.waitForSelector('#gameOver', { state: 'visible' });
+      assert.equal(await page.locator('#resDigitsPrimary').textContent(), '0 digits');
       const text = await page.locator('#gameDisplay').innerText();
       assert.match(text, /truncated, 1,000 characters entered/);
       const diffText = await page.locator('.nm-answer-diff').textContent();
       assert.equal(diffText.length, 200);
       assert.ok(!text.includes(huge));
-      assert.notEqual(n, huge.slice(0, n.length)); // judged as wrong against full input path
       // Ensure DOM nodes used (no HTML injection from user input)
       const tagCount = await page.locator('.nm-answer-diff span').count();
       assert.equal(tagCount, 200);
       pass('N11-D11-oversized-wrong-answer');
     }).catch((e) => fail('N11-D11-oversized-wrong-answer', e));
+
+    // B01: short feedback/game-over numbers keep feedback scale (not showing 3rem/2rem)
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await startTest(page);
+      const n = await readShownNumber(page);
+      await advanceToInput(page, 1);
+      await submitAnswer(page, n);
+      await page.waitForSelector('.nm-result-correct');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const feedback = await page.locator('#gameDisplay .nm-number--feedback').evaluate((el) => {
+        const style = getComputedStyle(el);
+        return { fontSize: parseFloat(style.fontSize), text: el.textContent };
+      });
+      assert.equal(feedback.text, n);
+      assert.ok(Math.abs(feedback.fontSize - 20) < 0.5, 'correct feedback should stay ~1.25rem, got ' + feedback.fontSize);
+      assert.ok(feedback.fontSize < 40, 'feedback must not use showing scale');
+
+      await page.clock.fastForward(1250);
+      await failAtLevel(page, 2, '0');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const gameOverSizes = await page.evaluate(() => {
+        return [...document.querySelectorAll('#gameDisplay .nm-number--feedback')].map((el) => ({
+          fontSize: parseFloat(getComputedStyle(el).fontSize),
+          len: (el.textContent || '').length,
+          isDiff: el.classList.contains('nm-answer-diff')
+        }));
+      });
+      assert.ok(gameOverSizes.length >= 2);
+      for (const item of gameOverSizes) {
+        if (item.len <= 2) {
+          assert.ok(Math.abs(item.fontSize - 20) < 0.5, 'short game-over number should stay ~1.25rem, got ' + item.fontSize);
+          assert.ok(item.fontSize < 40);
+        }
+      }
+      pass('B01-feedback-scale-desktop');
+    }).catch((e) => fail('B01-feedback-scale-desktop', e));
+
+    await withPage(browser, base, { viewport: MOBILE_375, clock: {} }, async (page) => {
+      await startTest(page);
+      const n = await readShownNumber(page);
+      await advanceToInput(page, 1);
+      await submitAnswer(page, n);
+      await page.waitForSelector('.nm-result-correct');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const feedback = await page.locator('#gameDisplay .nm-number--feedback').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      assert.ok(Math.abs(feedback - 18.4) < 0.5, 'mobile correct feedback should stay ~1.15rem, got ' + feedback);
+      assert.ok(feedback < 30);
+      pass('B01-feedback-scale-mobile-375');
+    }).catch((e) => fail('B01-feedback-scale-mobile-375', e));
 
     // N12/N15–N18: share format + async safety
     await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
@@ -822,6 +872,190 @@ async function runSuite() {
       assert.equal(await page.locator('#highScoreDisplay').textContent(), '8');
       pass('N08-input-editable-and-best-note');
     }).catch((e) => fail('N08-input-editable-and-best-note', e));
+
+    // N02: exact viewing/feedback timing boundaries
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await startTest(page);
+      const n = await readShownNumber(page);
+      const dt = displayTimeForLevel(1);
+      await page.clock.fastForward(dt - 100);
+      assert.equal(await page.locator('#answerInput').count(), 0);
+      assert.equal(await page.locator('.nm-number').count(), 1);
+      await page.clock.fastForward(150);
+      await page.waitForSelector('#answerInput');
+      await submitAnswer(page, n);
+      await page.waitForSelector('.nm-result-correct');
+      await page.clock.fastForward(1100);
+      assert.equal(await page.locator('.nm-result-correct').count(), 1);
+      assert.equal(await page.locator('#answerInput').count(), 0);
+      await page.clock.fastForward(150);
+      await page.waitForSelector('.nm-level-badge');
+      assert.equal(await page.locator('#levelDisplay').textContent(), '2');
+      assert.equal(await page.locator('.nm-result-correct').count(), 0);
+      pass('N02-timing-boundaries');
+    }).catch((e) => fail('N02-timing-boundaries', e));
+
+    // N09: duplicate submit / double Try Again never double-fire completed or double-start
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => { window.dataLayer = []; });
+      await startTest(page);
+      await advanceToInput(page, 1);
+      await page.locator('#answerInput').fill('0');
+      await page.evaluate(() => {
+        const btn = document.getElementById('submitBtn');
+        btn.click();
+        btn.click();
+      });
+      await page.waitForSelector('#gameOver', { state: 'visible' });
+      let events = await analyticsCounts(page);
+      assert.equal(events.started, 1);
+      assert.equal(events.completed, 1);
+      assert.equal(events.used, 1);
+      const historyLen = await page.evaluate(() => JSON.parse(localStorage.getItem('nmHistory') || '[]').length);
+      assert.equal(historyLen, 1);
+
+      await page.evaluate(() => {
+        const again = document.getElementById('playAgainBtn');
+        again.click();
+        again.click();
+      });
+      await page.waitForSelector('.nm-number');
+      events = await analyticsCounts(page);
+      assert.equal(events.started, 2);
+      assert.equal(events.completed, 1);
+      await failAtLevel(page, 1, '0');
+      events = await analyticsCounts(page);
+      assert.equal(events.completed, 2);
+      assert.equal(events.used, 2);
+      pass('N09-duplicate-submit-and-try-again');
+    }).catch((e) => fail('N09-duplicate-submit-and-try-again', e));
+
+    // N17: share success / Copied!+cancel / Copied!+clipboard failure past reset window
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (t) => { window.__copied.push(t); } }
+        });
+        navigator.share = async () => {};
+      });
+      await startTest(page);
+      await failAtLevel(page, 1, '0');
+      await page.locator('#shareBtn').click();
+      await page.waitForTimeout(80);
+      assert.deepEqual(await page.evaluate(() => window.__copied), []);
+      assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+      pass('N17-native-share-success-no-copy');
+    }).catch((e) => fail('N17-native-share-success-no-copy', e));
+
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (t) => { window.__copied.push(t); } }
+        });
+        navigator.share = undefined;
+      });
+      await startTest(page);
+      await failAtLevel(page, 1, '0');
+      await page.locator('#shareBtn').click();
+      await page.waitForFunction(() => document.getElementById('shareBtn').textContent === 'Copied!');
+      await page.evaluate(() => {
+        navigator.share = async () => {
+          const err = new Error('Share canceled');
+          err.name = 'AbortError';
+          throw err;
+        };
+      });
+      await page.locator('#shareBtn').click();
+      await page.waitForTimeout(80);
+      assert.match(await page.locator('#shareBtn').innerHTML(), /Share/);
+      assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+      assert.equal(await page.locator('#shareNotice').textContent(), '');
+      await page.clock.fastForward(2100);
+      assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+      pass('N17-copied-then-cancel-restores');
+    }).catch((e) => fail('N17-copied-then-cancel-restores', e));
+
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        window.__copyMode = 'ok';
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: async (t) => {
+              if (window.__copyMode === 'fail') throw new Error('clipboard fail');
+              window.__copied.push(t);
+            }
+          }
+        });
+        navigator.share = undefined;
+      });
+      await startTest(page);
+      await failAtLevel(page, 1, '0');
+      await page.locator('#shareBtn').click();
+      await page.waitForFunction(() => document.getElementById('shareBtn').textContent === 'Copied!');
+      await page.evaluate(() => { window.__copyMode = 'fail'; });
+      await page.locator('#shareBtn').click();
+      await page.waitForFunction(() => /Could not copy automatically\. Please try again\./.test(document.getElementById('shareNotice').textContent));
+      assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+      await page.clock.fastForward(2100);
+      assert.doesNotMatch(await page.locator('#shareBtn').textContent(), /Copied/);
+      assert.match(await page.locator('#shareNotice').textContent(), /Could not copy automatically/);
+      pass('N17-copied-then-clipboard-failure');
+    }).catch((e) => fail('N17-copied-then-clipboard-failure', e));
+
+    // Sync throw from navigator.share is handled (no pageerror) and falls back to copy
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: { writeText: async (t) => { window.__copied.push(t); } }
+        });
+        navigator.share = () => {
+          throw Object.assign(new Error('sync share boom'), { name: 'NotAllowedError' });
+        };
+      });
+      await startTest(page);
+      await failAtLevel(page, 1, '0');
+      await page.locator('#shareBtn').click();
+      await page.waitForFunction(() => (window.__copied || []).length === 1);
+      pass('N17-share-sync-throw-fallback');
+    }).catch((e) => fail('N17-share-sync-throw-fallback', e));
+
+    // Real 26-level playthrough via controllable clock (no production mutating hooks)
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => { window.dataLayer = []; });
+      await startTest(page);
+      for (let level = 1; level <= 25; level++) {
+        const number = await completeLevel(page, level);
+        assert.equal(number.length, level);
+      }
+      const n26 = await readShownNumber(page);
+      assert.equal(n26.length, 26);
+      await assertNoHorizontalClip(page, 'level-26-showing');
+      await advanceToInput(page, 26);
+      await submitAnswer(page, n26);
+      await page.waitForSelector('.nm-result-correct');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      await assertNoHorizontalClip(page, 'level-26-feedback');
+      const feedbackSize = await page.locator('#gameDisplay .nm-number--feedback').evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
+      assert.ok(feedbackSize < 40, 'level-26 feedback uses feedback scale, got ' + feedbackSize);
+      await page.clock.fastForward(1250);
+      await failAtLevel(page, 27, '0');
+      assert.equal(await page.locator('#resDigitsPrimary').textContent(), '26 digits');
+      assert.equal(await page.locator('#highScoreDisplay').textContent(), '26');
+      assert.match(await page.locator('#resSummary').textContent(), /Completed level 26\. Incorrect answer at level 27\./);
+      const events = await analyticsCounts(page);
+      assert.equal(events.started, 1);
+      assert.equal(events.completed, 1);
+      assert.equal(typeof await page.evaluate(() => window.__nmTest), 'undefined');
+      pass('N03-real-26-level-playthrough');
+    }).catch((e) => fail('N03-real-26-level-playthrough', e));
 
   } finally {
     await browser.close();
