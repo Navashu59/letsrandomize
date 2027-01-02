@@ -64,6 +64,9 @@ jobs:
       - name: Run Chimp Test e2e
         run: npm run test:chimp-test-e2e
 
+      - name: Run CPS Test e2e
+        run: npm run test:cps-test-e2e
+
       - name: Run wheel skip regression
         run: npm run test:wheel-skip
 
