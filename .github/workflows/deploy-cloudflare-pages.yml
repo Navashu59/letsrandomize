@@ -70,6 +70,9 @@ jobs:
       - name: Run Number Memory Test e2e
         run: npm run test:number-memory-test-e2e
 
+      - name: Run Typing Speed Test e2e
+        run: npm run test:typing-speed-test-e2e
+
       - name: Run wheel skip regression
         run: npm run test:wheel-skip
 
