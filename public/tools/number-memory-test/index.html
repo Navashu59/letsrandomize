@@ -51,17 +51,23 @@
   font-size: 3rem; font-weight: 800; color: #fff;
   letter-spacing: 0.3em; font-variant-numeric: tabular-nums;
   animation: nm-fadein 0.3s ease;
+  display: inline-block;
+  width: auto;
   max-width: 100%;
-  width: 100%;
   min-width: 0;
   line-height: 1.25;
   box-sizing: border-box;
-  overflow-wrap: anywhere;
-  word-break: break-all;
 }
 .nm-number--feedback {
   color: #fff;
   font-weight: 700;
+}
+.nm-number--wrap {
+  display: block;
+  width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-all;
 }
 .nm-answer-row {
   color: #9ca3af;
@@ -71,14 +77,9 @@
   width: 100%;
 }
 .nm-answer-diff {
-  display: block;
-  width: 100%;
   font-weight: 700;
   letter-spacing: 0.1em;
   font-variant-numeric: tabular-nums;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-  word-break: break-all;
 }
 .nm-answer-diff .ok { color: #10b981; }
 .nm-answer-diff .bad { color: #ef4444; text-decoration: underline; }
@@ -555,6 +556,11 @@
       var available = contentWidth(parent);
       if (!available) continue;
 
+      // Measure intrinsic single-line width (never use width:100% during measurement).
+      el.classList.remove('nm-number--wrap');
+      el.style.display = 'inline-block';
+      el.style.width = 'max-content';
+      el.style.maxWidth = 'none';
       el.style.whiteSpace = 'nowrap';
       el.style.overflowWrap = 'normal';
       el.style.wordBreak = 'normal';
@@ -577,14 +583,27 @@
       }
 
       if (el.scrollWidth > available - 2) {
+        // At the readable floor: allow continuous natural wrapping inside the shell.
+        el.classList.add('nm-number--wrap');
+        el.style.display = 'block';
+        el.style.width = '100%';
+        el.style.maxWidth = '100%';
         el.style.whiteSpace = 'normal';
         el.style.overflowWrap = 'anywhere';
         el.style.wordBreak = 'break-all';
-        // After wrapping, keep a modest tracking so wrapped rows stay inside the shell.
+        el.style.fontSize = floor + 'px';
         if (spacing > 0.08) {
           spacing = 0.08;
           el.style.letterSpacing = spacing + 'em';
         }
+      } else {
+        // Fits on one line at (possibly scaled) size — keep content-sized, no forced shrink from width:100%.
+        el.style.display = 'inline-block';
+        el.style.width = 'auto';
+        el.style.maxWidth = '100%';
+        el.style.whiteSpace = 'nowrap';
+        el.style.overflowWrap = 'normal';
+        el.style.wordBreak = 'normal';
       }
     }
   }
@@ -863,7 +882,7 @@
     if (reached === 0) {
       summary.textContent = 'Incorrect answer at level 1.';
     } else {
-      summary.textContent = 'Highest Level Completed: ' + reached + '. Completed level ' + reached + '. Incorrect answer at level ' + level + '.';
+      summary.textContent = 'Completed level ' + reached + '. Incorrect answer at level ' + level + '.';
     }
 
     lastFinished = { level: reached, ts: Date.now() };

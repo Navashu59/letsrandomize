@@ -258,7 +258,8 @@ async function runSuite() {
 
       await failAtLevel(page, 2, '0');
       assert.equal(await page.locator('#resDigitsPrimary').textContent(), '1 digit');
-      assert.match(await page.locator('#resSummary').textContent(), /Completed level 1\. Incorrect answer at level 2\./);
+      assert.equal(await page.locator('#resSummary').textContent(), 'Completed level 1. Incorrect answer at level 2.');
+      assert.doesNotMatch(await page.locator('#resSummary').textContent(), /Highest Level Completed/);
       assert.equal(await page.locator('#levelLabel').textContent(), 'Level Attempted');
       assert.equal(await page.locator('#digitsLabel').textContent(), 'Digits Attempted');
       assert.match(await page.locator('#historyChips').textContent(), /1 digit/);
@@ -270,6 +271,48 @@ async function runSuite() {
       assert.equal(events.used, 1);
       pass('N01-N10-scoring-timing-analytics');
     }).catch((e) => fail('N01-N10-scoring-timing-analytics', e));
+
+    // D01: short numbers keep default CSS size (no false shrink from width:100%)
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await startTest(page);
+      await page.waitForSelector('.nm-number');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const metrics = await page.locator('#gameDisplay .nm-number').evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          fontSize: parseFloat(style.fontSize),
+          letterSpacing: style.letterSpacing,
+          width: style.width,
+          whiteSpace: style.whiteSpace,
+          text: el.textContent
+        };
+      });
+      assert.equal(metrics.text.length, 1);
+      assert.equal(metrics.fontSize, 48);
+      // 0.3em of 48px => 14.4px
+      assert.ok(Math.abs(parseFloat(metrics.letterSpacing) - 14.4) < 0.05, 'desktop letter-spacing should stay 0.3em, got ' + metrics.letterSpacing);
+      assert.ok(!metrics.width.endsWith('%') || metrics.width === 'auto', 'short number should not be width:100%');
+      pass('D01-short-number-keeps-default-desktop');
+    }).catch((e) => fail('D01-short-number-keeps-default-desktop', e));
+
+    await withPage(browser, base, { viewport: MOBILE_375, clock: {} }, async (page) => {
+      await startTest(page);
+      await page.waitForSelector('.nm-number');
+      await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+      const metrics = await page.locator('#gameDisplay .nm-number').evaluate((el) => {
+        const style = getComputedStyle(el);
+        return {
+          fontSize: parseFloat(style.fontSize),
+          letterSpacing: style.letterSpacing,
+          text: el.textContent
+        };
+      });
+      assert.equal(metrics.text.length, 1);
+      assert.equal(metrics.fontSize, 32);
+      // 0.2em of 32px => 6.4px
+      assert.ok(Math.abs(parseFloat(metrics.letterSpacing) - 6.4) < 0.05, 'mobile letter-spacing should stay 0.2em, got ' + metrics.letterSpacing);
+      pass('D01-short-number-keeps-default-mobile-375');
+    }).catch((e) => fail('D01-short-number-keeps-default-mobile-375', e));
 
     // N02/N14: empty submit, trim-only, string compare, keep internal spaces / non-digits
     await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
@@ -589,6 +632,38 @@ async function runSuite() {
       assert.match(raw, /"level":-1/);
       pass('N13-history-invalid-entries-not-rewritten');
     }).catch((e) => fail('N13-history-invalid-entries-not-rewritten', e));
+
+    // N13: 20-entry cap + newest-first order (21st completion drops oldest)
+    await withPage(browser, base, {
+      viewport: DESKTOP,
+      clock: {},
+      init: () => {
+        const seeded = [];
+        for (let i = 0; i < 20; i++) seeded.push({ level: 20 - i, ts: 1000 + (20 - i) });
+        // newest-first: level 20 ... level 1
+        localStorage.setItem('nmHistory', JSON.stringify(seeded));
+      }
+    }, async (page) => {
+      const before = await page.evaluate(() => JSON.parse(localStorage.getItem('nmHistory')));
+      assert.equal(before.length, 20);
+      assert.equal(before[0].level, 20);
+      assert.equal(before[19].level, 1);
+      const chipText = await page.locator('#historyChips').innerText();
+      assert.match(chipText, /^20 digits/);
+      await startTest(page);
+      await completeLevel(page, 1);
+      await failAtLevel(page, 2, '0');
+      const after = await page.evaluate(() => JSON.parse(localStorage.getItem('nmHistory')));
+      assert.equal(after.length, 20);
+      assert.equal(after[0].level, 1, 'newest completed run is first');
+      assert.equal(after[1].level, 20);
+      assert.equal(after[19].level, 2, 'oldest level-1 entry dropped when 21st recorded');
+      const chips = await page.locator('#historyChips .nm-history-chip').allTextContents();
+      assert.equal(chips.length, 10);
+      assert.equal(chips[0], '1 digit');
+      assert.equal(chips[1], '20 digits');
+      pass('N13-history-cap-20-newest-first');
+    }).catch((e) => fail('N13-history-cap-20-newest-first', e));
 
     // N19: accessibility — label, IME guard, aria-expanded, live region, focus
     await withPage(browser, base, { viewport: MOBILE_375, clock: {} }, async (page) => {
