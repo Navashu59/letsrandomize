@@ -63,9 +63,9 @@ button.cps-timer-btn.cps-timer-btn--active {
 }
 button.cps-timer-btn.cps-timer-btn--active:hover,
 button.cps-timer-btn.cps-timer-btn--active:focus-visible {
-  background: #059669;
+  background: #047857;
   color: #fff;
-  border-color: #059669;
+  border-color: #047857;
 }
 .cps-timer-btn:disabled,
 .cps-timer-btn[aria-disabled="true"] {
@@ -704,7 +704,8 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
   'use strict';
 
   var ALLOWED_DURATIONS = [1, 5, 10, 30];
-  var INPUT_TYPES = { mouse: 'Mouse', touch: 'Touch', pen: 'Pen', keyboard: 'Keyboard' };
+  var ALLOWED_INPUT_TYPES = ['mouse', 'touch', 'pen', 'keyboard'];
+  var INPUT_TYPE_LABELS = { mouse: 'Mouse', touch: 'Touch', pen: 'Pen', keyboard: 'Keyboard' };
 
   var duration = 5;
   var clickCount = 0;
@@ -771,7 +772,7 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
     if (!Number.isInteger(h.clicks) || h.clicks < 0) return false;
     if (ALLOWED_DURATIONS.indexOf(h.duration) === -1) return false;
     if (!Number.isFinite(h.timestamp) || h.timestamp <= 0) return false;
-    if (h.inputType != null && !INPUT_TYPES[h.inputType]) return false;
+    if (h.inputType != null && !ALLOWED_INPUT_TYPES.includes(h.inputType)) return false;
     return true;
   }
 
@@ -812,8 +813,8 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
   }
 
   function displayInputType(value) {
-    if (!value) return '';
-    return INPUT_TYPES[value] || '';
+    if (!value || !ALLOWED_INPUT_TYPES.includes(value)) return '';
+    return INPUT_TYPE_LABELS[value] || '';
   }
 
   function updateDurLabel() {
@@ -987,9 +988,11 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
       resetToReady();
       return;
     }
+    if (dur === duration) return;
     duration = dur;
     syncDurationButtons();
     updateDurLabel();
+    invalidateShare();
   }
 
   function spawnRipple(clientX, clientY, fromKeyboard) {
@@ -1028,6 +1031,7 @@ button.cps-timer-btn.cps-timer-btn--active:focus-visible {
   }
 
   function startRun(inputLock, rippleOpts) {
+    invalidateShare();
     state = 'running';
     lockedInput = inputLock;
     clickCount = 1;

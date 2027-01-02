@@ -316,13 +316,15 @@ const recipes = {
     name: 'cps_test',
     async success(page) {
       await page.locator('.cps-timer-btn[data-dur="1"]').click();
-      const area = page.locator('#cps-area');
-      await area.click();
+      const tryAgain = page.locator('#try-again-btn');
+      if (await tryAgain.isVisible()) {
+        await tryAgain.click();
+      }
+      await page.locator('#cps-area').click();
       const end = Date.now() + 2500;
       while (Date.now() < end) {
         const ev = await readEvents(page);
         if (toolUsed(ev).length >= 1) break;
-        await area.dispatchEvent('mousedown');
         await page.waitForTimeout(20);
       }
       await waitToolUsed(page, 1, 10000);

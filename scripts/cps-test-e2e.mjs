@@ -193,6 +193,30 @@ async function runSuite() {
       pass('C01-C02-C05-timing-cutoff-rounding');
     }).catch((e) => fail('C01-C02-C05-timing-cutoff-rounding', e));
 
+    // Exact cutoff: input at now === endTime before the 50ms timer callback fires.
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.locator('.cps-timer-btn[data-dur="1"]').click();
+      await mouseClickArea(page);
+      await mouseClickArea(page);
+      let st = await getState(page);
+      assert.equal(st.state, 'running');
+      assert.equal(st.clickCount, 2);
+      await page.evaluate(() => {
+        const end = window.__cpsTest.getState().endTime;
+        window.__origNow = performance.now.bind(performance);
+        performance.now = () => end;
+      });
+      await mouseClickArea(page);
+      st = await getState(page);
+      assert.equal(st.state, 'finished');
+      assert.equal(st.clickCount, 2);
+      assert.equal(st.lastCompleted.clicks, 2);
+      await page.evaluate(() => {
+        if (window.__origNow) performance.now = window.__origNow;
+      });
+      pass('C02-exact-endTime-cutoff-before-timer');
+    }).catch((e) => fail('C02-exact-endTime-cutoff-before-timer', e));
+
     // Background / delayed timer cutoff still ends once
     await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
       await page.locator('.cps-timer-btn[data-dur="1"]').click();
@@ -287,10 +311,18 @@ async function runSuite() {
       await page.keyboard.press('Enter');
       assert.equal((await getState(page)).clickCount, 1);
 
-      // Key repeat ignored: hold Space so the browser emits repeat keydowns.
-      await page.keyboard.down(' ');
-      await page.waitForTimeout(50);
-      await page.keyboard.up(' ');
+      // Genuine repeat:true keydown must be ignored.
+      await page.evaluate(() => {
+        document.getElementById('cps-area').dispatchEvent(new KeyboardEvent('keydown', {
+          key: ' ',
+          repeat: true,
+          bubbles: true,
+          cancelable: true
+        }));
+      });
+      assert.equal((await getState(page)).clickCount, 1);
+
+      await page.keyboard.press(' ');
       assert.equal((await getState(page)).clickCount, 2);
 
       // Focus leave: Space outside the click area must not count.
@@ -326,7 +358,9 @@ async function runSuite() {
       assert.match(style, /manipulation/);
       await dispatchPointer(page, { pointerType: 'touch', button: 0, isPrimary: true, pointerId: 11 });
       assert.equal((await getState(page)).lockedInput, 'touch');
-      await dispatchPointer(page, { pointerType: 'mouse', button: 0, isPrimary: true, pointerId: 12 });
+      await dispatchPointer(page, { pointerType: 'touch', button: 0, isPrimary: false, pointerId: 12 });
+      assert.equal((await getState(page)).clickCount, 1);
+      await dispatchPointer(page, { pointerType: 'mouse', button: 0, isPrimary: true, pointerId: 13 });
       assert.equal((await getState(page)).clickCount, 1);
       await dispatchPointer(page, { pointerType: 'touch', button: 0, isPrimary: true, pointerId: 11 });
       assert.equal((await getState(page)).clickCount, 2);
@@ -490,6 +524,19 @@ async function runSuite() {
     }).catch((e) => fail('C13-C14-corrupt-storage-reset-honesty', e));
 
     await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
+      await page.evaluate(() => {
+        localStorage.setItem('cps_history', JSON.stringify([
+          { cps: 5, clicks: 5, duration: 1, timestamp: Date.now(), inputType: 'constructor' }
+        ]));
+      });
+      await page.reload({ waitUntil: 'load' });
+      await page.clock.install({ time: new Date('2027-01-02T12:00:00Z') });
+      assert.equal((await getState(page)).historyWritable, false);
+      assert.equal((await getState(page)).historyLength, 0);
+      pass('C13-inputType-allowlist-rejects-prototype-keys');
+    }).catch((e) => fail('C13-inputType-allowlist-rejects-prototype-keys', e));
+
+    await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
       await completeRunWithClicks(page, 3, 1);
       assert.ok(await page.evaluate(() => !!localStorage.getItem('cps_history')));
       await page.locator('#reset-btn').click();
@@ -624,6 +671,68 @@ async function runSuite() {
       pass('C18-rapid-reclick-clears-copied-on-failure');
     }).catch((e) => fail('C18-rapid-reclick-clears-copied-on-failure', e));
 
+    await withPage(browser, base, {
+      viewport: DESKTOP,
+      clock: {},
+      init: () => {
+        localStorage.setItem('cps_history', JSON.stringify([
+          { cps: 8.4, clicks: 42, duration: 5, timestamp: Date.now(), inputType: 'mouse' }
+        ]));
+      }
+    }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: (t) => new Promise((resolve) => {
+              window.__resolveCopy = () => { window.__copied.push(t); resolve(); };
+            })
+          }
+        });
+        navigator.share = undefined;
+      });
+      assert.equal((await getState(page)).state, 'ready');
+      await page.locator('#share-btn').click();
+      await mouseClickArea(page);
+      assert.equal((await getState(page)).state, 'running');
+      await page.evaluate(() => window.__resolveCopy && window.__resolveCopy());
+      await page.waitForTimeout(50);
+      assert.doesNotMatch(await page.locator('#share-btn').textContent(), /Copied/);
+      pass('C18-ready-startRun-invalidates-pending-share');
+    }).catch((e) => fail('C18-ready-startRun-invalidates-pending-share', e));
+
+    await withPage(browser, base, {
+      viewport: DESKTOP,
+      clock: {},
+      init: () => {
+        localStorage.setItem('cps_history', JSON.stringify([
+          { cps: 8.4, clicks: 42, duration: 5, timestamp: Date.now(), inputType: 'mouse' }
+        ]));
+      }
+    }, async (page) => {
+      await page.evaluate(() => {
+        window.__copied = [];
+        Object.defineProperty(navigator, 'clipboard', {
+          configurable: true,
+          value: {
+            writeText: (t) => new Promise((resolve) => {
+              window.__resolveCopy = () => { window.__copied.push(t); resolve(); };
+            })
+          }
+        });
+        navigator.share = undefined;
+      });
+      assert.equal((await getState(page)).state, 'ready');
+      await page.locator('#share-btn').click();
+      await page.locator('.cps-timer-btn[data-dur="1"]').click();
+      assert.equal((await getState(page)).duration, 1);
+      await page.evaluate(() => window.__resolveCopy && window.__resolveCopy());
+      await page.waitForTimeout(50);
+      assert.doesNotMatch(await page.locator('#share-btn').textContent(), /Copied/);
+      pass('C18-ready-setDuration-invalidates-pending-share');
+    }).catch((e) => fail('C18-ready-setDuration-invalidates-pending-share', e));
+
     // C19: hover contrast + singular/plural + how-to copy
     await withPage(browser, base, { viewport: DESKTOP, clock: {} }, async (page) => {
       await page.locator('.cps-timer-btn[data-dur="1"]').click();
@@ -640,7 +749,15 @@ async function runSuite() {
       const bg = contrast.bg.match(/\d+/g).map(Number);
       assert.ok(color[0] > 200 && color[1] > 200 && color[2] > 200, 'active duration text should stay light on hover: ' + contrast.color + ' on ' + contrast.bg);
       assert.ok(bg[1] > bg[0] && bg[1] > 80, 'active hover background should remain green: ' + contrast.bg);
-      // Explicit CSS contract: active:hover keeps white text.
+      function channel(c) {
+        const s = c / 255;
+        return s <= 0.04045 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
+      }
+      const lum = 0.2126 * channel(color[0]) + 0.7152 * channel(color[1]) + 0.0722 * channel(color[2]);
+      const lumBg = 0.2126 * channel(bg[0]) + 0.7152 * channel(bg[1]) + 0.0722 * channel(bg[2]);
+      const ratio = (Math.max(lum, lumBg) + 0.05) / (Math.min(lum, lumBg) + 0.05);
+      assert.ok(ratio >= 4.5, 'active duration hover contrast should meet WCAG AA, got ' + ratio.toFixed(2));
+      // Explicit CSS contract: active:hover keeps white text on the darkened green.
       const ruleOk = await page.evaluate(() => {
         let found = false;
         for (const sheet of document.styleSheets) {
@@ -648,7 +765,9 @@ async function runSuite() {
           try { rules = sheet.cssRules; } catch { continue; }
           for (const rule of rules || []) {
             if (rule.selectorText && /cps-timer-btn--active:hover/.test(rule.selectorText)) {
-              if (/#fff|#ffffff|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)/i.test(rule.style.color)) found = true;
+              const white = /#fff|#ffffff|rgb\(\s*255\s*,\s*255\s*,\s*255\s*\)/i.test(rule.style.color);
+              const darkGreen = /#047857|rgb\(\s*4\s*,\s*120\s*,\s*87\s*\)/i.test(rule.cssText + ' ' + rule.style.backgroundColor + ' ' + rule.style.background);
+              if (white && darkGreen) found = true;
             }
           }
         }
